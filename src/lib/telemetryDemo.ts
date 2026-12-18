@@ -83,7 +83,8 @@ export function stepDemoRide(prev: DemoRideState, dtS: number): { state: DemoRid
   const odometerRaw = Math.round((DEMO_START_ODOMETER_KM + distanceKm) * 10);
   info2[2] = voltageRaw & 0xff;
   info2[3] = (voltageRaw >> 8) & 0xff;
-  info2[8] = 0x02;
+  // El XT5 arranca en Caminar (0); a los 2 s la demo pasa a S para simular el viaje.
+  info2[8] = elapsedS <= 1.5 ? 0x00 : 0x03;
   info2[14] = odometerRaw & 0xff;
   info2[15] = (odometerRaw >> 8) & 0xff;
 

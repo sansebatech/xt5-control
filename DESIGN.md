@@ -70,4 +70,4 @@ El lima no se usa como texto pequeño sobre papel por contraste. Vive sobre tint
 - Las especificaciones del XT5 salen de la ficha de Mixshop (doble motor 800 W, 48 V 15 Ah, 50 km/h, 45 a 50 km de autonomía, 120 kg de carga, 11 pulgadas).
 - El modelo físico es una estimación calibrada, no una medición de fábrica. La app lo dice en Ajustes.
 - Ruteo y elevación: BRouter sobre OpenStreetMap. Geocodificación: Photon. Matriz de paradas: OSRM. Clima: Open-Meteo. Mapa: OpenFreeMap.
-- En CABA, Ley 6164: máximo 25 km/h y 500 W para monopatines eléctricos. La app lo informa sin bloquear el cálculo.
+- El mapa arranca centrado en Tandil y el ejemplo usa lugares de Tandil. En CABA, Ley 6164: máximo 25 km/h y 500 W para monopatines eléctricos; se muestra solo como referencia, sin bloquear el cálculo, y se invita a revisar la normativa del municipio.

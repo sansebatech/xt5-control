@@ -720,6 +720,11 @@ export function TelemetryModal({
             el byte 2 el código de falla. El byte 0 de la trama 0x22 —el que mostramos como “Estado”— todavía no
             tiene significado conocido: si cambia al accionar algo, quedaría identificado en “Cambios recientes”.
           </p>
+          <p className="telemetry-note">
+            Al encender, el XT5 arranca en <strong>Caminar</strong> (tope 6 km/h). Las luces pueden prenderse solas
+            por el sensor de luz: si cambia un flag sin tocar nada, puede ser eso. La demo también arranca en
+            Caminar y pasa a S a los 2 s para mostrar la detección de cambio de modo.
+          </p>
         </section>
 
         <details className="telemetry-shortcuts">

@@ -132,7 +132,8 @@ export function ScooterControls({
           ))}
         </div>
         <p className="legal-note">
-          En CABA, Ley 6164: hasta 25 km/h y 500 W. El XT5 declara 1600 W y 50 km/h.
+          Referencia: en CABA (Ley 6164) el tope es 25 km/h y 500 W. Revisá la normativa de tu ciudad. El XT5
+          declara 1600 W y 50 km/h.
         </p>
       </div>
 

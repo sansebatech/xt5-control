@@ -311,8 +311,8 @@ export function ResultsPanel({
                 <div>
                   <strong>Ritmo de {result.settings.speedCapKmh} km/h</strong>
                   <p>
-                    En CABA, la Ley 6164 fija hasta 25 km/h y 500 W para monopatines. Usá este ritmo solo donde esté permitido y
-                    revisá la norma de tu ciudad.
+                    Como referencia, en CABA la Ley 6164 fija hasta 25 km/h y 500 W para monopatines. Usá este ritmo
+                    solo donde esté permitido y revisá la normativa vigente en tu municipio.
                   </p>
                 </div>
               </div>

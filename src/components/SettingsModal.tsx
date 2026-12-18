@@ -232,10 +232,10 @@ export function SettingsModal({ settings, onSave, onClose }: SettingsModalProps)
 
         <div className="callout callout--info callout--compact">
           <div>
-            <strong>Límite legal en CABA</strong>
+            <strong>Límite legal de referencia (CABA)</strong>
             <p>
-              La Ley 6164 fija hasta 25 km/h y 500 W para monopatines eléctricos. El XT5 declara 1600 W y 50 km/h.
-              Revisá la normativa de tu ciudad y usá el ritmo que corresponda.
+              En CABA, la Ley 6164 fija hasta 25 km/h y 500 W para monopatines eléctricos. El XT5 declara 1600 W y
+              50 km/h. Revisá la normativa vigente en tu municipio y usá el ritmo que corresponda.
             </p>
           </div>
         </div>

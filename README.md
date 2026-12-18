@@ -72,7 +72,8 @@ Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https:/
 - **Batería real en el planificador**: cuando hay una lectura reciente (menos de 20 s), "Tu XT5" muestra "En vivo: 87 %" con el botón **Usar 87 %**. En el modal también podés aplicar la lectura con **Usar 87 % en el planificador**.
 - **Recalcular al vuelo**: si estás viendo un recorrido y el XT5 marca una batería distinta a la usada en el cálculo, aparece un aviso con **Recalcular con batería real**, que vuelve a calcular tiempos y batería de llegada con la lectura actual.
 - **Autonomía estimada sin saber Wh/km**: elegís **1 o 2 motores** (800 W u 1600 W), **velocidad aproximada** (10 a 50 km/h), **batería restante** (en vivo o manual si no hay conexión) y **cuántos km necesitás**. Usa tu peso, equipaje y salud de batería de Ajustes. Con el modelo físico en llano (20 °C, sin viento) calcula autonomía, consumo estimado (Wh/km), potencia de crucero, duración y si alcanza. Con 1 motor avisa si la velocidad pedida supera la máxima sostenible (≈ 38 km/h con 112 kg); a velocidad de crucero no limitada, 1 o 2 motores consumen parecido. Si ya rodaste al menos 1 km con 2 % de caída de batería, muestra además el consumo real observado como referencia.
-- **Demo**: **Probar demo** simula un viaje en bucle con tramas EROBOT válidas (CRC incluido) por el mismo camino que las notificaciones reales, sin necesitar el monopatín.
+- **Demo**: **Probar demo** simula un viaje en bucle con tramas EROBOT válidas (CRC incluido) por el mismo camino que las notificaciones reales, sin necesitar el monopatín. Arranca en modo Caminar (como el XT5 al encender) y a los 2 s pasa a S para mostrar la detección de cambios.
+- **Arranque y luces automáticas**: el XT5 enciende en Caminar (6 km/h) y puede prender las luces solo por el sensor de luz; en el diagnóstico se ven los cambios de flags sin tocar nada como posible efecto del sensor.
 - **Solo lectura y privacidad**: el XT5 transmite telemetría pero ignora comandos de control. Todo corre en el navegador; los datos viven en memoria y se borran al cerrar la pestaña. Exportar CSV genera `timestamp_iso,battery_pct,speed_kmh,voltage_v,total_km,mode,state`.
 - **Compatibilidad**: Web Bluetooth requiere Chrome o Edge en Android o Windows. No funciona en Safari/iOS ni en Firefox; en esos casos la app lo explica y deja usar la demo.
 
@@ -128,9 +129,9 @@ El modelo está en `src/lib/scooter.ts`. Es una estimación calibrada, no una me
 
 Calibración de referencia con 75 kg de conductor, 5 kg de equipaje, 20 °C, sin viento, asfalto plano y sin semáforos: a 25 km/h constantes el consumo ronda 13,7 Wh/km y la autonomía ≈ 47 km, dentro de los 45–50 km declarados. A 50 km/h constantes la autonomía cae a ≈ 20 km. En ciudad, con semáforos y frenadas, la autonomía real a 25 km/h suele quedar en 35–40 km. Son cuentas del modelo, no promesas.
 
-### Límite legal
+### Límite legal (referencia)
 
-En la Ciudad de Buenos Aires, la **Ley 6164** establece como máximo **25 km/h y 500 W** para monopatines eléctricos. El XT5 declara 1600 W y 50 km/h. La app te deja calcular con topes de 25, 35 o 50 km/h y muestra la referencia legal, pero no decide por vos ni reemplaza la normativa de tu municipio. Usá casco, luces y el ritmo que corresponda.
+La app usa **Tandil** como centro del mapa y sugiere un ejemplo local (Plaza Independencia, Lago del Fuerte y Parque Independencia). En la Ciudad de Buenos Aires, la **Ley 6164** establece como máximo **25 km/h y 500 W** para monopatines eléctricos; se muestra solo como referencia. El XT5 declara 1600 W y 50 km/h. La app te deja calcular con topes de 25, 35 o 50 km/h, pero no decide por vos ni reemplaza la normativa vigente en tu municipio: revisá las reglas de Tandil. Usá casco, luces y el ritmo que corresponda.
 
 ## Estructura
 
@@ -168,7 +169,7 @@ src/
 
 ## Pruebas
 
-- `npm test` corre 39 pruebas en 7 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada y estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío); además de URL/parser de BRouter y optimizador.
+- `npm test` corre 40 pruebas en 7 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada (arranque en Caminar y cambio a S) y estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío); además de URL/parser de BRouter y optimizador.
 - El flujo completo se probó con Chrome real vía Playwright: búsqueda, selección con teclado, cálculo, alternativas, tabs, tooltip, guardado, GPX, ajustes, ejemplo y selección en mapa. El script de humo usado durante el desarrollo no forma parte del bundle.
 - La telemetría se verificó en Chrome real con la demo, en escritorio (1440×900) y mobile (390×844): franja de estado arriba del panel, modal con tarjetas y textos nuevos, diagnóstico en vivo con bytes cambiados resaltados y cambios recientes, batería manual y en vivo, 1 motor a 50 km/h con límite sostenible, batería aplicada al planificador y recálculo del recorrido, sin errores de consola ni desbordes horizontales.
 

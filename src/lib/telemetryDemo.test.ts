@@ -33,10 +33,22 @@ describe('demo de telemetría', () => {
     expect(store.latest.voltageV!).toBeGreaterThan(42);
     expect(store.latest.voltageV!).toBeLessThan(54.6);
     expect(store.latest.odometerKm!).toBeGreaterThan(386.1);
-    expect(store.latest.mode).toBe(2);
+    expect(store.latest.mode).toBe(3);
     expect(store.latest.state).toBe(1);
     expect(store.history.length).toBe(180);
     expect(parseFrame(allFrames[0]).kind).toBe('info1');
+  });
+
+  it('arranca en Caminar (modo 0) y cambia a S a los 2 s', () => {
+    const step1 = stepDemoRide(createDemoRide(), 1);
+    const firstInfo2 = parseFrame(step1.frames[1]);
+    expect(firstInfo2.kind).toBe('info2');
+    if (firstInfo2.kind === 'info2') expect(firstInfo2.mode).toBe(0);
+
+    const step2 = stepDemoRide(step1.state, 1);
+    const secondInfo2 = parseFrame(step2.frames[1]);
+    expect(secondInfo2.kind).toBe('info2');
+    if (secondInfo2.kind === 'info2') expect(secondInfo2.mode).toBe(3);
   });
 
   it('la batería baja con el uso y el odómetro avanza', () => {

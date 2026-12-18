@@ -87,8 +87,8 @@ export function MapView({
     const map = new maplibregl.Map({
       container,
       style: STYLE_URL,
-      center: [-58.42, -34.6],
-      zoom: 11.4,
+      center: [-59.1332, -37.3217],
+      zoom: 12.3,
       minZoom: 3,
       maxZoom: 18,
       attributionControl: false,

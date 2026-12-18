@@ -29,29 +29,29 @@ import { BrandMark, Icon } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 
 const MAX_WAYPOINTS = 10;
-const DEFAULT_CENTER = { lon: -58.42, lat: -34.6 };
+const DEFAULT_CENTER = { lon: -59.1332, lat: -37.3217 };
 
 const EXAMPLE_WAYPOINTS: Waypoint[] = [
   {
     id: 'ex-start',
-    label: 'Obelisco, Buenos Aires',
-    name: 'Obelisco',
-    lon: -58.38163,
-    lat: -34.60371,
+    label: 'Plaza Independencia, Tandil',
+    name: 'Plaza Independencia',
+    lon: -59.1368971,
+    lat: -37.3286797,
   },
   {
     id: 'ex-1',
-    label: 'Planetario Galileo Galilei, Palermo',
-    name: 'Planetario Galileo Galilei',
-    lon: -58.411721,
-    lat: -34.569649,
+    label: 'Lago del Fuerte, Tandil',
+    name: 'Lago del Fuerte',
+    lon: -59.1299263,
+    lat: -37.3456714,
   },
   {
     id: 'ex-2',
-    label: 'Plaza Serrano, Palermo',
-    name: 'Plaza Serrano',
-    lon: -58.430107,
-    lat: -34.588788,
+    label: 'Parque Independencia, Tandil',
+    name: 'Parque Independencia',
+    lon: -59.1365627,
+    lat: -37.3411139,
   },
 ];
 
