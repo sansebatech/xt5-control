@@ -722,6 +722,98 @@ export function TelemetryModal({
           </p>
         </section>
 
+        <details className="telemetry-shortcuts">
+          <summary>
+            <span className="telemetry-shortcuts__title">Atajos de la botonera M</span>
+            <span className="telemetry-shortcuts__hint">M solo · freno + M</span>
+            <span className="telemetry-shortcuts__chevron" aria-hidden="true">
+              <Icon name="chevronDown" size={18} />
+            </span>
+          </summary>
+          <div className="telemetry-shortcuts__body">
+            <div className="telemetry-shortcuts__grid">
+              <div>
+                <h4>Botón M solo</h4>
+                <table className="telemetry-data-table telemetry-shortcuts__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Toques</th>
+                      <th scope="col">Qué hace</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Mantener apretado</td>
+                      <td>Enciende / apaga el monopatín</td>
+                    </tr>
+                    <tr>
+                      <td>1</td>
+                      <td>Cambia de modo (Caminar → Eco → D → S)</td>
+                    </tr>
+                    <tr>
+                      <td>2</td>
+                      <td>Activa / desactiva el motor delantero</td>
+                    </tr>
+                    <tr>
+                      <td>3</td>
+                      <td>Cambia entre km y millas</td>
+                    </tr>
+                    <tr>
+                      <td>4</td>
+                      <td>Prende / apaga el zero start</td>
+                    </tr>
+                    <tr>
+                      <td>5</td>
+                      <td>Prende / apaga el control de crucero</td>
+                    </tr>
+                    <tr>
+                      <td>6</td>
+                      <td>Cambia entre trip y odómetro</td>
+                    </tr>
+                    <tr>
+                      <td>9</td>
+                      <td>Muestra C0 en la pantalla para vincular un tag NFC</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h4>Freno apretado + M</h4>
+                <table className="telemetry-data-table telemetry-shortcuts__table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Toques</th>
+                      <th scope="col">Qué hace</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>5 + freno</td>
+                      <td>Prende / apaga el limitador de 25 km/h en modo S</td>
+                    </tr>
+                    <tr className="is-danger">
+                      <td>8 + freno</td>
+                      <td>⚠️ Reinicio de fábrica (también desvincula los tags NFC). No usarlo en pruebas.</td>
+                    </tr>
+                    <tr>
+                      <td>10 + freno</td>
+                      <td>Reinicia / vuelve a encender el limitador</td>
+                    </tr>
+                    <tr>
+                      <td>11 + freno</td>
+                      <td>Igual que 10</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <p className="telemetry-note">
+              La botonera M no se maneja por Bluetooth: estos atajos se usan en el scooter. La app solo refleja los
+              cambios en la telemetría cuando el scooter los aplica. Cuidado con 8 + freno: es reinicio de fábrica.
+            </p>
+          </div>
+        </details>
+
         <section className="telemetry-block" aria-labelledby="telemetry-log-title">
           <div className="section-head">
             <div>

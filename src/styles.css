@@ -4050,6 +4050,118 @@ a {
   white-space: nowrap;
 }
 
+/* Atajos de la botonera M */
+
+.telemetry-shortcuts {
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.telemetry-shortcuts > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 8px 12px 8px 14px;
+  border-radius: 12px;
+  list-style: none;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+
+.telemetry-shortcuts > summary::-webkit-details-marker {
+  display: none;
+}
+
+.telemetry-shortcuts > summary:hover {
+  background: #f1eee3;
+}
+
+.telemetry-shortcuts > summary:focus-visible {
+  outline: 2.5px solid var(--ink);
+  outline-offset: -2.5px;
+}
+
+.telemetry-shortcuts__title {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.telemetry-shortcuts__hint {
+  min-width: 0;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.telemetry-shortcuts__chevron {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  color: var(--muted);
+  transition: transform 0.16s ease;
+}
+
+.telemetry-shortcuts[open] .telemetry-shortcuts__chevron {
+  transform: rotate(180deg);
+}
+
+.telemetry-shortcuts__body {
+  padding: 2px 12px 12px;
+}
+
+.telemetry-shortcuts__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.telemetry-shortcuts__grid h4 {
+  margin: 6px 0 6px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1.2;
+  color: var(--ink);
+}
+
+.telemetry-shortcuts__table {
+  font-size: 12px;
+}
+
+.telemetry-shortcuts__table th,
+.telemetry-shortcuts__table td {
+  width: auto;
+  padding: 6px 9px;
+}
+
+.telemetry-shortcuts__table thead th {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  background: #efebe0;
+}
+
+.telemetry-shortcuts__table tbody td:first-child {
+  width: 1%;
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.telemetry-shortcuts__table tbody td {
+  color: var(--ink-soft);
+}
+
+.telemetry-shortcuts__table tr.is-danger td {
+  background: #fbeae5;
+  color: var(--coral-text);
+  font-weight: 650;
+}
+
 /* ---------- Responsive: tablet and phone stacked ---------- */
 
 @media (max-width: 860px) {
@@ -4413,6 +4525,14 @@ a {
 
   .telemetry-field input {
     min-height: 44px;
+  }
+
+  .telemetry-shortcuts__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .telemetry-shortcuts__table tbody td:first-child {
+    white-space: normal;
   }
 
   .telemetry-log__row {
