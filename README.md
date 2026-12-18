@@ -1,0 +1,191 @@
+# ScooterMaps
+
+Planificador de recorridos y telemetría en vivo para un **Vortex XT5 Dual Pro**. Calcula tiempo, batería de llegada, pendientes, superficie y rutas alternativas con un modelo pensado para monopatín eléctrico, no para auto ni bicicleta.
+
+**URL online:** https://sansebatech.github.io/scootermaps/ · **Repo:** https://github.com/sansebatech/scootermaps
+
+![Vista de planificación](docs/planificacion.png)
+
+![Resultado con tiempo, batería, opciones y mapa](docs/recorrido.png)
+
+![Vista mobile](docs/mobile.png)
+
+![Telemetría en vivo del XT5 por Bluetooth LE](docs/telemetria.png)
+
+## Qué hace
+
+- **Buscador de lugares** con autocompletado (Photon), geolocalización y selección de puntos haciendo clic en el mapa.
+- **Rutas de un tramo o con paradas**. Con dos o más visitas podés optimizar el orden (TSP exacto con matriz ciclista de OSRM) y/o volver al punto de partida.
+- **Tres alternativas de ruta** cuando el recorrido es de un solo tramo, con prioridades:
+  - Equilibrada (BRouter `trekking` con costo de pendientes).
+  - Rápida (`fastbike`, perfil de speed pedelec).
+  - Segura (`safety`, evita vías principales).
+  - Autonomía (`trekking` con fuerte penalización de subidas y bajadas).
+- **Modelo físico del XT5**: masa, potencia, aerodinámica, rodadura, eficiencia, frío, viento, semáforos, cruces y superficie. El tiempo incluye esperas; la batería se acumula parada por parada.
+- **Mapa MapLibre** con la ruta coloreada según velocidad estimada, alternativas tenues y marcadores A / 1..n / B.
+- **Detalle**: alertas de batería, pendientes, avenidas sin ciclovía, adoquín o escaleras; reparto por tipo de vía; lista de tramos agrupados; gráfico interactivo de altura y batería.
+- **Guardar recorridos** en el dispositivo (hasta 20), abrirlos sin recalcular y eliminarlos.
+- **Exportar GPX** con waypoints y track para usarlo en otra app de navegación.
+- **Telemetría en vivo por Bluetooth LE**: conectá el módulo `EROBOT` del XT5 desde Chrome o Edge (Android o Windows) y mirá el estado del scooter primero: una franja compacta arriba del panel muestra batería, velocidad, voltaje y modo, y abre el modal con todas las tarjetas, gráfico de los últimos 2 minutos, datos crudos, exportación CSV y demo simulada. Usá la batería real en el cálculo, recalculá el recorrido y estimá autonomía eligiendo 1 o 2 motores, velocidad aproximada y batería restante, sin tener que saber Wh/km.
+- **Ajustes**: peso del conductor, equipaje, salud de la batería y uso de clima actual. Todo queda en `localStorage`; no hay backend ni cuentas.
+
+## Cómo correrlo
+
+Requisitos: Node.js 20.19+ (probado con 24) y npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Abrí `http://localhost:5173`.
+
+Para la telemetría en vivo usá Chrome o Edge (Android o Windows): Web Bluetooth no está en Safari/iOS ni en Firefox. `localhost` ya es un contexto seguro; si abrís la app desde el teléfono contra la IP de la laptop, necesitás servirla por HTTPS (o habilitar ese origen como seguro en Chrome). Sin el monopatín a mano, **Probar demo** genera datos simulados.
+
+```bash
+npm run build       # chequeo de tipos + build de producción en dist/
+npm run build:pages # build con base /scootermaps/ para GitHub Pages
+npm run preview     # sirve el build en http://localhost:4173
+npm test            # pruebas del modelo, optimizador, BRouter y telemetría BLE
+```
+
+## Publicación online
+
+La app se publica automáticamente en GitHub Pages al hacer push a `main`: el workflow `.github/workflows/deploy.yml` corre las pruebas, compila con `npm run build:pages` y despliega `dist/`. La app simple de telemetría (`vortex-xt5-telemetry`) sigue disponible por separado en su propia URL.
+
+## Telemetría en vivo (Bluetooth LE)
+
+Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) como módulo TypeScript dentro de ScooterMaps.
+
+![Franja de estado del XT5 arriba del panel](docs/telemetria-estado.png)
+
+- **Estado del scooter primero**: cuando hay conexión activa (real o demo), arriba del panel aparece una franja compacta con batería, velocidad, voltaje y modo; tocarla abre la telemetría completa. Dentro del modal, las tarjetas de estado van antes de la calculadora.
+- **Cómo conectar**: tocá la píldora **Telemetría** sobre el mapa (o **Conectar** en "Tu XT5"). Elegí `EROBOT` en el diálogo de Bluetooth. Si no aparece, usá **Mostrar todos los BLE**. No lo emparejes desde los ajustes del sistema: el módulo anuncia un perfil HID falso y Android puede pedir un PIN que falla. Solo un dispositivo puede estar conectado al módulo a la vez.
+- **Qué muestra**: batería, velocidad, voltaje, odómetro, modo (Caminar · Eco · D · S), límite de velocidad configurado, temperaturas aproximadas y código de estado. El modal incluye tarjetas en vivo, gráfico de velocidad y batería de los últimos 2 minutos, tabla decodificada, campos crudos, tramas crudas y un registro de las últimas 200 tramas.
+- **Datos verificados y traducciones**: el mapeo sigue la corrección del commit `73f9b03` de `vortex-xt5-telemetry` (`battery = data[3]`, `mode = data[8] & 0x03`). Se contrastó con la familia Voltix del mismo servicio `FF60`, que confirma los offsets de batería, velocidad, límite de velocidad, voltaje y odómetro. "Vel. máxima" pasó a **Límite de velocidad** porque es el tope configurado (50 km/h), no la velocidad alcanzada; `Walk` pasó a **Caminar**. Los bytes sin etiqueta confirmada en esta unidad (flags A/B, byte 2, bytes 10-11) y el código de estado de la trama `0x22` se muestran crudos, sin inventar significados.
+- **Batería real en el planificador**: cuando hay una lectura reciente (menos de 20 s), "Tu XT5" muestra "En vivo: 87 %" con el botón **Usar 87 %**. En el modal también podés aplicar la lectura con **Usar 87 % en el planificador**.
+- **Recalcular al vuelo**: si estás viendo un recorrido y el XT5 marca una batería distinta a la usada en el cálculo, aparece un aviso con **Recalcular con batería real**, que vuelve a calcular tiempos y batería de llegada con la lectura actual.
+- **Autonomía estimada sin saber Wh/km**: elegís **1 o 2 motores** (800 W u 1600 W), **velocidad aproximada** (10 a 50 km/h), **batería restante** (en vivo o manual si no hay conexión) y **cuántos km necesitás**. Usa tu peso, equipaje y salud de batería de Ajustes. Con el modelo físico en llano (20 °C, sin viento) calcula autonomía, consumo estimado (Wh/km), potencia de crucero, duración y si alcanza. Con 1 motor avisa si la velocidad pedida supera la máxima sostenible (≈ 38 km/h con 112 kg); a velocidad de crucero no limitada, 1 o 2 motores consumen parecido. Si ya rodaste al menos 1 km con 2 % de caída de batería, muestra además el consumo real observado como referencia.
+- **Demo**: **Probar demo** simula un viaje en bucle con tramas EROBOT válidas (CRC incluido) por el mismo camino que las notificaciones reales, sin necesitar el monopatín.
+- **Solo lectura y privacidad**: el XT5 transmite telemetría pero ignora comandos de control. Todo corre en el navegador; los datos viven en memoria y se borran al cerrar la pestaña. Exportar CSV genera `timestamp_iso,battery_pct,speed_kmh,voltage_v,total_km,mode,state`.
+- **Compatibilidad**: Web Bluetooth requiere Chrome o Edge en Android o Windows. No funciona en Safari/iOS ni en Firefox; en esos casos la app lo explica y deja usar la demo.
+
+## De dónde salen los datos
+
+No hay claves de API ni servidores propios. La app llama directo desde el navegador a servicios públicos con CORS:
+
+| Uso | Servicio | Notas |
+|---|---|---|
+| Trazado, ciclovías, superficie y elevación | [BRouter](https://brouter.de/brouter) sobre OpenStreetMap | Perfiles `trekking`, `fastbike`, `safety`; parámetros de elevación vía `profile:*`. |
+| Orden de paradas | [OSRM bike](https://routing.openstreetmap.de/) `table` | Matriz de duración y distancia; si falla se usa distancia en línea recta. |
+| Búsqueda y geocodificación inversa | [Photon](https://photon.komoot.io/) | Sin idioma configurable; los topónimos pueden venir en inglés. |
+| Clima actual | [Open-Meteo](https://open-meteo.com/) | Temperatura, viento, lluvia y código de tiempo. Si falla: 20 °C y sin viento. |
+| Mapa base | [OpenFreeMap](https://openfreemap.org/) estilo `positron` | © OpenFreeMap, © OpenMapTiles, © OpenStreetMap. |
+| Telemetría del monopatín | Módulo BLE `EROBOT` del XT5 (Web Bluetooth) | Solo local y solo lectura. Sin backend. |
+| Tipografías | Fontsource | Bricolage Grotesque Variable y DM Sans Variable, empaquetadas. |
+
+Son servicios públicos de demostración: si BRouter u OSRM están caídos o limitan pedidos, la app muestra un error y podés reintentar. Para uso intensivo conviene autoalojar BRouter/OSRM o usar un proveedor con clave.
+
+## Especificaciones del Vortex XT5 Dual Pro
+
+Tomadas de la ficha de [Mixshop](https://mixshop.com.ar/productos/monopatin-scooter-xt5-pro-electrico-4-speed-todo-terreno-vtx-kla5y/):
+
+| Dato | Valor |
+|---|---|
+| Motores | 2 × 800 W sin escobillas (1600 W totales) |
+| Batería | 48 V, 15 Ah de litio (720 Wh) |
+| Velocidad máxima | 50 km/h |
+| Autonomía declarada | 45 a 50 km |
+| Peso | 32 kg |
+| Carga máxima | 120 kg en esa ficha (otras publicaciones dicen 150 kg) |
+| Ruedas | 11 pulgadas sin cámara |
+| Pendiente máxima | 20° |
+| Cargador | 54,6 V, 2 A; carga completa 7 h |
+| Modos | 4 modos en el display |
+
+La app usa 120 kg como límite de validación de peso + equipaje y 32 kg como masa del monopatín. Si tu unidad declara otra cosa, el cálculo se puede ajustar con tu peso/equipaje, pero la masa del XT5 queda fija.
+
+## Modelo de tiempo y batería
+
+El modelo está en `src/lib/scooter.ts`. Es una estimación calibrada, no una medición de fábrica.
+
+- **Masa total** = 32 kg + conductor + equipaje.
+- **Batería útil** = 720 Wh × 90 % × salud × factor de temperatura. El factor baja hasta un 28 % con frío extremo.
+- **Consumo** = energía mecánica / eficiencia (78 %) + 30 W auxiliares + energía de arranque en semáforos y cruces. Sin recuperación en bajadas.
+- **Aerodinámica**: CdA 0,60 m², densidad del aire según temperatura; el viento se proyecta sobre la dirección de cada tramo. Viento en contra o a favor suma o resta.
+- **Rodadura**: Cr 0,016, con aumento en frío.
+- **Potencia**: si la demanda supera los 1600 W del motor (× 78 % de eficiencia mecánica), la velocidad baja resolviendo el equilibrio potencia-velocidad. Las subidas fuertes se hacen más lentas y consumen más.
+- **Velocidades base**: tapan por el ritmo elegido (25, 35 o 50 km/h) y por tipo de vía/superficie. Valores de referencia: ciclovía = tope; avenida con ciclovía = hasta 40; calle residencial = hasta 30; servicio = 20; sendero = 18; vereda = 12; escaleras = 2,5. Adoquín ×0,72, ripio ×0,62, terreno suelto ×0,45.
+- **Semáforos y cruces**: 12 s por semáforo, 4 s por cruce, 3 s por pare, 1,5 s por ceda el paso, 1 s por lomo de burro. Eventos a menos de 35 m se cuentan una sola vez (en OSM un mismo cruce suele tener dos nodos seguidos). El arranque suma energía.
+- **Elevación**: BRouter entrega cotas SRTM; se suavizan con un núcleo gaussiano de 80 m para no convertir el ruido de 1 m en pendientes irreales. El desnivel y las pendientes son aproximados.
+- **Reserva**: se avisa cuando llegás con menos del 10 % y la reserva recomendada es 15 %. Si no alcanza, se calcula cuántos Wh faltan y cuántos minutos cargar con el cargador de 2 A (≈100 W efectivos). Si ni con la batería llena alcanza, se indica que hace falta una carga intermedia.
+
+Calibración de referencia con 75 kg de conductor, 5 kg de equipaje, 20 °C, sin viento, asfalto plano y sin semáforos: a 25 km/h constantes el consumo ronda 13,7 Wh/km y la autonomía ≈ 47 km, dentro de los 45–50 km declarados. A 50 km/h constantes la autonomía cae a ≈ 20 km. En ciudad, con semáforos y frenadas, la autonomía real a 25 km/h suele quedar en 35–40 km. Son cuentas del modelo, no promesas.
+
+### Límite legal
+
+En la Ciudad de Buenos Aires, la **Ley 6164** establece como máximo **25 km/h y 500 W** para monopatines eléctricos. El XT5 declara 1600 W y 50 km/h. La app te deja calcular con topes de 25, 35 o 50 km/h y muestra la referencia legal, pero no decide por vos ni reemplaza la normativa de tu municipio. Usá casco, luces y el ritmo que corresponda.
+
+## Estructura
+
+```
+src/
+  App.tsx                 Estado general, cálculo, modales, mapa y persistencia
+  hooks/
+    useTelemetry.ts       Conexión Web Bluetooth, demo y estado de telemetría
+  components/
+    MapView.tsx           MapLibre, capas de ruta, marcadores, selección en mapa y píldora de telemetría
+    ScooterStatusStrip.tsx Franja de estado del XT5 arriba del panel cuando hay conexión
+    PlanningPanel.tsx     Formulario de puntos, prioridades y CTA
+    ResultsPanel.tsx      Hero de tiempo/batería, opciones, tabs, alertas y recálculo en vivo
+    RouteChart.tsx        Gráfico SVG de altura y batería con tooltip
+    TelemetryModal.tsx    Modal de estado del XT5, autonomía, datos y registro
+    TelemetryChart.tsx    Gráfico SVG de velocidad y batería
+    WaypointInput.tsx     Autocompletado, teclado, geolocalización y pin
+    ScooterControls.tsx   Batería, ritmo, condiciones y batería real en vivo
+    SettingsModal.tsx     Ajustes y ficha técnica
+    SavedTripsModal.tsx / SaveTripModal.tsx
+    Icons.tsx             Set propio de iconos
+  lib/
+    scooter.ts            Modelo físico, agrupación de tramos y alertas
+    brouter.ts            Perfiles, URL y parser de mensajes/geometría
+    planner.ts            Orquestación de alternativas, mult tramo y ranking
+    optimizer.ts          OSRM table + TSP exacto (Held-Karp)
+    telemetry.ts          Parser BLE EROBOT (CRC-16, tramas, decodificación)
+    telemetryStore.ts     Estado, muestras, CSV y consumo observado
+    telemetryDemo.ts      Viaje simulado con tramas válidas para la demo
+    range.ts              Autonomía rápida por motores y velocidad con el modelo físico
+    geocoding.ts / weather.ts / gpx.ts / storage.ts / format.ts
+  web-bluetooth.d.ts      Tipos mínimos de Web Bluetooth
+  styles.css              Sistema visual y responsive
+```
+
+## Pruebas
+
+- `npm test` corre 37 pruebas en 7 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores), store de telemetría (límites, CSV, autonomía, consumo observado), demo simulada y estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío); además de URL/parser de BRouter y optimizador.
+- El flujo completo se probó con Chrome real vía Playwright: búsqueda, selección con teclado, cálculo, alternativas, tabs, tooltip, guardado, GPX, ajustes, ejemplo y selección en mapa. El script de humo usado durante el desarrollo no forma parte del bundle.
+- La telemetría se verificó en Chrome real con la demo, en escritorio (1440×900) y mobile (390×844): franja de estado arriba del panel, modal con tarjetas y textos nuevos, batería manual y en vivo, 1 motor a 50 km/h con límite sostenible, batería aplicada al planificador y recálculo del recorrido, sin errores de consola ni desbordes horizontales.
+
+## Limitaciones conocidas
+
+- BRouter es un router ciclista: no conoce prohibiciones locales para monopatines ni velocidad máxima legal por calle. Las alertas de avenidas y el límite legal son orientativos.
+- El clima se consulta al momento de calcular, no a la hora futura de salida. No hay pronóstico por franja horaria ni lluvia en el modelo (solo temperatura y viento).
+- No incluye navegación giro a giro ni seguimiento en vivo; para eso exportá el GPX.
+- El ruteo de BRouter no tiene en cuenta el tiempo real de semáforos; usamos una espera media. En hora pico puede quedarse corto.
+- La autonomía es una estimación física; el estado real de la batería, la presión de neumáticos y la forma de manejar pueden cambiarla bastante.
+- La telemetría BLE solo está disponible en Chrome/Edge (Android o Windows) y es de solo lectura. El protocolo EROBOT se obtuvo por ingeniería inversa: algunos campos crudos pueden variar entre unidades. La batería llega en pasos de 1 % y el odómetro en 0,1 km, así que el consumo observado es aproximado.
+- La calculadora rápida de autonomía asume llano, sin viento y 20 °C a velocidad constante; no reemplaza el modelo por tramo del planificador. El código de estado de la trama `0x22` y los bytes crudos no tienen significado confirmado en esta unidad, por eso se muestran crudos.
+- La conexión BLE no se reconecta sola si se corta; hay que volver a conectar desde el modal. Los datos de telemetría no se persisten entre sesiones (se pueden exportar a CSV).
+
+## Próximos pasos posibles
+
+- Backend propio o serverless para BRouter/OSRM y evitar depender de servidores públicos.
+- Pronóstico de clima a la hora de salida y penalización por lluvia.
+- Paradas con tiempo de carga programable.
+- Navegación en vivo con geolocalización y vibración/avisos.
+- Reconexión automática del EROBOT y registro de consumo por trayecto.
+- Perfiles de otros monopatines.
+
+---
+
+Diseñado por [SansebaTech AR](https://ar.sansebatech.com).

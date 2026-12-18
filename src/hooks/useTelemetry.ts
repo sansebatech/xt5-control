@@ -1,0 +1,338 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { EROBOT_NAME_PREFIX, NOTIFY_UUID, SERVICE_UUID, extractFrames } from '../lib/telemetry';
+import {
+  applyTelemetryFrames,
+  createEmptyStore,
+  samplesToCsv,
+  type TelemetryStore,
+} from '../lib/telemetryStore';
+import {
+  DEMO_TICK_MS,
+  createDemoRide,
+  stepDemoRide,
+  type DemoRideState,
+} from '../lib/telemetryDemo';
+
+export type TelemetryStatus = 'unsupported' | 'disconnected' | 'connecting' | 'connected' | 'error';
+
+export interface TelemetryController {
+  status: TelemetryStatus;
+  supported: boolean;
+  deviceName: string | null;
+  /** true cuando los datos vienen del simulador y no de un EROBOT real. */
+  demo: boolean;
+  error: string | null;
+  store: TelemetryStore;
+  /** Batería redondeada y reciente (0-100) solo si hay conexión activa; si no, null. */
+  liveBatteryPct: number | null;
+  connect: () => void;
+  connectAny: () => void;
+  disconnect: () => void;
+  startDemo: () => void;
+  clear: () => void;
+  exportCsv: () => void;
+}
+
+const LIVE_FRESHNESS_MS = 20_000;
+const MAX_RX_BUFFER = 4096;
+const RX_BUFFER_KEEP = 2048;
+
+function bluetoothAvailable(): boolean {
+  return typeof navigator !== 'undefined' && Boolean(navigator.bluetooth);
+}
+
+function errorMessage(error: unknown): string {
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error === 'object' && 'message' in error) {
+    const message = (error as { message?: unknown }).message;
+    if (typeof message === 'string' && message) return message;
+  }
+  return 'conexión';
+}
+
+function clampBatteryPercent(value: number): number {
+  return Math.min(100, Math.max(0, Math.round(value)));
+}
+
+export function useTelemetry(): TelemetryController {
+  const [status, setStatus] = useState<TelemetryStatus>(() => (bluetoothAvailable() ? 'disconnected' : 'unsupported'));
+  const [deviceName, setDeviceName] = useState<string | null>(null);
+  const [demo, setDemo] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [store, setStore] = useState<TelemetryStore>(createEmptyStore);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  const deviceRef = useRef<BluetoothDevice | null>(null);
+  const characteristicRef = useRef<BluetoothRemoteGATTCharacteristic | null>(null);
+  const disconnectHandlerRef = useRef<((event: Event) => void) | null>(null);
+  const notifyHandlerRef = useRef<((event: Event) => void) | null>(null);
+  const rxBufferRef = useRef<number[]>([]);
+  const demoRideRef = useRef<DemoRideState>(createDemoRide());
+  const demoTimerRef = useRef<number | null>(null);
+
+  const ingestFrames = useCallback((frames: number[][]) => {
+    if (frames.length === 0) return;
+    const now = Date.now();
+    setStore((prev) => applyTelemetryFrames(prev, frames, now));
+    setNowMs(now);
+  }, []);
+
+  const handleNotification = useCallback(
+    (event: Event) => {
+      const target = event.target as BluetoothRemoteGATTCharacteristic | null;
+      const value = target?.value ?? characteristicRef.current?.value;
+      if (!value) return;
+      const bytes: number[] = [];
+      for (let i = 0; i < value.byteLength; i += 1) bytes.push(value.getUint8(i));
+      rxBufferRef.current = rxBufferRef.current.concat(bytes);
+      if (rxBufferRef.current.length > MAX_RX_BUFFER) {
+        rxBufferRef.current = rxBufferRef.current.slice(-RX_BUFFER_KEEP);
+      }
+      const { frames, rest } = extractFrames(rxBufferRef.current);
+      rxBufferRef.current = rest;
+      ingestFrames(frames);
+    },
+    [ingestFrames],
+  );
+
+  const stopDemoTimer = useCallback(() => {
+    if (demoTimerRef.current !== null) {
+      window.clearInterval(demoTimerRef.current);
+      demoTimerRef.current = null;
+    }
+  }, []);
+
+  const detachDevice = useCallback(() => {
+    const characteristic = characteristicRef.current;
+    const notifyHandler = notifyHandlerRef.current;
+    if (characteristic) {
+      if (notifyHandler) {
+        try {
+          characteristic.removeEventListener('characteristicvaluechanged', notifyHandler);
+        } catch {
+          // La característica puede haberse ido con el dispositivo.
+        }
+      }
+      try {
+        void Promise.resolve(characteristic.stopNotifications()).catch(() => undefined);
+      } catch {
+        // Si ya está desconectado, no hace falta frenar notificaciones.
+      }
+    }
+    const device = deviceRef.current;
+    const disconnectHandler = disconnectHandlerRef.current;
+    if (device && disconnectHandler) {
+      try {
+        device.removeEventListener('gattserverdisconnected', disconnectHandler);
+      } catch {
+        // Ignorar.
+      }
+    }
+    characteristicRef.current = null;
+    deviceRef.current = null;
+    disconnectHandlerRef.current = null;
+    notifyHandlerRef.current = null;
+    rxBufferRef.current = [];
+  }, []);
+
+  const connectInternal = useCallback(
+    async (showAll: boolean) => {
+      const bluetooth = typeof navigator !== 'undefined' ? navigator.bluetooth : undefined;
+      if (!bluetooth) {
+        setStatus('unsupported');
+        return;
+      }
+
+      // Si había una demo o una conexión previa, se cierran antes de abrir el selector.
+      stopDemoTimer();
+      setDemo(false);
+      const previous = deviceRef.current;
+      detachDevice();
+      if (previous?.gatt?.connected) {
+        try {
+          previous.gatt.disconnect();
+        } catch {
+          // Ignorar.
+        }
+      }
+
+      setError(null);
+      setDeviceName(null);
+      setStatus('connecting');
+
+      try {
+        const options: RequestDeviceOptions = showAll
+          ? { acceptAllDevices: true, optionalServices: [SERVICE_UUID] }
+          : { filters: [{ namePrefix: EROBOT_NAME_PREFIX }], optionalServices: [SERVICE_UUID] };
+        const selected = await bluetooth.requestDevice(options);
+        deviceRef.current = selected;
+
+        const handleGattDisconnected = () => {
+          if (deviceRef.current !== selected) return;
+          characteristicRef.current = null;
+          deviceRef.current = null;
+          disconnectHandlerRef.current = null;
+          notifyHandlerRef.current = null;
+          rxBufferRef.current = [];
+          setDeviceName(null);
+          setDemo(false);
+          setStatus('disconnected');
+        };
+        disconnectHandlerRef.current = handleGattDisconnected;
+        selected.addEventListener('gattserverdisconnected', handleGattDisconnected);
+
+        if (!selected.gatt) throw new Error('El dispositivo no expone GATT.');
+        const server = await selected.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+        const characteristic = await service.getCharacteristic(NOTIFY_UUID);
+        characteristicRef.current = characteristic;
+        rxBufferRef.current = [];
+        notifyHandlerRef.current = handleNotification;
+        characteristic.addEventListener('characteristicvaluechanged', handleNotification);
+        await characteristic.startNotifications();
+
+        setDeviceName(selected.name || EROBOT_NAME_PREFIX);
+        setDemo(false);
+        setStatus('connected');
+      } catch (err) {
+        const name = err && typeof err === 'object' && 'name' in err ? (err as { name?: string }).name : undefined;
+        if (name === 'NotFoundError') {
+          // El usuario cerró el diálogo o no eligió dispositivo: no es un error.
+          setDeviceName(null);
+          setStatus('disconnected');
+          return;
+        }
+        const failed = deviceRef.current;
+        detachDevice();
+        if (failed?.gatt?.connected) {
+          try {
+            failed.gatt.disconnect();
+          } catch {
+            // Ignorar.
+          }
+        }
+        setDeviceName(null);
+        setDemo(false);
+        setError(errorMessage(err));
+        setStatus('error');
+      }
+    },
+    [detachDevice, handleNotification, stopDemoTimer],
+  );
+
+  const connect = useCallback(() => {
+    void connectInternal(false);
+  }, [connectInternal]);
+
+  const connectAny = useCallback(() => {
+    void connectInternal(true);
+  }, [connectInternal]);
+
+  const disconnect = useCallback(() => {
+    stopDemoTimer();
+    const current = deviceRef.current;
+    detachDevice();
+    if (current?.gatt?.connected) {
+      try {
+        current.gatt.disconnect();
+      } catch {
+        // Ignorar.
+      }
+    }
+    setDemo(false);
+    setDeviceName(null);
+    setError(null);
+    setStatus(bluetoothAvailable() ? 'disconnected' : 'unsupported');
+  }, [detachDevice, stopDemoTimer]);
+
+  const startDemo = useCallback(() => {
+    stopDemoTimer();
+    const previous = deviceRef.current;
+    detachDevice();
+    if (previous?.gatt?.connected) {
+      try {
+        previous.gatt.disconnect();
+      } catch {
+        // Ignorar.
+      }
+    }
+    setError(null);
+    setStore(createEmptyStore());
+    demoRideRef.current = createDemoRide();
+    setDeviceName('Demo');
+    setDemo(true);
+    setStatus('connected');
+    setNowMs(Date.now());
+
+    const emitDemoFrames = () => {
+      const step = stepDemoRide(demoRideRef.current, DEMO_TICK_MS / 1000);
+      demoRideRef.current = step.state;
+      ingestFrames(step.frames);
+    };
+    emitDemoFrames();
+    demoTimerRef.current = window.setInterval(emitDemoFrames, DEMO_TICK_MS);
+  }, [detachDevice, ingestFrames, stopDemoTimer]);
+
+  const clear = useCallback(() => {
+    setStore(createEmptyStore());
+  }, []);
+
+  const exportCsv = useCallback(() => {
+    if (store.samples.length === 0) return;
+    const csv = samplesToCsv(store.samples);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `scootermaps-telemetria-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }, [store.samples]);
+
+  // Refresca el reloj para saber si la última trama sigue siendo reciente.
+  useEffect(() => {
+    if (status !== 'connected') return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [status]);
+
+  // Al desmontar la app se corta la conexión y la demo.
+  useEffect(() => {
+    return () => {
+      stopDemoTimer();
+      const current = deviceRef.current;
+      detachDevice();
+      if (current?.gatt?.connected) {
+        try {
+          current.gatt.disconnect();
+        } catch {
+          // Ignorar.
+        }
+      }
+    };
+  }, [detachDevice, stopDemoTimer]);
+
+  const lastUpdate = store.latest.updatedAt;
+  const fresh = status === 'connected' && lastUpdate !== null && nowMs - lastUpdate <= LIVE_FRESHNESS_MS;
+  const liveBatteryPct =
+    fresh && store.latest.battery !== null ? clampBatteryPercent(store.latest.battery) : null;
+
+  return {
+    status,
+    supported: status !== 'unsupported',
+    deviceName,
+    demo,
+    error,
+    store,
+    liveBatteryPct,
+    connect,
+    connectAny,
+    disconnect,
+    startDemo,
+    clear,
+    exportCsv,
+  };
+}

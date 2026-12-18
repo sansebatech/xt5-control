@@ -1,0 +1,19 @@
+{
+  "name": "ScooterMaps · Planificador para Vortex XT5",
+  "short_name": "ScooterMaps",
+  "description": "Recorridos para Vortex XT5 con tiempos y batería calculados para un monopatín eléctrico.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F0E7",
+  "theme_color": "#F3F0E7",
+  "lang": "es-AR",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
