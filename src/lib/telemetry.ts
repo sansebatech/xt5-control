@@ -150,8 +150,32 @@ export function extractFrames(input: ArrayLike<number>): { frames: number[][]; r
   return { frames, rest: buf };
 }
 
+export interface ModeMeta {
+  name: string;
+  maxSpeedKmh: number;
+  /** Velocidad máxima con el limitador encendido, si aplica. */
+  limiterKmh?: number;
+}
+
+/** Topes de velocidad por modo confirmados en el XT5. */
+export const MODE_META: Record<number, ModeMeta> = {
+  0: { name: 'Caminar', maxSpeedKmh: 6 },
+  1: { name: 'Eco', maxSpeedKmh: 10 },
+  2: { name: 'D', maxSpeedKmh: 15 },
+  3: { name: 'S', maxSpeedKmh: 50, limiterKmh: 25 },
+};
+
 export function modeName(value: number): string {
-  return ['Caminar', 'Eco', 'D', 'S'][value] ?? `Modo ${value}`;
+  return MODE_META[value]?.name ?? `Modo ${value}`;
+}
+
+export function modeLimitLabel(value: number): string | null {
+  const meta = MODE_META[value];
+  if (!meta) return null;
+  if (meta.limiterKmh !== undefined) {
+    return `Hasta ${meta.maxSpeedKmh} km/h (${meta.limiterKmh} con limitador)`;
+  }
+  return `Hasta ${meta.maxSpeedKmh} km/h`;
 }
 
 export function parseFrame(frame: number[]): ParsedFrame {

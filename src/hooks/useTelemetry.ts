@@ -3,6 +3,7 @@ import { EROBOT_NAME_PREFIX, NOTIFY_UUID, SERVICE_UUID, extractFrames } from '..
 import {
   applyTelemetryFrames,
   createEmptyStore,
+  logRowsToCsv,
   samplesToCsv,
   type TelemetryStore,
 } from '../lib/telemetryStore';
@@ -31,6 +32,7 @@ export interface TelemetryController {
   startDemo: () => void;
   clear: () => void;
   exportCsv: () => void;
+  exportCapture: () => void;
 }
 
 const LIVE_FRESHNESS_MS = 20_000;
@@ -277,19 +279,27 @@ export function useTelemetry(): TelemetryController {
     setStore(createEmptyStore());
   }, []);
 
-  const exportCsv = useCallback(() => {
-    if (store.samples.length === 0) return;
-    const csv = samplesToCsv(store.samples);
+  const downloadCsv = useCallback((csv: string, prefix: string) => {
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `scootermaps-telemetria-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
+    link.download = `${prefix}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.csv`;
     document.body.appendChild(link);
     link.click();
     link.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }, [store.samples]);
+  }, []);
+
+  const exportCsv = useCallback(() => {
+    if (store.samples.length === 0) return;
+    downloadCsv(samplesToCsv(store.samples), 'scootermaps-telemetria');
+  }, [downloadCsv, store.samples]);
+
+  const exportCapture = useCallback(() => {
+    if (store.logRows.length === 0) return;
+    downloadCsv(logRowsToCsv(store.logRows), 'scootermaps-captura');
+  }, [downloadCsv, store.logRows]);
 
   // Refresca el reloj para saber si la última trama sigue siendo reciente.
   useEffect(() => {
@@ -334,5 +344,6 @@ export function useTelemetry(): TelemetryController {
     startDemo,
     clear,
     exportCsv,
+    exportCapture,
   };
 }

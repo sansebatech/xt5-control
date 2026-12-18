@@ -61,8 +61,13 @@ Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https:/
 
 - **Estado del scooter primero**: cuando hay conexión activa (real o demo), arriba del panel aparece una franja compacta con batería, velocidad, voltaje y modo; tocarla abre la telemetría completa. Dentro del modal, las tarjetas de estado van antes de la calculadora.
 - **Cómo conectar**: tocá la píldora **Telemetría** sobre el mapa (o **Conectar** en "Tu XT5"). Elegí `EROBOT` en el diálogo de Bluetooth. Si no aparece, usá **Mostrar todos los BLE**. No lo emparejes desde los ajustes del sistema: el módulo anuncia un perfil HID falso y Android puede pedir un PIN que falla. Solo un dispositivo puede estar conectado al módulo a la vez.
-- **Qué muestra**: batería, velocidad, voltaje, odómetro, modo (Caminar · Eco · D · S), límite de velocidad configurado, temperaturas aproximadas y código de estado. El modal incluye tarjetas en vivo, gráfico de velocidad y batería de los últimos 2 minutos, tabla decodificada, campos crudos, tramas crudas y un registro de las últimas 200 tramas.
+- **Qué muestra**: batería, velocidad, voltaje, odómetro, modo (Caminar · Eco · D · S), límite de velocidad configurado, temperaturas aproximadas y código de estado. El modal incluye tarjetas en vivo, gráfico de velocidad y batería de los últimos 2 minutos, tabla decodificada, campos crudos, diagnóstico en vivo, tramas crudas y un registro de las últimas 600 tramas.
+- **Topes por modo**: Caminar 6 km/h · Eco 10 km/h · D 15 km/h · S 50 km/h (25 km/h con limitador encendido). La tarjeta de modo y la tabla muestran el tope del modo leído.
 - **Datos verificados y traducciones**: el mapeo sigue la corrección del commit `73f9b03` de `vortex-xt5-telemetry` (`battery = data[3]`, `mode = data[8] & 0x03`). Se contrastó con la familia Voltix del mismo servicio `FF60`, que confirma los offsets de batería, velocidad, límite de velocidad, voltaje y odómetro. "Vel. máxima" pasó a **Límite de velocidad** porque es el tope configurado (50 km/h), no la velocidad alcanzada; `Walk` pasó a **Caminar**. Los bytes sin etiqueta confirmada en esta unidad (flags A/B, byte 2, bytes 10-11) y el código de estado de la trama `0x22` se muestran crudos, sin inventar significados.
+- **Modo, “Estado” y flags**: el modo se lee del byte 8 de la trama `0x21`; si el scooter no reenvía esa trama o el byte no cambia, el valor queda viejo y el diagnóstico lo avisa. “Estado” sale del byte 0 de la trama `0x22` y siempre valió 1 en las capturas; su significado no está confirmado. Los flags A/B y bytes crudos de la trama `0x20` se muestran sin traducir. Pista de la familia Voltix (sin confirmar en el XT5): byte 0 = luces, byte 1 = flags de estado (freno, bloqueo, cruise, carga, batería baja) y byte 2 = código de falla.
+- **Diagnóstico en vivo**: muestra cuántas tramas llegaron de cada comando (`0x20`, `0x21`, `0x22` y otros), la hora de la última, avisa si una trama lleva más de 10 s sin actualizarse y compara cada trama con la anterior del mismo comando resaltando los bytes que cambiaron, con una lista de “Cambios recientes”. Cambiá algo en el scooter (modo, luces, freno, limitador) y mirá qué byte se resalta. **Exportar captura** baja todas las tramas crudas (`timestamp_iso,cmd,kind,frame_hex`) para compartirlas y mapear los campos que faltan.
+
+![Diagnóstico en vivo](docs/telemetria-diagnostico.png)
 - **Batería real en el planificador**: cuando hay una lectura reciente (menos de 20 s), "Tu XT5" muestra "En vivo: 87 %" con el botón **Usar 87 %**. En el modal también podés aplicar la lectura con **Usar 87 % en el planificador**.
 - **Recalcular al vuelo**: si estás viendo un recorrido y el XT5 marca una batería distinta a la usada en el cálculo, aparece un aviso con **Recalcular con batería real**, que vuelve a calcular tiempos y batería de llegada con la lectura actual.
 - **Autonomía estimada sin saber Wh/km**: elegís **1 o 2 motores** (800 W u 1600 W), **velocidad aproximada** (10 a 50 km/h), **batería restante** (en vivo o manual si no hay conexión) y **cuántos km necesitás**. Usa tu peso, equipaje y salud de batería de Ajustes. Con el modelo físico en llano (20 °C, sin viento) calcula autonomía, consumo estimado (Wh/km), potencia de crucero, duración y si alcanza. Con 1 motor avisa si la velocidad pedida supera la máxima sostenible (≈ 38 km/h con 112 kg); a velocidad de crucero no limitada, 1 o 2 motores consumen parecido. Si ya rodaste al menos 1 km con 2 % de caída de batería, muestra además el consumo real observado como referencia.
@@ -152,7 +157,7 @@ src/
     planner.ts            Orquestación de alternativas, mult tramo y ranking
     optimizer.ts          OSRM table + TSP exacto (Held-Karp)
     telemetry.ts          Parser BLE EROBOT (CRC-16, tramas, decodificación)
-    telemetryStore.ts     Estado, muestras, CSV y consumo observado
+    telemetryStore.ts     Estado, muestras, CSV, diagnóstico de cambios y consumo observado
     telemetryDemo.ts      Viaje simulado con tramas válidas para la demo
     range.ts              Autonomía rápida por motores y velocidad con el modelo físico
     geocoding.ts / weather.ts / gpx.ts / storage.ts / format.ts
@@ -162,9 +167,9 @@ src/
 
 ## Pruebas
 
-- `npm test` corre 37 pruebas en 7 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores), store de telemetría (límites, CSV, autonomía, consumo observado), demo simulada y estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío); además de URL/parser de BRouter y optimizador.
+- `npm test` corre 39 pruebas en 7 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada y estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío); además de URL/parser de BRouter y optimizador.
 - El flujo completo se probó con Chrome real vía Playwright: búsqueda, selección con teclado, cálculo, alternativas, tabs, tooltip, guardado, GPX, ajustes, ejemplo y selección en mapa. El script de humo usado durante el desarrollo no forma parte del bundle.
-- La telemetría se verificó en Chrome real con la demo, en escritorio (1440×900) y mobile (390×844): franja de estado arriba del panel, modal con tarjetas y textos nuevos, batería manual y en vivo, 1 motor a 50 km/h con límite sostenible, batería aplicada al planificador y recálculo del recorrido, sin errores de consola ni desbordes horizontales.
+- La telemetría se verificó en Chrome real con la demo, en escritorio (1440×900) y mobile (390×844): franja de estado arriba del panel, modal con tarjetas y textos nuevos, diagnóstico en vivo con bytes cambiados resaltados y cambios recientes, batería manual y en vivo, 1 motor a 50 km/h con límite sostenible, batería aplicada al planificador y recálculo del recorrido, sin errores de consola ni desbordes horizontales.
 
 ## Limitaciones conocidas
 
@@ -175,6 +180,7 @@ src/
 - La autonomía es una estimación física; el estado real de la batería, la presión de neumáticos y la forma de manejar pueden cambiarla bastante.
 - La telemetría BLE solo está disponible en Chrome/Edge (Android o Windows) y es de solo lectura. El protocolo EROBOT se obtuvo por ingeniería inversa: algunos campos crudos pueden variar entre unidades. La batería llega en pasos de 1 % y el odómetro en 0,1 km, así que el consumo observado es aproximado.
 - La calculadora rápida de autonomía asume llano, sin viento y 20 °C a velocidad constante; no reemplaza el modelo por tramo del planificador. El código de estado de la trama `0x22` y los bytes crudos no tienen significado confirmado en esta unidad, por eso se muestran crudos.
+- El modo se decodifica de `0x21 byte 8 & 0x03`; si en el XT5 real esa trama no se refresca o el modo está en otro byte, el valor mostrado puede quedar viejo. El diagnóstico en vivo y la captura exportable permiten detectarlo y corregir el mapeo con evidencia del scooter.
 - La conexión BLE no se reconecta sola si se corta; hay que volver a conectar desde el modal. Los datos de telemetría no se persisten entre sesiones (se pueden exportar a CSV).
 
 ## Próximos pasos posibles

@@ -44,18 +44,41 @@ export interface TelemetryLogRow {
   hex: string;
 }
 
+export interface ByteChange {
+  t: number;
+  cmd: number;
+  index: number;
+  from: number | null;
+  to: number | null;
+}
+
+export interface FrameDiagnostics {
+  cmd: number;
+  count: number;
+  lastAt: number;
+  /** Últimos bytes de payload recibidos para este comando. */
+  payload: number[];
+  /** Bytes que cambiaron respecto de la trama anterior del mismo comando. */
+  changedIndexes: number[];
+  previousValues: Array<number | null>;
+}
+
 export interface TelemetryStore {
   latest: TelemetrySnapshot;
   /** Últimos puntos de la trama Info1 para el gráfico de velocidad y batería. */
   history: TelemetryChartPoint[];
   samples: TelemetrySample[];
   logRows: TelemetryLogRow[];
+  /** Estadísticas y últimos bytes por comando, para detectar qué cambia en vivo. */
+  diagnostics: Record<number, FrameDiagnostics>;
+  recentChanges: ByteChange[];
 }
 
 export const TELEMETRY_LIMITS = {
   history: 240,
-  log: 200,
+  log: 600,
   samples: 10000,
+  changes: 80,
 } as const;
 
 export function createEmptySnapshot(): TelemetrySnapshot {
@@ -86,12 +109,15 @@ export function createEmptyStore(): TelemetryStore {
     history: [],
     samples: [],
     logRows: [],
+    diagnostics: {},
+    recentChanges: [],
   };
 }
 
 /**
  * Aplica una tanda de tramas crudas al estado de telemetría.
- * Las tramas desconocidas se ignoran (igual que en vortex-xt5-telemetry).
+ * Todas las tramas alimentan el registro y el diagnóstico de cambios; solo las
+ * conocidas (0x20, 0x21, 0x22) actualizan los valores decodificados.
  */
 export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], now: number): TelemetryStore {
   if (frames.length === 0) return store;
@@ -101,9 +127,52 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
   let history = store.history;
   let samples = store.samples;
   let logRows = store.logRows;
+  let diagnostics = store.diagnostics;
+  let diagnosticsCopied = false;
+  let recentChanges = store.recentChanges;
 
   for (const frame of frames) {
     const parsed = parseFrame(frame);
+
+    if (!diagnosticsCopied) {
+      diagnostics = { ...store.diagnostics };
+      diagnosticsCopied = true;
+    }
+    const prevFrame = diagnostics[parsed.cmd];
+    const payload = parsed.data.slice();
+    const changedIndexes: number[] = [];
+    const previousValues: Array<number | null> = [];
+
+    if (prevFrame) {
+      const maxLen = Math.max(prevFrame.payload.length, payload.length);
+      const changes: ByteChange[] = [];
+      for (let i = 0; i < maxLen; i += 1) {
+        const from = i < prevFrame.payload.length ? prevFrame.payload[i] : null;
+        const to = i < payload.length ? payload[i] : null;
+        if (from !== to) {
+          changedIndexes.push(i);
+          previousValues.push(from);
+          changes.push({ t: now, cmd: parsed.cmd, index: i, from, to });
+        }
+      }
+      if (changes.length > 0) {
+        recentChanges = [...recentChanges, ...changes].slice(-TELEMETRY_LIMITS.changes);
+      }
+    }
+
+    diagnostics[parsed.cmd] = {
+      cmd: parsed.cmd,
+      count: (prevFrame?.count ?? 0) + 1,
+      lastAt: now,
+      payload,
+      changedIndexes,
+      previousValues,
+    };
+
+    logRows = [...logRows, { t: now, cmd: parsed.cmd, kind: parsed.kind, hex: parsed.rawHex }].slice(
+      -TELEMETRY_LIMITS.log,
+    );
+
     if (parsed.kind === 'unknown') continue;
 
     if (!latestCopied) {
@@ -136,9 +205,6 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
     }
 
     latest.updatedAt = now;
-    logRows = [...logRows, { t: now, cmd: parsed.cmd, kind: parsed.kind, hex: parsed.rawHex }].slice(
-      -TELEMETRY_LIMITS.log,
-    );
     samples = [
       ...samples,
       {
@@ -153,8 +219,29 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
     ].slice(-TELEMETRY_LIMITS.samples);
   }
 
-  if (!latestCopied) return store;
-  return { latest, history, samples, logRows };
+  if (!diagnosticsCopied) return store;
+  return {
+    latest: latestCopied ? latest : store.latest,
+    history,
+    samples,
+    logRows,
+    diagnostics,
+    recentChanges,
+  };
+}
+
+/** Exporta todas las tramas crudas recibidas (para compartir una captura). */
+export function logRowsToCsv(rows: TelemetryLogRow[]): string {
+  const header = 'timestamp_iso,cmd,kind,frame_hex';
+  const lines = rows.map((row) =>
+    [
+      new Date(row.t).toISOString(),
+      `0x${row.cmd.toString(16).padStart(2, '0')}`,
+      row.kind,
+      row.hex,
+    ].join(','),
+  );
+  return [header, ...lines].join('\n') + '\n';
 }
 
 /** Mismo formato CSV que exportaba vortex-xt5-telemetry. */

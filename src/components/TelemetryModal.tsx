@@ -2,8 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { TelemetryController } from '../hooks/useTelemetry';
 import { formatDuration } from '../lib/format';
 import { XT5_SPECS } from '../lib/scooter';
-import { modeName } from '../lib/telemetry';
-import { computeRideStats } from '../lib/telemetryStore';
+import { modeLimitLabel, modeName } from '../lib/telemetry';
+import { computeRideStats, type FrameDiagnostics } from '../lib/telemetryStore';
 import { estimateCruiseRange, type MotorCount } from '../lib/range';
 import { loadTelemetryPrefs, saveTelemetryPrefs } from '../lib/storage';
 import { Icon } from './Icons';
@@ -44,6 +44,16 @@ function hex2(value: number): string {
   return (value & 0xff).toString(16).padStart(2, '0').toUpperCase();
 }
 
+function ageLabel(timestamp: number, now: number): string {
+  const seconds = Math.max(0, Math.round((now - timestamp) / 1000));
+  if (seconds < 2) return 'recién';
+  if (seconds < 60) return `hace ${seconds} s`;
+  const minutes = Math.round(seconds / 60);
+  return `hace ${minutes} min`;
+}
+
+const FRAME_STALE_MS = 10_000;
+
 function statusLabel(telemetry: TelemetryController): string {
   if (telemetry.status === 'unsupported') return 'Web Bluetooth no disponible';
   if (telemetry.status === 'connecting') return 'Conectando…';
@@ -79,12 +89,17 @@ export function TelemetryModal({
   const [manualBatteryText, setManualBatteryText] = useState(String(Math.round(defaultBatteryPct)));
   const logRef = useRef<HTMLDivElement>(null);
 
-  const { latest, history, samples, logRows } = telemetry.store;
+  const { latest, history, samples, logRows, diagnostics, recentChanges } = telemetry.store;
   const liveBatteryPct = telemetry.liveBatteryPct;
   const connected = telemetry.status === 'connected';
   const connecting = telemetry.status === 'connecting';
   const demo = telemetry.demo;
   const tone = statusTone(telemetry);
+  const now = Date.now();
+  const diagFrames: FrameDiagnostics[] = Object.values(diagnostics).sort((a, b) => a.cmd - b.cmd);
+  const staleFrames = connected
+    ? diagFrames.filter((frame) => now - frame.lastAt > FRAME_STALE_MS)
+    : [];
 
   const stats = useMemo(() => computeRideStats(samples, XT5_SPECS.nominalWh), [samples]);
 
@@ -191,7 +206,7 @@ export function TelemetryModal({
       key: 'mode',
       label: 'Modo',
       value: latest.mode !== null ? modeName(latest.mode) : '—',
-      sub: 'Marcha seleccionada',
+      sub: latest.mode !== null ? (modeLimitLabel(latest.mode) ?? 'Marcha seleccionada') : 'Marcha seleccionada',
     },
     {
       key: 'speedLimit',
@@ -225,7 +240,12 @@ export function TelemetryModal({
     ],
     ['Voltaje', latest.voltageV !== null ? `${fmt2(latest.voltageV)} V` : '—'],
     ['Odómetro', latest.odometerKm !== null ? `${fmt1(latest.odometerKm)} km` : '—'],
-    ['Modo', latest.mode !== null ? `${modeName(latest.mode)} (${latest.mode})` : '—'],
+    [
+      'Modo (trama 0x21)',
+      latest.mode !== null
+        ? `${modeName(latest.mode)} (${latest.mode}) · ${modeLimitLabel(latest.mode) ?? 'tope sin dato'}`
+        : '—',
+    ],
     [
       'Temperaturas (aprox.)',
       latest.temp1C !== null && latest.temp2C !== null ? `${latest.temp1C} / ${latest.temp2C} °C` : '—',
@@ -365,6 +385,13 @@ export function TelemetryModal({
               </article>
             ))}
           </div>
+          {staleFrames.length > 0 ? (
+            <p className="telemetry-stale-note" role="status">
+              La trama {staleFrames.map((frame) => `0x${hex2(frame.cmd)}`).join(', ')} no se actualiza hace más de
+              10 s: los datos que salen de ella (modo, voltaje, odómetro, estado) pueden estar viejos. Mirá el
+              diagnóstico en vivo más abajo.
+            </p>
+          ) : null}
         </section>
 
         <section className="telemetry-block" aria-labelledby="telemetry-range-title">
@@ -507,8 +534,10 @@ export function TelemetryModal({
           <p className="telemetry-note">
             Cálculo en llano, sin viento y a velocidad constante (20 °C). Peso usado: {riderKg} kg de conductor +{' '}
             {cargoKg} kg de equipaje + {XT5_SPECS.scooterMassKg} kg del XT5 = {totalMassKg} kg (se ajusta en
-            Ajustes). A velocidad de crucero, 1 o 2 motores consumen parecido: la diferencia está en la potencia y
-            en la velocidad máxima sostenible. En ciudad, con frenadas y arranques, el consumo sube.
+            Ajustes). Topes de velocidad por modo del XT5: Caminar 6 km/h · Eco 10 km/h · D 15 km/h · S 50 km/h
+            (25 km/h con limitador encendido). A velocidad de crucero, 1 o 2 motores consumen parecido: la
+            diferencia está en la potencia y en la velocidad máxima sostenible. En ciudad, con frenadas y
+            arranques, el consumo sube.
           </p>
 
           {observedWhPerKm !== null ? (
@@ -583,6 +612,113 @@ export function TelemetryModal({
             Las tramas 0x20, 0x21 y 0x22 son las que la app original llama Info1, Info2 e Info3. Los campos marcados
             como crudos no tienen etiqueta confirmada en esta unidad: se muestran tal cual llegan para no inventar
             significados.
+          </p>
+        </section>
+
+        <section className="telemetry-block" aria-labelledby="telemetry-diag-title">
+          <div className="section-head">
+            <div>
+              <p className="telemetry-eyebrow">Para entender cada byte</p>
+              <h3 id="telemetry-diag-title">Diagnóstico en vivo</h3>
+            </div>
+            <button
+              type="button"
+              className="btn btn--secondary btn--sm"
+              onClick={telemetry.exportCapture}
+              disabled={logRows.length === 0}
+            >
+              <Icon name="download" size={16} />
+              Exportar captura
+            </button>
+          </div>
+          <p className="telemetry-note telemetry-note--tight">
+            Cambiá algo en el scooter (modo, luces, freno, limitador) y mirá qué byte se resalta: cada trama se
+            compara con la anterior del mismo comando. Si un byte cambia, aparece abajo en “Cambios recientes”.
+            “Exportar captura” baja todas las tramas crudas para revisarlas.
+          </p>
+
+          {diagFrames.length === 0 ? (
+            <div className="chart-empty">
+              Todavía no llegaron tramas. Conectá el EROBOT o probá la demo.
+            </div>
+          ) : (
+            <div className="telemetry-diag-grid">
+              {diagFrames.map((frame) => {
+                const isStale = connected && now - frame.lastAt > FRAME_STALE_MS;
+                return (
+                  <article className={`telemetry-diag-card ${isStale ? 'is-stale' : ''}`} key={frame.cmd}>
+                    <header className="telemetry-diag-card__head">
+                      <span className="telemetry-diag-card__title">Trama 0x{hex2(frame.cmd)}</span>
+                      <span className="telemetry-diag-card__count">
+                        {frame.count} {frame.count === 1 ? 'recibida' : 'recibidas'}
+                      </span>
+                    </header>
+                    <p className={`telemetry-diag-card__time ${isStale ? 'is-stale' : ''}`}>
+                      Última: {formatTime(frame.lastAt)} ({ageLabel(frame.lastAt, now)})
+                      {isStale ? ' · sin actualizar' : ''}
+                    </p>
+                    <div className="telemetry-diag-bytes">
+                      {frame.payload.map((byte, index) => {
+                        const changedPos = frame.changedIndexes.indexOf(index);
+                        const changed = changedPos >= 0;
+                        const prev = changed ? frame.previousValues[changedPos] : null;
+                        return (
+                          <span
+                            key={index}
+                            className={`telemetry-diag-byte ${changed ? 'is-changed' : ''}`}
+                            title={`Byte ${index}: 0x${hex2(byte)}${
+                              changed ? ` (antes ${prev !== null ? `0x${hex2(prev)}` : 'no existía'})` : ''
+                            }`}
+                          >
+                            <span className="telemetry-diag-byte__index">{index}</span>
+                            <span className="telemetry-diag-byte__value">{hex2(byte)}</span>
+                            {changed ? (
+                              <span className="telemetry-diag-byte__delta">
+                                {prev !== null ? hex2(prev) : 'nuevo'}
+                              </span>
+                            ) : null}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="telemetry-changes">
+            <h4>Cambios recientes</h4>
+            {recentChanges.length === 0 ? (
+              <p className="telemetry-note">
+                Todavía no cambió ningún byte entre dos tramas del mismo comando.
+              </p>
+            ) : (
+              <ul className="telemetry-changes__list">
+                {recentChanges
+                  .slice(-12)
+                  .reverse()
+                  .map((change, index) => (
+                    <li key={`${change.t}-${change.cmd}-${change.index}-${index}`}>
+                      <span className="telemetry-changes__time">{formatTime(change.t)}</span>
+                      <span>
+                        Trama 0x{hex2(change.cmd)} · byte {change.index}:
+                      </span>
+                      <strong>
+                        {change.from !== null ? `0x${hex2(change.from)}` : '—'} →{' '}
+                        {change.to !== null ? `0x${hex2(change.to)}` : '—'}
+                      </strong>
+                    </li>
+                  ))}
+              </ul>
+            )}
+          </div>
+
+          <p className="telemetry-note">
+            Pista de la familia Voltix (mismo servicio FF60, sin confirmar en tu XT5): en la trama 0x20 el byte 0
+            suele ser el estado de luces, el byte 1 flags de estado (freno, bloqueo, cruise, carga, batería baja) y
+            el byte 2 el código de falla. El byte 0 de la trama 0x22 —el que mostramos como “Estado”— todavía no
+            tiene significado conocido: si cambia al accionar algo, quedaría identificado en “Cambios recientes”.
           </p>
         </section>
 

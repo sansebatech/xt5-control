@@ -1,17 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { CAPTURED_DEMO_FRAMES, buildFrame, hexToBytes } from './telemetry';
+import { CAPTURED_DEMO_FRAMES, buildFrame, crc16Modbus, hexToBytes } from './telemetry';
 import {
   TELEMETRY_LIMITS,
   applyTelemetryFrames,
   computeRideStats,
   createEmptyStore,
   estimateRangeKm,
+  logRowsToCsv,
   samplesToCsv,
   type TelemetrySample,
 } from './telemetryStore';
 
 const capturedFrames = CAPTURED_DEMO_FRAMES.map((hex) => hexToBytes(hex));
 const T0 = Date.parse('2026-12-18T12:00:00.000Z');
+
+function crc16FromBody(body: number[]): number {
+  return crc16Modbus(body);
+}
 
 describe('estado de telemetría', () => {
   it('actualiza el snapshot con Info1, Info2 e Info3', () => {
@@ -45,22 +50,70 @@ describe('estado de telemetría', () => {
     });
   });
 
-  it('ignora tramas desconocidas sin modificar el estado', () => {
+  it('registra tramas desconocidas en diagnóstico sin tocar los valores decodificados', () => {
     const empty = createEmptyStore();
     const unknown = buildFrame(0x30, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
-    expect(applyTelemetryFrames(empty, [unknown], T0)).toBe(empty);
+    const store = applyTelemetryFrames(empty, [unknown], T0);
+    expect(store.latest).toEqual(empty.latest);
+    expect(store.samples).toHaveLength(0);
+    expect(store.logRows).toHaveLength(1);
+    expect(store.diagnostics[0x30]?.count).toBe(1);
+    expect(store.diagnostics[0x30]?.payload).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
+  });
+
+  it('detecta qué byte cambió entre dos tramas del mismo comando', () => {
+    const first = applyTelemetryFrames(createEmptyStore(), capturedFrames, T0);
+    expect(first.diagnostics[0x20]?.count).toBe(1);
+    expect(first.diagnostics[0x20]?.changedIndexes).toEqual([]);
+    expect(first.recentChanges).toEqual([]);
+
+    const modified = capturedFrames[0].slice();
+    modified[6] = 0x42; // payload byte 1 (frame[5] es el byte 0)
+    const frame2 = [...modified];
+    const crcBody = frame2.slice(2, frame2.length - 4);
+    // Recalcular CRC para que la trama modificada sea válida.
+    const crc = crc16FromBody(crcBody);
+    frame2[frame2.length - 4] = (crc >> 8) & 0xff;
+    frame2[frame2.length - 3] = crc & 0xff;
+
+    const second = applyTelemetryFrames(first, [frame2], T0 + 1000);
+    expect(second.diagnostics[0x20]?.count).toBe(2);
+    expect(second.diagnostics[0x20]?.changedIndexes).toEqual([1]);
+    expect(second.diagnostics[0x20]?.previousValues).toEqual([0x02]);
+    expect(second.diagnostics[0x20]?.payload[1]).toBe(0x42);
+    expect(second.recentChanges).toHaveLength(1);
+    expect(second.recentChanges[0]).toMatchObject({ cmd: 0x20, index: 1, from: 0x02, to: 0x42, t: T0 + 1000 });
+    expect(second.latest.flags1).toBe(0x42);
+
+    // Sin cambios en la siguiente trama, se limpia el resaltado del último frame.
+    const third = applyTelemetryFrames(second, [frame2], T0 + 2000);
+    expect(third.diagnostics[0x20]?.count).toBe(3);
+    expect(third.diagnostics[0x20]?.changedIndexes).toEqual([]);
+    expect(third.recentChanges).toHaveLength(1);
+  });
+
+  it('exporta la captura de tramas crudas', () => {
+    const store = applyTelemetryFrames(createEmptyStore(), capturedFrames, T0);
+    const csv = logRowsToCsv(store.logRows);
+    const lines = csv.trim().split('\n');
+    expect(lines[0]).toBe('timestamp_iso,cmd,kind,frame_hex');
+    expect(lines).toHaveLength(4);
+    expect(lines[1]).toBe(
+      `2026-12-18T12:00:00.000Z,0x20,info1,${CAPTURED_DEMO_FRAMES[0].toLowerCase()}`,
+    );
   });
 
   it('respeta los límites de historial y registro', () => {
     let store = createEmptyStore();
     const info1 = capturedFrames[0];
-    for (let i = 0; i < TELEMETRY_LIMITS.history + 20; i += 1) {
+    const total = Math.max(TELEMETRY_LIMITS.history, TELEMETRY_LIMITS.log) + 20;
+    for (let i = 0; i < total; i += 1) {
       store = applyTelemetryFrames(store, [info1], T0 + i * 1000);
     }
     expect(store.history).toHaveLength(TELEMETRY_LIMITS.history);
     expect(store.logRows).toHaveLength(TELEMETRY_LIMITS.log);
-    expect(store.samples).toHaveLength(TELEMETRY_LIMITS.history + 20);
-    expect(store.history[store.history.length - 1].t).toBe(T0 + (TELEMETRY_LIMITS.history + 19) * 1000);
+    expect(store.samples).toHaveLength(total);
+    expect(store.history[store.history.length - 1].t).toBe(T0 + (total - 1) * 1000);
   });
 });
 
