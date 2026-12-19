@@ -37,6 +37,12 @@
     footer { border-top:1px solid var(--line); padding:24px 0 34px; color:var(--muted); font-size:13px; }
     footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
     footer a { color:var(--text); font-weight:600; text-decoration-color: rgba(255,106,26,.6); text-underline-offset:3px; }
+    .alias-item { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:#101216; margin-top:9px; }
+    .alias-item span { display:flex; flex-direction:column; gap:1px; min-width:120px; }
+    .alias-item small { color:var(--muted); font-size:12px; }
+    .alias-item code { color:var(--orange); font-size:15px; font-weight:700; font-family:ui-monospace,Consolas,monospace; background:transparent; border:0; padding:0; user-select:all; }
+    .alias-copy { border:1px solid var(--orange); background:var(--orange); color:#170c05; border-radius:9px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .alias-copy.is-copied { background:#45c486; border-color:#45c486; color:#07170f; }
     @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
   </style>
 </head>
@@ -200,8 +206,18 @@ gradlew.bat testDebugUnitTest assembleDebug
           <p>Código completo en <a href="https://github.com/sansebatech/xt5-control" style="color:var(--orange)">github.com/sansebatech/xt5-control</a> bajo licencia MIT. Incluye app React/Capacitor, plugin y servicio Android en Java, motor de ruteo offline nativo, scripts de packs, panel PC en Node puro y sitio estático.</p>
         </article>
         <article class="card">
-          <h3>Donaciones</h3>
-          <p>XT5 Control es gratuito, sin funciones pagas. Si te sirve, podés colaborar con una donación voluntaria por <a href="https://link.mercadopago.com.ar/sansebatech" target="_blank" rel="noopener" style="color:var(--orange)">Mercado Pago</a>. El enlace también aparece en Ajustes del APK y en el panel de PC.</p>
+          <h3>Donaciones voluntarias por alias</h3>
+          <p>XT5 Control es gratuito, sin funciones pagas. Si te sirve, copiá un alias y transferí desde tu billetera; no hay links de pago ni suscripciones. Los mismos alias aparecen en Ajustes del APK, en el panel de PC y en la web.</p>
+          <div class="alias-item">
+            <span><b>Mercado Pago</b><small>Alias</small></span>
+            <code>ignasanse</code>
+            <button class="alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button>
+          </div>
+          <div class="alias-item">
+            <span><b>AstroPay</b><small>Usuario y alias</small></span>
+            <code>isanseba</code>
+            <button class="alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button>
+          </div>
         </article>
       </div>
     </section>
@@ -213,5 +229,34 @@ gradlew.bat testDebugUnitTest assembleDebug
       <span>Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
     </div>
   </footer>
+  <script>
+    document.querySelectorAll('[data-copy-alias]').forEach(function (btn) {
+      var original = btn.textContent;
+      btn.addEventListener('click', function () {
+        var value = btn.getAttribute('data-copy-alias') || '';
+        function done(ok) {
+          btn.textContent = ok ? 'Copiado ✓' : 'No se pudo copiar';
+          btn.classList.toggle('is-copied', ok);
+          window.setTimeout(function () { btn.textContent = original; btn.classList.remove('is-copied'); }, 2000);
+        }
+        function fallback() {
+          try {
+            var area = document.createElement('textarea');
+            area.value = value;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var ok = document.execCommand('copy');
+            area.remove();
+            done(ok);
+          } catch (e) { done(false); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(function () { done(true); }).catch(fallback);
+        } else fallback();
+      });
+    });
+  </script>
 </body>
 </html>

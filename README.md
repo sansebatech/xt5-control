@@ -2,7 +2,7 @@
 
 Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (antes ScooterMaps). Muestra el estado en vivo por Bluetooth LE, calcula autonomía y planifica rutas con tiempo y batería ajustados al monopatín eléctrico.
 
-**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias:** [Mercado Pago](https://link.mercadopago.com.ar/sansebatech)
+**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias (copiar alias y transferir desde tu billetera):** Mercado Pago `ignasanse` · AstroPay usuario y alias `isanseba`
 
 ![Vista de planificación](docs/planificacion.png)
 
@@ -108,7 +108,7 @@ El APK base **no incluye mapas**: pesa ~10 MB y trae solo la app. En **Ajustes �
 
 - `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
 - Versión actual 1.1.0 (versionCode 2). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.0`, `v1.0.0`).
-- **Ajustes → Proyecto open source** y pie de la web/PC incluyen enlace de donación por Mercado Pago (`https://link.mercadopago.com.ar/sansebatech`), código en GitHub y documentación (`/docs/app.html`).
+- **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias copiables** (botón “Copiar alias”): Mercado Pago `ignasanse` y AstroPay usuario/alias `isanseba`. No usan links de pago; la persona copia el alias y transfiere desde su billetera. También hay enlaces a GitHub y a la documentación (`/docs/app.html`).
 
 ## PC portable
 

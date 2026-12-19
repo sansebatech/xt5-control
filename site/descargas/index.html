@@ -88,14 +88,26 @@
         </table>
         <p class="fine" style="margin-top:10px">El manifiesto que consulta la app está en <a href="../updates.json">updates.json</a>.</p>
 
-        <div class="cta-band" style="margin-top:38px">
-          <div>
+        <div class="cta-band" id="donar" style="margin-top:38px;align-items:flex-start">
+          <div style="flex:1 1 280px">
             <h2>¿Te resulta útil?</h2>
-            <p>El proyecto es gratuito y open source. Podés apoyar el mantenimiento, los mapas y las pruebas con una donación voluntaria por Mercado Pago.</p>
+            <p>El proyecto es gratuito y open source. Podés apoyar el mantenimiento copiando un alias y transfiriendo desde tu billetera; la donación es 100 % opcional.</p>
+            <div class="actions" style="margin-top:14px">
+              <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Código en GitHub</a>
+            </div>
           </div>
-          <div class="actions" style="margin-top:0">
-            <a class="btn btn--primary donate" href="https://link.mercadopago.com.ar/sansebatech" target="_blank" rel="noopener">Donar por Mercado Pago</a>
-            <a class="btn" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Código en GitHub</a>
+          <div class="donate-aliases" style="flex:1 1 300px;margin-top:0">
+            <div class="alias-item">
+              <span class="alias-info"><b>Mercado Pago</b><small>Alias</small></span>
+              <code class="alias-value">ignasanse</code>
+              <button class="alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button>
+            </div>
+            <div class="alias-item">
+              <span class="alias-info"><b>AstroPay</b><small>Usuario y alias</small></span>
+              <code class="alias-value">isanseba</code>
+              <button class="alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button>
+            </div>
+            <p class="donate-note" style="margin-top:0">Copiá el alias, abrí tu billetera y transferí.</p>
           </div>
         </div>
       </div>

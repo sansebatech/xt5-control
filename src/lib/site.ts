@@ -7,7 +7,23 @@ export const REPO_URL = 'https://github.com/sansebatech/xt5-control';
 export const DOCS_URL = `${PUBLIC_SITE_URL}/docs/app.html`;
 export const UPDATES_URL = `${PUBLIC_SITE_URL}/updates.json`;
 export const PACKS_CATALOG_URL = `${PUBLIC_SITE_URL}/packs/catalog.json`;
-export const DONATE_URL = 'https://link.mercadopago.com.ar/sansebatech';
+
+export interface DonationAlias {
+  id: 'mercadopago' | 'astropay';
+  provider: string;
+  alias: string;
+  /** Aclaración extra, por ejemplo usuario y alias iguales en AstroPay. */
+  hint?: string;
+}
+
+/**
+ * Donaciones voluntarias por alias (sin links de pago que puedan cambiar).
+ * La persona copia el alias y transfiere desde su billetera.
+ */
+export const DONATION_ALIASES: DonationAlias[] = [
+  { id: 'mercadopago', provider: 'Mercado Pago', alias: 'ignasanse' },
+  { id: 'astropay', provider: 'AstroPay', alias: 'isanseba', hint: 'Usuario y alias: isanseba' },
+];
 
 export function resolvePublicUrl(url: string): string {
   if (/^https?:\/\//i.test(url)) return url;

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DOCS_URL, DONATE_URL, REPO_URL } from '../../lib/site';
+import { DOCS_URL, DONATION_ALIASES, REPO_URL } from '../../lib/site';
 import { APP_VERSION, Xt5Native, isNativeAndroid } from '../../lib/native';
+import { copyToClipboard } from '../../lib/fileOps';
 import {
   deleteMapPack,
   downloadMapPack,
@@ -27,6 +28,17 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [copiedAlias, setCopiedAlias] = useState<string | null>(null);
+
+  const copyAlias = async (id: string, alias: string) => {
+    const ok = await copyToClipboard(alias);
+    if (ok) {
+      setCopiedAlias(id);
+      window.setTimeout(() => setCopiedAlias((current) => (current === id ? null : current)), 2200);
+    } else {
+      setError(t('about.aliasCopyError'));
+    }
+  };
 
   const refresh = useCallback(async (force = false) => {
     setLoading(true);
@@ -166,16 +178,36 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
         <h3>{t('about.title')}</h3>
         <p className="apk-settings-hint">{t('about.lead', { version: APP_VERSION })}</p>
         <p className="apk-settings-hint">{t('about.openSource')}</p>
-        <div className="apk-backup-actions">
-          <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={() => openExternal(DONATE_URL)}>
-            {t('about.donate')}
-          </button>
+        <div className="apk-about-actions">
           <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => openExternal(REPO_URL)}>
             {t('about.repo')}
           </button>
           <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => openExternal(DOCS_URL)}>
             {t('about.docs')}
           </button>
+        </div>
+        <div className="apk-donate" id="apk-donate">
+          <h4>{t('about.donateTitle')}</h4>
+          <p className="apk-settings-hint">{t('about.donateHint')}</p>
+          <ul className="apk-alias-list">
+            {DONATION_ALIASES.map((item) => (
+              <li key={item.id} className="apk-alias">
+                <span className="apk-alias__info">
+                  <b>{item.provider}</b>
+                  <small>{item.hint || t('about.aliasLabel')}</small>
+                </span>
+                <code className="apk-alias__value">{item.alias}</code>
+                <button
+                  type="button"
+                  className="apk-btn apk-btn--primary apk-btn--small"
+                  onClick={() => void copyAlias(item.id, item.alias)}
+                >
+                  {copiedAlias === item.id ? t('about.aliasCopied') : t('about.copyAlias')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="apk-settings-hint">{t('about.donateWalletNote')}</p>
         </div>
       </section>
     </section>

@@ -2400,3 +2400,15 @@
 .apk-updates-history small { font-size: 11.5px; color: var(--ap-muted, #6c675f); line-height: 1.45; }
 .apk-updates-history .apk-text-btn { align-self: flex-start; margin-top: 3px; }
 .apk-about .apk-backup-actions { margin-top: 8px; }
+
+/* Donaciones por alias copiables */
+.apk-about-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+.apk-donate { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--ap-line, #d8d2c6); }
+.apk-donate h4 { margin: 0 0 4px; font-size: 13px; }
+.apk-alias-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.apk-alias { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; align-items: center; padding: 10px 11px; border: 1px solid var(--ap-line, #d8d2c6); border-radius: 12px; background: var(--ap-surface, #fff); }
+.apk-alias__info { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.apk-alias__info b { font-size: 13px; }
+.apk-alias__info small { font-size: 11px; color: var(--ap-muted, #6c675f); }
+.apk-alias__value { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 700; color: var(--ap-orange, #ff6a1a); background: transparent; border: 0; padding: 0; user-select: all; }
+.apk-alias .apk-btn { grid-column: 1 / -1; justify-self: start; }

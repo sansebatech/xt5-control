@@ -9,7 +9,7 @@
 - Website: https://sansebatech.github.io/xt5-control/
 - Downloads: https://sansebatech.github.io/xt5-control/descargas/
 - Offline map packs: https://sansebatech.github.io/xt5-control/mapas/ (catalog at /packs/catalog.json, Tandil v1).
-- Donations (optional): https://link.mercadopago.com.ar/sansebatech
+- Donations (optional, copy alias and transfer from your wallet): Mercado Pago alias `ignasanse`; AstroPay user/alias `isanseba`.
 
 ## Capabilities
 - Real Bluetooth LE telemetry from EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor.
