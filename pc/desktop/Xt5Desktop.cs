@@ -23,7 +23,7 @@ namespace Xt5Control
     static class Program
     {
         const string AppName = "XT5 Control";
-        const string AppVersion = "1.1.1";
+        const string AppVersion = "1.1.2";
         const int DefaultPort = 4174;
         static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
 

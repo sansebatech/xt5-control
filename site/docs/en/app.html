@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.1</title>
-  <meta name="description" content="XT5 Control 1.1.1 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, optional updates and open source project." />
+  <title>Documentation · XT5 Control 1.1.2</title>
+  <meta name="description" content="XT5 Control 1.1.2 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, optional updates and open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -62,6 +62,7 @@
     .alias-item span { display:flex; flex-direction:column; gap:1px; min-width:120px; }
     .alias-item small { color:var(--muted); font-size:12px; }
     .alias-item code { color:var(--orange); font-size:15px; font-weight:700; font-family:ui-monospace,Consolas,monospace; background:transparent; border:0; padding:0; user-select:all; }
+    .alias-item code.is-address { flex:1 1 100%; max-width:100%; font-size:11.5px; line-height:1.45; overflow-wrap:anywhere; word-break:break-all; }
     .alias-copy { border:1px solid var(--orange); background:var(--orange); color:#170c05; border-radius:9px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
     .alias-copy.is-copied { background:#45c486; border-color:#45c486; color:#07170f; }
     @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
@@ -88,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.0 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.2 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
-      <p class="lead">User guide and technical reference. All the code is open source (MIT) and free; Mercado Pago donations are optional.</p>
-      <div class="note"><strong>What's new in 1.1.1:</strong> native Windows desktop app (.exe, no Node or VBS), map that follows the light/dark theme and can be enlarged for picking points, plus app improvements; automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, improved optional PC portable, optional update notice and open source project.</div>
+      <p class="lead">User guide and technical reference. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
+      <div class="note"><strong>What's new in 1.1.2:</strong> cleaner map with compact markers, automatic location when opening the map and a “My location” button; light theme fixed in results, modals, area picker and summary; native Windows desktop app (.exe, no Node, VBS or ZIP), map that follows the light/dark theme and can be enlarged for picking points; USDT donations; automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, optional update notice and open source project.</div>
     </section>
 
     <section>
@@ -109,11 +110,11 @@
           </ul>
         </article>
         <article class="card">
-          <h3>Web panel (PWA) and PC portable</h3>
+          <h3>Web panel (PWA) and Windows app</h3>
           <ul>
             <li><strong>Web panel</strong> at <code>/panel/</code>: opens in any browser with nothing to install, stores trips in IndexedDB and imports the APK backup (or individual trips) by dropping the file.</li>
             <li>Shows SVG map, KPIs, charts, pack health, plan vs. real comparison and GPX/CSV export; can be installed as an app (PWA).</li>
-            <li><strong>Optional portable</strong> in <code>pc/</code> is a single native <code>.exe</code> (no Node or scripts) that installs itself, opens the panel in your browser and works for automatic Wi-Fi sync from the APK Settings screen.</li>
+            <li><strong>Windows app (optional, native)</strong> in <code>pc/desktop/Xt5Desktop.cs</code>: a single <code>.exe</code> (no Node, scripts or ZIP) that installs itself for your user, adds a tray icon, opens the panel in your browser and works for automatic Wi-Fi sync from the APK Settings screen.</li>
             <li>JSON backup/import and optional update notice.</li>
           </ul>
         </article>
@@ -136,11 +137,11 @@
           </ul>
         </article>
         <article class="card">
-          <h3>Web panel (light version) and PC portable (full version)</h3>
+          <h3>Web panel (light version) and Windows app (full version)</h3>
           <ul>
             <li><strong>Web panel (PWA, <code>/panel/</code>):</strong> any modern browser on PC, tablet or phone with JavaScript and IndexedDB (Chrome, Edge, Firefox, Safari). Nothing to install; it can be “Installed as an app” from the browser and works offline once loaded.</li>
-            <li><strong>PC portable (advanced):</strong> 64-bit Windows 10/11, ~50 MB free; it is a single <code>.exe</code> download, with no Node or anything else to install. For Wi-Fi sync, PC and phone must be on the same network and Windows Firewall must allow private networks.</li>
-            <li>The web panel is the light version: imports the APK JSON backup and shows trips. The portable is the full version: automatic Wi-Fi sync, local or Drive data folder, local server and update notice.</li>
+            <li><strong>Windows app (advanced):</strong> 64-bit Windows 10/11 (uses .NET Framework, already included in Windows); it is a single <code>.exe</code> download, with no Node or anything else to install. For Wi-Fi sync, PC and phone must be on the same network and Windows Firewall must allow private networks.</li>
+            <li>The web panel is the light version: imports the APK JSON backup and shows trips. The Windows app is the full version: automatic Wi-Fi sync, local data, local server and update notice.</li>
             <li><strong>Web app (<code>/app/</code>):</strong> the same React app in the browser, no install, with the same interface as the APK (Garage, Route, Trip and Settings) in Spanish or English. Use it to plan routes, see the XT5 status and view live BLE telemetry in Chrome/Edge on Android (Web Bluetooth) or on PC. It does not record GPS with the screen off, has no fixed notifications or background automatic rerouting, and does not store full offline tiles; that is what the APK is for.</li>
           </ul>
         </article>
@@ -179,10 +180,10 @@
           </ul>
         </article>
         <article class="card">
-          <h3>4. Web panel (light) and PC portable (advanced)</h3>
+          <h3>4. Web panel (light) and Windows app (advanced)</h3>
           <ul>
             <li><strong>Web panel:</strong> open <a href="../../panel/" style="color:var(--orange)">/panel/</a> in any browser. Tap <strong>Import backup / trips</strong> or drag the <code>xt5control-backup-YYYYMMDD.json</code> file created on your phone (it also accepts individual JSON trips or the old PC backup). Data stays in that browser's IndexedDB; you can export GPX/CSV or your own backup.</li>
-            <li><strong>PC portable (full version):</strong> download the <code>.exe</code> and double-click it: it installs for your user, creates a Start Menu shortcut and opens the panel at <code>http://localhost:4174</code> (it stays in the taskbar tray). Copy the address and code from the left panel, then on your phone go to <strong>Settings → Sync with PC</strong>, paste both values and tap <strong>Sync trips</strong> (same Wi-Fi network). To stop it, right-click the tray icon ? Quit. Trips are saved in <code>%LOCALAPPDATA%\XT5 Control\datos\viajes</code>; you can copy that folder to Google Drive.</li>
+            <li><strong>Windows app (full version):</strong> download the <code>.exe</code> and open it: it installs for your user, creates a Start Menu shortcut and opens the panel at <code>http://localhost:4174</code> (it stays in the taskbar tray). Copy the address and code from the panel, then on your phone go to <strong>Settings → Sync with PC</strong>, paste both values and tap <strong>Sync trips</strong> (same Wi-Fi network). To close it, tray icon → Quit. Trips are saved in <code>%LOCALAPPDATA%\XT5 Control\datos\viajes</code>.</li>
           </ul>
         </article>
       </div>
@@ -259,8 +260,8 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
         <article class="card">
           <h3>On the web and PC</h3>
           <ul>
-            <li>Page <a href="../../descargas/" style="color:var(--orange)">/descargas/</a> with APK, web panel, optional portable and changelog.</li>
-            <li>Web panel (PWA): <a href="../../panel/" style="color:var(--orange)">/panel/</a> · portable: <code>pc/</code>.</li>
+            <li>Page <a href="../../descargas/" style="color:var(--orange)">/descargas/</a> with APK, web panel, Windows app and changelog.</li>
+            <li>Web panel (PWA): <a href="../../panel/" style="color:var(--orange)">/panel/</a> · Windows app: <code>pc/desktop/Xt5Desktop.cs</code> (built with <code>node scripts/build-pc-exe.mjs</code>).</li>
             <li>Public manifest: <a href="../../updates.json" style="color:var(--orange)">/updates.json</a>.</li>
             <li>The PC panel checks the same manifest and shows a discreet notice.</li>
           </ul>
@@ -296,12 +297,12 @@ gradlew.bat testDebugUnitTest assembleDebug
       <div class="grid">
         <article class="card">
           <h3>Repository</h3>
-          <p>Full code at <a href="https://github.com/sansebatech/xt5-control" style="color:var(--orange)">github.com/sansebatech/xt5-control</a> under the MIT license. Includes React/Capacitor app, Android Java plugin and service, native offline routing engine, pack scripts, static web panel (PWA) and optional pure-Node PC portable.</p>
+          <p>Full code at <a href="https://github.com/sansebatech/xt5-control" style="color:var(--orange)">github.com/sansebatech/xt5-control</a> under the MIT license. Includes React/Capacitor app, Android Java plugin and service, native offline routing engine, pack scripts, static web panel (PWA) and native C# Windows desktop app (.exe).</p>
           <p>Found a bug or have a suggestion? Write to us on <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" style="color:var(--orange)">GitHub Issues</a> (short form, Spanish or English). In the app go to <strong>Settings → Diagnostics and support → Report a bug or suggestion</strong>; you can attach the diagnostics report, which does not include tokens or your exact location.</p>
         </article>
         <article class="card">
-          <h3>Voluntary donations by alias</h3>
-          <p>XT5 Control is free, with no paid features. If it helps you, copy an alias and transfer from your wallet; there are no payment links or subscriptions. The same aliases appear in the APK Settings screen, PC panels and website.</p>
+          <h3>Voluntary donations by alias or address</h3>
+          <p>XT5 Control is free, with no paid features. If it helps you, copy an alias or address and transfer from your wallet or exchange; there are no payment links or subscriptions. The same details appear in the APK Settings screen, PC panel and website.</p>
           <div class="alias-item">
             <span><b>Mercado Pago</b><small>Alias</small></span>
             <code>ignasanse</code>
@@ -311,6 +312,11 @@ gradlew.bat testDebugUnitTest assembleDebug
             <span><b>AstroPay</b><small>User and alias</small></span>
             <code>isanseba</code>
             <button class="alias-copy" type="button" data-copy-alias="isanseba">Copy alias</button>
+          </div>
+          <div class="alias-item">
+            <span><b>USDT</b><small>Networks: Ethereum (ERC20), Polygon (MATIC) and BEP20</small></span>
+            <code class="is-address">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code>
+            <button class="alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80">Copy address</button>
           </div>
         </article>
       </div>

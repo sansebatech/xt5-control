@@ -1,10 +1,10 @@
 # XT5 Control
 
-> Open source Android app + portable PC panel for the Vortex XT5 Dual Pro electric scooter. Works offline with downloadable city map packs and native automatic off-route rerouting.
+> Open source Android app + Windows desktop app + web panel for the Vortex XT5 Dual Pro electric scooter. Works offline with downloadable city map packs and native automatic off-route rerouting.
 
 ## Key facts
-- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and optional Windows portable (Node).
-- Version: 1.1.1 (2026-12-19).
+- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and native Windows desktop app (single .exe, C#/.NET Framework).
+- Version: 1.1.2 (2026-12-19).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Downloads: https://sansebatech.github.io/xt5-control/descargas/
@@ -12,11 +12,11 @@
 - Documentation (ES/EN): https://sansebatech.github.io/xt5-control/docs/app.html · https://sansebatech.github.io/xt5-control/docs/en/app.html
 - README (ES/EN): README.md · README.en.md
 - Offline maps: catalog JSON at https://sansebatech.github.io/xt5-control/packs/catalog.json (not linked from the site menu); the APK also lets you pick a custom area on the map.
-- Donations (optional, copy alias and transfer from your wallet): Mercado Pago alias `ignasanse`; AstroPay user/alias `isanseba`.
+- Donations (optional): Mercado Pago alias `ignasanse`; AstroPay user/alias `isanseba`; USDT on Ethereum (ERC20), Polygon (MATIC) or BEP20 at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`.
 
 ## Capabilities
 - Real Bluetooth LE telemetry from EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor.
-- Trip recording in a foreground service with screen off and no SIM; GPS track, battery, speeds, stops; Wi-Fi sync to optional PC portable; GPX/CSV export.
+- Trip recording in a foreground service with screen off and no SIM; GPS track, battery, speeds, stops; Wi-Fi sync to the Windows desktop app; GPX/CSV export.
 - Custom offline area download in the APK: pick a zone by panning/zooming the map (like Google Maps), stores tiles + street graph + places on the phone for offline search, routing and rerouting (same-format pack). The base APK does NOT embed maps.
 - Automatic rerouting during a trip: GPS projection on active route, deviation detection (>28 m for 3 s while moving), vibration + voice "Te desviaste, recalculando" / "You're off route, recalculating", native Java A* router through remaining stops and destination respecting one-way streets; updates map, ETA, turn cues and notification.
 - Optional updates via public JSON manifest (updates.json) with changelog and previous versions available; never forced.

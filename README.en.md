@@ -4,7 +4,7 @@
 
 Control center and route planner for a **Vortex XT5 Dual Pro** electric scooter (formerly ScooterMaps). It shows live status over Bluetooth LE, estimates range and plans routes with time and battery tailored to the scooter.
 
-**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Public website:** https://sansebatech.github.io/xt5-control/ · **Voluntary donations (copy alias and transfer from your wallet):** Mercado Pago `ignasanse` · AstroPay user and alias `isanseba`
+**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Public website:** https://sansebatech.github.io/xt5-control/ · **Voluntary donations (copy an alias or address and transfer):** Mercado Pago `ignasanse` · AstroPay user and alias `isanseba` · USDT (Ethereum ERC20, Polygon MATIC or BEP20) `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`
 
 ![XT5 Control garage with the XT5 battery in demo mode](docs/capturas/garaje-demo.png)
 
@@ -63,7 +63,7 @@ npm run build:site  # assembles dist-site/ (landing + app + docs + packs)
 node scripts/build-map-pack.mjs   # regenerates site/packs/*.zip and catalog.json from packs/<city>/
 ```
 
-The web app runs locally with `npm run dev`; the APK and PC panel are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.1.apk`, `xt5-control-desktop-1.1.1.exe` and previous versions).
+The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.2.apk`, `xt5-control-desktop-1.1.2.exe` and previous versions).
 
 ### Simple, private analytics
 
@@ -103,7 +103,7 @@ Requires JDK 21 and Android SDK (platform 37.0 + build-tools 37.0.0). The APK is
 
 ### Offline maps: catalog packs or custom area picked on the map (no embedded maps)
 
-The base APK **embeds no maps and no default city**: it weighs ~10.9 MB and ships only the app. It starts on a general view of Argentina (or your location) and works in any city using the online planner; for offline use, **Settings → Offline maps** shows the public catalog (`/packs/catalog.json`, metadata only) and lets you download the city pack you want (ZIP with raster OSM tiles, `graph.json`, `places.json` and `meta.json`), update it, switch the active pack or delete it. Download and extraction are native (`HttpURLConnection` + `ZipInputStream`) into `files/maps/<id>/`; tiles are served to MapLibre via the `xt5pack://` protocol through the native bridge, and the native trip router reads the active pack's graph.
+The base APK **embeds no maps and no default city**: it weighs ~10.3 MB and ships only the app. It starts on a general view of Argentina (or your location) and works in any city using the online planner; for offline use, **Settings → Offline maps** shows the public catalog (`/packs/catalog.json`, metadata only) and lets you download the city pack you want (ZIP with raster OSM tiles, `graph.json`, `places.json` and `meta.json`), update it, switch the active pack or delete it. Download and extraction are native (`HttpURLConnection` + `ZipInputStream`) into `files/maps/<id>/`; tiles are served to MapLibre via the `xt5pack://` protocol through the native bridge, and the native trip router reads the active pack's graph.
 
 - Physics-based range/route planning calibrated for the XT5 (48 V 15 Ah, 1600 W dual motor, 32 kg).
 - **Custom area on the map (like Google Maps):** in Settings → Offline maps, “Choose area on map” opens a MapLibre picker with city/place search and a “My location” button. The visible frame defines the bbox; estimated tiles, km², MB and max zoom are shown. Limits: adaptive 11–16 zoom levels, up to 1200 tiles and 0.12 deg² (~1200 km²). In large areas the highest zooms are dropped (16, then 15…) until within budget, keeping streets, places and routing. On confirm, the app queries streets and places from Overpass (`overpass-api.de` via GET with retries), builds `graph.json`/`places.json` in the browser in the same format as catalog packs (`src/lib/customZone.ts`) and calls the native `saveCustomMapPack` plugin, which downloads PNG tiles with User-Agent, 2 threads, rate limit and retries, writes `pack.json`/`meta.json` and saves the pack in `files/maps/zona-<id>/` (progress via `getCustomMapPackProgress`). It becomes active and supports offline search, routing and rerouting just like catalog packs.
@@ -128,13 +128,13 @@ The base APK **embeds no maps and no default city**: it weighs ~10.9 MB and ship
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.1 (versionCode 3). Site download links point to GitHub Releases (`v1.1.1`, `v1.1.0`, `v1.0.0`).
-- **Settings → Open source project**, website footer and PC panel show **copyable aliases** (“Copy alias” button): Mercado Pago `ignasanse` and AstroPay user/alias `isanseba`. No payment links; the person copies the alias and transfers from their wallet. There are also links to GitHub and the documentation (`/docs/en/app.html`).
+- Current version 1.1.2 (versionCode 4). Site download links point to GitHub Releases (`v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
-### Web panel (PWA, light version) and PC portable (full/advanced version)
+### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.1.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the taskbar tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings ? Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.2.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 

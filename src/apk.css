@@ -54,6 +54,20 @@
   --sage: var(--ap-surface-2);
   --shadow-float: 0 14px 30px -20px rgba(30, 24, 12, 0.28);
 
+  /* Mapa de resultados, marcadores, alertas y modales en tema claro. */
+  --ap-hero-bg: linear-gradient(140deg, #fffaf2 0%, #f7f1e4 55%, #efe7d8 100%);
+  --ap-hero-border: rgba(255, 90, 18, 0.34);
+  --ap-hero-line: rgba(14, 15, 17, 0.12);
+  --ap-hero-muted: rgba(14, 15, 17, 0.64);
+  --ap-hero-text: var(--ap-ink);
+  --ap-hero-accent: #c94b0c;
+  --ap-hero-low: #a84a00;
+  --ap-hero-empty: var(--ap-danger);
+  --ap-hero-shadow: 0 16px 32px -26px rgba(30, 24, 12, 0.35);
+  --ap-danger-border: rgba(200, 50, 29, 0.35);
+  --ap-danger-bg: rgba(200, 50, 29, 0.08);
+  --ap-danger-bg-strong: rgba(200, 50, 29, 0.16);
+
   color-scheme: light;
   background: var(--ap-bg);
   color: var(--ap-ink);
@@ -108,6 +122,21 @@
   --coral-text: #ff8b78;
   --sage: #1a1e25;
   --shadow-float: 0 18px 40px -24px rgba(0, 0, 0, 0.9);
+
+  --ap-hero-bg:
+    radial-gradient(90% 130% at 12% 0%, rgba(255, 106, 26, 0.28), transparent 55%),
+    linear-gradient(140deg, #1c130d 0%, #121319 55%, #0c0e13 100%);
+  --ap-hero-border: rgba(255, 106, 26, 0.4);
+  --ap-hero-line: rgba(250, 248, 242, 0.14);
+  --ap-hero-muted: rgba(244, 239, 230, 0.68);
+  --ap-hero-text: var(--ap-ink);
+  --ap-hero-accent: var(--ap-orange);
+  --ap-hero-low: #ffb27a;
+  --ap-hero-empty: var(--ap-danger);
+  --ap-hero-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 24px 50px -28px rgba(0, 0, 0, 0.8);
+  --ap-danger-border: rgba(255, 93, 71, 0.42);
+  --ap-danger-bg: rgba(255, 93, 71, 0.1);
+  --ap-danger-bg-strong: rgba(255, 93, 71, 0.18);
 
   color-scheme: dark;
 }
@@ -2415,6 +2444,7 @@
 .apk-alias__info b { font-size: 13px; }
 .apk-alias__info small { font-size: 11px; color: var(--ap-muted, #6c675f); }
 .apk-alias__value { font-family: ui-monospace, Consolas, monospace; font-size: 14px; font-weight: 700; color: var(--ap-orange, #ff6a1a); background: transparent; border: 0; padding: 0; user-select: all; }
+.apk-alias__value.is-long { grid-column: 1 / -1; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-all; }
 .apk-alias .apk-btn { grid-column: 1 / -1; justify-self: start; }
 
 /* Zona offline personalizada (selector en el mapa) */
@@ -2458,7 +2488,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
-  padding: 13px 14px 9px;
+  padding: calc(13px + env(safe-area-inset-top, 0px)) 14px 9px;
   border-bottom: 1px solid var(--ap-line, #d8d2c6);
   background: var(--ap-surface, #fff);
 }
@@ -2503,7 +2533,7 @@
   color: inherit;
   font-size: 12.5px;
 }
-.apk-zone-search .apk-btn { height: 34px; white-space: nowrap; }
+.apk-zone-search .apk-btn { width: auto; flex: 0 0 auto; height: 34px; white-space: nowrap; }
 .apk-zone-results {
   position: absolute;
   left: 12px;
@@ -2581,7 +2611,7 @@
 }
 .apk-zone-panel {
   flex: 0 0 auto;
-  padding: 10px 13px 13px;
+  padding: 10px 13px calc(13px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--ap-line, #d8d2c6);
   background: var(--ap-surface, #fff);
   display: flex;
@@ -2651,7 +2681,8 @@
   right: 12px;
 }
 .cc-app.apk .map-shell.is-expanded .map-legend {
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  bottom: auto;
   left: 12px;
 }
 .cc-app.apk .map-shell.is-expanded .pick-banner {
@@ -2681,3 +2712,230 @@
 .cc-app.map-expanded .cc-route.apk-route .map-region { position: absolute; inset: 0; border: 0; border-radius: 0; }
 .cc-app.map-expanded .cc-route.apk-route .route-panel { display: none; }
 .cc-app.apk .cc-route .map-shell.is-expanded { position: absolute; inset: 0; width: auto; height: auto; z-index: 1; }
+
+/* ---------- Tema claro: componentes heredados con tokens del dispositivo ---------- */
+
+.cc-app.apk .hero-card {
+  border: 1px solid var(--ap-hero-border);
+  background: var(--ap-hero-bg);
+  color: var(--ap-hero-text);
+  box-shadow: var(--ap-hero-shadow);
+}
+.cc-app.apk .hero-card .hero-value,
+.cc-app.apk .hero-card .hero-value--time { color: var(--ap-hero-text); }
+.cc-app.apk .hero-card .hero-value--battery,
+.cc-app.apk .hero-card .hero-value--good { color: var(--ap-hero-accent); }
+.cc-app.apk .hero-card .hero-value--low { color: var(--ap-hero-low); }
+.cc-app.apk .hero-card .hero-value--empty { color: var(--ap-hero-empty); }
+.cc-app.apk .hero-label,
+.cc-app.apk .hero-sub,
+.cc-app.apk .hero-stat__label,
+.cc-app.apk .hero-stat__muted { color: var(--ap-hero-muted); }
+.cc-app.apk .hero-stat strong { color: var(--ap-hero-text); }
+.cc-app.apk .hero-main { border-bottom-color: var(--ap-hero-line); }
+.cc-app.apk .hero-metric--battery {
+  border-left-color: var(--ap-hero-line);
+  border-top-color: var(--ap-hero-line);
+}
+.cc-app.apk .hero-stat + .hero-stat { border-left-color: var(--ap-hero-line); }
+.cc-app.apk .battery-track { background: color-mix(in srgb, var(--ap-hero-text) 15%, transparent); }
+.cc-app.apk .battery-track__fill--good { background: var(--ap-hero-accent); }
+.cc-app.apk .battery-track__fill--low { background: var(--ap-hero-low); }
+.cc-app.apk .battery-track__fill--empty { background: var(--ap-hero-empty); }
+
+.cc-app.apk .modal {
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  border-color: var(--ap-line-strong);
+}
+.cc-app.apk .modal__head { border-bottom-color: var(--ap-line); }
+.cc-app.apk .modal__foot {
+  background: var(--ap-surface-2);
+  border-top-color: var(--ap-line);
+  color: var(--ap-ink);
+}
+.cc-app.apk .modal__heading h2 { color: var(--ap-ink); }
+.cc-app.apk .modal__heading p { color: var(--ap-muted); }
+.cc-app.apk .modal .btn--secondary,
+.cc-app.apk .btn--secondary {
+  background: var(--ap-surface-2);
+  border-color: var(--ap-line-strong);
+  color: var(--ap-ink);
+  box-shadow: none;
+}
+.cc-app.apk .modal .btn--secondary:hover:not(:disabled),
+.cc-app.apk .btn--secondary:hover:not(:disabled) {
+  background: var(--ap-bg);
+  border-color: var(--ap-orange);
+  color: var(--ap-ink);
+}
+.cc-app.apk .btn--danger {
+  background: var(--ap-danger-bg);
+  border-color: var(--ap-danger-border);
+  color: var(--ap-danger);
+  box-shadow: none;
+}
+.cc-app.apk .btn--danger:hover:not(:disabled) {
+  background: var(--ap-danger-bg-strong);
+  border-color: var(--ap-danger);
+}
+.cc-app.apk .form-error,
+.cc-app.apk .cc-field-error { color: var(--ap-danger); }
+.cc-app.apk .form-error {
+  border-color: var(--ap-danger-border);
+  background: var(--ap-danger-bg);
+}
+
+.cc-app.apk .cc-input-wrap {
+  background: var(--ap-bg);
+  border-color: var(--ap-line-strong);
+  box-shadow: none;
+}
+.cc-app.apk .cc-input-wrap:focus-within { border-color: var(--ap-orange); }
+.cc-app.apk .cc-input-wrap input { color: var(--ap-ink); }
+.cc-app.apk .cc-input-wrap > span { color: var(--ap-muted); }
+.cc-app.apk .home-current {
+  background: var(--ap-surface-2);
+  border-color: var(--ap-line);
+  color: var(--ap-ink);
+}
+.cc-app.apk .home-search label,
+.cc-app.apk .cc-field__label,
+.cc-app.apk .home-current__kicker { color: var(--ap-muted); }
+.cc-app.apk .home-current small { color: var(--ap-muted); }
+.cc-app.apk .suggestions {
+  background: var(--ap-surface);
+  border-color: var(--ap-line);
+  color: var(--ap-ink);
+}
+.cc-app.apk .suggestion { color: var(--ap-ink); }
+.cc-app.apk .suggestion:hover,
+.cc-app.apk .suggestion.is-active { background: var(--ap-surface-2); }
+
+.cc-app.apk .pick-banner {
+  background: var(--ap-surface);
+  border: 1px solid var(--ap-orange);
+  color: var(--ap-ink);
+  box-shadow: var(--shadow-float);
+}
+.cc-app.apk .pick-banner > svg,
+.cc-app.apk .pick-banner strong { color: var(--ap-orange); }
+.cc-app.apk .pick-banner__cancel {
+  border-color: var(--ap-line-strong);
+  background: var(--ap-surface-2);
+  color: var(--ap-ink);
+}
+
+.cc-app.apk .map-marker {
+  width: 24px;
+  height: 24px;
+  border-width: 2px;
+  border-color: var(--ap-surface);
+  background: var(--ap-orange);
+  color: var(--ap-orange-ink);
+  font-size: 10.5px;
+  box-shadow: 0 3px 9px rgba(0, 0, 0, 0.3);
+}
+.cc-app.apk .map-marker--start,
+.cc-app.apk .map-marker--end {
+  width: 26px;
+  height: 26px;
+  border-color: var(--ap-surface);
+  background: var(--ap-ink);
+  color: var(--ap-bg);
+}
+.cc-app.apk .map-marker--start {
+  background: var(--ap-orange);
+  color: var(--ap-orange-ink);
+}
+.cc-app.apk .map-marker--stop {
+  width: 22px;
+  height: 22px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  border-color: var(--ap-orange);
+}
+
+.cc-app.apk .map-state { background: var(--ap-bg); color: var(--ap-ink); }
+.cc-app.apk .map-state p { color: var(--ap-muted); }
+.cc-app.apk .map-state--error h2 {
+  color: var(--ap-ink);
+  font-family: var(--ix-display);
+}
+.cc-app.apk .map-state__icon {
+  background: var(--ap-surface-2);
+  color: var(--ap-orange);
+}
+.cc-app.apk .map-offline-badge {
+  background: var(--ap-surface);
+  border-color: var(--ap-line-strong);
+  color: var(--ap-ink);
+  box-shadow: var(--shadow-float);
+}
+.cc-app.apk .map-offline-badge svg { color: var(--ap-orange); }
+
+.cc-app.apk .offline-banner {
+  border-color: var(--ap-line);
+  background: var(--ap-orange-soft-bg);
+  color: var(--ap-ink);
+}
+.cc-app.apk .offline-banner__icon {
+  background: var(--ap-orange);
+  color: var(--ap-orange-ink);
+}
+.cc-app.apk .offline-banner div > span { color: var(--ap-muted); }
+.cc-app.apk .offline-result-note {
+  border-color: var(--ap-line);
+  background: var(--ap-orange-soft-bg);
+  color: var(--ap-ink);
+}
+
+/* Zona offline personalizada: estados legibles en ambos temas. */
+.apk-zone-map-wrap { background: var(--ap-surface-2); }
+.apk-zone-status.is-ok { color: var(--ap-ok); }
+.apk-zone-status.is-warn { color: var(--ap-hero-low); }
+
+/* Ubicación actual en el mapa. */
+.map-user-dot {
+  width: 16px;
+  height: 16px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  background: #1e7bff;
+  box-shadow: 0 0 0 4px rgba(30, 123, 255, 0.22), 0 2px 6px rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+.cc-app.apk .map-controls { display: grid; grid-template-columns: repeat(2, 44px); gap: 2px; }
+.cc-app.apk .map-controls .map-control-btn { width: 44px; height: 44px; }
+.cc-app.apk .map-controls .map-locate-btn {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: auto;
+  height: 42px;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+}
+.cc-app.apk .map-controls .map-locate-btn:disabled { opacity: 0.55; }
+.cc-app.apk .map-controls .map-locate-btn.is-busy svg { animation: apk-blink 0.9s ease-in-out infinite; }
+.map-locate-msg {
+  position: absolute;
+  right: 62px;
+  bottom: calc(34px + env(safe-area-inset-bottom, 0px));
+  z-index: 7;
+  width: max-content;
+  max-width: min(260px, calc(100% - 84px));
+  padding: 7px 10px;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 9px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.4);
+}

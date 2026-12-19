@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { DOCS_URL, DONATION_ALIASES, REPO_URL } from '../../lib/site';
 import { APP_VERSION, Xt5Native, isNativeAndroid } from '../../lib/native';
 import { copyToClipboard } from '../../lib/fileOps';
@@ -191,19 +192,22 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
       <p className="apk-settings-hint">{t('packs.attribution')}</p>
       {message ? <p className="apk-settings-hint" role="status">{message}</p> : null}
       {error ? <p className="apk-form-error" role="alert">{error}</p> : null}
-      {zoneOpen ? (
-        <ApkCustomZoneModal
-          onClose={() => setZoneOpen(false)}
-          onCreated={(res) => {
-            setZoneOpen(false);
-            void (async () => {
-              setMessage(t('packs.zoneCreated', { name: res.name, size: formatBytes(res.sizeBytes) }));
-              await refresh(false);
-              onPacksChanged();
-            })();
-          }}
-        />
-      ) : null}
+      {zoneOpen
+        ? createPortal(
+            <ApkCustomZoneModal
+              onClose={() => setZoneOpen(false)}
+              onCreated={(res) => {
+                setZoneOpen(false);
+                void (async () => {
+                  setMessage(t('packs.zoneCreated', { name: res.name, size: formatBytes(res.sizeBytes) }));
+                  await refresh(false);
+                  onPacksChanged();
+                })();
+              }}
+            />,
+            document.querySelector('.cc-app') ?? document.body,
+          )
+        : null}
 
       <section className="apk-settings-card apk-about" id="apk-about-card">
         <h3>{t('about.title')}</h3>
@@ -222,18 +226,26 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
           <p className="apk-settings-hint">{t('about.donateHint')}</p>
           <ul className="apk-alias-list">
             {DONATION_ALIASES.map((item) => (
-              <li key={item.id} className="apk-alias">
+              <li key={item.id} className={`apk-alias ${item.address ? 'is-address' : ''}`}>
                 <span className="apk-alias__info">
                   <b>{item.provider}</b>
-                  <small>{item.hint || t('about.aliasLabel')}</small>
+                  <small>
+                    {item.id === 'usdt'
+                      ? t('about.usdtHint')
+                      : item.id === 'astropay'
+                        ? t('about.astropayHint')
+                        : item.hint || t('about.aliasLabel')}
+                  </small>
                 </span>
-                <code className="apk-alias__value">{item.alias}</code>
+                <code className={`apk-alias__value ${item.address ? 'is-long' : ''}`}>{item.alias}</code>
                 <button
                   type="button"
                   className="apk-btn apk-btn--primary apk-btn--small"
                   onClick={() => void copyAlias(item.id, item.alias)}
                 >
-                  {copiedAlias === item.id ? t('about.aliasCopied') : t('about.copyAlias')}
+                  {copiedAlias === item.id
+                    ? t(item.address ? 'about.addressCopied' : 'about.aliasCopied')
+                    : t(item.address ? 'about.copyAddress' : 'about.copyAlias')}
                 </button>
               </li>
             ))}

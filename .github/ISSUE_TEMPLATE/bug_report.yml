@@ -56,7 +56,7 @@ body:
     attributes:
       label: Versión de la app
       description: La ves en Ajustes o en Diagnóstico.
-      placeholder: "1.1.0"
+      placeholder: "1.1.2"
     validations:
       required: false
   - type: textarea

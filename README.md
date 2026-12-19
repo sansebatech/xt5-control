@@ -4,7 +4,7 @@
 
 Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (antes ScooterMaps). Muestra el estado en vivo por Bluetooth LE, calcula autonomía y planifica rutas con tiempo y batería ajustados al monopatín eléctrico.
 
-**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias (copiar alias y transferir desde tu billetera):** Mercado Pago `ignasanse` · AstroPay usuario y alias `isanseba`
+**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias (copiar alias o dirección y transferir):** Mercado Pago `ignasanse` · AstroPay usuario y alias `isanseba` · USDT (Ethereum ERC20, Polygon MATIC o BEP20) `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`
 
 ![Garaje de XT5 Control con la batería del XT5 en modo demo](docs/capturas/garaje-demo.png)
 
@@ -63,7 +63,7 @@ npm run build:site  # ensambla dist-site/ (landing + app + docs + packs)
 node scripts/build-map-pack.mjs   # regenera site/packs/*.zip y catalog.json desde packs/<ciudad>/
 ```
 
-La app web se usa localmente con `npm run dev`; el APK y la PC portable son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (publicar los assets `xt5-control-1.1.1.apk` y `xt5-control-desktop-1.1.1.exe`, y los de versiones anteriores).
+La app web se usa localmente con `npm run dev`; el APK y la app de escritorio para Windows son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (`xt5-control-1.1.2.apk` y `xt5-control-desktop-1.1.2.exe`, y los de versiones anteriores).
 
 ### Analíticas simples y privadas
 
@@ -103,7 +103,7 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 
 ### Mapas offline: catálogo de packs o zona elegida en el mapa (sin mapas embebidos)
 
-El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,9 MB y trae solo la app. Arranca en una vista general de Argentina (o en tu ubicación) y sirve para cualquier ciudad del país usando el planificador online; para funcionar sin conexión, en **Ajustes → Mapas offline** se ve el catálogo público (`/packs/catalog.json`, solo metadatos), se descarga el pack de la ciudad que quieras (ZIP con tiles raster OSM, `graph.json`, `places.json` y `meta.json`), se puede actualizar, activar entre varios packs o borrar. La descarga y desextracción es nativa (`HttpURLConnection` + `ZipInputStream`) en `files/maps/<id>/`; los tiles se sirven a MapLibre con el protocolo `xt5pack://` vía puente nativo, y el ruteo nativo del viaje lee el grafo del pack activo.
+El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,3 MB y trae solo la app. Arranca en una vista general de Argentina (o en tu ubicación) y sirve para cualquier ciudad del país usando el planificador online; para funcionar sin conexión, en **Ajustes → Mapas offline** se ve el catálogo público (`/packs/catalog.json`, solo metadatos), se descarga el pack de la ciudad que quieras (ZIP con tiles raster OSM, `graph.json`, `places.json` y `meta.json`), se puede actualizar, activar entre varios packs o borrar. La descarga y desextracción es nativa (`HttpURLConnection` + `ZipInputStream`) en `files/maps/<id>/`; los tiles se sirven a MapLibre con el protocolo `xt5pack://` vía puente nativo, y el ruteo nativo del viaje lee el grafo del pack activo.
 
 - **Zona propia en el mapa (como Google Maps):** en Ajustes → Mapas offline, “Elegir zona en el mapa” abre un selector MapLibre con buscador de ciudades/lugares y botón “Mi ubicación”. El encuadre visible define la bbox; se muestran tiles estimados, km², MB y zoom máximo. Límites: zooms 11–16 adaptativos, hasta 1200 tiles y 0,12 grados² (~1200 km²). En zonas grandes se van quitando los zooms más altos (16, luego 15…) hasta entrar en el presupuesto, conservando calles, lugares y ruteo. Al confirmar, la app pide calles y lugares a Overpass (`overpass-api.de` vía GET, fallback con reintentos), arma `graph.json`/`places.json` en el navegador con el mismo formato que los packs del catálogo (`src/lib/customZone.ts`) y llama al plugin nativo `saveCustomMapPack`, que descarga los tiles PNG con User-Agent, 2 hilos, rate limit y reintentos, escribe `pack.json`/`meta.json` y guarda el pack en `files/maps/zona-<id>/` (progreso consultable con `getCustomMapPackProgress`). Queda activo y sirve para búsqueda, ruteo y reruteo offline igual que los packs del catálogo.
 - **Tests de zona propia:** `src/lib/customZone.test.ts` verifica tiles, límites, consultas Overpass, armado de grafo/lugares y generación de id; requiere probar una descarga real en el teléfono.
@@ -127,13 +127,13 @@ El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,9 MB y trae sol
 ### Actualizaciones opcionales, open source y donaciones
 
 - `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
-- Versión actual 1.1.0 (versionCode 2). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.1`, `v1.1.0`, `v1.0.0`).
-- **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias copiables** (botón “Copiar alias”): Mercado Pago `ignasanse` y AstroPay usuario/alias `isanseba`. No usan links de pago; la persona copia el alias y transfiere desde su billetera. También hay enlaces a GitHub y a la documentación (`/docs/app.html` · `/docs/en/app.html`).
+- Versión actual 1.1.2 (versionCode 4). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias y direcciones copiables** (botón “Copiar alias” o “Copiar dirección”): Mercado Pago `ignasanse`, AstroPay usuario/alias `isanseba` y USDT en redes Ethereum (ERC20), Polygon (MATIC) y BEP20 en `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No usan links de pago; la persona copia el alias o la dirección y transfiere desde su billetera o exchange. También hay enlaces a GitHub y a la documentación (`/docs/app.html` · `/docs/en/app.html`).
 
-### Panel web (PWA, versión ligera) y PC portable (versión completa/avanzada)
+### Panel web (PWA, versión ligera) y app de escritorio para Windows (versión completa/avanzada)
 
 - **Panel web (`site/panel/index.html` → `/panel/`):** PWA estática que se abre en cualquier navegador moderno (Chrome, Edge, Firefox, Safari; PC o teléfono) sin instalar nada. Los viajes se guardan en IndexedDB del navegador; acepta arrastrar o elegir el respaldo del APK (`xt5-control`), respaldos de la PC vieja (`xt5-control-pc`) o viajes JSON sueltos. Muestra mapa SVG, KPIs, gráficos, paradas, salud estimada del pack, tendencia y exporta GPX/CSV o un respaldo propio. Incluye `manifest.webmanifest` y service worker para instalarla como app y usarla offline.
-- **App de escritorio para Windows (opcional, nativa):** se descarga un ?nico `.exe` (`xt5-control-desktop-1.1.1.exe`), sin ZIP, Node ni scripts. Al abrirlo se instala en el usuario, crea el acceso directo en el men? Inicio y queda en la barra de tareas; sirve el panel local en `http://localhost:4174` y sincroniza por Wi?Fi con el APK (Ajustes ? Sincronizar con la PC). Los datos quedan en `%LOCALAPPDATA%\XT5 Control\datos\viajes`. C?digo en `pc/desktop/Xt5Desktop.cs`; se compila con `node scripts/build-pc-exe.mjs`. El panel web es la versi?n ligera sin instalar nada.
+- **App de escritorio para Windows (opcional, nativa):** se descarga un único `.exe` (`xt5-control-desktop-1.1.2.exe`), sin ZIP, Node ni scripts. Al abrirlo se instala en el usuario, crea el acceso directo en el menú Inicio y queda en la bandeja; sirve el panel local en `http://localhost:4174` y sincroniza por Wi‑Fi con el APK (Ajustes → Sincronizar con la PC). Los datos quedan en `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Código en `pc/desktop/Xt5Desktop.cs`; se compila con `node scripts/build-pc-exe.mjs`. El panel web es la versión ligera sin instalar nada.
 
 ## Telemetría en vivo (Bluetooth LE)
 

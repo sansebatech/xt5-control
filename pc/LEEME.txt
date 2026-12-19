@@ -1,72 +1,84 @@
-XT5 Control · Escritorio (portable opcional para Windows)
-========================================================
+XT5 Control · App de escritorio para Windows
+============================================
 
-¿No querés descargar nada en la PC?
+¿No querés instalar nada en la PC?
 Usá el panel web (PWA), que funciona en el navegador sin instalar nada:
   https://sansebatech.github.io/xt5-control/panel/
-En el OPPO: Ajustes → Datos y respaldo → Crear respaldo.
+En el teléfono: Ajustes → Datos y respaldo → Crear respaldo.
 Pasá el archivo xt5control-backup-YYYYMMDD.json a la PC y en el panel web
 tocá "Importar respaldo / viajes" (o arrastralo sobre la página).
 
-Este portable es la opción avanzada con sincronización automática por Wi-Fi:
+La app de escritorio es la opción avanzada con sincronización automática por Wi-Fi:
 
 1. Uso
-   Descomprimí esta carpeta (XT5Control-Windows) y hacé doble clic en
-   Iniciar.bat. Se abre una ventana de consola mientras el panel está activo (cerrala para detenerlo).
-   oculto y se abre el navegador en http://localhost:4174.
-   Para cerrar el servidor, cerrá la ventana de consola.
+   Descargá xt5-control-desktop-<versión>.exe y abrilo con doble clic.
+   Se instala solo en tu usuario (%LOCALAPPDATA%\Programs\XT5 Control), crea un
+   acceso directo en Inicio, queda con un ícono en la bandeja y abre el panel
+   en http://localhost:4174. No necesita Node ni scripts.
    Si Windows pregunta por el Firewall, permití la red privada.
+   Para cerrarla: clic derecho en el ícono de la bandeja → Salir.
 
-2. Node portable
-   Ya incluye runtime\node.exe (Windows x64). No hace falta instalar Node.
-   Los viajes se guardan en la carpeta datos\viajes (podés copiar toda la
-   carpeta a Google Drive para tenerlos sincronizados).
+2. Datos
+   Los viajes se guardan en %LOCALAPPDATA%\XT5 Control\datos\viajes.
+   Podés abrir esa carpeta desde el menú de la bandeja ("Abrir datos").
 
-3. Sincronizar el OPPO por Wi-Fi
+3. Sincronizar el teléfono por Wi-Fi
    - Con el panel abierto, anotá la dirección (ej. http://192.168.1.4:4174)
-     y el código de 6 caracteres del panel izquierdo.
-   - En el OPPO: XT5 Control → Ajustes → Sincronizar con la PC.
+     y el código de 6 caracteres del panel izquierdo (o escaneá el QR).
+   - En el teléfono: XT5 Control → Ajustes → Sincronizar con la PC.
      Pegá la dirección y el código, y tocá Sincronizar viajes.
-   - Tienen que estar en la misma red Wi-Fi (sirve el hotspot del OPPO).
+   - Tienen que estar en la misma red Wi-Fi (sirve el hotspot del teléfono).
 
 4. Panel local
    Muestra historial, mapa SVG, KPIs, gráficos, salud estimada del pack,
-   comparación plan vs real y exportación GPX/CSV. Ahora el panel web (PWA)
-   tiene las mismas vistas y no requiere Node ni ventana alguna.
+   comparación plan vs real y exportación GPX/CSV. El panel web (PWA) tiene
+   las mismas vistas y no requiere instalar nada.
 
-XT5 Control · Desktop (optional Windows portable)
-=================================================
+Donaciones voluntarias (opcionales):
+   Mercado Pago: ignasanse
+   AstroPay: isanseba
+   USDT (Ethereum ERC20 / Polygon MATIC / BEP20):
+   0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80
 
-No download needed? Use the lightweight web panel (PWA) in your browser:
+XT5 Control · Windows desktop app
+=================================
+
+No install needed? Use the lightweight web panel (PWA) in your browser:
   https://sansebatech.github.io/xt5-control/panel/
 On the phone: Settings → Data and backup → Create backup. Move
 xt5control-backup-YYYYMMDD.json to the PC and click "Import backup / trips"
 in the web panel (or drag the file onto the page).
 
-This portable package is the advanced option with automatic Wi-Fi sync:
+The desktop app is the advanced option with automatic Wi-Fi sync:
 
 1. Usage
-   Extract this folder (XT5Control-Windows) and double-click Iniciar.bat.
-   The console window stays open while the panel runs; close it to stop.
-   opens automatically at http://localhost:4174.
-   To stop the server, close that console window.
+   Download xt5-control-desktop-<version>.exe and double-click it.
+   It installs for your user (%LOCALAPPDATA%\Programs\XT5 Control), creates a
+   Start Menu shortcut, stays in the system tray and opens the panel at
+   http://localhost:4174. No Node or scripts needed.
    If Windows asks about the Firewall, allow private networks.
+   To close it: right-click the tray icon → Quit.
 
-2. Portable Node
-   runtime\node.exe (Windows x64) is already included; no Node install needed.
-   Trips are saved in datos\viajes (copy the whole folder to Google Drive to
-   keep them synced).
+2. Data
+   Trips are saved in %LOCALAPPDATA%\XT5 Control\datos\viajes.
+   You can open that folder from the tray menu ("Open data").
 
 3. Sync the phone over Wi-Fi
    - With the panel open, note the address (e.g. http://192.168.1.4:4174)
-     and the 6-character code shown on the left side.
+     and the 6-character code shown on the left side (or scan the QR).
    - On the phone: XT5 Control → Settings → Sync with PC.
      Paste the address and code, then tap Sync trips.
    - Both devices must be on the same Wi-Fi (the phone hotspot works too).
 
 4. Local panel
    Shows history, SVG map, KPIs, charts, estimated pack health, plan vs actual
-   comparison and GPX/CSV export. The new web panel (PWA) has the same views
-   and needs no Node and no console window.
+   comparison and GPX/CSV export. The web panel (PWA) has the same views and
+   needs nothing installed.
+
+Voluntary donations (optional):
+   Mercado Pago: ignasanse
+   AstroPay: isanseba
+   USDT (Ethereum ERC20 / Polygon MATIC / BEP20):
+   0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80
 
 Docs: https://sansebatech.github.io/xt5-control/docs/en/app.html

@@ -1,12 +1,21 @@
 {
-  "latest": "1.1.1",
-  "latestPc": "1.1.1",
+  "latest": "1.1.2",
+  "latestPc": "1.1.2",
   "releases": [
+    {
+      "version": "1.1.2",
+      "date": "2026-12-19",
+      "channel": "android",
+      "notes": "Mapa más despejado con marcadores compactos, ubicación automática y botón “Mi ubicación”, tema claro corregido en resultados, modales y resumen, donaciones por USDT y textos actualizados.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10326192
+    },
     {
       "version": "1.1.1",
       "date": "2026-12-19",
       "channel": "android",
-      "notes": "App de escritorio nativa para Windows (.exe), mapa seg?n tema claro/oscuro y ampliable para elegir puntos, mejoras de idioma y reportes.",
+      "notes": "App de escritorio nativa para Windows (.exe), mapa según tema claro/oscuro y ampliable para elegir puntos, mejoras de idioma y reportes.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
       "sizeBytes": 10383837
@@ -15,7 +24,7 @@
       "version": "1.1.0",
       "date": "2026-12-19",
       "channel": "android",
-      "notes": "Reruteo autom?tico offline durante el viaje (vibraci?n, voz y notificaci?n), mapas offline descargables por zona sin mapas embebidos, app open source y aviso opcional de actualizaciones.",
+      "notes": "Reruteo automático offline durante el viaje (vibración, voz y notificación), mapas offline descargables por zona sin mapas embebidos, app open source y aviso opcional de actualizaciones.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
       "sizeBytes": 10916433
@@ -24,7 +33,7 @@
       "version": "1.0.0",
       "date": "2026-12-19",
       "channel": "android",
-      "notes": "Primera versi?n para Android 8+: telemetr?a BLE EROBOT, viajes con pantalla apagada, mapas offline, voz, favoritos y respaldo.",
+      "notes": "Primera versión para Android 8+: telemetría BLE EROBOT, viajes con pantalla apagada, mapas offline, voz, favoritos y respaldo.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
       "sizeBytes": 22647634

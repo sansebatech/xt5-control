@@ -231,11 +231,14 @@
           · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>
         </p>
         <p class="footnote" style="margin-top:6px" data-i18n-html="foot.donate">
-          Donación voluntaria por alias (copiá y transferí desde tu billetera):
+          Donación voluntaria por alias o dirección (copiá y transferí desde tu billetera o exchange):
           <strong>Mercado Pago</strong> <code>ignasanse</code>
           <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button>
           · <strong>AstroPay</strong> usuario y alias <code>isanseba</code>
           <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button>
+          · <strong>USDT</strong> (Ethereum ERC20 / Polygon MATIC / BEP20)
+          <code style="word-break:break-all;overflow-wrap:anywhere">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code>
+          <button class="btn alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80">Copiar dirección</button>
         </p>
       </main>
     </div>
@@ -266,8 +269,9 @@
             'top.refresh': 'Actualizar',
             'drop.hint': 'Arrastrá acá un respaldo del APK (<code>xt5control-backup-YYYYMMDD.json</code>), viajes sueltos o un respaldo de la PC vieja.',
             'foot.main': 'XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Desarrollado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>',
-            'foot.donate': 'Donación voluntaria por alias (copiá y transferí desde tu billetera): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button> · <strong>AstroPay</strong> usuario y alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button>',
+            'foot.donate': 'Donación voluntaria por alias o dirección (copiá y transferí desde tu billetera o exchange): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button> · <strong>AstroPay</strong> usuario y alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button> · <strong>USDT</strong> (Ethereum ERC20 / Polygon MATIC / BEP20) <code style="word-break:break-all;overflow-wrap:anywhere">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code> <button class="btn alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80">Copiar dirección</button>',
             'alias.copy': 'Copiar alias',
+            'alias.copyAddress': 'Copiar dirección',
             'lang.toggle': 'English',
             'lang.aria': 'Cambiar idioma a inglés',
             'db.unavailable': 'Este navegador no tiene IndexedDB disponible.',
@@ -329,7 +333,7 @@
             'bottom.importStep1': 'En el teléfono: <strong>Ajustes → Datos y respaldo → Crear respaldo</strong>. Se guarda <code>xt5control-backup-YYYYMMDD.json</code> en Descargas.',
             'bottom.importStep2': 'Pasá el archivo a esta PC (Google Drive, WhatsApp, correo, cable USB).',
             'bottom.importStep3': 'Tocá <strong>Importar respaldo / viajes</strong> arriba o arrastrá el archivo sobre la página. Los viajes quedan guardados en este navegador y podés exportarlos en GPX o CSV.',
-            'bottom.importNote': 'Este panel web es la versión ligera. La sincronización automática por Wi‑Fi es opcional: requiere el PC portable con Node (versión completa/avanzada), que arranca oculto y abre el navegador solo.',
+            'bottom.importNote': 'Este panel web es la versión ligera. La sincronización automática por Wi‑Fi es opcional: requiere la app de escritorio para Windows (.exe, versión completa/avanzada), que se instala sola y abre el navegador.',
             'load.errorTitle': 'No se pudo leer el almacenamiento local',
             'toast.imported': 'Importados {n} {trips}',
             'toast.importedSkipped': ' ({n} {files} omitido{s})',
@@ -339,8 +343,8 @@
             'toast.csvExported': 'CSV exportado',
             'toast.gpxExported': 'GPX exportado',
             'toast.tripRemoved': 'Viaje quitado del panel',
-            'toast.aliasCopied': 'Alias copiado: {value}',
-            'toast.aliasManual': 'Copiá el alias manualmente: {value}',
+            'toast.aliasCopied': 'Copiado: {value}',
+            'toast.aliasManual': 'Copiá manualmente: {value}',
             'trip.one': 'viaje',
             'trip.many': 'viajes',
             'file.one': 'archivo',
@@ -363,8 +367,9 @@
             'top.refresh': 'Refresh',
             'drop.hint': 'Drag here an APK backup (<code>xt5control-backup-YYYYMMDD.json</code>), individual trips or an old PC backup.',
             'foot.main': 'XT5 Control · Web panel (PWA) · Works with nothing to install and offline once loaded · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Developed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>',
-            'foot.donate': 'Voluntary donation by alias (copy and transfer from your wallet): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copy alias</button> · <strong>AstroPay</strong> user and alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copy alias</button>',
+            'foot.donate': 'Voluntary donation by alias or address (copy and transfer from your wallet or exchange): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copy alias</button> · <strong>AstroPay</strong> user and alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copy alias</button> · <strong>USDT</strong> (Ethereum ERC20 / Polygon MATIC / BEP20) <code style="word-break:break-all;overflow-wrap:anywhere">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code> <button class="btn alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80">Copy address</button>',
             'alias.copy': 'Copy alias',
+            'alias.copyAddress': 'Copy address',
             'lang.toggle': 'Español',
             'lang.aria': 'Switch language to Spanish',
             'db.unavailable': 'This browser does not have IndexedDB available.',
@@ -426,7 +431,7 @@
             'bottom.importStep1': 'On your phone: <strong>Settings → Data and backup → Create backup</strong>. The file <code>xt5control-backup-YYYYMMDD.json</code> is saved to Downloads.',
             'bottom.importStep2': 'Move the file to this PC (Google Drive, WhatsApp, email, USB cable).',
             'bottom.importStep3': 'Tap <strong>Import backup / trips</strong> above or drag the file onto the page. Trips are stored in this browser and you can export them as GPX or CSV.',
-            'bottom.importNote': 'This web panel is the light version. Automatic Wi-Fi sync is optional: it requires the PC portable with Node (full/advanced version), which starts hidden and opens the browser by itself.',
+            'bottom.importNote': 'This web panel is the light version. Automatic Wi-Fi sync is optional: it requires the Windows desktop app (.exe, full/advanced version), which installs itself and opens the browser.',
             'load.errorTitle': 'Could not read local storage',
             'toast.imported': 'Imported {n} {trips}',
             'toast.importedSkipped': ' ({n} {files} skipped)',
@@ -436,8 +441,8 @@
             'toast.csvExported': 'CSV exported',
             'toast.gpxExported': 'GPX exported',
             'toast.tripRemoved': 'Trip removed from panel',
-            'toast.aliasCopied': 'Alias copied: {value}',
-            'toast.aliasManual': 'Copy the alias manually: {value}',
+            'toast.aliasCopied': 'Copied: {value}',
+            'toast.aliasManual': 'Copy manually: {value}',
             'trip.one': 'trip',
             'trip.many': 'trips',
             'file.one': 'file',
@@ -484,7 +489,10 @@
             toggle.setAttribute('aria-label', t('lang.aria'));
           }
           document.querySelectorAll('[data-copy-alias]').forEach((btn) => {
-            if (!btn.closest('.alias-item')) btn.textContent = t('alias.copy');
+            if (!btn.closest('.alias-item')) {
+              const value = btn.getAttribute('data-copy-alias') || '';
+              btn.textContent = value.length > 20 ? t('alias.copyAddress') : t('alias.copy');
+            }
           });
         }
         function setLang(next) {
@@ -1069,12 +1077,26 @@ ${pts}
           const copyBtn = ev.target.closest('[data-copy-alias]');
           if (copyBtn) {
             const value = copyBtn.getAttribute('data-copy-alias') || '';
+            let ok = false;
             try {
               await navigator.clipboard.writeText(value);
-              toast(t('toast.aliasCopied', { value }));
+              ok = true;
             } catch {
-              toast(t('toast.aliasManual', { value }));
+              try {
+                const area = document.createElement('textarea');
+                area.value = value;
+                area.setAttribute('readonly', '');
+                area.style.position = 'fixed';
+                area.style.opacity = '0';
+                document.body.appendChild(area);
+                area.select();
+                ok = document.execCommand('copy');
+                area.remove();
+              } catch {
+                ok = false;
+              }
             }
+            toast(ok ? t('toast.aliasCopied', { value }) : t('toast.aliasManual', { value }));
           }
         });
 

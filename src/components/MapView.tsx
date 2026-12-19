@@ -182,6 +182,12 @@ export function MapView({
   const expandedRef = useRef(false);
   expandedRef.current = expanded;
   const autoExpandedRef = useRef(false);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState<string | null>(null);
+  const userMarkerRef = useRef<maplibregl.Marker | null>(null);
+  const autoLocatedRef = useRef(false);
+  const locatingRef = useRef(false);
+  const locateMsgTimerRef = useRef<number | null>(null);
 
   const clearFailTimer = useCallback(() => {
     if (failTimerRef.current !== null) {
@@ -189,6 +195,95 @@ export function MapView({
       failTimerRef.current = null;
     }
   }, []);
+
+  const flashLocMessage = useCallback((message: string) => {
+    setLocError(message);
+    if (locateMsgTimerRef.current !== null) window.clearTimeout(locateMsgTimerRef.current);
+    locateMsgTimerRef.current = window.setTimeout(() => {
+      locateMsgTimerRef.current = null;
+      setLocError(null);
+    }, 5000);
+  }, []);
+
+  const placeUserOnMap = useCallback((lon: number, lat: number) => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (!userMarkerRef.current) {
+      const el = document.createElement('div');
+      el.className = 'map-user-dot';
+      el.setAttribute('aria-hidden', 'true');
+      userMarkerRef.current = new maplibregl.Marker({ element: el, anchor: 'center' })
+        .setLngLat([lon, lat])
+        .addTo(map);
+    } else {
+      userMarkerRef.current.setLngLat([lon, lat]);
+    }
+  }, []);
+
+  const locateUser = useCallback(
+    (options: { auto?: boolean; fly?: boolean } = {}) => {
+      const { auto = false, fly = true } = options;
+      if (locatingRef.current) return;
+      if (typeof navigator === 'undefined' || !navigator.geolocation) {
+        if (!auto) flashLocMessage(t('map.locateUnsupported'));
+        return;
+      }
+      locatingRef.current = true;
+      setLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          locatingRef.current = false;
+          setLocating(false);
+          const lon = position.coords.longitude;
+          const lat = position.coords.latitude;
+          if (!Number.isFinite(lon) || !Number.isFinite(lat)) {
+            if (!auto) flashLocMessage(t('map.locateUnavailable'));
+            return;
+          }
+          if (locateMsgTimerRef.current !== null) {
+            window.clearTimeout(locateMsgTimerRef.current);
+            locateMsgTimerRef.current = null;
+          }
+          setLocError(null);
+          placeUserOnMap(lon, lat);
+          const map = mapRef.current;
+          if (map && fly) {
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            map.flyTo({
+              center: [lon, lat],
+              zoom: Math.max(map.getZoom(), 15),
+              duration: reducedMotion ? 0 : 650,
+            });
+          }
+        },
+        (error) => {
+          locatingRef.current = false;
+          setLocating(false);
+          if (auto) return;
+          const key =
+            error.code === 1 ? 'map.locateDenied' : error.code === 3 ? 'map.locateTimeout' : 'map.locateUnavailable';
+          flashLocMessage(t(key));
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
+      );
+    },
+    [flashLocMessage, placeUserOnMap],
+  );
+
+  // Al abrir el mapa sin un recorrido armado, ubica al usuario automáticamente.
+  useEffect(() => {
+    if (!ready || autoLocatedRef.current) return;
+    autoLocatedRef.current = true;
+    const hasContent = markers.length > 0 || routes.length > 0;
+    locateUser({ auto: true, fly: !hasContent });
+  }, [ready, markers, routes, locateUser]);
+
+  useEffect(
+    () => () => {
+      if (locateMsgTimerRef.current !== null) window.clearTimeout(locateMsgTimerRef.current);
+    },
+    [],
+  );
 
   // Al cambiar a offline (o volver a online) pasamos el mapa al estilo correspondiente.
   fallbackRef.current = () => {
@@ -302,6 +397,10 @@ export function MapView({
       resizeObserver.disconnect();
       for (const entry of markerRefs.current.values()) entry.marker.remove();
       markerRefs.current.clear();
+      if (userMarkerRef.current) {
+        userMarkerRef.current.remove();
+        userMarkerRef.current = null;
+      }
       map.remove();
       mapRef.current = null;
       readyRef.current = false;
@@ -707,6 +806,12 @@ export function MapView({
         </div>
       ) : null}
 
+      {locError ? (
+        <div className="map-locate-msg" role="status">
+          {locError}
+        </div>
+      ) : null}
+
       <div className="map-controls" role="group" aria-label={t('map.controlsAria')}>
         <button
           type="button"
@@ -747,6 +852,18 @@ export function MapView({
           aria-pressed={expanded}
         >
           <Icon name={expanded ? 'collapse' : 'expand'} size={19} />
+        </button>
+        <button
+          type="button"
+          className={`map-control-btn map-locate-btn ${locating ? 'is-busy' : ''}`}
+          onClick={() => locateUser({ auto: false })}
+          disabled={!ready || locating}
+          aria-label={t('map.locate')}
+          title={t('map.locateTitle')}
+          aria-busy={locating}
+        >
+          <Icon name="gps" size={17} />
+          <span className="map-locate-btn__label">{locating ? t('map.locating') : t('map.locateTitle')}</span>
         </button>
       </div>
 

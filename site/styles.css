@@ -156,6 +156,7 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 14.5px; }
 .alias-info b { font-size: 14px; }
 .alias-info small { color: var(--muted); font-size: 12px; }
 .alias-value { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 15px; font-weight: 700; color: var(--orange); background: transparent; border: 0; padding: 0; user-select: all; }
+.alias-value.is-address { flex: 1 1 100%; max-width: 100%; font-size: 11.5px; line-height: 1.45; overflow-wrap: anywhere; word-break: break-all; }
 .alias-copy { border: 1px solid var(--orange); background: var(--orange); color: #170c05; border-radius: 9px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
 .alias-copy:hover { background: #ff7c36; }
 .alias-copy.is-copied { background: var(--ok); border-color: var(--ok); color: #07170f; }

@@ -10,20 +10,28 @@ export const UPDATES_URL = `${PUBLIC_SITE_URL}/updates.json`;
 export const PACKS_CATALOG_URL = `${PUBLIC_SITE_URL}/packs/catalog.json`;
 
 export interface DonationAlias {
-  id: 'mercadopago' | 'astropay';
+  id: 'mercadopago' | 'astropay' | 'usdt';
   provider: string;
   alias: string;
   /** Aclaración extra, por ejemplo usuario y alias iguales en AstroPay. */
   hint?: string;
+  /** Dirección larga de cripto (se muestra en otra línea y se copia como dirección). */
+  address?: boolean;
 }
 
 /**
- * Donaciones voluntarias por alias (sin links de pago que puedan cambiar).
- * La persona copia el alias y transfiere desde su billetera.
+ * Donaciones voluntarias por alias o dirección (sin links de pago que puedan cambiar).
+ * La persona copia el alias/dirección y transfiere desde su billetera.
  */
 export const DONATION_ALIASES: DonationAlias[] = [
   { id: 'mercadopago', provider: 'Mercado Pago', alias: 'ignasanse' },
   { id: 'astropay', provider: 'AstroPay', alias: 'isanseba', hint: 'Usuario y alias: isanseba' },
+  {
+    id: 'usdt',
+    provider: 'USDT',
+    alias: '0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80',
+    address: true,
+  },
 ];
 
 export function resolvePublicUrl(url: string): string {
