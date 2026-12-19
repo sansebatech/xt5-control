@@ -12,7 +12,7 @@ export interface OptimizationResult {
   orderedWaypoints: Waypoint[];
   reordered: boolean;
   savedSeconds: number;
-  method: 'osrm' | 'straight' | null;
+  method: 'osrm' | 'straight' | 'offline' | null;
 }
 
 function haversineM(a: { lon: number; lat: number }, b: { lon: number; lat: number }): number {

@@ -64,6 +64,21 @@ cd android && gradlew.bat assembleDebug
 
 Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
 
+### Mapas y ruteo offline (Tandil)
+
+El APK incluye un pack offline para Tandil y alrededores (lon -59,25 a -59,02; lat -37,40 a -37,25): tiles raster de OpenStreetMap en `public/tiles/{z}/{x}/{y}.png` (zoom 11 a 15 en toda la zona y zoom 16 en el casco urbano; ~6 MB, atribución "© OpenStreetMap contributors" visible en el mapa), grafo vial en `public/offline/tandil-graph.json` (~0,8 MB) e índice de calles y lugares en `public/offline/tandil-places.json`. Funciona sin SIM, sin Wi‑Fi y en modo avión: el mapa, la búsqueda de direcciones, el cálculo de rutas y el botón **Comenzar viaje** no dependen de internet.
+
+- Se activa solo si `navigator.onLine` es falso o si falla la carga del mapa online, o a mano con el interruptor **Usar mapas offline siempre** en Ajustes (APK o web), con `localStorage['xt5.offlineMaps']` o con `?offline=1`.
+- En modo offline el cálculo usa el modelo físico del XT5 sobre las calles de Tandil, pero sin pendientes reales (relieve 0 m). Los puntos fuera de cobertura muestran "Fuera de cobertura offline de Tandil".
+- En el Garaje se puede guardar **Casa** (en el mapa, por ubicación actual o buscando una dirección de Tandil) y tocar **Volver a casa** para que la app tome el GPS actual, calcule el recorrido offline y lo deje listo para revisar y tocar **Comenzar viaje**.
+- Para regenerar el pack (requiere internet; Overpass API y tile.openstreetmap.org con User-Agent, reintentos y rate limit):
+
+```bash
+node scripts/build-offline-tandil.mjs              # tiles + grafo + lugares + metadatos
+node scripts/build-offline-tandil.mjs --skip-tiles # solo grafo y lugares
+node scripts/build-offline-tandil.mjs --skip-graph # solo tiles
+```
+
 ## PC portable
 
 La carpeta `pc/` es un servidor Node sin dependencias + panel web, lista para copiar a Google Drive con `runtime/node.exe` incluido. Doble clic en `pc/Iniciar.bat` y se abre `http://localhost:4174`. El OPPO sincroniza desde Ajustes → Sincronizar con la PC usando la dirección y el código que muestra el panel.

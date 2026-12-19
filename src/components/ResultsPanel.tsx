@@ -145,6 +145,18 @@ export function ResultsPanel({
         </p>
       </div>
 
+      {result.source === 'offline' ? (
+        <div className="offline-result-note" role="status">
+          <span className="offline-result-note__icon" aria-hidden="true">
+            <Icon name="info" size={16} />
+          </span>
+          <span>
+            <strong>Calculado sin conexión · sin pendientes</strong>
+            <small>Usa las calles de Tandil guardadas en el teléfono. El relieve se estima en 0 m y la batería se calcula en plano.</small>
+          </span>
+        </div>
+      ) : null}
+
       <section className="hero-card" aria-label="Resumen principal del recorrido">
         <div className="hero-main">
           <div className="hero-metric">
@@ -328,7 +340,9 @@ export function ResultsPanel({
                   <p>
                     {result.optimization.method === 'straight'
                       ? 'Reordenamos las visitas con distancias en línea recta porque no respondió la matriz vial. El orden es aproximado.'
-                      : result.optimization.savedSeconds >= 30
+                      : result.optimization.method === 'offline'
+                        ? 'Reordenamos las visitas con distancias en línea recta del mapa offline de Tandil. El orden es aproximado.'
+                        : result.optimization.savedSeconds >= 30
                         ? `El orden nuevo ahorra unos ${formatDurationLong(result.optimization.savedSeconds)} de referencia frente al orden que cargaste.`
                         : `Reordenamos las visitas para minimizar el tiempo total del recorrido.`}
                   </p>
@@ -490,6 +504,11 @@ export function ResultsPanel({
               <p className="helper-text helper-text--small">
                 La línea de batería baja según el consumo del motor en cada tramo. Si cruza el 0 %, la carga actual no alcanza para llegar.
               </p>
+              {result.source === 'offline' ? (
+                <p className="helper-text helper-text--small">
+                  Modo offline: no hay datos de pendientes reales, la altura y la pendiente se asumen en 0 m.
+                </p>
+              ) : null}
             </section>
           </div>
         ) : null}

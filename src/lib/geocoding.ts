@@ -1,6 +1,10 @@
 import type { PlaceSuggestion } from '../types';
+import { isOfflineRequested } from './offlineMode';
+import { searchPlacesOffline } from './offlineSearch';
+import { getPreparedOfflineGraph, nearestNamedStreet } from './offlineRouting';
 
 const PHOTON_BASE = 'https://photon.komoot.io';
+const PHOTON_TIMEOUT_MS = 6500;
 
 interface PhotonFeature {
   geometry?: { coordinates?: [number, number] };
@@ -63,6 +67,33 @@ function featureToSuggestion(feature: PhotonFeature): PlaceSuggestion | null {
   };
 }
 
+async function fetchWithTimeout(url: string, signal: AbortSignal | undefined, timeoutMs: number): Promise<Response> {
+  const controller = new AbortController();
+  let timedOut = false;
+  const timer = globalThis.setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  const onExternalAbort = () => controller.abort();
+  if (signal) {
+    if (signal.aborted) controller.abort();
+    else signal.addEventListener('abort', onExternalAbort, { once: true });
+  }
+  try {
+    return await fetch(url, { signal: controller.signal });
+  } catch (error) {
+    if (timedOut && !signal?.aborted) {
+      const timeoutError = new Error('Tiempo de espera agotado');
+      timeoutError.name = 'TimeoutError';
+      throw timeoutError;
+    }
+    throw error;
+  } finally {
+    globalThis.clearTimeout(timer);
+    signal?.removeEventListener('abort', onExternalAbort);
+  }
+}
+
 export async function searchPlaces(
   query: string,
   bias: { lon: number; lat: number },
@@ -70,39 +101,72 @@ export async function searchPlaces(
 ): Promise<PlaceSuggestion[]> {
   const q = query.trim();
   if (q.length < 2) return [];
+
+  if (isOfflineRequested()) {
+    return searchPlacesOffline(q, bias);
+  }
+
   const params = new URLSearchParams({
     q,
     limit: '6',
     lat: String(bias.lat),
     lon: String(bias.lon),
   });
-  const response = await fetch(`${PHOTON_BASE}/api/?${params.toString()}`, { signal });
-  if (!response.ok) throw new Error(`Búsqueda no disponible (${response.status})`);
-  const data = (await response.json()) as { features?: PhotonFeature[] };
-  const seen = new Set<string>();
-  const results: PlaceSuggestion[] = [];
-  for (const feature of data.features || []) {
-    const suggestion = featureToSuggestion(feature);
-    if (!suggestion) continue;
-    const dedupeKey = `${suggestion.label}|${suggestion.lon.toFixed(3)}|${suggestion.lat.toFixed(3)}`;
-    if (seen.has(dedupeKey)) continue;
-    seen.add(dedupeKey);
-    results.push(suggestion);
+  try {
+    const response = await fetchWithTimeout(`${PHOTON_BASE}/api/?${params.toString()}`, signal, PHOTON_TIMEOUT_MS);
+    if (!response.ok) throw new Error(`Búsqueda no disponible (${response.status})`);
+    const data = (await response.json()) as { features?: PhotonFeature[] };
+    const seen = new Set<string>();
+    const results: PlaceSuggestion[] = [];
+    for (const feature of data.features || []) {
+      const suggestion = featureToSuggestion(feature);
+      if (!suggestion) continue;
+      const dedupeKey = `${suggestion.label}|${suggestion.lon.toFixed(3)}|${suggestion.lat.toFixed(3)}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+      results.push(suggestion);
+    }
+    return results;
+  } catch (error) {
+    if (signal?.aborted || (error as Error)?.name === 'AbortError') throw error;
+    // Sin red o Photon caído: buscamos en el índice local de Tandil.
+    try {
+      return await searchPlacesOffline(q, bias);
+    } catch {
+      throw error;
+    }
   }
-  return results;
+}
+
+async function reverseOffline(lon: number, lat: number): Promise<string | null> {
+  try {
+    const graph = await getPreparedOfflineGraph();
+    const street = nearestNamedStreet(graph, lon, lat, 400);
+    return street ? `${street}, Tandil` : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function reverseGeocode(lon: number, lat: number, signal?: AbortSignal): Promise<string | null> {
+  if (isOfflineRequested()) {
+    return reverseOffline(lon, lat);
+  }
   const params = new URLSearchParams({
     lon: String(lon),
     lat: String(lat),
     limit: '1',
   });
-  const response = await fetch(`${PHOTON_BASE}/reverse?${params.toString()}`, { signal });
-  if (!response.ok) throw new Error(`Geocodificación inversa no disponible (${response.status})`);
-  const data = (await response.json()) as { features?: PhotonFeature[] };
-  const first = (data.features || [])[0];
-  if (!first) return null;
-  const suggestion = featureToSuggestion(first);
-  return suggestion?.label || null;
+  try {
+    const response = await fetchWithTimeout(`${PHOTON_BASE}/reverse?${params.toString()}`, signal, PHOTON_TIMEOUT_MS);
+    if (!response.ok) throw new Error(`Geocodificación inversa no disponible (${response.status})`);
+    const data = (await response.json()) as { features?: PhotonFeature[] };
+    const first = (data.features || [])[0];
+    if (!first) return null;
+    const suggestion = featureToSuggestion(first);
+    return suggestion?.label || null;
+  } catch (error) {
+    if (signal?.aborted || (error as Error)?.name === 'AbortError') throw error;
+    return reverseOffline(lon, lat);
+  }
 }

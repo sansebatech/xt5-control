@@ -15,6 +15,9 @@ interface ApkTripProps {
   stopping: boolean;
   onStop: () => void;
   onGoRoute: () => void;
+  onGoHome?: () => void;
+  goingHome?: boolean;
+  homeLabel?: string | null;
 }
 
 interface TrackPoint {
@@ -149,7 +152,18 @@ function buildTrackMapPath(points: TrackPoint[]) {
   return { path, start: pts[0], end: pts[pts.length - 1], width, height };
 }
 
-export function ApkTrip({ trip, lastTrip, ble, tripsCount, stopping, onStop, onGoRoute }: ApkTripProps) {
+export function ApkTrip({
+  trip,
+  lastTrip,
+  ble,
+  tripsCount,
+  stopping,
+  onStop,
+  onGoRoute,
+  onGoHome,
+  goingHome = false,
+  homeLabel = null,
+}: ApkTripProps) {
   const preview = !isNativeAndroid() && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('apk');
   const active = Boolean(trip?.active) || (preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip'));
   const summary = lastTrip ?? (preview ? PREVIEW_SUMMARY : null);
@@ -313,6 +327,17 @@ export function ApkTrip({ trip, lastTrip, ble, tripsCount, stopping, onStop, onG
         <button type="button" className="apk-btn apk-btn--primary apk-btn--tall" onClick={onGoRoute}>
           Planear un viaje
         </button>
+        {onGoHome ? (
+          <button
+            type="button"
+            className="apk-btn apk-btn--line apk-btn--small"
+            style={{ marginTop: 10 }}
+            onClick={onGoHome}
+            disabled={goingHome}
+          >
+            {goingHome ? 'Buscando GPS y calculando…' : 'Volver a casa'}
+          </button>
+        ) : null}
       </div>
     );
   }
@@ -414,6 +439,16 @@ export function ApkTrip({ trip, lastTrip, ble, tripsCount, stopping, onStop, onG
         <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={onGoRoute}>
           Planear otro viaje
         </button>
+        {onGoHome ? (
+          <button
+            type="button"
+            className="apk-btn apk-btn--ink apk-btn--small"
+            onClick={onGoHome}
+            disabled={goingHome}
+          >
+            {goingHome ? 'Buscando GPS y calculando…' : homeLabel ? `Volver a casa (${homeLabel})` : 'Volver a casa'}
+          </button>
+        ) : null}
       </div>
       <p className="apk-micro">Guardado en el teléfono. La sincronización con la PC se agrega en la próxima etapa.</p>
     </div>

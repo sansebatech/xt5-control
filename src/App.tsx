@@ -30,11 +30,22 @@ import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
 import { AppFooter } from './components/AppFooter';
+import { HomeModal } from './components/HomeModal';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
 import { isApkUi, isNativeAndroid, Xt5Native } from './lib/native';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
+import {
+  clearHome,
+  isNetworkOffline,
+  isOfflineForced,
+  loadHome,
+  saveHome,
+  setOfflineForced,
+  setRuntimeOffline,
+  type HomeLocation,
+} from './lib/offlineMode';
 import { SECTIONS, type SectionKey } from './navigation';
 
 const MAX_WAYPOINTS = 10;
@@ -104,6 +115,33 @@ function metersBetween(aLon: number, aLat: number, bLon: number, bLat: number): 
   const h =
     Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function getCurrentGps(): Promise<{ lon: number; lat: number }> {
+  return new Promise((resolve, reject) => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      reject(new PlannerError('Este dispositivo no permite obtener la ubicación. Elegí el punto en el mapa.', 'gps_unavailable'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        resolve({
+          lon: Number(position.coords.longitude.toFixed(6)),
+          lat: Number(position.coords.latitude.toFixed(6)),
+        });
+      },
+      (error) => {
+        if (error.code === 1) {
+          reject(new PlannerError('No diste permiso de ubicación. Podés elegir el punto en el mapa.', 'gps_denied'));
+        } else if (error.code === 2) {
+          reject(new PlannerError('Sin señal GPS. Salí a un lugar despejado y probá de nuevo, o elegí el punto en el mapa.', 'gps_unavailable'));
+        } else {
+          reject(new PlannerError('El GPS tardó demasiado. Probá de nuevo o elegí el punto en el mapa.', 'gps_timeout'));
+        }
+      },
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 },
+    );
+  });
 }
 
 function buildTurnCues(geometry: Array<[number, number]>): Array<{ atM: number; dir: 'L' | 'R' }> {
@@ -182,6 +220,14 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<ModalState>(null);
   const [section, setSection] = useState<SectionKey>('estado');
   const [toast, setToast] = useState<ToastState | null>(null);
+  const [offlineForced, setOfflineForcedState] = useState(() => isOfflineForced());
+  const [online, setOnline] = useState(() => !isNetworkOffline());
+  const [mapOffline, setMapOffline] = useState(false);
+  const [home, setHome] = useState<HomeLocation | null>(() => loadHome());
+  const [homeModalOpen, setHomeModalOpen] = useState(false);
+  const [homePick, setHomePick] = useState(false);
+  const [goingHome, setGoingHome] = useState(false);
+  const pendingGoHomeRef = useRef(false);
   const panelScrollRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const telemetry = useTelemetry();
@@ -197,10 +243,30 @@ export default function App() {
   const navItems = apkMode ? APK_SECTIONS : SECTIONS;
 
   const loading = phase === 'loading';
+  const effectiveOffline = offlineForced || !online || mapOffline;
 
   useEffect(() => {
     saveDraft(draft);
   }, [draft]);
+
+  useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    const syncForced = () => setOfflineForcedState(isOfflineForced());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === 'xt5.offlineMaps') syncForced();
+    };
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('xt5-offline-change', syncForced as EventListener);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('xt5-offline-change', syncForced as EventListener);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
 
   useEffect(() => {
     saveSettings(settings);
@@ -217,6 +283,21 @@ export default function App() {
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ id: Date.now() + Math.random(), message, tone });
   }, []);
+
+  const handleToggleOffline = useCallback(
+    (value: boolean) => {
+      if (!value) setRuntimeOffline(false);
+      setOfflineForced(value);
+      setOfflineForcedState(value);
+      showToast(
+        value
+          ? 'Mapas offline activados: mapa, búsqueda y ruteo de Tandil sin internet.'
+          : 'Mapas offline desactivados. Si no hay conexión se usan igual.',
+        'info',
+      );
+    },
+    [showToast],
+  );
 
   const applyLiveBattery = useCallback(
     (pct: number) => {
@@ -265,6 +346,7 @@ export default function App() {
         .join('|')}`;
 
   const pickMode = useMemo(() => {
+    if (homePick) return { index: -1, label: 'tu Casa' };
     if (pickIndex === null) return null;
     const waypoint = draft.waypoints[pickIndex];
     if (!waypoint) return null;
@@ -275,7 +357,7 @@ export default function App() {
           ? 'el destino'
           : `la parada ${pickIndex}`;
     return { index: pickIndex, label };
-  }, [pickIndex, draft.waypoints, draft.roundTrip]);
+  }, [homePick, pickIndex, draft.waypoints, draft.roundTrip]);
 
   const clearError = (id: string) => {
     setErrors((prev) => {
@@ -369,6 +451,20 @@ export default function App() {
   };
 
   const handleMapClick = async (clickedLon: number, clickedLat: number) => {
+    if (homePick) {
+      setHomePick(false);
+      const lon = Number(clickedLon.toFixed(6));
+      const lat = Number(clickedLat.toFixed(6));
+      let label = `Casa (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+      try {
+        const resolved = await reverseGeocode(lon, lat);
+        if (resolved) label = `Casa · ${resolved}`;
+      } catch {
+        // Queda la etiqueta con coordenadas.
+      }
+      saveHomeLocation({ label, name: 'Casa', lon, lat });
+      return;
+    }
     if (pickIndex === null) return;
     const waypoint = draft.waypoints[pickIndex];
     setPickIndex(null);
@@ -476,12 +572,118 @@ export default function App() {
     setDraft((prev) => ({ ...prev, preference }));
   };
 
-  type CalcOverrides = { draft?: PlanDraft; settings?: ScooterSettings };
+  const saveHomeLocation = (location: HomeLocation) => {
+    const ok = saveHome(location);
+    setHome(location);
+    setHomeModalOpen(false);
+    setHomePick(false);
+    showToast(ok ? 'Casa guardada en este teléfono.' : 'No pudimos guardar Casa en el almacenamiento.', ok ? 'success' : 'error');
+    const shouldGoHome = pendingGoHomeRef.current;
+    pendingGoHomeRef.current = false;
+    if (shouldGoHome) void handleGoHome(location);
+  };
+
+  const handleEditHome = () => {
+    pendingGoHomeRef.current = false;
+    setHomeModalOpen(true);
+  };
+
+  const handleClearHome = () => {
+    clearHome();
+    setHome(null);
+    pendingGoHomeRef.current = false;
+    showToast('Casa quitada.', 'info');
+  };
+
+  const handleGoHome = async (targetHome?: HomeLocation) => {
+    const homeLocation = targetHome ?? home;
+    if (!homeLocation) {
+      pendingGoHomeRef.current = true;
+      setHomeModalOpen(true);
+      return;
+    }
+    if (goingHome || loading) return;
+    setFormError(null);
+    setErrors({});
+    setPickIndex(null);
+    setHomePick(false);
+    setGoingHome(true);
+    setPhase('loading');
+    try {
+      const coords = await getCurrentGps();
+      const lon = Number(coords.lon.toFixed(6));
+      const lat = Number(coords.lat.toFixed(6));
+      if (metersBetween(lon, lat, homeLocation.lon, homeLocation.lat) < 12) {
+        setGoingHome(false);
+        showToast('Ya estás en Casa. No hace falta calcular recorrido.', 'info');
+        return;
+      }
+      let startLabel = `Mi ubicación (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+      try {
+        const resolved = await reverseGeocode(lon, lat);
+        if (resolved) startLabel = resolved;
+      } catch {
+        // Queda la etiqueta con coordenadas.
+      }
+      const startWaypoint: Waypoint = {
+        id: newId('wp'),
+        label: startLabel,
+        name: shortPlaceName(startLabel) || 'Mi ubicación',
+        lon,
+        lat,
+      };
+      const homeWaypoint: Waypoint = {
+        id: newId('wp'),
+        label: homeLocation.label || 'Casa',
+        name: homeLocation.name || 'Casa',
+        lon: homeLocation.lon,
+        lat: homeLocation.lat,
+      };
+      const nextDraft: PlanDraft = { ...draft, waypoints: [startWaypoint, homeWaypoint], roundTrip: false, optimizeOrder: false };
+      setDraft(nextDraft);
+      setSection('ruta');
+      const plan = await planTrip({
+        waypoints: [startWaypoint, homeWaypoint],
+        roundTrip: false,
+        optimizeOrder: false,
+        preference: draft.preference || 'balanced',
+        settings,
+        weather: null,
+        forceOffline: true,
+      });
+      setDraft((prev) => ({
+        ...prev,
+        waypoints: plan.plan.waypoints.map((w) => ({ ...w })),
+        roundTrip: false,
+        optimizeOrder: false,
+      }));
+      setResult(plan);
+      setSelectedOptionId(plan.selectedOptionId);
+      setView('result');
+      setSection('ruta');
+      showToast('Recorrido a Casa calculado sin conexión. Revisalo y tocá Comenzar viaje.', 'success');
+    } catch (error) {
+      const message =
+        error instanceof PlannerError
+          ? error.message
+          : error instanceof Error && error.message
+            ? error.message
+            : 'No pudimos calcular el recorrido a Casa. Probá de nuevo.';
+      setFormError(message);
+      showToast(message, 'error');
+    } finally {
+      setPhase('idle');
+      setGoingHome(false);
+    }
+  };
+
+  type CalcOverrides = { draft?: PlanDraft; settings?: ScooterSettings; forceOffline?: boolean };
 
   const handleCalculate = async (overrides?: CalcOverrides) => {
     if (loading) return;
     const snapshot = overrides?.draft ?? draft;
     const currentSettings = overrides?.settings ?? settings;
+    const offlineNow = Boolean(overrides?.forceOffline) || effectiveOffline;
     setFormError(null);
     setErrors({});
     setPickIndex(null);
@@ -560,7 +762,7 @@ export default function App() {
       }
 
       let weather = null;
-      if (currentSettings.useWeather) {
+      if (!offlineNow && currentSettings.useWeather) {
         try {
           weather = await fetchWeather(start.lon, start.lat);
         } catch {
@@ -575,6 +777,7 @@ export default function App() {
         preference: snapshot.preference,
         settings: currentSettings,
         weather,
+        forceOffline: offlineNow,
       });
 
       setDraft((prev) => ({
@@ -587,7 +790,9 @@ export default function App() {
       setResult(plan);
       setSelectedOptionId(plan.selectedOptionId);
       setView('result');
-      if (currentSettings.useWeather && !weather) {
+      if (plan.source === 'offline' && !offlineNow) {
+        showToast('No respondió el servicio online. Calculamos con el mapa offline de Tandil.', 'info');
+      } else if (!offlineNow && currentSettings.useWeather && !weather) {
         showToast('No pudimos consultar el clima. Calculamos con 20 °C y sin viento.', 'info');
       }
     } catch (error) {
@@ -888,6 +1093,10 @@ export default function App() {
             onPlanTrip={() => setSection('ruta')}
             onStartFreeTrip={() => void handleStartFreeTrip()}
             onOpenSummary={() => setSection('viaje')}
+            home={home}
+            goingHome={goingHome}
+            onGoHome={() => void handleGoHome()}
+            onEditHome={handleEditHome}
           />
         ) : null}
 
@@ -900,6 +1109,9 @@ export default function App() {
             stopping={stoppingTrip}
             onStop={() => void handleStopTrip()}
             onGoRoute={() => setSection('ruta')}
+            onGoHome={() => void handleGoHome()}
+            goingHome={goingHome}
+            homeLabel={home?.name || null}
           />
         ) : null}
 
@@ -974,6 +1186,8 @@ export default function App() {
                     onSettingsChange={handleSettingsChange}
                     onOpenSettings={() => setSection('ajustes')}
                     onCalculate={() => void handleCalculate()}
+                    onCalculateOffline={() => void handleCalculate({ forceOffline: true })}
+                    offlineActive={effectiveOffline}
                     onLoadExample={handleLoadExample}
                     liveBatteryPct={telemetry.liveBatteryPct}
                     telemetryConnected={connected}
@@ -993,9 +1207,17 @@ export default function App() {
                 selectedRouteId={isResultView && selectedOption ? selectedOption.id : null}
                 pickMode={pickMode}
                 onMapClick={(lon, lat) => void handleMapClick(lon, lat)}
-                onCancelPick={() => setPickIndex(null)}
+                onCancelPick={() => {
+                  if (homePick) {
+                    setHomePick(false);
+                    pendingGoHomeRef.current = false;
+                  } else {
+                    setPickIndex(null);
+                  }
+                }}
                 fitKey={fitKey}
                 legendVisible={isResultView}
+                onOfflineChange={setMapOffline}
               />
             </div>
             {apkMode && isResultView && result && selectedOption ? (
@@ -1022,11 +1244,25 @@ export default function App() {
         {section === 'atajos' && !apkMode ? <AtajosSection /> : null}
 
         {section === 'ajustes' && !apkMode ? (
-          <AjustesSection settings={settings} telemetry={telemetry} onSave={handleSaveSettings} />
+          <AjustesSection
+            settings={settings}
+            telemetry={telemetry}
+            onSave={handleSaveSettings}
+            offlineForced={offlineForced}
+            onToggleOffline={handleToggleOffline}
+            offlineActive={effectiveOffline}
+          />
         ) : null}
 
         {section === 'ajustes' && apkMode ? (
-          <ApkSettings themeMode={ambient.mode} setThemeMode={ambient.setMode} theme={apkTheme} />
+          <ApkSettings
+            themeMode={ambient.mode}
+            setThemeMode={ambient.setMode}
+            theme={apkTheme}
+            offlineForced={offlineForced}
+            onToggleOffline={handleToggleOffline}
+            offlineActive={effectiveOffline}
+          />
         ) : null}
       </main>
 
@@ -1054,6 +1290,27 @@ export default function App() {
           onOpen={handleOpenTrip}
           onDelete={handleDeleteTrip}
           onClose={() => setActiveModal(null)}
+        />
+      ) : null}
+
+      {homeModalOpen ? (
+        <HomeModal
+          home={home}
+          bias={bias}
+          onSave={saveHomeLocation}
+          onPickOnMap={() => {
+            setHomeModalOpen(false);
+            setHomePick(true);
+            setPickIndex(null);
+            setSection('ruta');
+            setView('plan');
+            setFormError(null);
+          }}
+          onClear={handleClearHome}
+          onClose={() => {
+            setHomeModalOpen(false);
+            pendingGoHomeRef.current = false;
+          }}
         />
       ) : null}
 

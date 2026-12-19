@@ -18,9 +18,19 @@ interface AjustesSectionProps {
   settings: ScooterSettings;
   telemetry: TelemetryController;
   onSave: (next: ScooterSettings) => void;
+  offlineForced?: boolean;
+  onToggleOffline?: (value: boolean) => void;
+  offlineActive?: boolean;
 }
 
-export function AjustesSection({ settings, telemetry, onSave }: AjustesSectionProps) {
+export function AjustesSection({
+  settings,
+  telemetry,
+  onSave,
+  offlineForced = false,
+  onToggleOffline,
+  offlineActive = false,
+}: AjustesSectionProps) {
   const [tab, setTab] = useState<AjustesTab>('preferencias');
   const tabRefs = useRef<Record<AjustesTab, HTMLButtonElement | null>>({
     preferencias: null,
@@ -278,6 +288,37 @@ export function AjustesSection({ settings, telemetry, onSave }: AjustesSectionPr
                     valor manual de batería en el cálculo.
                   </li>
                 </ul>
+                <div className="settings-offline">
+                  <p className="cc-kicker">Mapas offline</p>
+                  <h2>Tandil sin conexión</h2>
+                  {offlineActive ? (
+                    <p className="offline-web-indicator" role="status">
+                      Sin conexión: mapa y ruteo offline de Tandil activos.
+                    </p>
+                  ) : null}
+                  <p className="cc-hint">
+                    El pack de Tandil (tiles zoom 11 a 16, calles, plazas y lugares) está incluido en la app. Si no hay
+                    internet se usa automáticamente; en el APK anda en modo avión sin SIM. El cálculo offline no tiene
+                    pendientes reales: asume terreno plano (0 m).
+                  </p>
+                  {onToggleOffline ? (
+                    <label className={`cc-toggle ${offlineForced ? 'is-on' : ''}`}>
+                      <input
+                        type="checkbox"
+                        className="sr-only"
+                        checked={offlineForced}
+                        onChange={(event) => onToggleOffline(event.target.checked)}
+                      />
+                      <span className="cc-toggle__text">
+                        <strong>Usar mapas offline siempre</strong>
+                        <small>Fuerza mapa, búsqueda y ruteo locales de Tandil aunque haya conexión.</small>
+                      </span>
+                      <span className="cc-switch" aria-hidden="true">
+                        <span className="cc-switch__knob" />
+                      </span>
+                    </label>
+                  ) : null}
+                </div>
                 <p className="cc-hint">
                   Todo queda guardado en este dispositivo (localStorage). No hay cuentas ni backend.
                 </p>

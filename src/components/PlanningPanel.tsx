@@ -26,6 +26,8 @@ interface PlanningPanelProps {
   onSettingsChange: (patch: Partial<ScooterSettings>) => void;
   onOpenSettings: () => void;
   onCalculate: () => void;
+  onCalculateOffline: () => void;
+  offlineActive: boolean;
   onLoadExample: () => void;
   liveBatteryPct: number | null;
   telemetryConnected: boolean;
@@ -62,6 +64,8 @@ export function PlanningPanel({
   onSettingsChange,
   onOpenSettings,
   onCalculate,
+  onCalculateOffline,
+  offlineActive,
   onLoadExample,
   liveBatteryPct,
   telemetryConnected,
@@ -94,6 +98,21 @@ export function PlanningPanel({
   return (
     <div className="planning">
       <PlanIntro />
+
+      {offlineActive ? (
+        <div className="offline-banner" role="status">
+          <span className="offline-banner__icon" aria-hidden="true">
+            <Icon name="info" size={18} />
+          </span>
+          <div>
+            <strong>Modo offline de Tandil</strong>
+            <span>
+              Sin conexión usamos el mapa y las calles guardadas en el teléfono. Podés buscar direcciones, elegir en el
+              mapa, calcular y viajar sin datos. El relieve se asume plano.
+            </span>
+          </div>
+        </div>
+      ) : null}
 
       <section className="panel-section" aria-labelledby="stops-title">
         <div className="section-head">
@@ -233,6 +252,17 @@ export function PlanningPanel({
             </>
           )}
         </button>
+        {!offlineActive ? (
+          <button
+            type="button"
+            className="text-btn offline-calc-btn"
+            onClick={onCalculateOffline}
+            disabled={loading}
+          >
+            <Icon name="info" size={15} />
+            Calcular sin conexión (mapa de Tandil)
+          </button>
+        ) : null}
         {formError ? (
           <p className="form-error" role="alert">
             <Icon name="warning" size={17} />

@@ -6,6 +6,7 @@ import { modeLimitLabel, modeName } from '../../lib/telemetry';
 import { estimateCruiseRange } from '../../lib/range';
 import { loadTelemetryPrefs } from '../../lib/storage';
 import { XT5_SPECS } from '../../lib/scooter';
+import type { HomeLocation } from '../../lib/offlineMode';
 
 interface ApkGarageProps {
   telemetry: TelemetryController;
@@ -15,6 +16,10 @@ interface ApkGarageProps {
   onPlanTrip: () => void;
   onStartFreeTrip: () => void;
   onOpenSummary: () => void;
+  home: HomeLocation | null;
+  goingHome: boolean;
+  onGoHome: () => void;
+  onEditHome: () => void;
 }
 
 const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -31,6 +36,10 @@ export function ApkGarage({
   onPlanTrip,
   onStartFreeTrip,
   onOpenSummary,
+  home,
+  goingHome,
+  onGoHome,
+  onEditHome,
 }: ApkGarageProps) {
   const { latest, diagnostics } = telemetry.store;
   const connected = telemetry.status === 'connected';
@@ -210,6 +219,28 @@ export function ApkGarage({
           </span>
         </div>
       )}
+
+      <div className="apk-home-box">
+        <div className="apk-home-box__head">
+          <span className="apk-kicker">Volver a casa sin internet</span>
+          <button type="button" className="apk-text-btn" onClick={onEditHome}>
+            {home ? 'Cambiar Casa' : 'Guardar Casa'}
+          </button>
+        </div>
+        <p>
+          {home
+            ? `Casa: ${home.label}`
+            : 'Guardá tu Casa una vez (en el mapa o por dirección) y volvé con un toque desde donde estés.'}
+        </p>
+        <button
+          type="button"
+          className="apk-btn apk-btn--ink apk-btn--small"
+          onClick={onGoHome}
+          disabled={tripActive || goingHome}
+        >
+          {goingHome ? 'Buscando GPS y calculando…' : 'Volver a casa'}
+        </button>
+      </div>
 
       <div className="apk-garage-spacer" />
 

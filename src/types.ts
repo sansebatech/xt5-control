@@ -201,7 +201,7 @@ export interface OptimizationInfo {
   applied: boolean;
   reordered: boolean;
   savedSeconds: number;
-  method: 'osrm' | 'straight' | null;
+  method: 'osrm' | 'straight' | 'offline' | null;
 }
 
 export interface PlanResult {
@@ -217,6 +217,8 @@ export interface PlanResult {
   markers: MarkerSpec[];
   optimization: OptimizationInfo;
   finalOrderIds: string[];
+  /** Motor que calculó el recorrido: BRouter online u offline local de Tandil. */
+  source?: 'online' | 'offline';
 }
 
 export interface SavedTrip {

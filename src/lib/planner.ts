@@ -13,6 +13,8 @@ import { PlannerError } from '../types';
 import { fetchBrouterLeg, type RawRoute } from './brouter';
 import { shortPlaceName } from './format';
 import { optimizeWaypointOrder, type OptimizationResult } from './optimizer';
+import { optimizeOfflineOrder, routeOfflineLeg } from './offlineRouting';
+import { isOfflineRequested } from './offlineMode';
 import { buildRouteOption, type LegMeta } from './scooter';
 
 export interface PlanRequest {
@@ -22,6 +24,8 @@ export interface PlanRequest {
   preference: PreferredPreference;
   settings: ScooterSettings;
   weather: WeatherSnapshot | null;
+  /** Fuerza el motor local de Tandil aunque haya red (botón "Calcular sin conexión"). */
+  forceOffline?: boolean;
 }
 
 function isResolved(w: Waypoint): w is Waypoint & { lon: number; lat: number } {
@@ -151,6 +155,7 @@ function buildTitle(ordered: Waypoint[], roundTrip: boolean): string {
 
 export async function planTrip(request: PlanRequest): Promise<PlanResult> {
   const { settings, weather, preference, roundTrip, optimizeOrder } = request;
+  const offlineRequested = Boolean(request.forceOffline) || isOfflineRequested();
   if (request.waypoints.length < 2) {
     throw new PlannerError('Necesitás al menos un punto de partida y un destino.', 'not_enough_points');
   }
@@ -159,11 +164,15 @@ export async function planTrip(request: PlanRequest): Promise<PlanResult> {
   }
   const resolved = request.waypoints as Array<Waypoint & { lon: number; lat: number }>;
 
-  // 1. Orden de visitas.
+  // 1. Orden de visitas. En modo offline no tocamos OSRM: orden local sin red.
   let ordered: Array<Waypoint & { lon: number; lat: number }> = [...resolved];
   let optimization: OptimizationResult = { orderedWaypoints: ordered, reordered: false, savedSeconds: 0, method: null };
   if (optimizeOrder) {
-    optimization = await optimizeWaypointOrder(resolved, roundTrip);
+    if (offlineRequested) {
+      optimization = optimizeOfflineOrder(resolved, roundTrip);
+    } else {
+      optimization = await optimizeWaypointOrder(resolved, roundTrip);
+    }
     ordered = optimization.orderedWaypoints as Array<Waypoint & { lon: number; lat: number }>;
   }
 
@@ -183,32 +192,36 @@ export async function planTrip(request: PlanRequest): Promise<PlanResult> {
 
   // 3. Trazado. Una sola pierna: pedimos alternativas. Varias paradas: una ruta por tramo.
   const singleLeg = sequence.length === 2;
-  const candidates: Array<{ rawRoutes: RawRoute[]; alternativeIdx: number }> = [];
+  let candidates: Array<{ rawRoutes: RawRoute[]; alternativeIdx: number }> = [];
+  let source: 'online' | 'offline' = 'online';
 
-  if (singleLeg) {
-    const from = sequence[0].waypoint;
-    const to = sequence[1].waypoint;
-    const settled = await Promise.allSettled(
-      [0, 1, 2].map((alternativeIdx) => fetchBrouterLeg(from, to, preference, alternativeIdx)),
-    );
-    let firstError: unknown = null;
-    const seen = new Set<string>();
-    settled.forEach((result, alternativeIdx) => {
-      if (result.status === 'fulfilled') {
-        const key = routeKey(result.value);
-        if (!seen.has(key)) {
-          seen.add(key);
-          candidates.push({ rawRoutes: [result.value], alternativeIdx });
+  const routeOnline = async (): Promise<Array<{ rawRoutes: RawRoute[]; alternativeIdx: number }>> => {
+    const onlineCandidates: Array<{ rawRoutes: RawRoute[]; alternativeIdx: number }> = [];
+    if (singleLeg) {
+      const from = sequence[0].waypoint;
+      const to = sequence[1].waypoint;
+      const settled = await Promise.allSettled(
+        [0, 1, 2].map((alternativeIdx) => fetchBrouterLeg(from, to, preference, alternativeIdx)),
+      );
+      let firstError: unknown = null;
+      const seen = new Set<string>();
+      settled.forEach((result, alternativeIdx) => {
+        if (result.status === 'fulfilled') {
+          const key = routeKey(result.value);
+          if (!seen.has(key)) {
+            seen.add(key);
+            onlineCandidates.push({ rawRoutes: [result.value], alternativeIdx });
+          }
+        } else if (firstError === null) {
+          firstError = result.reason;
         }
-      } else if (firstError === null) {
-        firstError = result.reason;
+      });
+      if (onlineCandidates.length === 0) {
+        if (firstError instanceof PlannerError) throw firstError;
+        throw new PlannerError('No pudimos calcular la ruta. Probá de nuevo en unos segundos.', 'no_route');
       }
-    });
-    if (candidates.length === 0) {
-      if (firstError instanceof PlannerError) throw firstError;
-      throw new PlannerError('No pudimos calcular la ruta. Probá de nuevo en unos segundos.', 'no_route');
+      return onlineCandidates;
     }
-  } else {
     const rawRoutes = await mapWithConcurrency(legMetas, 3, async (leg, index) => {
       try {
         return await fetchBrouterLeg(sequence[index].waypoint, sequence[index + 1].waypoint, preference, 0);
@@ -222,7 +235,46 @@ export async function planTrip(request: PlanRequest): Promise<PlanResult> {
         throw error;
       }
     });
-    candidates.push({ rawRoutes, alternativeIdx: 0 });
+    onlineCandidates.push({ rawRoutes, alternativeIdx: 0 });
+    return onlineCandidates;
+  };
+
+  const routeOffline = async (): Promise<Array<{ rawRoutes: RawRoute[]; alternativeIdx: number }>> => {
+    const rawRoutes = await mapWithConcurrency(legMetas, 1, async (leg, index) => {
+      try {
+        return await routeOfflineLeg(sequence[index].waypoint, sequence[index + 1].waypoint, preference);
+      } catch (error) {
+        if (error instanceof PlannerError) {
+          if (legMetas.length === 1) throw error;
+          throw new PlannerError(
+            `No pudimos calcular el tramo ${index + 1} (${leg.fromName} a ${leg.toName}). ${error.message}`,
+            error.code,
+          );
+        }
+        throw error;
+      }
+    });
+    return [{ rawRoutes, alternativeIdx: 0 }];
+  };
+
+  if (offlineRequested) {
+    candidates = await routeOffline();
+    source = 'offline';
+  } else {
+    try {
+      candidates = await routeOnline();
+    } catch (onlineError) {
+      try {
+        candidates = await routeOffline();
+        source = 'offline';
+      } catch (offlineError) {
+        const onlineCode = onlineError instanceof PlannerError ? onlineError.code : '';
+        const networkish =
+          !(onlineError instanceof PlannerError) || ['brouter_network', 'brouter_http'].includes(onlineCode);
+        if (networkish && offlineError instanceof PlannerError) throw offlineError;
+        throw onlineError;
+      }
+    }
   }
 
   // 4. Modelo del XT5.
@@ -283,6 +335,7 @@ export async function planTrip(request: PlanRequest): Promise<PlanResult> {
       method: optimization.method,
     },
     finalOrderIds: ordered.map((w) => w.id),
+    source,
   };
 }
 

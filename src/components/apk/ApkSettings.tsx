@@ -3,11 +3,15 @@ import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Xt5Native, isNativeAndroid, type NativeStatus } from '../../lib/native';
 import type { ThemeMode } from '../../hooks/useNative';
 import { loadPcSyncConfig, normalizePcUrl, savePcSyncConfig, syncTripsToPc } from '../../lib/pcSync';
+import { OFFLINE_COVERAGE_DETAIL, OFFLINE_COVERAGE_TITLE, OFFLINE_NO_SIMS_NOTE } from '../../lib/offlineMode';
 
 interface ApkSettingsProps {
   themeMode: ThemeMode;
   setThemeMode: (mode: ThemeMode) => void;
   theme: 'light' | 'dark';
+  offlineForced: boolean;
+  onToggleOffline: (value: boolean) => void;
+  offlineActive: boolean;
 }
 
 interface TestResult {
@@ -83,7 +87,14 @@ const PREVIEW_STATUS: NativeStatus = {
   lightSensor: true,
 };
 
-export function ApkSettings({ themeMode, setThemeMode, theme }: ApkSettingsProps) {
+export function ApkSettings({
+  themeMode,
+  setThemeMode,
+  theme,
+  offlineForced,
+  onToggleOffline,
+  offlineActive,
+}: ApkSettingsProps) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativeStatus | null>(null);
   const [phase, setPhase] = useState<'idle' | 'starting' | 'running' | 'finishing' | 'done'>('idle');
@@ -416,6 +427,61 @@ export function ApkSettings({ themeMode, setThemeMode, theme }: ApkSettingsProps
         </div>
         <p className="apk-settings-hint">
           Tema activo ahora: <b>{theme === 'dark' ? 'oscuro' : 'claro'}</b>.
+        </p>
+      </section>
+
+      <section className="apk-settings-card" id="apk-offline-card">
+        <div className="apk-settings-card__head">
+          <h3>Mapas y ruteo offline</h3>
+          <span className={`apk-offline-chip ${offlineActive ? 'is-on' : ''}`}>
+            {offlineActive ? 'Offline activo' : 'Pack listo'}
+          </span>
+        </div>
+        <div className="apk-offline-status">
+          <div>
+            <span>Pack incluido en el APK</span>
+            <b>{OFFLINE_COVERAGE_TITLE} · tiles zoom 11 a 16 (z16 en el casco urbano)</b>
+          </div>
+          <div>
+            <span>Búsqueda y ruteo</span>
+            <b>Calles, plazas y lugares de Tandil guardados en el teléfono</b>
+          </div>
+          <div>
+            <span>Estado ahora</span>
+            <b>
+              {offlineActive
+                ? 'Usando el mapa offline de Tandil'
+                : 'Con red: mapa online (podés forzar offline cuando quieras)'}
+            </b>
+          </div>
+        </div>
+        <label className={`apk-offline-toggle ${offlineForced ? 'is-on' : ''}`}>
+          <input
+            type="checkbox"
+            className="sr-only"
+            checked={offlineForced}
+            onChange={(event) => onToggleOffline(event.target.checked)}
+          />
+          <span className="apk-offline-toggle__text">
+            <b>Usar mapas offline siempre</b>
+            <small>No depende de Wi‑Fi ni datos. En modo avión también se activa solo.</small>
+          </span>
+          <i className="apk-offline-switch" aria-hidden="true">
+            <b />
+          </i>
+        </label>
+        <p className="apk-settings-hint">
+          {OFFLINE_NO_SIMS_NOTE} Podés abrir el mapa, buscar calles, calcular el recorrido, revisarlo y tocar
+          “Comenzar viaje”.
+        </p>
+        <p className="apk-settings-hint">Cobertura: {OFFLINE_COVERAGE_DETAIL}</p>
+        <p className="apk-settings-hint">
+          Si estás fuera de esa zona la app avisa “Fuera de cobertura offline de Tandil”. En modo offline no hay
+          pendientes reales: el cálculo asume terreno plano (0 m).
+        </p>
+        <p className="apk-settings-hint">
+          Tip: guardá tu <b>Casa</b> desde el Garaje (en el mapa o por dirección) para volver con un toque usando
+          “Volver a casa”.
         </p>
       </section>
 

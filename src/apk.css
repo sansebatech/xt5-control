@@ -1550,6 +1550,158 @@
   }
 }
 
+/* ---------- Offline Tandil en APK ---------- */
+
+.apk-offline-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--ap-line);
+  border-radius: 999px;
+  background: var(--ap-surface-2);
+  color: var(--ap-muted);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.apk-offline-chip.is-on {
+  border-color: var(--ap-orange);
+  background: var(--ap-orange-soft-bg);
+  color: var(--ap-orange);
+}
+
+.apk-offline-status {
+  display: flex;
+  flex-direction: column;
+  margin: 10px 0;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.apk-offline-status > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ap-line);
+}
+
+.apk-offline-status > div:last-child {
+  border-bottom: 0;
+}
+
+.apk-offline-status span {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ap-muted);
+}
+
+.apk-offline-status b {
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--ap-ink);
+}
+
+.apk-offline-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--ap-line);
+  border-radius: 11px;
+  background: var(--ap-surface-2);
+  cursor: pointer;
+}
+
+.apk-offline-toggle.is-on {
+  border-color: var(--ap-orange);
+  background: var(--ap-orange-soft-bg);
+}
+
+.apk-offline-toggle__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.apk-offline-toggle__text b {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ap-ink);
+}
+
+.apk-offline-toggle__text small {
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--ap-muted);
+}
+
+.apk-offline-switch {
+  position: relative;
+  flex-shrink: 0;
+  width: 40px;
+  height: 24px;
+  margin-left: auto;
+  border-radius: 999px;
+  background: var(--ap-line-strong);
+  transition: background-color 0.16s ease;
+}
+
+.apk-offline-switch b {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--ap-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease;
+}
+
+.apk-offline-toggle.is-on .apk-offline-switch {
+  background: var(--ap-orange);
+}
+
+.apk-offline-toggle.is-on .apk-offline-switch b {
+  transform: translateX(16px);
+}
+
+.apk-home-box {
+  margin-top: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-surface);
+}
+
+.apk-home-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.apk-home-box p {
+  margin: 6px 0 9px;
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ap-muted);
+}
+
+.apk-home-box .apk-btn {
+  width: 100%;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .apk-live-chip.is-on i,
   .apk-signal.is-on i {

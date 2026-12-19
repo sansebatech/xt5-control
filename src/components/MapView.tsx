@@ -1,14 +1,56 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as maplibregl from 'maplibre-gl';
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import type { GeoJSONSource, LayerSpecification } from 'maplibre-gl';
+import type { GeoJSONSource, LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import type { FeatureCollection, LineString } from 'geojson';
 import type { LngLat, LngLatEle, MarkerSpec, SpeedBand } from '../types';
 import { ROAD_BAND_LABELS } from '../lib/scooter';
+import { isOfflineForced, isOfflineRequested, setRuntimeOffline } from '../lib/offlineMode';
+import { offlineAssetUrl } from '../lib/offlineData';
 import { Icon } from './Icons';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
+
+/** Estilo raster local con los tiles de Tandil incluidos en public/tiles. */
+export function buildOfflineStyle(): StyleSpecification {
+  const path = offlineAssetUrl('tiles/{z}/{x}/{y}.png');
+  let tileUrl = path;
+  try {
+    if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
+      tileUrl = `${window.location.origin}${path.startsWith('/') ? path : `/${path}`}`;
+    }
+  } catch {
+    tileUrl = path;
+  }
+  return {
+    version: 8,
+    name: 'XT5 Tandil offline',
+    sources: {
+      'xt5-osm-raster': {
+        type: 'raster',
+        tiles: [tileUrl],
+        tileSize: 256,
+        minzoom: 11,
+        maxzoom: 16,
+        attribution: '© OpenStreetMap contributors',
+      },
+    },
+    layers: [
+      {
+        id: 'xt5-offline-bg',
+        type: 'background',
+        paint: { 'background-color': '#e9e5dc' },
+      },
+      {
+        id: 'xt5-osm-raster',
+        type: 'raster',
+        source: 'xt5-osm-raster',
+        paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
+      },
+    ],
+  };
+}
 
 // Vite hashea el bundle principal, así que MapLibre no puede deducir la URL del worker por su cuenta.
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
@@ -32,6 +74,7 @@ interface MapViewProps {
   telemetryDemo?: boolean;
   liveBatteryPct?: number | null;
   onOpenTelemetry?: () => void;
+  onOfflineChange?: (offline: boolean) => void;
 }
 
 function telemetryButtonLabel(
@@ -66,27 +109,80 @@ export function MapView({
   telemetryDemo = false,
   liveBatteryPct = null,
   onOpenTelemetry,
+  onOfflineChange,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRefs = useRef<Map<string, MarkerEntry>>(new Map());
   const readyRef = useRef(false);
+  const failTimerRef = useRef<number | null>(null);
   const onMapClickRef = useRef(onMapClick);
   onMapClickRef.current = onMapClick;
   const pickModeRef = useRef(pickMode);
   pickModeRef.current = pickMode;
+  const onOfflineChangeRef = useRef(onOfflineChange);
+  onOfflineChangeRef.current = onOfflineChange;
 
+  const initialOfflineRef = useRef(isOfflineRequested());
+  const [offlineMap, setOfflineMap] = useState(initialOfflineRef.current);
+  const offlineMapRef = useRef(offlineMap);
+  offlineMapRef.current = offlineMap;
+  const appliedOfflineRef = useRef(initialOfflineRef.current);
+  const fallbackRef = useRef<() => void>(() => undefined);
+  const armTimerRef = useRef<() => void>(() => undefined);
   const [ready, setReady] = useState(false);
+  const [styleVersion, setStyleVersion] = useState(0);
   const [loadError, setLoadError] = useState(false);
+
+  const clearFailTimer = useCallback(() => {
+    if (failTimerRef.current !== null) {
+      window.clearTimeout(failTimerRef.current);
+      failTimerRef.current = null;
+    }
+  }, []);
+
+  // Al cambiar a offline (o volver a online) pasamos el mapa al estilo correspondiente.
+  fallbackRef.current = () => {
+    if (!offlineMapRef.current) {
+      offlineMapRef.current = true;
+      setRuntimeOffline(true);
+      setOfflineMap(true);
+    } else if (!readyRef.current) {
+      clearFailTimer();
+      setLoadError(true);
+    }
+  };
+  armTimerRef.current = () => {
+    clearFailTimer();
+    const offline = offlineMapRef.current;
+    failTimerRef.current = window.setTimeout(
+      () => {
+        if (readyRef.current) return;
+        if (offline) {
+          setLoadError(true);
+        } else {
+          // Sin red real (o estilo remoto colgado): pasamos al pack local sin esperar 14 s.
+          fallbackRef.current();
+        }
+      },
+      offline ? 6000 : 5500,
+    );
+  };
+
+  useEffect(() => {
+    onOfflineChangeRef.current?.(offlineMap);
+  }, [offlineMap]);
 
   // Inicialización única del mapa.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
+    const initialOffline = initialOfflineRef.current;
+    appliedOfflineRef.current = initialOffline;
     const map = new maplibregl.Map({
       container,
-      style: STYLE_URL,
+      style: initialOffline ? buildOfflineStyle() : STYLE_URL,
       center: [-59.1332, -37.3217],
       zoom: 12.3,
       minZoom: 3,
@@ -110,28 +206,32 @@ export function MapView({
       'bottom-right',
     );
 
-    let timedOut = false;
-    const failTimer = window.setTimeout(() => {
-      if (!readyRef.current) {
-        timedOut = true;
-        setLoadError(true);
-      }
-    }, 14000);
+    readyRef.current = false;
+    armTimerRef.current();
 
     const handleStyleLoad = () => {
       readyRef.current = true;
-      window.clearTimeout(failTimer);
+      clearFailTimer();
+      if (!appliedOfflineRef.current) {
+        // El estilo online cargó bien: la red real está disponible otra vez.
+        setRuntimeOffline(false);
+      }
       setReady(true);
       setLoadError(false);
+      setStyleVersion((v) => v + 1);
     };
     map.on('style.load', handleStyleLoad);
     map.once('load', handleStyleLoad);
     map.on('error', (event) => {
       if (readyRef.current) return;
       const message = String((event as unknown as { error?: { message?: string } }).error?.message || '');
-      if (!timedOut && /style|fetch|network|load failed|404|failed/i.test(message)) {
-        window.clearTimeout(failTimer);
-        setLoadError(true);
+      if (/style|fetch|network|load failed|404|failed/i.test(message)) {
+        if (!offlineMapRef.current) {
+          fallbackRef.current();
+        } else {
+          clearFailTimer();
+          setLoadError(true);
+        }
       }
     });
 
@@ -149,13 +249,68 @@ export function MapView({
     resizeObserver.observe(container);
 
     return () => {
-      window.clearTimeout(failTimer);
+      clearFailTimer();
       resizeObserver.disconnect();
       for (const entry of markerRefs.current.values()) entry.marker.remove();
       markerRefs.current.clear();
       map.remove();
       mapRef.current = null;
       readyRef.current = false;
+    };
+  }, [clearFailTimer]);
+
+  // Aplicar cambio de estilo (online ↔ offline) sin recrear el mapa.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (appliedOfflineRef.current === offlineMap) return;
+    appliedOfflineRef.current = offlineMap;
+    readyRef.current = false;
+    setReady(false);
+    setLoadError(false);
+    armTimerRef.current();
+    try {
+      map.setStyle(offlineMap ? buildOfflineStyle() : STYLE_URL);
+    } catch {
+      if (!offlineMap) {
+        fallbackRef.current();
+      } else {
+        setLoadError(true);
+      }
+    }
+  }, [offlineMap]);
+
+  // Detección automática de conectividad y cambios manuales desde Ajustes.
+  useEffect(() => {
+    const onOffline = () => {
+      offlineMapRef.current = true;
+      setOfflineMap(true);
+    };
+    const onOnline = () => {
+      if (!isOfflineForced()) {
+        // Reintentamos online; si no hay internet real, el error vuelve a caer al pack offline.
+        setRuntimeOffline(false);
+        offlineMapRef.current = false;
+        setOfflineMap(false);
+      }
+    };
+    const syncForced = () => {
+      const next = isOfflineRequested();
+      offlineMapRef.current = next;
+      setOfflineMap(next);
+    };
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === 'xt5.offlineMaps') syncForced();
+    };
+    window.addEventListener('offline', onOffline);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('xt5-offline-change', syncForced as EventListener);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener('offline', onOffline);
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('xt5-offline-change', syncForced as EventListener);
+      window.removeEventListener('storage', onStorage);
     };
   }, []);
 
@@ -222,7 +377,7 @@ export function MapView({
     for (const layer of layers) {
       if (!map.getLayer(layer.id)) map.addLayer(layer);
     }
-  }, [ready]);
+  }, [ready, styleVersion]);
 
   // Datos de rutas: alternativa tenue y ruta elegida coloreada por velocidad.
   useEffect(() => {
@@ -269,7 +424,7 @@ export function MapView({
     }));
     casingSource.setData({ type: 'FeatureCollection', features: casingFeatures } as FeatureCollection<LineString>);
     coreSource.setData({ type: 'FeatureCollection', features: coreFeatures } as FeatureCollection<LineString>);
-  }, [ready, routes, selectedRouteId]);
+  }, [ready, styleVersion, routes, selectedRouteId]);
 
   // Marcadores.
   useEffect(() => {
@@ -374,16 +529,28 @@ export function MapView({
     readyRef.current = false;
     setLoadError(false);
     setReady(false);
+    armTimerRef.current();
     try {
-      map.setStyle(STYLE_URL);
+      map.setStyle(offlineMapRef.current ? buildOfflineStyle() : STYLE_URL);
     } catch {
       setLoadError(true);
     }
   };
 
   return (
-    <div className={`map-shell ${pickMode ? 'is-picking' : ''}`}>
+    <div className={`map-shell ${pickMode ? 'is-picking' : ''} ${offlineMap ? 'is-offline' : ''}`}>
       <div ref={containerRef} className="map-canvas" role="region" aria-label="Mapa interactivo del recorrido" />
+
+      {offlineMap && !loadError ? (
+        <div
+          className="map-offline-badge"
+          role="status"
+          title="Mapa y calles de Tandil guardados en el teléfono. No necesita internet ni SIM."
+        >
+          <Icon name="info" size={14} />
+          <span>Mapa offline · Tandil</span>
+        </div>
+      ) : null}
 
       {onOpenTelemetry ? (
         <button
@@ -482,8 +649,12 @@ export function MapView({
           <span className="map-state__icon" aria-hidden="true">
             <Icon name="warning" size={26} />
           </span>
-          <h2>No pudimos cargar el mapa</h2>
-          <p>Podés seguir planificando con el buscador. Revisá tu conexión y probá de nuevo.</p>
+          <h2>{offlineMap ? 'No pudimos cargar el mapa offline' : 'No pudimos cargar el mapa'}</h2>
+          <p>
+            {offlineMap
+              ? 'El pack de Tandil no está disponible en este dispositivo. Reinstalá el APK o probá de nuevo.'
+              : 'Podés seguir planificando con el buscador. Revisá tu conexión y probá de nuevo.'}
+          </p>
           <button type="button" className="btn btn--secondary btn--sm" onClick={retryLoad}>
             <Icon name="refresh" size={17} />
             Reintentar
