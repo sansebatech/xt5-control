@@ -9,6 +9,8 @@
 - Website: https://sansebatech.github.io/xt5-control/
 - Downloads: https://sansebatech.github.io/xt5-control/descargas/
 - Web PC panel (PWA): https://sansebatech.github.io/xt5-control/panel/ (import APK backup JSON, local IndexedDB storage)
+- Documentation (ES/EN): https://sansebatech.github.io/xt5-control/docs/app.html · https://sansebatech.github.io/xt5-control/docs/en/app.html
+- README (ES/EN): README.md · README.en.md
 - Offline map packs: https://sansebatech.github.io/xt5-control/mapas/ (catalog at /packs/catalog.json; plus custom area picked on the map inside the APK)
 - Donations (optional, copy alias and transfer from your wallet): Mercado Pago alias `ignasanse`; AstroPay user/alias `isanseba`.
 

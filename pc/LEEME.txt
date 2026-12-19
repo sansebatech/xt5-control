@@ -33,3 +33,40 @@ Este portable es la opción avanzada con sincronización automática por Wi-Fi:
    Muestra historial, mapa SVG, KPIs, gráficos, salud estimada del pack,
    comparación plan vs real y exportación GPX/CSV. Ahora el panel web (PWA)
    tiene las mismas vistas y no requiere Node ni ventana alguna.
+
+XT5 Control · Desktop (optional Windows portable)
+=================================================
+
+No download needed? Use the lightweight web panel (PWA) in your browser:
+  https://sansebatech.github.io/xt5-control/panel/
+On the phone: Settings → Data and backup → Create backup. Move
+xt5control-backup-YYYYMMDD.json to the PC and click "Import backup / trips"
+in the web panel (or drag the file onto the page).
+
+This portable package is the advanced option with automatic Wi-Fi sync:
+
+1. Usage
+   Extract this folder (XT5Control-Windows) and double-click Iniciar.bat.
+   The server now starts hidden (no black console window) and the browser
+   opens automatically at http://localhost:4174.
+   To stop the server, double-click Detener.vbs.
+   If Windows asks about the Firewall, allow private networks.
+
+2. Portable Node
+   runtime\node.exe (Windows x64) is already included; no Node install needed.
+   Trips are saved in datos\viajes (copy the whole folder to Google Drive to
+   keep them synced).
+
+3. Sync the phone over Wi-Fi
+   - With the panel open, note the address (e.g. http://192.168.1.4:4174)
+     and the 6-character code shown on the left side.
+   - On the phone: XT5 Control → Settings → Sync with PC.
+     Paste the address and code, then tap Sync trips.
+   - Both devices must be on the same Wi-Fi (the phone hotspot works too).
+
+4. Local panel
+   Shows history, SVG map, KPIs, charts, estimated pack health, plan vs actual
+   comparison and GPX/CSV export. The new web panel (PWA) has the same views
+   and needs no Node and no console window.
+
+Docs: https://sansebatech.github.io/xt5-control/docs/en/app.html

@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation · XT5 Control 1.1.0</title>
+  <meta name="description" content="XT5 Control 1.1.0 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, optional updates and open source project." />
+  <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
+  <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
+  <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
+  <link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root { --bg:#0c0d0f; --soft:#15181d; --panel:#181b20; --line:#2a2f38; --text:#f2efe8; --muted:#a8a49b; --orange:#ff6a1a; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; line-height:1.6; }
+    .wrap { width: min(1040px, 100% - 36px); margin: 0 auto; }
+    header { border-bottom:1px solid var(--line); padding:16px 0; position:sticky; top:0; background:rgba(12,13,15,.92); backdrop-filter:blur(8px); z-index:10; }
+    header .wrap { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .brand { display:inline-flex; align-items:center; gap:10px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; text-decoration:none; color:var(--text); border:0; padding:0; }
+    .brand svg { width:28px; height:28px; }
+    nav { display:flex; gap:10px; flex-wrap:wrap; font-size:14px; }
+    nav a { color:var(--muted); text-decoration:none; }
+    nav a:hover { color:var(--text); }
+    .hero { padding:46px 0 30px; }
+    .kicker { color:var(--orange); font-size:12px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; margin:0 0 10px; }
+    h1 { font-size:clamp(32px,5vw,50px); line-height:1.06; margin:0 0 14px; letter-spacing:-.02em; }
+    h2 { font-size:clamp(24px,3vw,34px); margin:0 0 12px; line-height:1.1; letter-spacing:-.015em; }
+    h3 { font-size:18px; margin:0 0 8px; }
+    p.lead { color:var(--muted); font-size:17px; max-width:760px; margin:0; }
+    section { padding:34px 0; border-top:1px solid var(--line); }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:18px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+    .card p, .card li { color:var(--muted); font-size:14px; }
+    .card ul { margin:8px 0 0; padding-left:18px; }
+    .card li + li { margin-top:4px; }
+    code { background:#101216; border:1px solid var(--line); padding:2px 6px; border-radius:6px; font-family:ui-monospace,Consolas,monospace; font-size:.9em; }
+    pre { background:#101216; border:1px solid var(--line); border-radius:12px; padding:14px; overflow:auto; font-size:13px; }
+    .note { background:rgba(255,106,26,.12); border:1px solid rgba(255,106,26,.4); border-radius:12px; padding:13px 15px; margin-top:14px; font-size:14px; }
+    footer { border-top:1px solid var(--line); padding:24px 0 34px; color:var(--muted); font-size:13px; }
+    footer .wrap { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+    footer a { color:var(--text); font-weight:600; text-decoration-color: rgba(255,106,26,.6); text-underline-offset:3px; }
+    .alias-item { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; padding:11px 13px; border:1px solid var(--line); border-radius:12px; background:#101216; margin-top:9px; }
+    .alias-item span { display:flex; flex-direction:column; gap:1px; min-width:120px; }
+    .alias-item small { color:var(--muted); font-size:12px; }
+    .alias-item code { color:var(--orange); font-size:15px; font-weight:700; font-family:ui-monospace,Consolas,monospace; background:transparent; border:0; padding:0; user-select:all; }
+    .alias-copy { border:1px solid var(--orange); background:var(--orange); color:#170c05; border-radius:9px; padding:7px 12px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .alias-copy.is-copied { background:#45c486; border-color:#45c486; color:#07170f; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a class="brand" href="../../en/">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5"/><path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round"/><circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6"/><circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4"/></svg>
+        XT5 Control
+      </a>
+      <nav>
+        <a href="../../en/">Home</a>
+        <a href="../../mapas/">Maps</a>
+        <a href="../../descargas/">Downloads</a>
+        <a href="../../panel/">Web panel</a>
+        <a href="../app.html" lang="es-AR">Español</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" style="border-top:0">
+      <p class="kicker">Documentation · v1.1.0 · December 2026</p>
+      <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
+      <p class="lead">User guide and technical reference. All the code is open source (MIT) and free; Mercado Pago donations are optional.</p>
+      <div class="note"><strong>What's new in 1.1.0:</strong> automatic offline rerouting during trips, map packs downloadable by city or as a custom area picked on the map (no Tandil embedded), web panel (PWA) with nothing to install, improved optional PC portable, optional update notice and open source project.</div>
+    </section>
+
+    <section>
+      <h2>What's included</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Android APK (Android 8.0 or newer)</h3>
+          <ul>
+            <li>Real BLE telemetry from the EROBOT module: battery, voltage, speed, odometer, mode, lights, lock, brake and front motor.</li>
+            <li>Garage with frequent-place shortcuts and range estimate.</li>
+            <li>XT5 physics-based planner (weight, weather, slopes, traffic lights, surfaces) with three alternatives.</li>
+            <li>Live trip with 1 Hz GPS in a foreground service, real battery, ETA per stop, voice and vibration for turns and arrival.</li>
+            <li>Trip summary with track map, stats, chart, plan comparison, sharing and GPX/CSV export.</li>
+            <li>Spanish/English language, system/light/dark theme, favorites, battery health, maintenance, safety log, JSON backup and diagnostics.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Web panel (PWA) and PC portable</h3>
+          <ul>
+            <li><strong>Web panel</strong> at <code>/panel/</code>: opens in any browser with nothing to install, stores trips in IndexedDB and imports the APK backup (or individual trips) by dropping the file.</li>
+            <li>Shows SVG map, KPIs, charts, pack health, plan vs. real comparison and GPX/CSV export; can be installed as an app (PWA).</li>
+            <li><strong>Optional portable</strong> in <code>pc/</code> with bundled Node and <code>Iniciar.bat</code>: now starts hidden (no black window) and opens the browser by itself, for automatic Wi-Fi sync from the APK Settings screen.</li>
+            <li>JSON backup/import and optional update notice.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Minimum requirements and compatibility</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Android APK</h3>
+          <ul>
+            <li><strong>Android 8.0 (API 26) or newer</strong>, Android 10+ recommended. Works on any brand (Samsung, Motorola, Xiaomi, etc.); not for iPhone.</li>
+            <li>Updated Android System WebView (updated through Play Store).</li>
+            <li>GPS to plan and record trips; <strong>Bluetooth LE optional</strong> to read XT5 telemetry (EROBOT). Without BLE it still works as a planner and GPS navigator.</li>
+            <li>Internet is only needed for the initial map download, weather and optional updates. Afterwards the downloaded pack works in airplane mode and without a SIM card.</li>
+            <li>Free space: ~50 MB for the app, ~1–15 MB per city pack and ~1–16 MB per custom area (up to 1200 tiles).</li>
+            <li>Permissions: location (GPS and BLE on Android 8–11), nearby devices (Android 12+), notifications. Optional offline voice: a Spanish or English TTS engine installed on the phone.</li>
+            <li><strong>Real-world testing:</strong> development and field tests (BLE, screen-off recording, detour and rerouting) were done on an OPPO A53s running Android 12 / ColorOS 12.1. Background battery management may vary on other phones: allow “unrestricted” in Settings → Permissions and battery.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Web panel (light version) and PC portable (full version)</h3>
+          <ul>
+            <li><strong>Web panel (PWA, <code>/panel/</code>):</strong> any modern browser on PC, tablet or phone with JavaScript and IndexedDB (Chrome, Edge, Firefox, Safari). Nothing to install; it can be “Installed as an app” from the browser and works offline once loaded.</li>
+            <li><strong>PC portable (advanced):</strong> 64-bit Windows 10/11, ~150 MB free; includes <code>runtime/node.exe</code> and does not require installing Node. For Wi-Fi sync, PC and phone must be on the same network and Windows Firewall must allow private networks.</li>
+            <li>The web panel is the light version: imports the APK JSON backup and shows trips. The portable is the full version: automatic Wi-Fi sync, local or Drive data folder, local server and update notice.</li>
+            <li><strong>Mobile web app (<code>/app/</code>):</strong> the same React app in the browser, no install. Use it to plan routes, calculate range and view live BLE telemetry in Chrome/Edge on Android (Web Bluetooth) or on PC. It does not record GPS with the screen off, has no fixed notifications or background automatic rerouting, and does not store full offline tiles; that is what the APK is for.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>How to use the app step by step</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>1. Install and set up your phone</h3>
+          <ul>
+            <li>Download the APK from <a href="../../descargas/" style="color:var(--orange)">Downloads</a> and allow “install unknown apps” in the browser or file manager. The <strong>XT5 Control</strong> icon appears in the app drawer (long-press it to drag it to the home screen).</li>
+            <li>Open it and grant location, notifications and nearby devices (Bluetooth) when asked.</li>
+            <li>In <strong>Settings → Permissions and battery</strong>, check that all items are green and, if your brand requires it, allow background usage / unrestricted battery and auto-start. You can test the service with “Start 30 s test”.</li>
+            <li>Optional: in <strong>Settings → Language</strong> choose Español or English; in <strong>Voice and vibration</strong> test the voice engine.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>2. Offline maps (catalog or custom area)</h3>
+          <ul>
+            <li>Go to <strong>Settings → Offline maps</strong>. Tap <strong>Download</strong> on a catalog pack (for example Tandil) or <strong>Choose area on map</strong>.</li>
+            <li>In “Choose area”: search for a city/neighborhood/address, tap “My location” or pan the map; the frame marks what will be saved. The limit is up to 1200 tiles and ~1200 km² (for longer rides, zoom out and frame the whole area; in large areas tiles are saved up to zoom 15/14 and streets/routing remain available). If the area is too big, zoom in.</li>
+            <li>Enter a name and tap <strong>Save offline area</strong>. The app requests streets and places from OpenStreetMap (Overpass) and downloads the tiles; it takes tens of seconds depending on the area and internet connection. It only needs a connection for this step.</li>
+            <li>The pack stays on the phone and becomes active. You can delete it, download others or switch the active pack; the base APK does not embed maps.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>3. Plan and ride</h3>
+          <ul>
+            <li>In <strong>Route</strong>, enter origin and destination (or several stops), choose a preference and tap <strong>Calculate</strong>. Without internet it uses the active pack; with internet it can query BRouter/OSRM.</li>
+            <li>To navigate offline, enable <strong>Settings → Always use offline maps</strong> or simply turn on airplane mode once the pack is downloaded.</li>
+            <li>With the XT5 nearby, tap “Connect EROBOT” in <strong>Garage</strong> to see real battery, voltage, mode and odometer (read-only).</li>
+            <li>In the result, tap <strong>Start trip</strong>. You can put the phone in your waist bag with the screen off: the foreground service records GPS and battery and shows a fixed notification. If you deviate more than 28 m for 3 s while moving, it vibrates, speaks a warning and recalculates the offline route.</li>
+            <li>When finished, <strong>Summary</strong> shows map, statistics, battery and stops; you can share text or export GPX/CSV. In <strong>Settings → Data and backup</strong>, create a JSON backup (includes native trips with track) for the PC panel.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>4. Web panel (light) and PC portable (advanced)</h3>
+          <ul>
+            <li><strong>Web panel:</strong> open <a href="../../panel/" style="color:var(--orange)">/panel/</a> in any browser. Tap <strong>Import backup / trips</strong> or drag the <code>xt5control-backup-YYYYMMDD.json</code> file created on your phone (it also accepts individual JSON trips or the old PC backup). Data stays in that browser's IndexedDB; you can export GPX/CSV or your own backup.</li>
+            <li><strong>PC portable (full version):</strong> download and extract the ZIP on Windows. Double-click <code>Iniciar.bat</code>: the server starts hidden and opens the browser at <code>http://localhost:4174</code> (no black console window). Copy the address and code from the left panel, then on your phone go to <strong>Settings → Sync with PC</strong>, paste both values and tap <strong>Sync trips</strong> (same Wi-Fi network). To stop it, double-click <code>Detener.vbs</code>. Trips are saved in <code>pc/datos/viajes</code>; you can copy the whole folder to Google Drive.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Automatic rerouting during the trip</h2>
+      <p class="lead">Works with the screen off, no SIM card and no internet: the routing engine runs in Java inside the foreground service.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>How it detects a detour</h3>
+          <ul>
+            <li>Projects every GPS fix onto the active route polyline.</li>
+            <li>Confirms the detour if lateral distance exceeds 28 m for 3 consecutive seconds while moving.</li>
+            <li>Stopped at a traffic light or with poor GPS accuracy does not trigger alerts.</li>
+            <li>Covers missing a street, turning the wrong way or leaving through another road.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>What it does when detected</h3>
+          <ul>
+            <li>Alert vibration and offline voice: “Te desviaste, recalculando” / “You're off route, recalculating”.</li>
+            <li>Recalculates with A* over the pack graph from the current position to the remaining stops and destination, respecting one-way streets.</li>
+            <li>Updates map geometry, stop and destination ETA, voice/vibration cues and the fixed notification.</li>
+            <li>If there is no route (outside coverage or no pack), it warns once and keeps the previous route with a cooldown to avoid repeating.</li>
+          </ul>
+        </article>
+      </div>
+      <pre>Detection:   projectOnActiveRoute() → >28 m while moving → 3 continuous seconds
+Alert:       buzz("alert") + TTS + NotificationManager.notify()
+Recalc:      Xt5OfflineRouter.route(from, remainingStops, preference)
+Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeometry</pre>
+    </section>
+
+    <section>
+      <h2>Offline maps: city packs or custom area picked on the map</h2>
+      <p class="lead">The base APK embeds no maps and no default city: it starts on a general view of Argentina. Every pack contains OSM tiles, street graph and places in the same format and is installed in <code>files/maps/&lt;id&gt;/</code>, whether downloaded from the catalog or generated on the phone from an area selected on the map.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>In the APK</h3>
+          <ul>
+            <li><strong>Settings → Offline maps</strong>: catalog, download, update, activate or delete packs.</li>
+            <li><strong>Choose area on map</strong>: pan/zoom the map (with a city search box or “My location”); the visible frame is saved with streets, places and tiles. Limits: up to 1200 tiles and ~1200 km² (~0.12 deg²); in large areas fewer zoom levels are saved automatically (for example up to 15/14 instead of 16) to keep size reasonable, without losing streets, places or routing.</li>
+            <li>Catalog ZIP download and custom-area tile download are both native (HttpURLConnection + retries/User-Agent; the custom area uses Overpass for streets and places and downloads the tiles on the phone).</li>
+            <li>Tiles are served to MapLibre via the <code>xt5pack://</code> protocol through the native bridge.</li>
+            <li>The active pack (catalog or custom area) is used for offline search, planning and in-trip rerouting.</li>
+            <li>Offline: map, search, calculation and rerouting remain available with the downloaded pack.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Catalog and generation</h3>
+          <ul>
+            <li>Public catalog: <code>packs/catalog.json</code> (site: <code>/packs/catalog.json</code>).</li>
+            <li>Published example pack: <code>/packs/tandil.zip</code> (12.25 MB, 939 tiles, 9,591 streets, 1,493 places).</li>
+            <li><code>scripts/build-offline-pack.mjs --id &lt;city&gt; --bbox minLon,minLat,maxLon,maxLat</code> generates tiles, graph and places into <code>packs/&lt;id&gt;/</code>; <code>scripts/build-offline-tandil.mjs</code> is the Tandil shortcut.</li>
+            <li><code>scripts/build-map-pack.mjs</code> builds the ZIP, JSON copies and catalog.</li>
+            <li>To add another city: run the generator with <code>--id</code>, <code>--name</code>, <code>--region</code>, <code>--bbox</code> and optional <code>--urban-bbox</code>, then <code>build-map-pack.mjs &lt;id&gt;</code>.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="note">Street, place and tile data © OpenStreetMap contributors (ODbL). The initial download requires internet; afterwards it works in airplane mode. Offline maps from Google Maps or other apps cannot be imported (private storage and terms of use); the alternative is “Choose area on map” or the catalog packs, and exporting GPX for other apps.</p>
+    </section>
+
+    <section>
+      <h2>Optional updates and previous versions</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>In the app</h3>
+          <ul>
+            <li>When opened with a connection, it checks <code>updates.json</code> and shows a notice if a new version is available.</li>
+            <li><strong>Settings → Optional updates</strong> shows the installed version, changes and a download button.</li>
+            <li>Lists previous versions with download links; it never forces an update.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>On the web and PC</h3>
+          <ul>
+            <li>Page <a href="../../descargas/" style="color:var(--orange)">/descargas/</a> with APK, web panel, optional portable and changelog.</li>
+            <li>Web panel (PWA): <a href="../../panel/" style="color:var(--orange)">/panel/</a> · portable: <code>pc/</code>.</li>
+            <li>Public manifest: <a href="../../updates.json" style="color:var(--orange)">/updates.json</a>.</li>
+            <li>The PC panel checks the same manifest and shows a discreet notice.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>How to build and test</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Web and tests</h3>
+          <pre>npm install
+npm test          # 106 TS tests (19 files) + 3 Java router tests
+npx tsc -b
+npm run build
+npm run build:site</pre>
+        </article>
+        <article class="card">
+          <h3>APK and Java tests</h3>
+          <pre>npm run build
+npx cap sync android
+cd android
+set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot
+gradlew.bat testDebugUnitTest assembleDebug
+# APK: android/app/build/outputs/apk/debug/app-debug.apk</pre>
+        </article>
+      </div>
+    </section>
+
+    <section>
+      <h2>Open source project and donations</h2>
+      <div class="grid">
+        <article class="card">
+          <h3>Repository</h3>
+          <p>Full code at <a href="https://github.com/sansebatech/xt5-control" style="color:var(--orange)">github.com/sansebatech/xt5-control</a> under the MIT license. Includes React/Capacitor app, Android Java plugin and service, native offline routing engine, pack scripts, static web panel (PWA) and optional pure-Node PC portable.</p>
+        </article>
+        <article class="card">
+          <h3>Voluntary donations by alias</h3>
+          <p>XT5 Control is free, with no paid features. If it helps you, copy an alias and transfer from your wallet; there are no payment links or subscriptions. The same aliases appear in the APK Settings screen, PC panels and website.</p>
+          <div class="alias-item">
+            <span><b>Mercado Pago</b><small>Alias</small></span>
+            <code>ignasanse</code>
+            <button class="alias-copy" type="button" data-copy-alias="ignasanse">Copy alias</button>
+          </div>
+          <div class="alias-item">
+            <span><b>AstroPay</b><small>User and alias</small></span>
+            <code>isanseba</code>
+            <button class="alias-copy" type="button" data-copy-alias="isanseba">Copy alias</button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>XT5 Control · Vortex XT5 Dual Pro · Documentation 1.1.0</span>
+      <span>Designed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+    </div>
+  </footer>
+  <script>
+    document.querySelectorAll('[data-copy-alias]').forEach(function (btn) {
+      var original = btn.textContent;
+      btn.addEventListener('click', function () {
+        var value = btn.getAttribute('data-copy-alias') || '';
+        function done(ok) {
+          btn.textContent = ok ? 'Copied ✓' : 'Could not copy';
+          btn.classList.toggle('is-copied', ok);
+          window.setTimeout(function () { btn.textContent = original; btn.classList.remove('is-copied'); }, 2000);
+        }
+        function fallback() {
+          try {
+            var area = document.createElement('textarea');
+            area.value = value;
+            area.style.position = 'fixed';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            var ok = document.execCommand('copy');
+            area.remove();
+            done(ok);
+          } catch (e) { done(false); }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(value).then(function () { done(true); }).catch(fallback);
+        } else fallback();
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,5 +1,7 @@
 # XT5 Control
 
+[Read in English](README.en.md) · [English documentation](docs/en/app.html)
+
 Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (antes ScooterMaps). Muestra el estado en vivo por Bluetooth LE, calcula autonomía y planifica rutas con tiempo y batería ajustados al monopatín eléctrico.
 
 **Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias (copiar alias y transferir desde tu billetera):** Mercado Pago `ignasanse` · AstroPay usuario y alias `isanseba`
@@ -50,7 +52,7 @@ npm test            # pruebas del modelo, optimizador, BRouter y telemetría BLE
 
 ## Publicación open source
 
-El proyecto es público bajo licencia MIT (`LICENSE`). El sitio estático vive en `site/` (landing ES/EN con SEO/GEO, catálogo de mapas, descargas, documentación en `docs/app.html`, `robots.txt`, `sitemap.xml`, `llms.txt` y manifiesto `updates.json`) y se publica en GitHub Pages con `.github/workflows/deploy.yml`: la landing queda en la raíz, la app web en `/app/` (build con `VITE_BASE=/xt5-control/app/`), los packs en `/packs/` y la doc en `/docs/app.html`.
+El proyecto es público bajo licencia MIT (`LICENSE`). El sitio estático vive en `site/` (landing ES/EN con SEO/GEO, catálogo de mapas, descargas, documentación en `docs/app.html` y `docs/en/app.html`, `robots.txt`, `sitemap.xml`, `llms.txt` y manifiesto `updates.json`) y se publica en GitHub Pages con `.github/workflows/deploy.yml`: la landing queda en la raíz, la app web en `/app/` (build con `VITE_BASE=/xt5-control/app/`), los packs en `/packs/` y la doc en `/docs/app.html` (ES) y `/docs/en/app.html` (EN).
 
 ```bash
 npm run build       # app web
@@ -76,7 +78,7 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 
 - **Teléfono:** Android 8.0 (API 26) o superior, recomendado Android 10+. Funciona en cualquier marca (Samsung, Motorola, Xiaomi, etc.; no iPhone). Requiere GPS y Android System WebView actualizado; Bluetooth LE es opcional (solo para la telemetría del XT5). Internet se usa para descargar mapas, clima y actualizaciones opcionales; después el pack funciona en modo avión y sin SIM. Espacio: ~50 MB para la app + 1–15 MB por pack de ciudad o ~0,2–6 MB por zona propia. La voz offline necesita un motor TTS instalado.
 - **Pruebas reales:** las pruebas de campo (BLE, grabación con pantalla apagada y reruteo) se hicieron en un OPPO A53s con Android 12 / ColorOS 12.1. En otras marcas puede variar la gestión de batería en segundo plano: conviene permitir “sin restricciones” y autoinicio en Ajustes → Permisos y batería.
-- **Uso:** instalar APK → abrir y conceder permisos → **Ajustes → Mapas offline** (descargar pack del catálogo o “Elegir zona en el mapa”) → **Ruta** (origen, destino y paradas; calcular) → **Comenzar viaje** (pantalla apagada; ante desvío vibra, avisa por voz y recalcula) → **Resumen** (mapa, batería, compartir/exportar GPX/CSV) → **Ajustes → Datos y respaldo → Crear respaldo** para llevar los viajes al panel de PC. La guía completa está en `docs/app.html` y en `/docs/app.html` del sitio.
+- **Uso:** instalar APK → abrir y conceder permisos → **Ajustes → Mapas offline** (descargar pack del catálogo o “Elegir zona en el mapa”) → **Ruta** (origen, destino y paradas; calcular) → **Comenzar viaje** (pantalla apagada; ante desvío vibra, avisa por voz y recalcula) → **Resumen** (mapa, batería, compartir/exportar GPX/CSV) → **Ajustes → Datos y respaldo → Crear respaldo** para llevar los viajes al panel de PC. La guía completa está en `docs/app.html` (ES) y `docs/en/app.html` (EN), y en `/docs/app.html` · `/docs/en/app.html` del sitio.
 
 ### Idioma, voz, favoritos, ETA y respaldo (APK)
 
@@ -118,7 +120,7 @@ El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,9 MB y trae sol
 
 - `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
 - Versión actual 1.1.0 (versionCode 2). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.0`, `v1.0.0`).
-- **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias copiables** (botón “Copiar alias”): Mercado Pago `ignasanse` y AstroPay usuario/alias `isanseba`. No usan links de pago; la persona copia el alias y transfiere desde su billetera. También hay enlaces a GitHub y a la documentación (`/docs/app.html`).
+- **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias copiables** (botón “Copiar alias”): Mercado Pago `ignasanse` y AstroPay usuario/alias `isanseba`. No usan links de pago; la persona copia el alias y transfiere desde su billetera. También hay enlaces a GitHub y a la documentación (`/docs/app.html` · `/docs/en/app.html`).
 
 ### Panel web (PWA, versión ligera) y PC portable (versión completa/avanzada)
 

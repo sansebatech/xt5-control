@@ -12,6 +12,9 @@ mkdirSync(OUT, { recursive: true });
 
 cpSync(path.join(ROOT, 'site'), OUT, { recursive: true });
 cpSync(path.join(ROOT, 'docs', 'app.html'), path.join(OUT, 'docs', 'app.html'));
+if (existsSync(path.join(ROOT, 'docs', 'en', 'app.html'))) {
+  cpSync(path.join(ROOT, 'docs', 'en', 'app.html'), path.join(OUT, 'docs', 'en', 'app.html'));
+}
 if (existsSync(path.join(ROOT, 'dist'))) {
   cpSync(path.join(ROOT, 'dist'), path.join(OUT, 'app'), { recursive: true });
 }
@@ -25,4 +28,4 @@ if (existsSync(path.join(OUT, 'app', 'tiles')) || existsSync(path.join(OUT, 'app
 }
 void appPacks;
 writeFileSync(path.join(OUT, '.nojekyll'), '');
-console.log(`Sitio armado en ${OUT} (app en /app, packs en /packs, docs en /docs/app.html)`);
+console.log(`Sitio armado en ${OUT} (app en /app, packs en /packs, docs en /docs/app.html y /docs/en/app.html)`);
