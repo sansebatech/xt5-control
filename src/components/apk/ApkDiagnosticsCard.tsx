@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import type { NativeStatus, NativeTripSummary } from '../../lib/native';
-import { APP_VERSION } from '../../lib/native';
+import { APP_VERSION, Xt5Native, isNativeAndroid } from '../../lib/native';
 import { buildSupportReport } from '../../lib/diagnostics';
 import { copyToClipboard, shareText } from '../../lib/fileOps';
 import { getLang, t } from '../../lib/i18n';
 import { loadStoredErrors } from '../../lib/prefs';
+import { ISSUES_URL } from '../../lib/site';
 
 interface ApkDiagnosticsCardProps {
   status: NativeStatus | null;
@@ -77,6 +78,14 @@ export function ApkDiagnosticsCard({
     setMsg(res.shared ? (res.via === 'clipboard' ? t('diag.copied') : t('diag.shared')) : t('diag.shareError'));
   };
 
+  const handleReport = () => {
+    if (isNativeAndroid()) {
+      void Xt5Native.openUrl({ url: ISSUES_URL }).catch(() => undefined);
+    } else {
+      window.open(ISSUES_URL, '_blank', 'noopener');
+    }
+  };
+
   return (
     <section className="apk-settings-card" id="apk-diag-card">
       <div className="apk-settings-card__head">
@@ -94,7 +103,11 @@ export function ApkDiagnosticsCard({
         <button type="button" className="apk-btn apk-btn--ink apk-btn--small" onClick={() => void handleShare()}>
           {t('diag.share')}
         </button>
+        <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={handleReport}>
+          {t('diag.report')}
+        </button>
       </div>
+      <p className="apk-settings-hint">{t('diag.reportHint')}</p>
       {msg ? <p className="apk-settings-hint">{msg}</p> : null}
       <p className="apk-settings-hint">{t('diag.why')}</p>
     </section>

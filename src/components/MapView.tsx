@@ -116,11 +116,14 @@ function telemetryButtonLabel(
   batteryPct: number | null | undefined,
 ): string {
   if (status === 'connected') {
-    const suffix = batteryPct != null ? `, batería ${batteryPct} %` : '';
-    return `Abrir telemetría en vivo (${demo ? 'demo' : 'conectado'}${suffix})`;
+    const suffix = batteryPct != null ? t('map.batterySuffix', { pct: batteryPct }) : '';
+    return t('map.telemetryAriaConnected', {
+      mode: t(demo ? 'map.modeDemo' : 'map.modeConnected'),
+      battery: suffix,
+    });
   }
-  if (status === 'connecting') return 'Telemetría: conectando con el XT5';
-  return 'Abrir telemetría en vivo del XT5 (sin conectar)';
+  if (status === 'connecting') return t('map.telemetryAriaConnecting');
+  return t('map.telemetryAriaDisconnected');
 }
 
 interface MarkerEntry {
@@ -490,7 +493,9 @@ export function MapView({
       entry.el.classList.add(`map-marker--${marker.kind}`);
       entry.el.title = marker.name;
       entry.el.setAttribute('role', 'img');
-      entry.el.setAttribute('aria-label', `${marker.kind === 'start' ? 'Inicio' : marker.kind === 'end' ? 'Destino' : 'Parada'} ${marker.text}: ${marker.name}`);
+      const kindLabel =
+        marker.kind === 'start' ? t('map.markerStart') : marker.kind === 'end' ? t('map.markerEnd') : t('map.markerStop');
+      entry.el.setAttribute('aria-label', `${kindLabel} ${marker.text}: ${marker.name}`);
       entry.textEl.textContent = marker.text;
       entry.marker.setLngLat([marker.lon, marker.lat]);
     }
@@ -572,7 +577,7 @@ export function MapView({
 
   return (
     <div className={`map-shell ${pickMode ? 'is-picking' : ''} ${offlineMap ? 'is-offline' : ''}`}>
-      <div ref={containerRef} className="map-canvas" role="region" aria-label="Mapa interactivo del recorrido" />
+      <div ref={containerRef} className="map-canvas" role="region" aria-label={t('map.canvasAria')} />
 
       {offlineMap && !loadError ? (
         <div className="map-offline-badge" role="status" title={t('map.offlineBadgeTitle')}>
@@ -587,7 +592,7 @@ export function MapView({
           className={`map-live-btn ${telemetryStatus === 'connected' ? 'is-live' : ''}`}
           onClick={onOpenTelemetry}
           aria-label={telemetryButtonLabel(telemetryStatus, telemetryDemo, liveBatteryPct)}
-          title="Abrir telemetría en vivo del XT5"
+          title={t('map.telemetryTitle')}
         >
           <span
             className={`live-dot ${telemetryStatus === 'connected' ? 'live-dot--on' : telemetryStatus === 'connecting' ? 'live-dot--connecting' : ''}`}
@@ -595,12 +600,12 @@ export function MapView({
           />
           <span className="map-live-btn__label">
             {telemetryStatus === 'connecting'
-              ? 'Conectando…'
+              ? t('map.liveConnecting')
               : telemetryStatus === 'connected'
                 ? telemetryDemo
-                  ? 'Demo'
-                  : 'En vivo'
-                : 'Telemetría'}
+                  ? t('map.liveDemo')
+                  : t('map.liveOn')
+                : t('map.liveTelemetry')}
           </span>
           {telemetryStatus === 'connected' && liveBatteryPct !== null ? (
             <span className="map-live-btn__count">{liveBatteryPct} %</span>
@@ -633,14 +638,14 @@ export function MapView({
         </div>
       ) : null}
 
-      <div className="map-controls" role="group" aria-label="Controles del mapa">
+      <div className="map-controls" role="group" aria-label={t('map.controlsAria')}>
         <button
           type="button"
           className="map-control-btn"
           onClick={() => mapRef.current?.zoomIn({ duration: 220 })}
           disabled={!ready}
-          aria-label="Acercar mapa"
-          title="Acercar"
+          aria-label={t('map.zoomIn')}
+          title={t('map.zoomInTitle')}
         >
           <Icon name="plus" size={20} />
         </button>
@@ -649,8 +654,8 @@ export function MapView({
           className="map-control-btn"
           onClick={() => mapRef.current?.zoomOut({ duration: 220 })}
           disabled={!ready}
-          aria-label="Alejar mapa"
-          title="Alejar"
+          aria-label={t('map.zoomOut')}
+          title={t('map.zoomOutTitle')}
         >
           <Icon name="minus" size={20} />
         </button>
@@ -659,8 +664,8 @@ export function MapView({
           className="map-control-btn"
           onClick={() => fitRef.current()}
           disabled={!ready}
-          aria-label="Encuadrar recorrido en el mapa"
-          title="Encuadrar recorrido"
+          aria-label={t('map.fit')}
+          title={t('map.fitTitle')}
         >
           <Icon name="fit" size={19} />
         </button>

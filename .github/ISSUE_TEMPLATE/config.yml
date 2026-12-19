@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentación y guía de uso (ES/EN)
+    url: https://sansebatech.github.io/xt5-control/docs/app.html
+    about: Antes de reportar, revisá requisitos, mapas offline y solución de problemas.
+  - name: Descargas oficiales
+    url: https://sansebatech.github.io/xt5-control/descargas/
+    about: APK Android, panel web y versión portable para Windows.

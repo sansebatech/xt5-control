@@ -30,10 +30,6 @@
   --muted: #5f5b53;
   --orange: #d9480f;
   --orange-soft: rgba(217, 72, 15, 0.12);
-  --mockup-border: #cfc8bb;
-  --mockup-shadow: 0 26px 48px -30px rgba(80, 70, 50, 0.38);
-  --shot-border: #cfc8bb;
-  --shot-shadow: 0 18px 34px -24px rgba(80, 70, 50, 0.32);
   --donate-border: #1d4ed8;
   --donate-text: #1d4ed8;
 }
@@ -77,14 +73,14 @@ section { padding: 64px 0; border-top: 1px solid var(--line); }
 section:first-of-type { border-top: 0; }
 .kicker { margin: 0 0 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--orange); }
 h1, h2, h3 { line-height: 1.08; letter-spacing: -0.02em; margin: 0; font-weight: 800; }
-h1 { font-size: clamp(36px, 6vw, 64px); }
+h1 { font-size: clamp(32px, 4.8vw, 52px); }
 h2 { font-size: clamp(28px, 4vw, 42px); margin-bottom: 14px; }
 h3 { font-size: 19px; margin-bottom: 8px; }
 .lead { font-size: clamp(17px, 2vw, 20px); color: var(--muted); max-width: 720px; margin: 16px 0 0; }
 .lead strong { color: var(--text); }
-.hero { padding: 56px 0 64px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 44px; align-items: center; }
-.hero .lead { margin-bottom: 24px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.hero { padding: 34px 0 42px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 32px; align-items: center; }
+.hero .lead { margin-top: 12px; margin-bottom: 16px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-weight: 750; font-size: 15px; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
 .btn:hover { border-color: var(--orange); }
 .btn--primary { background: var(--orange); border-color: var(--orange); color: #170c05; }
@@ -92,10 +88,10 @@ h3 { font-size: 19px; margin-bottom: 8px; }
 .btn--ghost { background: transparent; }
 .btn--small { padding: 8px 12px; font-size: 13px; border-radius: 9px; }
 .donate { border-color: var(--donate-border); color: var(--donate-text); }
-.hero-visual { position: relative; justify-self: center; width: min(100%, 330px); }
+.hero-visual { position: relative; justify-self: center; width: min(100%, 250px, calc((100dvh - 170px) * 0.45)); }
 .hero-visual img { border-radius: 34px; border: 7px solid var(--mockup-border); box-shadow: var(--mockup-shadow); width: 100%; background: var(--panel-2); }
 .hero-note { margin: 12px 0 0; text-align: center; font-size: 12px; color: var(--muted); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding: 0; list-style: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding: 0; list-style: none; }
 .chips li { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; }
 .grid { display: grid; gap: 14px; }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -137,8 +133,8 @@ summary { cursor: pointer; font-weight: 700; }
 details p { color: var(--muted); margin: 8px 0 0; font-size: 14.5px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 40px; }
-  .hero-visual { width: min(100%, 290px); }
+  .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
+  .hero-visual { width: min(100%, 230px, calc((100dvh - 190px) * 0.45)); }
   .grid--3, .steps { grid-template-columns: 1fr 1fr; }
   .shot-grid { grid-template-columns: 1fr 1fr; }
 }
@@ -146,7 +142,8 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 14.5px; }
   .wrap { width: calc(100% - 28px); }
   section { padding: 44px 0; }
   .grid--3, .grid--2, .steps, .shot-grid { grid-template-columns: 1fr; }
-  .nav a:not(.cta):not([aria-current='page']) { display: none; }
+  .nav { gap: 4px; justify-content: flex-end; }
+  .nav a:not(.cta):not([aria-current='page']):not(.lang) { display: none; }
   .cta-band { padding: 22px; }
   .table th, .table td { padding: 10px; }
 }

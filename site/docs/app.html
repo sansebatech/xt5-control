@@ -125,7 +125,7 @@
             <li><strong>Panel web (PWA, <code>/panel/</code>):</strong> cualquier navegador moderno de PC, tablet o teléfono con JavaScript e IndexedDB (Chrome, Edge, Firefox, Safari). No instala nada; se puede “Instalar como app” desde el navegador y funciona offline una vez cargado.</li>
             <li><strong>PC portable (avanzado):</strong> Windows 10/11 de 64 bits, ~150 MB libres; incluye <code>runtime/node.exe</code> y no requiere instalar Node. Para sincronizar por Wi‑Fi, PC y teléfono en la misma red y permitir el Firewall en red privada.</li>
             <li>El panel web es la versión ligera: importa el respaldo JSON del APK y muestra los viajes. El portable es la versión completa: sincronización automática por Wi‑Fi, datos locales o en Drive, servidor local y aviso de actualizaciones.</li>
-            <li><strong>App web móvil (<code>/app/</code>):</strong> la misma app React en el navegador, sin instalar. Sirve para planificar, calcular autonomía y ver telemetría BLE en vivo en Chrome/Edge de Android (Web Bluetooth) o en PC. No graba GPS con la pantalla apagada, no tiene notificaciones fijas ni reruteo automático en segundo plano, y no guarda tiles offline completos; para eso está el APK.</li>
+            <li><strong>App web (<code>/app/</code>):</strong> la misma app React en el navegador, sin instalar, con la misma interfaz que el APK (Garaje, Ruta, Viaje y Ajustes) y en español o inglés. Sirve para planificar, ver el estado del XT5 y usar telemetría BLE en vivo en Chrome/Edge de Android (Web Bluetooth) o en PC. No graba GPS con la pantalla apagada, no tiene notificaciones fijas ni reruteo automático en segundo plano, y no guarda tiles offline completos; para eso está el APK.</li>
           </ul>
         </article>
       </div>
@@ -258,7 +258,7 @@ Resultado:  plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeomet
         <article class="card">
           <h3>Web y tests</h3>
           <pre>npm install
-npm test          # 106 pruebas TS (19 archivos) + 3 pruebas Java del router
+npm test          # 112 pruebas TS (20 archivos) + 3 pruebas Java del router
 npx tsc -b
 npm run build
 npm run build:site</pre>
@@ -281,6 +281,7 @@ gradlew.bat testDebugUnitTest assembleDebug
         <article class="card">
           <h3>Repositorio</h3>
           <p>Código completo en <a href="https://github.com/sansebatech/xt5-control" style="color:var(--orange)">github.com/sansebatech/xt5-control</a> bajo licencia MIT. Incluye app React/Capacitor, plugin y servicio Android en Java, motor de ruteo offline nativo, scripts de packs, panel web estático (PWA) y portable PC opcional en Node puro.</p>
+          <p>¿Encontraste un error o tenés una sugerencia? Escribinos en <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" style="color:var(--orange)">GitHub Issues</a> (formulario corto, en español o inglés). En la app está en <strong>Ajustes → Diagnóstico y soporte → Reportar error o sugerencia</strong>; podés adjuntar el informe de diagnóstico, que no incluye tokens ni tu ubicación exacta.</p>
         </article>
         <article class="card">
           <h3>Donaciones voluntarias por alias</h3>
@@ -303,7 +304,8 @@ gradlew.bat testDebugUnitTest assembleDebug
   <footer>
     <div class="wrap">
       <span>XT5 Control · Vortex XT5 Dual Pro · Documentación 1.1.0</span>
-      <span>Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+      <span>Desarrollado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+      <span><a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a></span>
     </div>
   </footer>
   <script>

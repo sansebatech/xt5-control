@@ -113,6 +113,9 @@
 }
 
 .cc-app.apk .cc-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   min-height: calc(56px + env(safe-area-inset-top, 0px));
   padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px;
   margin: 0;
@@ -162,6 +165,7 @@
 }
 
 .cc-app.apk .cc-conn {
+  flex: 0 0 auto;
   min-height: 34px;
   padding: 0 9px 0 10px;
   gap: 6px;

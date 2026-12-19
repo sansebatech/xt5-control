@@ -22,10 +22,6 @@ import { PlanningPanel } from './components/PlanningPanel';
 import { ResultsPanel } from './components/ResultsPanel';
 import { SavedTripsModal } from './components/SavedTripsModal';
 import { SaveTripModal } from './components/SaveTripModal';
-import { EstadoSection } from './components/EstadoSection';
-import { AutonomiaSection } from './components/AutonomiaSection';
-import { AtajosSection } from './components/AtajosSection';
-import { AjustesSection } from './components/AjustesSection';
 import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
@@ -34,7 +30,7 @@ import { FavoriteModal } from './components/FavoriteModal';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
-import { APP_VERSION, isApkUi, isNativeAndroid, Xt5Native } from './lib/native';
+import { APP_VERSION, isNativeAndroid, Xt5Native } from './lib/native';
 import { checkForUpdates } from './lib/updates';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
 import {
@@ -43,7 +39,7 @@ import {
   setOfflineForced,
   setRuntimeOffline,
 } from './lib/offlineMode';
-import { SECTIONS, type SectionKey } from './navigation';
+import type { SectionKey } from './navigation';
 import { applyDocumentLang, getLang, getLangPref, setLang, t, type LangPref } from './lib/i18n';
 import {
   addFavorite,
@@ -106,15 +102,6 @@ const APK_SECTIONS: ReadonlyArray<{ key: SectionKey; labelKey: string }> = [
   { key: 'viaje', labelKey: 'nav.trip' },
   { key: 'ajustes', labelKey: 'nav.settings' },
 ];
-
-const WEB_SECTION_LABEL_KEYS: Record<SectionKey, string> = {
-  estado: 'nav.estado',
-  ruta: 'nav.route',
-  viaje: 'nav.trip',
-  autonomia: 'nav.autonomia',
-  atajos: 'nav.atajos',
-  ajustes: 'nav.ajustes',
-};
 
 interface ToastState {
   id: number;
@@ -182,6 +169,19 @@ function plannerErrorText(error: unknown, fallbackKey: string): string {
         return t('plan.errMinPoints');
       case 'unresolved_point':
         return t('plan.errChooseFromList');
+      case 'no_route':
+        return t('plan.errNoRoute');
+      case 'model_failed':
+        return t('plan.errModel');
+      case 'offline_no_route':
+        return t('plan.errOfflineNoRoute');
+      case 'brouter_http':
+      case 'brouter_rejected':
+      case 'brouter_no_route':
+      case 'empty_geometry':
+      case 'empty_segments':
+      case 'missing_messages':
+        return t('plan.errService');
       default:
         return error.message || t(fallbackKey);
     }
@@ -303,23 +303,18 @@ export default function App() {
   const panelScrollRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const telemetry = useTelemetry();
-  const apkMode = isApkUi();
+  // La web y el APK comparten el mismo diseño y pantallas (Garaje, Ruta, Viaje, Ajustes).
+  const apkMode = true;
   const apkTrip = useNativeTrip();
   const ambient = useAmbientTheme();
   const [stoppingTrip, setStoppingTrip] = useState(false);
-  const previewTheme =
-    !apkMode || typeof window === 'undefined'
-      ? null
-      : new URLSearchParams(window.location.search).get('theme');
+  const previewTheme = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('theme');
 
   const apkTheme: 'light' | 'dark' = previewTheme === 'dark' || previewTheme === 'light' ? previewTheme : ambient.theme;
   const navItems = useMemo(
-    () =>
-      apkMode
-        ? APK_SECTIONS.map((item) => ({ key: item.key, label: t(item.labelKey) }))
-        : SECTIONS.map((item) => ({ key: item.key, label: t(WEB_SECTION_LABEL_KEYS[item.key]) || item.label })),
+    () => APK_SECTIONS.map((item) => ({ key: item.key, label: t(item.labelKey) })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [apkMode, langPref],
+    [langPref],
   );
 
   const home = useMemo(() => getHomeFavorite(favorites), [favorites]);
@@ -1042,24 +1037,6 @@ export default function App() {
     setPickIndex(null);
   };
 
-  const handleSaveSettings = (next: ScooterSettings) => {
-    const changed = JSON.stringify(next) !== JSON.stringify(settings);
-    setSettings(next);
-    if (!changed) {
-      showToast(t('plan.toastSettingsSaved'), 'success');
-      return;
-    }
-    if (result) {
-      setView('plan');
-      setResult(null);
-      setSelectedOptionId(null);
-      setFormError(null);
-      showToast(t('plan.toastSettingsRecalc'), 'info');
-    } else {
-      showToast(t('plan.toastSettingsSaved'), 'success');
-    }
-  };
-
   const handleSelectOption = (id: string) => {
     setSelectedOptionId(id);
   };
@@ -1161,7 +1138,10 @@ export default function App() {
   }, [apkMode, apkTrip.trip?.active, apkTrip.trip?.selfTest]);
 
   const handleStartFreeTrip = async () => {
-    if (!apkMode) return;
+    if (!isNativeAndroid()) {
+      showToast(t('toast.tripNeedsApk'), 'info');
+      return;
+    }
     if (telemetry.demo) telemetry.disconnect();
     clearActivePlan();
     setActivePlan(null);
@@ -1181,6 +1161,10 @@ export default function App() {
 
   const handleStartPlannedTrip = async () => {
     if (!apkMode || !result || !selectedOption) return;
+    if (!isNativeAndroid()) {
+      showToast(t('toast.tripNeedsApk'), 'info');
+      return;
+    }
     if (telemetry.demo) telemetry.disconnect();
     const plan = buildActivePlan(result, selectedOption, Date.now());
     const turns = buildTurnCues(selectedOption.geometry, selectedOption.segments);
@@ -1305,7 +1289,7 @@ export default function App() {
     : null;
 
   return (
-    <div className={`cc-app ${apkMode ? 'apk' : ''}`} data-theme={apkMode ? apkTheme : undefined}>
+    <div className="cc-app apk" data-theme={apkTheme}>
       <header className="cc-header">
         <button
           type="button"
@@ -1360,13 +1344,9 @@ export default function App() {
 
       <main
         ref={mainRef}
-        className={`cc-main ${section === 'ruta' ? 'cc-main--route' : ''} ${apkMode ? 'apk-main' : ''}`}
+        className={`cc-main apk-main ${section === 'ruta' ? 'cc-main--route' : ''}`}
       >
-        {section === 'estado' && !apkMode ? (
-          <EstadoSection telemetry={telemetry} settings={settings} onNavigate={setSection} />
-        ) : null}
-
-        {section === 'estado' && apkMode ? (
+        {section === 'estado' ? (
           <ApkGarage
             telemetry={telemetry}
             settings={settings}
@@ -1383,7 +1363,7 @@ export default function App() {
           />
         ) : null}
 
-        {section === 'viaje' && apkMode ? (
+        {section === 'viaje' ? (
           <ApkTrip
             trip={apkTrip.trip}
             lastTrip={apkTrip.lastTrip}
@@ -1400,7 +1380,7 @@ export default function App() {
         ) : null}
 
         {section === 'ruta' ? (
-          <section className={`cc-route ${apkMode ? 'apk-route' : ''}`} aria-label={t('plan.routeAria')}>
+          <section className="cc-route apk-route" aria-label={t('plan.routeAria')}>
             <div className="panel route-panel" aria-label={t('plan.panelAria')}>
               <div className="route-panel__bar">
                 <span className="route-panel__title">
@@ -1506,7 +1486,7 @@ export default function App() {
                 onOfflineChange={setMapOffline}
               />
             </div>
-            {apkMode && isResultView && result && selectedOption ? (
+            {isNativeAndroid() && isResultView && result && selectedOption ? (
               <div className="apk-start-cta">
                 <div className="apk-start-cta__info">
                   <span>{t('plan.startCta')}</span>
@@ -1526,24 +1506,7 @@ export default function App() {
           </section>
         ) : null}
 
-        {section === 'autonomia' && !apkMode ? (
-          <AutonomiaSection telemetry={telemetry} settings={settings} onNavigate={setSection} />
-        ) : null}
-
-        {section === 'atajos' && !apkMode ? <AtajosSection /> : null}
-
-        {section === 'ajustes' && !apkMode ? (
-          <AjustesSection
-            settings={settings}
-            telemetry={telemetry}
-            onSave={handleSaveSettings}
-            offlineForced={offlineForced}
-            onToggleOffline={handleToggleOffline}
-            offlineActive={effectiveOffline}
-          />
-        ) : null}
-
-        {section === 'ajustes' && apkMode ? (
+        {section === 'ajustes' ? (
           <ApkSettings
             themeMode={ambient.mode}
             setThemeMode={ambient.setMode}

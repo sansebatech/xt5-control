@@ -70,11 +70,11 @@ function runAnalytics(cfg, opts = {}) {
 }
 
 describe('analíticas del sitio (GoatCounter + descargas GitHub)', () => {
-  it('la configuración por defecto no activa GoatCounter ni inventa credenciales', () => {
+  it('la configuración tiene el código real de GoatCounter y el repo de GitHub', () => {
     const window = {};
     vm.runInNewContext(configCode, { window });
     expect(window.XT5_ANALYTICS).toEqual({
-      goatcounter: '',
+      goatcounter: 'sansebatech',
       githubRepo: 'sansebatech/xt5-control',
       githubDownloads: true,
     });

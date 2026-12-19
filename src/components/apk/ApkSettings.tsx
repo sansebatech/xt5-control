@@ -414,86 +414,92 @@ export function ApkSettings({
 
   return (
     <div className="apk-settings">
-      <span className="apk-kicker">{t('settings.kicker')}</span>
-      <h2>{t('settings.title')}</h2>
-      <p className="apk-settings-lead">{t('settings.lead')}</p>
+      <span className="apk-kicker">{t(native ? 'settings.kicker' : 'settings.kickerWeb')}</span>
+      <h2>{t(native ? 'settings.title' : 'settings.titleWeb')}</h2>
+      <p className="apk-settings-lead">{t(native ? 'settings.lead' : 'settings.leadWeb')}</p>
 
-      <section className="apk-settings-card">
-        <div className="apk-settings-card__head">
-          <h3>{t('settings.permsTitle')}</h3>
-          <button type="button" className="apk-text-btn" onClick={() => void ensurePermissions()}>
-            {t('settings.reviewPerms')}
-          </button>
-        </div>
-        <ul className="apk-checklist">
-          {items.map((item) => (
-            <li key={item.label} className={item.ok ? 'is-ok' : 'is-missing'}>
-              <i aria-hidden="true">{item.ok ? '✓' : '!'}</i>
-              <span>{item.label}</span>
-              <b>{item.ok ? t('settings.permOk') : t('settings.permMissing')}</b>
-            </li>
-          ))}
-        </ul>
-        <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => void openBatterySettings()}>
-          {t('settings.openBattery')}
-        </button>
-        <p className="apk-settings-hint">{t('settings.batteryHint')}</p>
-      </section>
-
-      <section className="apk-settings-card">
-        <h3>{t('settings.testTitle')}</h3>
-        <p className="apk-settings-hint">{t('settings.testHint')}</p>
-        {phase === 'idle' || phase === 'done' ? (
-          <>
-            {result ? (
-              <div className={`apk-test-result ${result.ok ? 'is-ok' : 'is-bad'}`}>
-                <b>{result.ok ? t('settings.testPassed') : t('settings.testReview')}</b>
-                <span>
-                  {result.message} (
-                  {t('settings.testResultMeta', {
-                    elapsed: result.elapsedS,
-                    gps: result.gpsPoints,
-                    frames: result.framesDelta,
-                  })}
-                  )
-                </span>
-              </div>
-            ) : null}
-            <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={() => void startTest()}>
-              {result ? t('settings.testRepeat') : t('settings.testStart')}
-            </button>
-          </>
-        ) : null}
-
-        {phase === 'starting' ? <p className="apk-settings-hint">{t('settings.testStarting')}</p> : null}
-
-        {phase === 'running' ? (
-          <div className="apk-test-running">
-            <div className="apk-test-running__head">
-              <span className="apk-live-chip is-on"><i aria-hidden="true" />{t('settings.testRecording')}</span>
-              <b>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</b>
-            </div>
-            <p>
-              <b>{t('settings.testLockNow')}</b>
-              {t('settings.testLockText')}
-            </p>
-            <button
-              type="button"
-              className="apk-btn apk-btn--ink apk-btn--small"
-              onClick={() => void finishTest()}
-              disabled={elapsed < 5}
-            >
-              {t('settings.testFinish')}
+      {native ? (
+        <section className="apk-settings-card">
+          <div className="apk-settings-card__head">
+            <h3>{t('settings.permsTitle')}</h3>
+            <button type="button" className="apk-text-btn" onClick={() => void ensurePermissions()}>
+              {t('settings.reviewPerms')}
             </button>
           </div>
-        ) : null}
-        {phase === 'finishing' ? <p className="apk-settings-hint">{t('settings.testFinishing')}</p> : null}
-        {error ? <p className="apk-form-error">{error}</p> : null}
-      </section>
+          <ul className="apk-checklist">
+            {items.map((item) => (
+              <li key={item.label} className={item.ok ? 'is-ok' : 'is-missing'}>
+                <i aria-hidden="true">{item.ok ? '✓' : '!'}</i>
+                <span>{item.label}</span>
+                <b>{item.ok ? t('settings.permOk') : t('settings.permMissing')}</b>
+              </li>
+            ))}
+          </ul>
+          <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => void openBatterySettings()}>
+            {t('settings.openBattery')}
+          </button>
+          <p className="apk-settings-hint">{t('settings.batteryHint')}</p>
+        </section>
+      ) : null}
+
+      {native ? (
+        <section className="apk-settings-card">
+          <h3>{t('settings.testTitle')}</h3>
+          <p className="apk-settings-hint">{t('settings.testHint')}</p>
+          {phase === 'idle' || phase === 'done' ? (
+            <>
+              {result ? (
+                <div className={`apk-test-result ${result.ok ? 'is-ok' : 'is-bad'}`}>
+                  <b>{result.ok ? t('settings.testPassed') : t('settings.testReview')}</b>
+                  <span>
+                    {result.message} (
+                    {t('settings.testResultMeta', {
+                      elapsed: result.elapsedS,
+                      gps: result.gpsPoints,
+                      frames: result.framesDelta,
+                    })}
+                    )
+                  </span>
+                </div>
+              ) : null}
+              <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={() => void startTest()}>
+                {result ? t('settings.testRepeat') : t('settings.testStart')}
+              </button>
+            </>
+          ) : null}
+
+          {phase === 'starting' ? <p className="apk-settings-hint">{t('settings.testStarting')}</p> : null}
+
+          {phase === 'running' ? (
+            <div className="apk-test-running">
+              <div className="apk-test-running__head">
+                <span className="apk-live-chip is-on"><i aria-hidden="true" />{t('settings.testRecording')}</span>
+                <b>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</b>
+              </div>
+              <p>
+                <b>{t('settings.testLockNow')}</b>
+                {t('settings.testLockText')}
+              </p>
+              <button
+                type="button"
+                className="apk-btn apk-btn--ink apk-btn--small"
+                onClick={() => void finishTest()}
+                disabled={elapsed < 5}
+              >
+                {t('settings.testFinish')}
+              </button>
+            </div>
+          ) : null}
+          {phase === 'finishing' ? <p className="apk-settings-hint">{t('settings.testFinishing')}</p> : null}
+          {error ? <p className="apk-form-error">{error}</p> : null}
+        </section>
+      ) : null}
 
       <section className="apk-settings-card">
         <h3>{t('settings.appearanceTitle')}</h3>
-        <p className="apk-settings-hint">{t('settings.appearanceHint')}</p>
+        <p className="apk-settings-hint">
+          {t(native ? 'settings.appearanceHint' : 'settings.appearanceHintWeb')}
+        </p>
         <div className="apk-segmented" role="group" aria-label={t('settings.themeAria')}>
           {(['system', 'light', 'dark'] as ThemeMode[]).map((option) => (
             <button
@@ -629,58 +635,60 @@ export function ApkSettings({
         <p className="apk-settings-hint">{t('settings.offlineHint3')}</p>
       </section>
 
-      <section className="apk-settings-card" id="apk-sync-card">
-        <h3>{t('settings.syncTitle')}</h3>
-        <p className="apk-settings-hint">{t('settings.syncHint')}</p>
-        <button
-          type="button"
-          className="apk-btn apk-btn--primary apk-btn--small"
-          style={{ marginTop: 9 }}
-          onClick={() => void handleScanQr()}
-        >
-          {t('settings.syncScan')}
-        </button>
-        <p className="apk-settings-hint" style={{ marginTop: 8 }}>{t('settings.syncManual')}</p>
-        <div className="apk-sync-form">
-          <label>
-            <span>{t('settings.syncUrl')}</span>
-            <input
-              type="url"
-              inputMode="url"
-              autoCapitalize="off"
-              autoCorrect="off"
-              placeholder="192.168.1.4:4174"
-              value={pcUrl}
-              onChange={(event) => setPcUrl(event.target.value)}
-            />
-          </label>
-          <label>
-            <span>{t('settings.syncCode')}</span>
-            <input
-              type="text"
-              autoCapitalize="characters"
-              autoCorrect="off"
-              placeholder="A1B2C3"
-              maxLength={12}
-              value={pcToken}
-              onChange={(event) => setPcToken(event.target.value.toUpperCase())}
-            />
-          </label>
-        </div>
-        <button
-          type="button"
-          className="apk-btn apk-btn--ink apk-btn--small"
-          onClick={() => void handleSyncPc()}
-          disabled={syncPhase === 'syncing'}
-        >
-          {syncPhase === 'syncing' ? t('settings.syncConnecting') : t('settings.syncButton')}
-        </button>
-        {syncMsg ? (
-          <div className={`apk-test-result ${syncMsg.ok ? 'is-ok' : 'is-bad'}`} style={{ marginTop: 10, marginBottom: 0 }}>
-            <span>{syncMsg.text}</span>
+      {native ? (
+        <section className="apk-settings-card" id="apk-sync-card">
+          <h3>{t('settings.syncTitle')}</h3>
+          <p className="apk-settings-hint">{t('settings.syncHint')}</p>
+          <button
+            type="button"
+            className="apk-btn apk-btn--primary apk-btn--small"
+            style={{ marginTop: 9 }}
+            onClick={() => void handleScanQr()}
+          >
+            {t('settings.syncScan')}
+          </button>
+          <p className="apk-settings-hint" style={{ marginTop: 8 }}>{t('settings.syncManual')}</p>
+          <div className="apk-sync-form">
+            <label>
+              <span>{t('settings.syncUrl')}</span>
+              <input
+                type="url"
+                inputMode="url"
+                autoCapitalize="off"
+                autoCorrect="off"
+                placeholder="192.168.1.4:4174"
+                value={pcUrl}
+                onChange={(event) => setPcUrl(event.target.value)}
+              />
+            </label>
+            <label>
+              <span>{t('settings.syncCode')}</span>
+              <input
+                type="text"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                placeholder="A1B2C3"
+                maxLength={12}
+                value={pcToken}
+                onChange={(event) => setPcToken(event.target.value.toUpperCase())}
+              />
+            </label>
           </div>
-        ) : null}
-      </section>
+          <button
+            type="button"
+            className="apk-btn apk-btn--ink apk-btn--small"
+            onClick={() => void handleSyncPc()}
+            disabled={syncPhase === 'syncing'}
+          >
+            {syncPhase === 'syncing' ? t('settings.syncConnecting') : t('settings.syncButton')}
+          </button>
+          {syncMsg ? (
+            <div className={`apk-test-result ${syncMsg.ok ? 'is-ok' : 'is-bad'}`} style={{ marginTop: 10, marginBottom: 0 }}>
+              <span>{syncMsg.text}</span>
+            </div>
+          ) : null}
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -632,7 +632,7 @@ export function ApkTrip({
       <div className="apk-empty-trip">
         <span className="apk-kicker">{t('summary.kickerTrips')}</span>
         <h2>{t('summary.noTripsTitle')}</h2>
-        <p>{t('summary.noTripsText')}</p>
+        <p>{isNativeAndroid() ? t('summary.noTripsText') : t('summary.webNoRecording')}</p>
         <button type="button" className="apk-btn apk-btn--primary apk-btn--tall" onClick={onGoRoute}>
           {t('summary.planTrip')}
         </button>

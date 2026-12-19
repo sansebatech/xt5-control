@@ -1,3 +1,5 @@
+import { t } from '../lib/i18n';
+
 interface AppFooterProps {
   note?: string;
 }
@@ -10,7 +12,7 @@ export function AppFooter({ note }: AppFooterProps) {
         ·
       </span>
       <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">
-        Diseñado por SansebaTech AR
+        {t('app.footerDeveloped')}
       </a>
     </footer>
   );

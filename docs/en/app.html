@@ -126,7 +126,7 @@
             <li><strong>Web panel (PWA, <code>/panel/</code>):</strong> any modern browser on PC, tablet or phone with JavaScript and IndexedDB (Chrome, Edge, Firefox, Safari). Nothing to install; it can be “Installed as an app” from the browser and works offline once loaded.</li>
             <li><strong>PC portable (advanced):</strong> 64-bit Windows 10/11, ~150 MB free; includes <code>runtime/node.exe</code> and does not require installing Node. For Wi-Fi sync, PC and phone must be on the same network and Windows Firewall must allow private networks.</li>
             <li>The web panel is the light version: imports the APK JSON backup and shows trips. The portable is the full version: automatic Wi-Fi sync, local or Drive data folder, local server and update notice.</li>
-            <li><strong>Mobile web app (<code>/app/</code>):</strong> the same React app in the browser, no install. Use it to plan routes, calculate range and view live BLE telemetry in Chrome/Edge on Android (Web Bluetooth) or on PC. It does not record GPS with the screen off, has no fixed notifications or background automatic rerouting, and does not store full offline tiles; that is what the APK is for.</li>
+            <li><strong>Web app (<code>/app/</code>):</strong> the same React app in the browser, no install, with the same interface as the APK (Garage, Route, Trip and Settings) in Spanish or English. Use it to plan routes, see the XT5 status and view live BLE telemetry in Chrome/Edge on Android (Web Bluetooth) or on PC. It does not record GPS with the screen off, has no fixed notifications or background automatic rerouting, and does not store full offline tiles; that is what the APK is for.</li>
           </ul>
         </article>
       </div>
@@ -259,7 +259,7 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
         <article class="card">
           <h3>Web and tests</h3>
           <pre>npm install
-npm test          # 106 TS tests (19 files) + 3 Java router tests
+npm test          # 112 TS tests (20 files) + 3 Java router tests
 npx tsc -b
 npm run build
 npm run build:site</pre>
@@ -282,6 +282,7 @@ gradlew.bat testDebugUnitTest assembleDebug
         <article class="card">
           <h3>Repository</h3>
           <p>Full code at <a href="https://github.com/sansebatech/xt5-control" style="color:var(--orange)">github.com/sansebatech/xt5-control</a> under the MIT license. Includes React/Capacitor app, Android Java plugin and service, native offline routing engine, pack scripts, static web panel (PWA) and optional pure-Node PC portable.</p>
+          <p>Found a bug or have a suggestion? Write to us on <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" style="color:var(--orange)">GitHub Issues</a> (short form, Spanish or English). In the app go to <strong>Settings → Diagnostics and support → Report a bug or suggestion</strong>; you can attach the diagnostics report, which does not include tokens or your exact location.</p>
         </article>
         <article class="card">
           <h3>Voluntary donations by alias</h3>
@@ -304,7 +305,8 @@ gradlew.bat testDebugUnitTest assembleDebug
   <footer>
     <div class="wrap">
       <span>XT5 Control · Vortex XT5 Dual Pro · Documentation 1.1.0</span>
-      <span>Designed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+      <span>Developed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+      <span><a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a></span>
     </div>
   </footer>
   <script>

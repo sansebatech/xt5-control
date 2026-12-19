@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EROBOT_NAME_PREFIX, NOTIFY_UUID, SERVICE_UUID, extractFrames } from '../lib/telemetry';
 import { Xt5Native, isNativeAndroid, type NativeBleStatus } from '../lib/native';
+import { t } from '../lib/i18n';
 import {
   applyTelemetryFrames,
   createEmptyStore,
@@ -50,7 +51,7 @@ function errorMessage(error: unknown): string {
     const message = (error as { message?: unknown }).message;
     if (typeof message === 'string' && message) return message;
   }
-  return 'conexión';
+  return t('ble.errorConnection');
 }
 
 function clampBatteryPercent(value: number): number {
@@ -153,12 +154,12 @@ export function useTelemetry(): TelemetryController {
         try {
           const perm = await Xt5Native.ensurePermissions();
           if (!perm.granted) {
-            setError('Faltan permisos de Bluetooth y ubicación para conectar el EROBOT.');
+            setError(t('ble.errorPermissions'));
             setStatus('error');
             return;
           }
           if (!perm.bluetoothEnabled) {
-            setError('Activá Bluetooth para conectar el EROBOT.');
+            setError(t('ble.errorBluetoothOff'));
             setStatus('error');
             return;
           }
@@ -216,7 +217,7 @@ export function useTelemetry(): TelemetryController {
         disconnectHandlerRef.current = handleGattDisconnected;
         selected.addEventListener('gattserverdisconnected', handleGattDisconnected);
 
-        if (!selected.gatt) throw new Error('El dispositivo no expone GATT.');
+        if (!selected.gatt) throw new Error(t('ble.errorGatt'));
         const server = await selected.gatt.connect();
         const service = await server.getPrimaryService(SERVICE_UUID);
         const characteristic = await service.getCharacteristic(NOTIFY_UUID);
@@ -386,7 +387,7 @@ export function useTelemetry(): TelemetryController {
             setError(null);
             setStatus('connected');
           } else if (data.status === 'error') {
-            setError(data.error || 'conexión');
+            setError(data.error || t('ble.errorConnection'));
             setDeviceName(null);
             setStatus('error');
           } else if (data.status === 'disconnected') {
@@ -405,7 +406,7 @@ export function useTelemetry(): TelemetryController {
           setDeviceName(st.ble.deviceName || 'EROBOT');
           setStatus('connected');
         } else if (st.ble.status === 'error') {
-          setError(st.ble.error || 'conexión');
+          setError(st.ble.error || t('ble.errorConnection'));
           setStatus('error');
         }
       } catch {

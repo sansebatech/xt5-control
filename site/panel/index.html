@@ -227,7 +227,8 @@
         <p class="footnote" data-i18n-html="foot.main">
           XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado ·
           <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a>
-          · Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a>
+          · Desarrollado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a>
+          · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>
         </p>
         <p class="footnote" style="margin-top:6px" data-i18n-html="foot.donate">
           Donación voluntaria por alias (copiá y transferí desde tu billetera):
@@ -264,7 +265,7 @@
             'top.export': 'Exportar respaldo',
             'top.refresh': 'Actualizar',
             'drop.hint': 'Arrastrá acá un respaldo del APK (<code>xt5control-backup-YYYYMMDD.json</code>), viajes sueltos o un respaldo de la PC vieja.',
-            'foot.main': 'XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a>',
+            'foot.main': 'XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Desarrollado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>',
             'foot.donate': 'Donación voluntaria por alias (copiá y transferí desde tu billetera): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button> · <strong>AstroPay</strong> usuario y alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button>',
             'alias.copy': 'Copiar alias',
             'lang.toggle': 'English',
@@ -361,7 +362,7 @@
             'top.export': 'Export backup',
             'top.refresh': 'Refresh',
             'drop.hint': 'Drag here an APK backup (<code>xt5control-backup-YYYYMMDD.json</code>), individual trips or an old PC backup.',
-            'foot.main': 'XT5 Control · Web panel (PWA) · Works with nothing to install and offline once loaded · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Designed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a>',
+            'foot.main': 'XT5 Control · Web panel (PWA) · Works with nothing to install and offline once loaded · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Developed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>',
             'foot.donate': 'Voluntary donation by alias (copy and transfer from your wallet): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copy alias</button> · <strong>AstroPay</strong> user and alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copy alias</button>',
             'alias.copy': 'Copy alias',
             'lang.toggle': 'Español',
@@ -1025,7 +1026,7 @@ ${pts}
           toast(t('toast.updated'));
         });
         $('import-files').addEventListener('change', async (ev) => {
-          const files = ev.target.files;
+          const files = Array.from(ev.target.files || []);
           ev.target.value = '';
           await importFiles(files);
         });

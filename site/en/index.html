@@ -54,13 +54,13 @@
         XT5 Control
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="../descargas/">Downloads</a>
+        <a href="descargas/">Downloads</a>
         <a href="../docs/en/app.html">Docs</a>
         <a href="../app/">Open app</a>
         <a class="github-link" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub: source code" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
         <a class="lang" href="../" lang="es-AR">ES</a>
         <button class="theme-btn" type="button" data-theme-toggle>☀ Light</button>
-        <a class="cta" href="../descargas/">Download APK</a>
+        <a class="cta" href="descargas/">Download APK</a>
       </nav>
     </div>
   </header>
@@ -79,16 +79,16 @@
           <li>Free and open source</li>
         </ul>
         <div class="actions">
-          <a class="btn btn--primary" href="../descargas/">Download Android APK</a>
+          <a class="btn btn--primary" href="descargas/">Download Android APK</a>
           <a class="btn" href="../panel/">Open web panel</a>
           <a class="btn btn--ghost donate" href="#donar">Donate (alias)</a>
         </div>
       </div>
       <div>
         <div class="hero-visual">
-          <img src="../capturas/garaje-real.png" width="330" height="715" fetchpriority="high" alt="XT5 Control connected to a real Vortex XT5 showing 99% battery and 53.90 V" />
+          <img src="../capturas/garaje-dark.png" data-img-dark="../capturas/garaje-dark.png" data-img-light="../capturas/garaje-light.png" width="250" height="556" fetchpriority="high" alt="XT5 Control garage in demo mode with 87% battery, 52.96 V and estimated range" />
         </div>
-        <p class="hero-note">Real capture with the phone connected to the XT5: 99%, 53.90 V, 42 km odometer.</p>
+        <p class="hero-note">The app in demo mode: battery, voltage and estimated range. The capture follows the site's dark or light theme.</p>
       </div>
     </section>
     <section>
@@ -102,6 +102,30 @@
           <article class="card"><span class="num">04 · NO INTERNET</span><h3>Use it where there is no signal</h3><p>Download the area where you ride and use it without data or Wi-Fi. You can also pick an area directly on the map and save it to your phone.</p></article>
           <article class="card"><span class="num">05 · WRONG TURN</span><h3>If you miss a street, it helps</h3><p>It vibrates, tells you by voice and recalculates the route. You do not need to look at the screen while riding.</p></article>
           <article class="card"><span class="num">06 · ON YOUR PC</span><h3>See your rides on your computer</h3><p>Open the panel in your browser with nothing to install, or use the full Windows version. See the map, stats and battery for every ride.</p></article>
+        </div>
+      </div>
+    </section>
+    <section>
+      <div class="wrap">
+        <p class="kicker">Real captures</p>
+        <h2>This is how it looks on your phone</h2>
+        <div class="shot-grid" style="margin-top:24px">
+          <figure class="shot">
+            <img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" decoding="async" alt="XT5 Control garage with 99% real battery" />
+            <figcaption><b>Connected garage</b>Real battery, voltage and estimated range.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" decoding="async" alt="Example trip summary with map, metrics and real consumption" />
+            <figcaption><b>Trip summary</b>Route map, times, battery and consumption.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" decoding="async" alt="XT5 Control settings with theme, language, battery reserve and voice" />
+            <figcaption><b>Settings</b>Theme, language, reserve, voice, backup and offline maps.</figcaption>
+          </figure>
+          <figure class="shot">
+            <img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="XT5 Control web trip panel showing a ride" />
+            <figcaption><b>Web / PC panel</b>Imported or synced trips, ready to export.</figcaption>
+          </figure>
         </div>
       </div>
     </section>
@@ -145,6 +169,7 @@
             <p class="donate-note">Copy the alias, open your wallet and send a voluntary transfer. No payment links or subscriptions.</p>
             <div class="actions">
               <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">View on GitHub</a>
+              <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>
             </div>
           </div>
         </div>
@@ -154,7 +179,8 @@
   <footer class="site-footer">
     <div class="wrap">
       <span>XT5 Control · Open source project for Vortex XT5 Dual Pro. Maps © OpenStreetMap contributors (ODbL).</span>
-      <span>Designed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+      <span>Developed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
+      <span><a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a></span>
     </div>
   </footer>
 </body>

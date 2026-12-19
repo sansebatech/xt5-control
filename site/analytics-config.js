@@ -8,6 +8,7 @@
  *   2. En GoatCounter, agregá el sitio (o dejá "Any").
  *   3. Escribí el código del subdominio acá abajo. Si queda vacío no se carga
  *      ningún script externo ni se envía nada.
+ *      Activado: https://sansebatech.goatcounter.com/
  *   Eventos que se cuentan solos al hacer clic:
  *   descarga-apk, descarga-pc, panel-web, github y docs.
  *
@@ -15,7 +16,7 @@
  * token) y se muestra en /descargas/. Poné githubDownloads: false para ocultarlo.
  */
 window.XT5_ANALYTICS = {
-  goatcounter: '',
+  goatcounter: 'sansebatech',
   githubRepo: 'sansebatech/xt5-control',
   githubDownloads: true,
 };

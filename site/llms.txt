@@ -22,4 +22,5 @@
 - Optional updates via public JSON manifest (updates.json) with changelog and previous versions available; never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.
 - Map data © OpenStreetMap contributors (ODbL).
-- Designed by SansebaTech AR: https://ar.sansebatech.com
+- Bugs and suggestions: https://github.com/sansebatech/xt5-control/issues/new/choose
+- Developed by SansebaTech AR: https://ar.sansebatech.com

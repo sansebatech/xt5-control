@@ -6,16 +6,19 @@ Control center and route planner for a **Vortex XT5 Dual Pro** electric scooter 
 
 **Open source (MIT):** https://github.com/sansebatech/xt5-control · **Public website:** https://sansebatech.github.io/xt5-control/ · **Voluntary donations (copy alias and transfer from your wallet):** Mercado Pago `ignasanse` · AstroPay user and alias `isanseba`
 
-![Planning view](docs/planificacion.png)
+![XT5 Control garage with the XT5 battery in demo mode](docs/capturas/garaje-demo.png)
 
-![Result with time, battery, options and map](docs/recorrido.png)
+![Route planner in XT5 Control](docs/planificacion.png)
 
-![Mobile view](docs/mobile.png)
+![Result with time, battery, alternatives and map](docs/recorrido.png)
 
-![Live XT5 telemetry over Bluetooth LE](docs/telemetria.png)
+![Trip summary with map, times and real consumption](docs/capturas/resumen-ejemplo.png)
+
+![XT5 Control settings: theme, language, reserve and voice](docs/capturas/ajustes.png)
 
 ## What it does
 
+- **Garage** (main screen): real battery, voltage, cells, estimated range, odometer, lights, lock, traction, brake, mode and speed limit. Includes **Connect EROBOT**, **Try demo** and favorite places with one tap.
 - **Place search** with autocomplete (Photon), geolocation and point picking by clicking the map.
 - **Single-leg or multi-stop routes**. With two or more visits you can optimize stop order (exact TSP with OSRM bike matrix) and/or return to the start.
 - **Three route alternatives** for single-leg trips, with priorities:
@@ -26,10 +29,10 @@ Control center and route planner for a **Vortex XT5 Dual Pro** electric scooter 
 - **XT5 physical model**: mass, power, aerodynamics, rolling resistance, efficiency, cold, wind, traffic lights, crossings and surface. Time includes waiting; battery is accumulated stop by stop.
 - **MapLibre map** with the route colored by estimated speed, faded alternatives and A / 1..n / B markers.
 - **Details**: battery warnings, slopes, avenues without bike lane, cobblestones or stairs; breakdown by road type; grouped leg list; interactive elevation and battery chart.
-- **Save routes** on the device (up to 20), reopen them without recalculating and delete them.
-- **Export GPX** with waypoints and track to use in another navigation app.
-- **Live telemetry over Bluetooth LE**: connect the `EROBOT` module from Chrome or Edge (Android or Windows) and see scooter status first: a compact strip above the panel shows battery, speed, voltage and mode, and opens a modal with all cards, a 2-minute chart, raw data, CSV export and simulated demo. Use real battery in calculations, recalculate the route and estimate range choosing 1 or 2 motors, approximate speed and remaining battery, without needing to know Wh/km.
-- **Settings**: rider weight, luggage, battery health and current weather. Everything stays in `localStorage`; no backend or accounts.
+- **Save routes** on the device (up to 20), reopen them without recalculating and delete them. **Export GPX** with waypoints and track.
+- **Trip** (APK): foreground GPS recording with the screen off, ETA per stop, voice and vibration cues, warning and automatic rerouting if you go off route; summary with map, chart, plan comparison and GPX/CSV export.
+- **Live telemetry over Bluetooth LE**: connect the `EROBOT` module from the Garage (native Bluetooth in the APK or Web Bluetooth in Chrome/Edge). Use real battery in calculations and recalculate the route with the current reading.
+- **Settings**: light/dark/system theme, Spanish/English language, minimum battery reserve, voice and vibration, favorite places, battery health, maintenance, safety, JSON backup, optional updates, offline maps and PC sync. Everything stays on the device; no backend or accounts.
 
 ## How to run it
 
@@ -62,10 +65,10 @@ node scripts/build-map-pack.mjs   # regenerates site/packs/*.zip and catalog.jso
 
 The web app runs locally with `npm run dev`; the APK and PC panel are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.0.apk`, `xt5-control-pc-1.1.0.zip` and previous versions).
 
-### Simple, private analytics (optional)
+### Simple, private analytics
 
-- **Pageviews and clicks:** `site/analytics-config.js` + `site/analytics.js` (copied automatically to `dist-site/` by `build:site` and included on the ES/EN landings, downloads, ES/EN docs and panel). They use **GoatCounter** (free, no cookies or personal data; ~3 KB). By default `goatcounter: ''`: no external script is loaded and nothing is sent. To enable it, create a free account at https://www.goatcounter.com/, add `https://sansebatech.github.io/xt5-control/` and set the subdomain code in `goatcounter` (for example `'xt5control'`). Click events `descarga-apk`, `descarga-pc`, `panel-web`, `github` and `docs` are tracked automatically (via `data-track` or by inspecting the link) and nothing is sent from `localhost` or `file://`.
-- **Download counter (already working, no account needed):** `/descargas/` shows the cumulative downloads of GitHub Releases assets (APK and PC) using the public GitHub API with a 10-minute `sessionStorage` cache. Disable it with `githubDownloads: false` in `site/analytics-config.js`. Note: the unauthenticated API is limited to 60 requests per hour per IP; the cache is enough for normal use.
+- **Pageviews and clicks:** `site/analytics-config.js` + `site/analytics.js` (copied automatically to `dist-site/` by `build:site` and included on the ES/EN landings, ES/EN downloads, ES/EN docs and panel). They use **GoatCounter** (free, no cookies or personal data; ~3 KB) with code `sansebatech` → `https://sansebatech.goatcounter.com/`. Click events `descarga-apk`, `descarga-pc`, `panel-web`, `github` and `docs` are tracked automatically (via `data-track` or by inspecting the link) and nothing is sent from `localhost` or `file://`. Setting `goatcounter: ''` disables any external script.
+- **Download counter (no account needed):** `/descargas/` and `/en/descargas/` show the cumulative downloads of GitHub Releases assets (APK and PC) using the public GitHub API with a 10-minute `sessionStorage` cache. Disable it with `githubDownloads: false` in `site/analytics-config.js`. Note: the unauthenticated API is limited to 60 requests per hour per IP; the cache is enough for normal use.
 
 ## Android APK
 
@@ -87,7 +90,7 @@ Requires JDK 21 and Android SDK (platform 37.0 + build-tools 37.0.0). The APK is
 
 ### Language, voice, favorites, ETA and backup (APK)
 
-- **Spanish / English**: `src/lib/i18n.ts` (no dependencies). Follows the system language by default (`navigator.language` starting with `es` → Spanish; otherwise English) and can be forced in Settings → Language (System / Español / English). Persists in `localStorage['xt5.lang']` and updates `<html lang>`. The whole APK UI (Garage, Trip, Summary, Settings, modals, banners and notices) and the planner/results were translated.
+- **Spanish / English**: `src/lib/i18n.ts` (no dependencies). Follows the system language by default (`navigator.language` starting with `es` → Spanish; otherwise English) and can be forced in Settings → Language (System / Español / English). Persists in `localStorage['xt5.lang']` and updates `<html lang>`. The shared web/APK interface (Garage, Route, Trip, Settings, planner, results, modals, notices and the public ES/EN site) is translated.
 - **Offline voice and vibration**: Settings → Voice and vibration (enabled by default). “Test voice” calls `Xt5Native.speak` and reports whether the TTS engine is ready. Starting a trip sends `voiceEnabled` and `lang` to `startTrip`; turn cues (`turns`) include street names when OSM/BRouter/offline graph provide them (`RouteSegment.streetName`). `speechSynthesis` is used as web fallback. If voice is enabled and TTS does not respond when starting a trip, Settings shows a notice.
 - **Frequent places**: `src/lib/places.ts` (`localStorage['xt5.favorites.v1']`) with Home (kind `home`, automatically migrated from `xt5.home`), Work and custom places. Garage chips (one tap: current GPS → forced offline routing → ready result), “+ Add place” (offline search, use current location or pick on map), management in Settings and favorite chips as destination in the planner. “Go home” remains available in Trip and Summary.
 - **Arrival clock (ETA)**: when starting a planned trip, `xt5.activePlan.v1` stores each stop name and cumulative distance (`leg.endM`). Active Trip shows ETA for each stop and destination using `recentAvgSpeedKmh` (> 2 km/h), otherwise current speed, otherwise average; when stopped it keeps the last known ETA. Recalculated every second. Summary shows actual estimated pass times from the recorded track.
@@ -135,31 +138,24 @@ The base APK **embeds no maps and no default city**: it weighs ~10.9 MB and ship
 
 ## Live telemetry (Bluetooth LE)
 
-Integrates the parser and Web Bluetooth connection from [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) as a TypeScript module inside XT5 Control.
+Integrates the parser and Web Bluetooth connection from [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) as a TypeScript module inside XT5 Control. The web and APK apps share the same interface (Garage, Route, Trip and Settings).
 
-![XT5 status strip above the panel](docs/telemetria-estado.png)
+![Garage with the XT5 in demo mode](docs/capturas/garaje-demo.png)
 
-- **Scooter status first**: when a connection is active (real or demo), a compact strip above the panel shows battery, speed, voltage and mode; tapping it opens full telemetry. Inside the modal, status cards come before the calculator.
-- **How to connect**: tap the **Telemetry** pill over the map (or **Connect** in "Tu XT5"). Choose `EROBOT` in the Bluetooth dialog. If it does not appear, use **Show all BLE**. Do not pair it in system settings: the module advertises a fake HID profile and Android may request a PIN that fails. Only one device can be connected to the module at a time.
-- **What it shows**: battery, speed, voltage, odometer (`0x21` bytes 8–9), mode (Walk · Eco · D · S), speed limit (50/25 with limiter), approximate temperatures, state, lights, lock, brake, front motor, cruise control, zero start, units and limiter. The modal includes live cards, state panel, 2-minute speed and battery chart, decoded table, live diagnostics, raw frames and a log of the last 600 frames.
-- **Mode caps**: Walk 6 km/h · Eco 10 km/h · D 15 km/h · S 50 km/h (25 km/h with limiter on). The mode card and table show the read mode cap.
+- **How to connect**: in **Garage** tap **Connect EROBOT**. The APK uses the phone's native Bluetooth; the web app (Chrome or Edge on Android or Windows) opens the Bluetooth picker to choose `EROBOT`. Do not pair it in system settings: the module advertises a fake HID profile and Android may request a PIN that fails. Only one device can be connected to the module at a time.
+- **What it shows**: battery (%), voltage, charge cells, estimated range, odometer (`0x21` bytes 8–9), lights, lock, traction (front motor), brake, mode (Walk · Eco · D · S) and speed limit (50/25 with limiter). During an active trip it shows current, maximum and average speed, distance, stops and ETA. In Settings → Diagnostics and support there is a report with permissions, BLE, GPS, trips and recent errors, without tokens or exact location.
+- **Mode caps**: Walk 6 km/h · Eco 10 km/h · D 15 km/h · S 50 km/h (25 km/h with limiter on).
 - **BLE mapping confirmed live on an XT5** (December 2026 session):
   - **Frame 0x20**: byte 3 = battery %; speed = `((byte 8 & 3) << 8 | byte 4) / 10` km/h; byte 7 = configured limit (50 normal, 25 with limiter); bytes 12-13 = approx. temperatures °C; byte 0 bit `0x10` = lights on; byte 1 bit `0x20` = locked, bit `0x08` = brake pressed, bit `0x40` = cruise control; byte 10 low bits `& 0x03` = mode (0 Walk · 1 Eco · 2 D · 3 S), bit `0x08` = miles, bit `0x10` = front motor on; byte 11 bit `0x80` = zero start disabled (kick start), bit `0x40` = cruise mirror.
   - **Frame 0x21**: bytes 2-3 little-endian ÷100 = voltage; **bytes 8-9 little-endian = total odometer in km** (42 km matched the display; old byte 8 was `0x2A` = 42, and the original app read it as `byte 8 & 3` so it always showed mode D); bytes 14-15 little-endian ÷10 = unexplained value (386.1 on the tested unit).
   - **Frame 0x22**: byte 0 = always 1 in every test; meaning unconfirmed.
   - Unexplained: fixed bit `0x02` of Flags B (frame 0x20 byte 1, present since power-on), bytes 2 and 14-17 of `0x20` at rest, and bytes 14-15 of `0x21` (386.1).
 - **Startup, lock and automatic lights**: the XT5 powers on locked and in Walk (6 km/h cap); unlocking with an NFC tag changes Flags B from `0x22` to `0x02` (lock bit clears). Lights may turn on by themselves via the light sensor (Flags A bit `0x10`); rear-light blinking in Walk did not appear as a byte change.
-- **Live diagnostics**: shows how many frames arrived for each command (`0x20`, `0x21`, `0x22` and others), last time, warns if a frame has not updated for more than 10 s and compares each frame with the previous one for the same command highlighting changed bytes, with a “Recent changes” list. **Export capture** downloads all raw frames (`timestamp_iso,cmd,kind,frame_hex`).
-- **Button-panel M shortcuts**: the modal includes a collapsible table with M-only combos (hold, 1, 2, 3, 4, 5, 6 and 9 presses) and brake + M (5, 8, 10 and 11 presses), with factory reset (8 + brake) marked in red. The button panel is not controlled over Bluetooth: the app only reflects changes in telemetry when the scooter applies them.
-
-![Live diagnostics](docs/telemetria-diagnostico.png)
-- **Real battery in the planner**: with a recent reading (under 20 s), "Tu XT5" shows "Live: 87 %" with the **Use 87 %** button. In the modal you can also apply the reading with **Use 87 % in planner**.
+- **Real battery in the planner**: with a recent reading (under 20 s), "Tu XT5" shows "Live: 87%" with the **Use 87%** button.
 - **Recalculate on the fly**: if you are viewing a route and the XT5 reports a battery different from the one used in the calculation, a notice appears with **Recalculate with real battery**, recalculating times and arrival battery with the current reading.
-- **Estimated range without knowing Wh/km**: choose **1 or 2 motors** (800 W or 1600 W), **approximate speed** (10 to 50 km/h), **remaining battery** (live or manual if not connected) and **how many km you need**. Uses your weight, luggage and battery health from Settings. With the flat-ground physical model (20 °C, no wind) it computes range, estimated consumption (Wh/km), cruise power, duration and whether it is enough. With 1 motor it warns if requested speed exceeds sustainable maximum (≈ 38 km/h with 112 kg); at unrestricted cruise speed, 1 or 2 motors consume similarly. If you already rode at least 1 km with 2 % battery drop, it also shows observed real consumption as reference.
 - **Demo**: **Try demo** simulates a looping trip with valid EROBOT frames (CRC included) through the same path as real notifications, no scooter needed. Starts in Walk mode (like the XT5 at power-on) and after 2 s switches to S to show change detection.
-- **Startup and automatic lights**: the XT5 powers on in Walk (6 km/h) and may turn lights on by the light sensor; diagnostics shows flag changes without touching anything as a possible sensor effect.
-- **Read-only and privacy**: the XT5 broadcasts telemetry but ignores control commands. Everything runs in the browser; data lives in memory and clears when closing the tab. Export CSV generates `timestamp_iso,battery_pct,speed_kmh,voltage_v,total_km,mode,state`.
-- **Compatibility**: Web Bluetooth requires Chrome or Edge on Android or Windows. Not available in Safari/iOS or Firefox; in those cases the app explains it and lets you use the demo.
+- **Read-only and privacy**: the XT5 broadcasts telemetry but ignores control commands. Everything runs on the device; telemetry lives in memory and there is no backend or accounts.
+- **Compatibility**: on the web, Web Bluetooth requires Chrome or Edge on Android or Windows. Not available in Safari/iOS or Firefox; in those cases the app explains it and lets you use the demo. In the APK, BLE is native (`Xt5BleClient`).
 
 ## Where data comes from
 
@@ -173,7 +169,7 @@ No API keys or own servers. The app calls public CORS services directly from the
 | Current weather | [Open-Meteo](https://open-meteo.com/) | Temperature, wind, rain and weather code. On failure: 20 °C and no wind. |
 | Base map | [OpenFreeMap](https://openfreemap.org/) `positron` style | © OpenFreeMap, © OpenMapTiles, © OpenStreetMap. |
 | Scooter telemetry | XT5 `EROBOT` BLE module (Web Bluetooth) | Local and read-only. No backend. |
-| Fonts | Fontsource | Bricolage Grotesque Variable and DM Sans Variable, bundled. |
+| Fonts | Fontsource | Oxanium Variable and DM Sans Variable, bundled. |
 
 They are public demo services: if BRouter or OSRM are down or rate-limit requests, the app shows an error and you can retry. For heavy use, self-host BRouter/OSRM or use a provider with a key.
 
@@ -222,21 +218,26 @@ The app **has no fixed city or preloaded maps**: the online map starts showing A
 ```
 src/
   App.tsx                 Main state, calculation, modals, map and persistence
+  navigation.ts           Navigation sections (Garage, Route, Trip, Settings)
   hooks/
-    useTelemetry.ts       Web Bluetooth connection, demo and telemetry state
+    useTelemetry.ts       Web Bluetooth/native connection, demo and telemetry state
+    useNative.ts          Theme, native trips and Android plugin
   components/
-    MapView.tsx           MapLibre, route layers, markers, map picking and telemetry pill
-    ScooterStatusStrip.tsx XT5 status strip above the panel when connected
-    PlanningPanel.tsx     Waypoint form, priorities and CTA
+    MapView.tsx           MapLibre, route layers, markers, map picking and offline tiles
+    PlanningPanel.tsx     Waypoint form, favorites, priorities and CTA
     ResultsPanel.tsx      Time/battery hero, options, tabs, alerts and live recalculation
     RouteChart.tsx        SVG elevation and battery chart with tooltip
-    TelemetryModal.tsx    XT5 status modal, range, data and log
-    TelemetryChart.tsx    SVG speed and battery chart
     WaypointInput.tsx     Autocomplete, keyboard, geolocation and pin
     ScooterControls.tsx   Battery, pace, conditions and live real battery
-    SettingsModal.tsx     Settings and spec sheet
+    FavoriteModal.tsx     Frequent places (Home, Work, custom)
     SavedTripsModal.tsx / SaveTripModal.tsx
     Icons.tsx             Built-in icon set
+    apk/
+      ApkGarage.tsx       Garage: real battery, cells, statuses and favorites
+      ApkTrip.tsx         Active trip, ETA per stop, summary and export
+      ApkSettings.tsx     Settings: theme, language, reserve, voice, backup, diagnostics, maps
+      ApkMapPacksCard.tsx / ApkCustomZoneModal.tsx
+      ApkBatteryCard.tsx / ApkMaintenance* / ApkSafetyCard.tsx
   lib/
     scooter.ts            Physical model, leg grouping and alerts
     brouter.ts            Profiles, URL and message/geometry parser
@@ -245,17 +246,21 @@ src/
     telemetry.ts          EROBOT BLE parser (CRC-16, frames, decoding)
     telemetryStore.ts     State, samples, CSV, change diagnostics and observed consumption
     telemetryDemo.ts      Simulated trip with valid frames for the demo
-    range.ts              Quick range estimate by motors and speed using the physical model
+    i18n.ts               Spanish/English texts
+    eta.ts / reroute.ts / offlineRouting.ts / offlineSearch.ts
+    mapPacks.ts / customZone.ts / offlineData.ts / offlineMode.ts
+    backup.ts / places.ts / prefs.ts / maintenance.ts / safety.ts / range.ts
+    updates.ts / site.ts / fileOps.ts / voice.ts / pcSync.ts
     geocoding.ts / weather.ts / gpx.ts / storage.ts / format.ts
   web-bluetooth.d.ts      Minimal Web Bluetooth types
-  styles.css              Visual and responsive system
+  styles.css / control.css / instrument.css / apk.css
 ```
 
 ## Tests
 
-- `npm test` runs 106 tests in 19 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, multi-stop, optimal order), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack.
-- The full flow was tested with real Chrome via Playwright: search, keyboard selection, calculation, alternatives, tabs, tooltip, save, GPX, settings, example and map picking. The smoke script used during development is not part of the bundle.
-- Telemetry was verified in real Chrome with the demo, on desktop (1440×900) and mobile (390×844): status strip above the panel, modal with new cards and texts, live diagnostics with highlighted changed bytes and recent changes, manual and live battery, 1 motor at 50 km/h with sustainable limit, battery applied to the planner and route recalculation, with no console errors or horizontal overflow.
+- `npm test` runs 112 tests in 20 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, multi-stop, optimal order), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack.
+- The full flow was tested with real Chrome: search, keyboard selection, calculation, alternatives, tabs, tooltip, save, GPX, settings, example and map picking. The smoke script used during development is not part of the bundle.
+- The current interface (Garage, Route, Trip and Settings, the same on web and APK) was checked in real Chrome on desktop (1440×900) and mobile (360×800), in dark and light themes, with the demo, route planner, example summary, settings and diagnostics, with no console errors or horizontal overflow.
 
 ## Known limitations
 
@@ -265,10 +270,10 @@ src/
 - BRouter routing does not account for real traffic light timing; we use an average wait. At rush hour it may fall short.
 - Range is a physical estimate; real battery condition, tire pressure and riding style can change it significantly.
 - BLE telemetry is only available in Chrome/Edge (Android or Windows) and is read-only. The EROBOT protocol was reverse-engineered: some raw fields may vary between units. Battery arrives in 1 % steps and odometer in 0.1 km, so observed consumption is approximate.
-- The quick range calculator assumes flat ground, no wind and 20 °C at constant speed; it does not replace the planner's per-leg model. The `0x22` frame status code and raw bytes have no confirmed meaning on this unit, so they are shown raw.
+- The `0x22` frame status code and raw bytes have no confirmed meaning on this unit.
 - The XT5 state mapping was confirmed in a live session (NFC lock/unlock, modes, lights, brake, front motor, miles, zero start, cruise, limiter and `0x21` bytes 8-9 odometer). Still unexplained: fixed bit `0x02` of Flags B, frame 0x22 code (always 1) and bytes 14-15 of `0x21` (386.1).
 - Displayed temperature (35 / 33 °C) did not change during the resting test; kept as approximate bytes 12-13.
-- BLE connection does not reconnect by itself if dropped; reconnect from the modal. Telemetry data is not persisted between sessions (can be exported to CSV).
+- BLE connection does not reconnect by itself if dropped; reconnect from the Garage. Telemetry data is not persisted between sessions.
 - Estimated pack health is a conservative approximation from voltage sag under load (not a capacity measurement). The real XT5 alarm bit is not confirmed: the safety log only detects movement/speed while locked.
 - Native trips included in a backup cannot be rewritten by the app when restoring (the native plugin exposes no import API); preferences, places, settings and maintenance are restored. Voice requires an installed Android TTS engine.
 
@@ -277,10 +282,15 @@ src/
 - Own backend or serverless for BRouter/OSRM to avoid depending on public servers.
 - Weather forecast at departure time and rain penalty.
 - Stops with programmable charging time.
-- Live navigation with geolocation and vibration/notices.
 - Automatic EROBOT reconnection and per-trip consumption logging.
 - Profiles for other scooters.
 
+## Reporting bugs and suggestions
+
+- **GitHub Issues:** https://github.com/sansebatech/xt5-control/issues/new/choose (bug or feature forms; you can write in Spanish or English).
+- **In the app:** Settings → Diagnostics and support → **Report a bug or suggestion**. You can also copy or share the diagnostics report (it does not include tokens or your exact location).
+- **On the site:** the “Report a bug or suggestion” link is in the footer and in the FAQ.
+
 ---
 
-Designed by [SansebaTech AR](https://ar.sansebatech.com).
+Developed by [SansebaTech AR](https://ar.sansebatech.com).

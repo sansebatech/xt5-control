@@ -6,16 +6,19 @@ Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (
 
 **Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias (copiar alias y transferir desde tu billetera):** Mercado Pago `ignasanse` · AstroPay usuario y alias `isanseba`
 
-![Vista de planificación](docs/planificacion.png)
+![Garaje de XT5 Control con la batería del XT5 en modo demo](docs/capturas/garaje-demo.png)
 
-![Resultado con tiempo, batería, opciones y mapa](docs/recorrido.png)
+![Planificador de rutas en XT5 Control](docs/planificacion.png)
 
-![Vista mobile](docs/mobile.png)
+![Resultado con tiempo, batería, alternativas y mapa](docs/recorrido.png)
 
-![Telemetría en vivo del XT5 por Bluetooth LE](docs/telemetria.png)
+![Resumen de viaje con mapa, tiempos y consumo real](docs/capturas/resumen-ejemplo.png)
+
+![Ajustes de XT5 Control: tema, idioma, reserva y voz](docs/capturas/ajustes.png)
 
 ## Qué hace
 
+- **Garaje** (pantalla principal): batería real, voltaje, celdas, autonomía estimada, odómetro, luces, bloqueo, tracción, freno, modo y límite de velocidad. Incluye **Conectar EROBOT**, **Probar demo** y lugares frecuentes con un toque.
 - **Buscador de lugares** con autocompletado (Photon), geolocalización y selección de puntos haciendo clic en el mapa.
 - **Rutas de un tramo o con paradas**. Con dos o más visitas podés optimizar el orden (TSP exacto con matriz ciclista de OSRM) y/o volver al punto de partida.
 - **Tres alternativas de ruta** cuando el recorrido es de un solo tramo, con prioridades:
@@ -26,10 +29,10 @@ Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (
 - **Modelo físico del XT5**: masa, potencia, aerodinámica, rodadura, eficiencia, frío, viento, semáforos, cruces y superficie. El tiempo incluye esperas; la batería se acumula parada por parada.
 - **Mapa MapLibre** con la ruta coloreada según velocidad estimada, alternativas tenues y marcadores A / 1..n / B.
 - **Detalle**: alertas de batería, pendientes, avenidas sin ciclovía, adoquín o escaleras; reparto por tipo de vía; lista de tramos agrupados; gráfico interactivo de altura y batería.
-- **Guardar recorridos** en el dispositivo (hasta 20), abrirlos sin recalcular y eliminarlos.
-- **Exportar GPX** con waypoints y track para usarlo en otra app de navegación.
-- **Telemetría en vivo por Bluetooth LE**: conectá el módulo `EROBOT` del XT5 desde Chrome o Edge (Android o Windows) y mirá el estado del scooter primero: una franja compacta arriba del panel muestra batería, velocidad, voltaje y modo, y abre el modal con todas las tarjetas, gráfico de los últimos 2 minutos, datos crudos, exportación CSV y demo simulada. Usá la batería real en el cálculo, recalculá el recorrido y estimá autonomía eligiendo 1 o 2 motores, velocidad aproximada y batería restante, sin tener que saber Wh/km.
-- **Ajustes**: peso del conductor, equipaje, salud de la batería y uso de clima actual. Todo queda en `localStorage`; no hay backend ni cuentas.
+- **Guardar recorridos** en el dispositivo (hasta 20), abrirlos sin recalcular y eliminarlos. **Exportar GPX** con waypoints y track.
+- **Viaje** (APK): grabación con GPS en primer plano y pantalla apagada, ETA por parada, voz y vibración para giros, aviso y reruteo automático si te desviás; al terminar muestra el resumen con mapa, gráfico, comparación con el plan y exportación GPX/CSV.
+- **Telemetría en vivo por Bluetooth LE**: conectá el módulo `EROBOT` del XT5 desde el Garaje (Bluetooth nativo en el APK o Web Bluetooth en Chrome/Edge). Usá la batería real en el cálculo y recalculá el recorrido con la lectura actual.
+- **Ajustes**: tema claro/oscuro/sistema, idioma español/inglés, reserva mínima de batería, voz y vibración, lugares frecuentes, salud de la batería, mantenimiento, seguridad, respaldo JSON, actualizaciones opcionales, mapas offline y sincronización con la PC. Todo queda en el dispositivo; no hay backend ni cuentas.
 
 ## Cómo correrlo
 
@@ -62,10 +65,10 @@ node scripts/build-map-pack.mjs   # regenera site/packs/*.zip y catalog.json des
 
 La app web se usa localmente con `npm run dev`; el APK y la PC portable son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (publicar los assets `xt5-control-1.1.0.apk` y `xt5-control-pc-1.1.0.zip`, y los de versiones anteriores).
 
-### Analíticas simples y privadas (opcionales)
+### Analíticas simples y privadas
 
-- **Visitas y clics:** `site/analytics-config.js` + `site/analytics.js` (se copian solos a `dist-site/` con `build:site` y se incluyen en landing ES/EN, descargas, docs ES/EN y panel). Usan **GoatCounter** (gratis, sin cookies ni datos personales; ~3 KB). Por defecto `goatcounter: ''`: no se carga ningún script externo ni se envía nada. Para activarlo, creá una cuenta en https://www.goatcounter.com/, agregá el sitio `https://sansebatech.github.io/xt5-control/` y poné el código del subdominio en `goatcounter` (por ejemplo `'xt5control'`). Se registran solos los eventos de clic `descarga-apk`, `descarga-pc`, `panel-web`, `github`, `docs` (vía `data-track` o detectando el enlace) y no se envían desde `localhost` ni `file://`.
-- **Contador de descargas (ya funciona, sin cuenta):** en `/descargas/` se muestra cuántas descargas acumulan los assets de GitHub Releases (APK y PC), consultando la API pública de GitHub con caché de 10 minutos en `sessionStorage`. Se puede apagar con `githubDownloads: false` en `site/analytics-config.js`. Nota: la API sin token tiene límite de 60 pedidos por hora por IP; el caché alcanza para uso normal.
+- **Visitas y clics:** `site/analytics-config.js` + `site/analytics.js` (se copian solos a `dist-site/` con `build:site` y se incluyen en landing ES/EN, descargas ES/EN, docs ES/EN y panel). Usan **GoatCounter** (gratis, sin cookies ni datos personales; ~3 KB) con el código `sansebatech` → `https://sansebatech.goatcounter.com/`. Se registran solos los eventos de clic `descarga-apk`, `descarga-pc`, `panel-web`, `github`, `docs` (vía `data-track` o detectando el enlace) y no se envían desde `localhost` ni `file://`. Si se deja `goatcounter: ''` no se carga ningún script externo.
+- **Contador de descargas (sin cuenta):** en `/descargas/` y `/en/descargas/` se muestra cuántas descargas acumulan los assets de GitHub Releases (APK y PC), consultando la API pública de GitHub con caché de 10 minutos en `sessionStorage`. Se puede apagar con `githubDownloads: false` en `site/analytics-config.js`. Nota: la API sin token tiene límite de 60 pedidos por hora por IP; el caché alcanza para uso normal.
 
 ## APK Android
 
@@ -87,7 +90,7 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 
 ### Idioma, voz, favoritos, ETA y respaldo (APK)
 
-- **Español / English**: `src/lib/i18n.ts` (sin dependencias). Por defecto sigue el idioma del sistema (si `navigator.language` empieza con `es` → español; si no → inglés) y se puede forzar en Ajustes → Idioma (Sistema / Español / English). Persiste en `localStorage['xt5.lang']` y actualiza `<html lang>`. Se tradujo toda la UI del APK (Garaje, Viaje, Resumen, Ajustes, modales, banners y avisos) y el planificador/resultados.
+- **Español / English**: `src/lib/i18n.ts` (sin dependencias). Por defecto sigue el idioma del sistema (si `navigator.language` empieza con `es` → español; si no → inglés) y se puede forzar en Ajustes → Idioma (Sistema / Español / English). Persiste en `localStorage['xt5.lang']` y actualiza `<html lang>`. La misma interfaz de la web y del APK (Garaje, Ruta, Viaje, Ajustes, planificador, resultados, modales, avisos y sitio público ES/EN) está traducida.
 - **Voz offline y vibración**: Ajustes → Voz y vibración (activada por defecto). “Probar voz” llama a `Xt5Native.speak` y muestra si el motor TTS está listo. Al iniciar viaje se envía `voiceEnabled` y `lang` a `startTrip`; los giros (`turns`) incluyen el nombre de la calle cuando OSM/BRouter/grafo offline lo traen (`RouteSegment.streetName`). En web se usa `speechSynthesis` como fallback. Si la voz está activada y el TTS no responde al iniciar el viaje, se avisa en Ajustes.
 - **Lugares frecuentes**: `src/lib/places.ts` (`localStorage['xt5.favorites.v1']`) con Casa (tipo `home`, migrada automáticamente desde `xt5.home`), Trabajo y lugares personalizados. Chips en el Garaje (un toque: GPS actual → ruteo offline forzado → resultado listo), “＋ Agregar lugar” (buscar offline, usar ubicación actual o marcar en mapa), administración en Ajustes y chips para elegir un favorito como destino en el planificador. “Volver a casa” sigue disponible en Viaje y Resumen.
 - **Reloj de llegada (ETA)**: al comenzar un viaje planeado se guarda `xt5.activePlan.v1` con el nombre de cada parada y su distancia acumulada (`leg.endM`). En Viaje activo se muestra la hora estimada de llegada a cada parada y al destino usando `recentAvgSpeedKmh` (> 2 km/h), si no la velocidad actual, si no el promedio; si está detenido conserva la última ETA conocida. Se recalcula cada segundo. En Resumen se muestran las horas reales de paso estimadas desde el track grabado.
@@ -134,31 +137,24 @@ El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,9 MB y trae sol
 
 ## Telemetría en vivo (Bluetooth LE)
 
-Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) como módulo TypeScript dentro de XT5 Control.
+Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) como módulo TypeScript dentro de XT5 Control. La app web y el APK comparten la misma interfaz (Garaje, Ruta, Viaje y Ajustes).
 
-![Franja de estado del XT5 arriba del panel](docs/telemetria-estado.png)
+![Garaje con el XT5 en modo demo](docs/capturas/garaje-demo.png)
 
-- **Estado del scooter primero**: cuando hay conexión activa (real o demo), arriba del panel aparece una franja compacta con batería, velocidad, voltaje y modo; tocarla abre la telemetría completa. Dentro del modal, las tarjetas de estado van antes de la calculadora.
-- **Cómo conectar**: tocá la píldora **Telemetría** sobre el mapa (o **Conectar** en "Tu XT5"). Elegí `EROBOT` en el diálogo de Bluetooth. Si no aparece, usá **Mostrar todos los BLE**. No lo emparejes desde los ajustes del sistema: el módulo anuncia un perfil HID falso y Android puede pedir un PIN que falla. Solo un dispositivo puede estar conectado al módulo a la vez.
-- **Qué muestra**: batería, velocidad, voltaje, odómetro (`0x21` bytes 8–9), modo (Caminar · Eco · D · S), límite de velocidad (50/25 con limitador), temperaturas aproximadas, estado, luces, bloqueo, freno, motor delantero, control de crucero, zero start, unidades y limitador. El modal incluye tarjetas en vivo, panel de estados, gráfico de velocidad y batería de los últimos 2 minutos, tabla decodificada, diagnóstico en vivo, tramas crudas y un registro de las últimas 600 tramas.
-- **Topes por modo**: Caminar 6 km/h · Eco 10 km/h · D 15 km/h · S 50 km/h (25 km/h con limitador encendido). La tarjeta de modo y la tabla muestran el tope del modo leído.
+- **Cómo conectar**: en **Garaje** tocá **Conectar EROBOT**. En el APK usa el Bluetooth nativo del teléfono; en la web (Chrome o Edge en Android o Windows) abre el selector de Bluetooth para elegir `EROBOT`. No lo emparejes desde los ajustes del sistema: el módulo anuncia un perfil HID falso y Android puede pedir un PIN que falla. Solo un dispositivo puede estar conectado al módulo a la vez.
+- **Qué muestra**: batería (%), voltaje, celdas de carga, autonomía estimada, odómetro (`0x21` bytes 8–9), luces, bloqueo, tracción (motor delantero), freno, modo (Caminar · Eco · D · S) y límite de velocidad (50/25 con limitador). En Viaje activo muestra velocidad actual, máxima y promedio, distancia, paradas y ETA. En Ajustes → Diagnóstico y soporte hay un informe con permisos, BLE, GPS, viajes y últimos errores, sin tokens ni ubicación exacta.
+- **Topes por modo**: Caminar 6 km/h · Eco 10 km/h · D 15 km/h · S 50 km/h (25 km/h con limitador encendido).
 - **Mapeo confirmado en vivo con el XT5** (sesión de diciembre de 2026):
   - **Trama 0x20**: byte 3 = batería %; velocidad = `((byte 8 & 3) << 8 | byte 4) / 10` km/h; byte 7 = límite configurado (50 normal, 25 con limitador); bytes 12-13 = temperaturas aprox. °C; byte 0 bit `0x10` = luces encendidas; byte 1 bit `0x20` = bloqueado, bit `0x08` = freno apretado, bit `0x40` = control de crucero; byte 10 bits bajos `& 0x03` = modo (0 Caminar · 1 Eco · 2 D · 3 S), bit `0x08` = millas, bit `0x10` = motor delantero encendido; byte 11 bit `0x80` = zero start desactivado (kick start), bit `0x40` = espejo de cruise.
   - **Trama 0x21**: bytes 2-3 little-endian ÷100 = voltaje; **bytes 8-9 little-endian = odómetro total en km** (42 km coincidió con la pantalla; el byte 8 valía `0x2A` = 42, y por eso la app original, que lo leía como `byte 8 & 3`, mostraba siempre modo D); bytes 14-15 little-endian ÷10 = valor sin explicar (386,1 en la unidad probada).
   - **Trama 0x22**: byte 0 = código siempre 1 en todas las pruebas; sin significado confirmado.
   - Sin explicar: bit fijo `0x02` de Flags B (trama 0x20 byte 1, presente desde el encendido), bytes 2 y 14-17 de `0x20` en reposo, y bytes 14-15 de `0x21` (386,1).
 - **Arranque, bloqueo y luces automáticas**: el XT5 enciende bloqueado y en Caminar (tope 6 km/h); al desbloquear con un tag NFC, Flags B pasa de `0x22` a `0x02` (se apaga el bit de bloqueo). Las luces pueden prenderse solas por el sensor de luz (bit `0x10` de Flags A); el parpadeo de la luz trasera en Caminar no apareció como cambio en los bytes.
-- **Diagnóstico en vivo**: muestra cuántas tramas llegaron de cada comando (`0x20`, `0x21`, `0x22` y otros), la hora de la última, avisa si una trama lleva más de 10 s sin actualizarse y compara cada trama con la anterior del mismo comando resaltando los bytes que cambiaron, con una lista de “Cambios recientes”. **Exportar captura** baja todas las tramas crudas (`timestamp_iso,cmd,kind,frame_hex`).
-- **Atajos de la botonera M**: el modal incluye una tabla desplegable con los combos de M solo (mantener, 1, 2, 3, 4, 5, 6 y 9 toques) y freno + M (5, 8, 10 y 11 toques), con el reinicio de fábrica (8 + freno) marcado en rojo. La botonera no se maneja por Bluetooth: la app solo refleja los cambios en la telemetría cuando el scooter los aplica.
-
-![Diagnóstico en vivo](docs/telemetria-diagnostico.png)
-- **Batería real en el planificador**: cuando hay una lectura reciente (menos de 20 s), "Tu XT5" muestra "En vivo: 87 %" con el botón **Usar 87 %**. En el modal también podés aplicar la lectura con **Usar 87 % en el planificador**.
+- **Batería real en el planificador**: cuando hay una lectura reciente (menos de 20 s), "Tu XT5" muestra "En vivo: 87 %" con el botón **Usar 87 %**.
 - **Recalcular al vuelo**: si estás viendo un recorrido y el XT5 marca una batería distinta a la usada en el cálculo, aparece un aviso con **Recalcular con batería real**, que vuelve a calcular tiempos y batería de llegada con la lectura actual.
-- **Autonomía estimada sin saber Wh/km**: elegís **1 o 2 motores** (800 W u 1600 W), **velocidad aproximada** (10 a 50 km/h), **batería restante** (en vivo o manual si no hay conexión) y **cuántos km necesitás**. Usa tu peso, equipaje y salud de batería de Ajustes. Con el modelo físico en llano (20 °C, sin viento) calcula autonomía, consumo estimado (Wh/km), potencia de crucero, duración y si alcanza. Con 1 motor avisa si la velocidad pedida supera la máxima sostenible (≈ 38 km/h con 112 kg); a velocidad de crucero no limitada, 1 o 2 motores consumen parecido. Si ya rodaste al menos 1 km con 2 % de caída de batería, muestra además el consumo real observado como referencia.
 - **Demo**: **Probar demo** simula un viaje en bucle con tramas EROBOT válidas (CRC incluido) por el mismo camino que las notificaciones reales, sin necesitar el monopatín. Arranca en modo Caminar (como el XT5 al encender) y a los 2 s pasa a S para mostrar la detección de cambios.
-- **Arranque y luces automáticas**: el XT5 enciende en Caminar (6 km/h) y puede prender las luces solo por el sensor de luz; en el diagnóstico se ven los cambios de flags sin tocar nada como posible efecto del sensor.
-- **Solo lectura y privacidad**: el XT5 transmite telemetría pero ignora comandos de control. Todo corre en el navegador; los datos viven en memoria y se borran al cerrar la pestaña. Exportar CSV genera `timestamp_iso,battery_pct,speed_kmh,voltage_v,total_km,mode,state`.
-- **Compatibilidad**: Web Bluetooth requiere Chrome o Edge en Android o Windows. No funciona en Safari/iOS ni en Firefox; en esos casos la app lo explica y deja usar la demo.
+- **Solo lectura y privacidad**: el XT5 transmite telemetría pero ignora comandos de control. Todo corre en el dispositivo; la telemetría vive en memoria y no hay backend ni cuentas.
+- **Compatibilidad**: en la web, Web Bluetooth requiere Chrome o Edge en Android o Windows. No funciona en Safari/iOS ni en Firefox; en esos casos la app lo explica y deja usar la demo. En el APK la conexión BLE es nativa (`Xt5BleClient`).
 
 ## De dónde salen los datos
 
@@ -172,7 +168,7 @@ No hay claves de API ni servidores propios. La app llama directo desde el navega
 | Clima actual | [Open-Meteo](https://open-meteo.com/) | Temperatura, viento, lluvia y código de tiempo. Si falla: 20 °C y sin viento. |
 | Mapa base | [OpenFreeMap](https://openfreemap.org/) estilo `positron` | © OpenFreeMap, © OpenMapTiles, © OpenStreetMap. |
 | Telemetría del monopatín | Módulo BLE `EROBOT` del XT5 (Web Bluetooth) | Solo local y solo lectura. Sin backend. |
-| Tipografías | Fontsource | Bricolage Grotesque Variable y DM Sans Variable, empaquetadas. |
+| Tipografías | Fontsource | Oxanium Variable y DM Sans Variable, empaquetadas. |
 
 Son servicios públicos de demostración: si BRouter u OSRM están caídos o limitan pedidos, la app muestra un error y podés reintentar. Para uso intensivo conviene autoalojar BRouter/OSRM o usar un proveedor con clave.
 
@@ -221,21 +217,26 @@ La app **no tiene ciudad fija ni mapas precargados**: el mapa online arranca mos
 ```
 src/
   App.tsx                 Estado general, cálculo, modales, mapa y persistencia
+  navigation.ts           Secciones de navegación (Garaje, Ruta, Viaje, Ajustes)
   hooks/
-    useTelemetry.ts       Conexión Web Bluetooth, demo y estado de telemetría
+    useTelemetry.ts       Conexión Web Bluetooth/nativa, demo y estado de telemetría
+    useNative.ts          Tema, viajes nativos y plugin Android
   components/
-    MapView.tsx           MapLibre, capas de ruta, marcadores, selección en mapa y píldora de telemetría
-    ScooterStatusStrip.tsx Franja de estado del XT5 arriba del panel cuando hay conexión
-    PlanningPanel.tsx     Formulario de puntos, prioridades y CTA
+    MapView.tsx           MapLibre, capas de ruta, marcadores, selección en mapa y tiles offline
+    PlanningPanel.tsx     Formulario de puntos, favoritos, prioridades y CTA
     ResultsPanel.tsx      Hero de tiempo/batería, opciones, tabs, alertas y recálculo en vivo
     RouteChart.tsx        Gráfico SVG de altura y batería con tooltip
-    TelemetryModal.tsx    Modal de estado del XT5, autonomía, datos y registro
-    TelemetryChart.tsx    Gráfico SVG de velocidad y batería
     WaypointInput.tsx     Autocompletado, teclado, geolocalización y pin
     ScooterControls.tsx   Batería, ritmo, condiciones y batería real en vivo
-    SettingsModal.tsx     Ajustes y ficha técnica
+    FavoriteModal.tsx     Lugares frecuentes (Casa, Trabajo, personalizados)
     SavedTripsModal.tsx / SaveTripModal.tsx
     Icons.tsx             Set propio de iconos
+    apk/
+      ApkGarage.tsx       Garaje: batería real, celdas, estados y favoritos
+      ApkTrip.tsx         Viaje en curso, ETA por parada, resumen y exportación
+      ApkSettings.tsx     Ajustes: tema, idioma, reserva, voz, respaldo, diagnóstico, mapas
+      ApkMapPacksCard.tsx / ApkCustomZoneModal.tsx
+      ApkBatteryCard.tsx / ApkMaintenance* / ApkSafetyCard.tsx
   lib/
     scooter.ts            Modelo físico, agrupación de tramos y alertas
     brouter.ts            Perfiles, URL y parser de mensajes/geometría
@@ -244,17 +245,21 @@ src/
     telemetry.ts          Parser BLE EROBOT (CRC-16, tramas, decodificación)
     telemetryStore.ts     Estado, muestras, CSV, diagnóstico de cambios y consumo observado
     telemetryDemo.ts      Viaje simulado con tramas válidas para la demo
-    range.ts              Autonomía rápida por motores y velocidad con el modelo físico
+    i18n.ts               Textos español/inglés
+    eta.ts / reroute.ts / offlineRouting.ts / offlineSearch.ts
+    mapPacks.ts / customZone.ts / offlineData.ts / offlineMode.ts
+    backup.ts / places.ts / prefs.ts / maintenance.ts / safety.ts / range.ts
+    updates.ts / site.ts / fileOps.ts / voice.ts / pcSync.ts
     geocoding.ts / weather.ts / gpx.ts / storage.ts / format.ts
   web-bluetooth.d.ts      Tipos mínimos de Web Bluetooth
-  styles.css              Sistema visual y responsive
+  styles.css / control.css / instrument.css / apk.css
 ```
 
 ## Pruebas
 
-- `npm test` corre 106 pruebas en 19 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo y decodificación de todos los estados confirmados en vivo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada (arranque en Caminar y cambio a S), estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío), URL/parser de BRouter, optimizador, ruteo/búsqueda offline, i18n (detección de idioma del sistema, cambio y diccionarios es/en completos), lugares frecuentes y migración de Casa, salud de batería, mantenimiento, ETA de paradas, respaldo JSON, reserva mínima de batería con comparación de ahorro, detección de desvío/reruteo offline (trayectorias simuladas pasándose de calle), actualizaciones opcionales (comparación de versiones e historial), y zona offline personalizada (`customZone.test.ts`: tiles, límites adaptativos, Overpass, grafo/lugares) + generador de packs por ciudad (`scripts/offline-pack.test.mjs`). Las pruebas Java (`gradlew testDebugUnitTest`) cubren el router nativo `Xt5OfflineRouter` con grafo sintético, sentidos únicos y un pack real de ejemplo.
-- El flujo completo se probó con Chrome real vía Playwright: búsqueda, selección con teclado, cálculo, alternativas, tabs, tooltip, guardado, GPX, ajustes, ejemplo y selección en mapa. El script de humo usado durante el desarrollo no forma parte del bundle.
-- La telemetría se verificó en Chrome real con la demo, en escritorio (1440×900) y mobile (390×844): franja de estado arriba del panel, modal con tarjetas y textos nuevos, diagnóstico en vivo con bytes cambiados resaltados y cambios recientes, batería manual y en vivo, 1 motor a 50 km/h con límite sostenible, batería aplicada al planificador y recálculo del recorrido, sin errores de consola ni desbordes horizontales.
+- `npm test` corre 112 pruebas en 20 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo y decodificación de todos los estados confirmados en vivo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada (arranque en Caminar y cambio a S), estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío), URL/parser de BRouter, optimizador, ruteo/búsqueda offline, i18n (detección de idioma del sistema, cambio y diccionarios es/en completos), lugares frecuentes y migración de Casa, salud de batería, mantenimiento, ETA de paradas, respaldo JSON, reserva mínima de batería con comparación de ahorro, detección de desvío/reruteo offline (trayectorias simuladas pasándose de calle), actualizaciones opcionales (comparación de versiones e historial), analíticas del sitio (`analytics.test.mjs`: GoatCounter opcional, eventos y contador de descargas de GitHub) y zona offline personalizada (`customZone.test.ts`: tiles, límites adaptativos, Overpass, grafo/lugares) + generador de packs por ciudad (`scripts/offline-pack.test.mjs`). Las pruebas Java (`gradlew testDebugUnitTest`) cubren el router nativo `Xt5OfflineRouter` con grafo sintético, sentidos únicos y un pack real de ejemplo.
+- El flujo completo se probó con Chrome real: búsqueda, selección con teclado, cálculo, alternativas, tabs, tooltip, guardado, GPX, ajustes, ejemplo y selección en mapa. El script de humo usado durante el desarrollo no forma parte del bundle.
+- La interfaz actual (Garaje, Ruta, Viaje y Ajustes, igual en web y APK) se verificó en Chrome real en escritorio (1440×900) y mobile (360×800), en tema oscuro y claro, con la demo, el planificador, el resumen de ejemplo, los ajustes y el diagnóstico, sin errores de consola ni desbordes horizontales.
 
 ## Limitaciones conocidas
 
@@ -264,10 +269,10 @@ src/
 - El ruteo de BRouter no tiene en cuenta el tiempo real de semáforos; usamos una espera media. En hora pico puede quedarse corto.
 - La autonomía es una estimación física; el estado real de la batería, la presión de neumáticos y la forma de manejar pueden cambiarla bastante.
 - La telemetría BLE solo está disponible en Chrome/Edge (Android o Windows) y es de solo lectura. El protocolo EROBOT se obtuvo por ingeniería inversa: algunos campos crudos pueden variar entre unidades. La batería llega en pasos de 1 % y el odómetro en 0,1 km, así que el consumo observado es aproximado.
-- La calculadora rápida de autonomía asume llano, sin viento y 20 °C a velocidad constante; no reemplaza el modelo por tramo del planificador. El código de estado de la trama `0x22` y los bytes crudos no tienen significado confirmado en esta unidad, por eso se muestran crudos.
+- El código de estado de la trama `0x22` y los bytes crudos no tienen significado confirmado en esta unidad.
 - El mapeo de estados del XT5 fue confirmado en una sesión en vivo (bloqueo/desbloqueo NFC, modos, luces, freno, motor delantero, millas, zero start, cruise, limitador y odómetro de `0x21` bytes 8-9). Quedan sin explicar el bit fijo `0x02` de Flags B, el código de la trama 0x22 (siempre 1) y los bytes 14-15 de `0x21` (386,1).
 - La temperatura mostrada (35 / 33 °C) no varió durante la prueba en reposo; se mantiene como valor aproximado de los bytes 12-13.
-- La conexión BLE no se reconecta sola si se corta; hay que volver a conectar desde el modal. Los datos de telemetría no se persisten entre sesiones (se pueden exportar a CSV).
+- La conexión BLE no se reconecta sola si se corta; hay que volver a conectar desde Garaje. Los datos de telemetría no se persisten entre sesiones.
 - La salud estimada del pack es una aproximación conservadora por caída de voltaje bajo carga (no una medición de capacidad). El bit real de alarma del XT5 no está confirmado: el registro de seguridad solo detecta movimiento/velocidad con bloqueo activado.
 - Los viajes nativos incluidos en un respaldo no se pueden reescribir desde la app al restaurar (el plugin nativo no expone una API de importación); sí se restauran preferencias, lugares, ajustes y mantenimiento. La voz requiere un motor TTS instalado en Android.
 
@@ -276,10 +281,15 @@ src/
 - Backend propio o serverless para BRouter/OSRM y evitar depender de servidores públicos.
 - Pronóstico de clima a la hora de salida y penalización por lluvia.
 - Paradas con tiempo de carga programable.
-- Navegación en vivo con geolocalización y vibración/avisos.
 - Reconexión automática del EROBOT y registro de consumo por trayecto.
 - Perfiles de otros monopatines.
 
+## Reportar errores y sugerencias
+
+- **GitHub Issues:** https://github.com/sansebatech/xt5-control/issues/new/choose (formularios de error o sugerencia; podés escribir en español o inglés).
+- **En la app:** Ajustes → Diagnóstico y soporte → **Reportar error o sugerencia**. También podés copiar o compartir el informe de diagnóstico (no incluye tokens ni tu ubicación exacta).
+- **En el sitio:** enlace “Reportar error o sugerencia” en el pie de las páginas y en las preguntas frecuentes.
+
 ---
 
-Diseñado por [SansebaTech AR](https://ar.sansebatech.com).
+Desarrollado por [SansebaTech AR](https://ar.sansebatech.com).

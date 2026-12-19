@@ -1,0 +1,42 @@
+name: Sugerencia o mejora
+description: Compartí una idea para XT5 Control. Podés escribir en español o inglés.
+title: "[Sugerencia] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por tu idea. Contanos qué te ayudaría en el uso diario; no hace falta que sea técnica.
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Qué te gustaría que la app hiciera?
+      placeholder: "Ejemplo: me gustaría poder ver los viajes de la semana en un solo lugar..."
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: ¿Qué problema o situación te lleva a pedirlo?
+    validations:
+      required: false
+  - type: dropdown
+    id: where
+    attributes:
+      label: ¿Dónde te gustaría tenerlo?
+      options:
+        - App Android (APK)
+        - App web (/app/)
+        - Panel web (/panel/)
+        - PC portable (Windows)
+        - Sitio web o documentación
+        - No estoy seguro
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Notas o ejemplos
+      description: Capturas, referencias o cualquier detalle que ayude a entender la idea.
+    validations:
+      required: false
