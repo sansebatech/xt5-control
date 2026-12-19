@@ -5,6 +5,8 @@ export interface TelemetrySnapshot {
   speedKmh: number | null;
   voltageV: number | null;
   odometerKm: number | null;
+  /** Bytes 14-15 de la trama 0x21 ÷10: valor sin explicar. */
+  auxReading: number | null;
   mode: number | null;
   speedLimitKmh: number | null;
   temp1C: number | null;
@@ -90,6 +92,7 @@ export function createEmptySnapshot(): TelemetrySnapshot {
     speedKmh: null,
     voltageV: null,
     odometerKm: null,
+    auxReading: null,
     mode: null,
     speedLimitKmh: null,
     temp1C: null,
@@ -206,7 +209,8 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
       );
     } else if (parsed.kind === 'info2') {
       latest.voltageV = parsed.voltage;
-      latest.odometerKm = parsed.total;
+      latest.odometerKm = parsed.odometerKm;
+      latest.auxReading = parsed.auxReading;
       latest.rawInfo2 = parsed.rawHex;
     } else {
       latest.state = parsed.state;

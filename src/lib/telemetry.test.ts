@@ -56,7 +56,10 @@ describe('protocolo BLE del EROBOT', () => {
     expect(info2.kind).toBe('info2');
     if (info2.kind === 'info2') {
       expect(info2.voltage).toBe(52.4);
-      expect(info2.total).toBe(386.1);
+      // Captura: bytes 8-9 = 2A 00 -> 42 km (coincide con el odómetro de la pantalla).
+      expect(info2.odometerKm).toBe(42);
+      // Bytes 14-15 = 15 0F -> 0x0F15 = 3861 -> 386,1 (valor sin explicar).
+      expect(info2.auxReading).toBe(386.1);
     }
 
     const info3 = parseFrame(capturedFrames[2]);

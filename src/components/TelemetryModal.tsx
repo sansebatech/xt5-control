@@ -203,7 +203,7 @@ export function TelemetryModal({
       label: 'Odómetro',
       value: latest.odometerKm !== null ? fmt1(latest.odometerKm) : '—',
       unit: 'km',
-      sub: 'Lectura de trama 0x21',
+      sub: 'Trama 0x21 bytes 8–9',
     },
     {
       key: 'mode',
@@ -250,10 +250,12 @@ export function TelemetryModal({
     ],
     ['Voltaje', latest.voltageV !== null ? `${fmt2(latest.voltageV)} V` : '—'],
     [
-      'Odómetro (trama 0x21)',
-      latest.odometerKm !== null
-        ? `${fmt1(latest.odometerKm)} km (lectura a revisar contra la pantalla)`
-        : '—',
+      'Odómetro (trama 0x21, bytes 8–9)',
+      latest.odometerKm !== null ? `${fmt1(latest.odometerKm)} km (coincide con la pantalla)` : '—',
+    ],
+    [
+      'Bytes 14–15 de 0x21 (sin explicar)',
+      latest.auxReading !== null ? `${fmt1(latest.auxReading)} (crudo ÷10)` : '—',
     ],
     [
       'Modo (trama 0x20)',
@@ -677,9 +679,10 @@ export function TelemetryModal({
           <p className="telemetry-note">
             Mapeo confirmado en vivo con el XT5: el modo, el motor delantero, las millas y el zero start salen del
             byte 10 de la trama 0x20; las luces del byte 0; bloqueo, freno y control de crucero del byte 1; el
-            límite (50/25) del byte 7. El byte 8 de la trama 0x21 no es el modo. Quedan sin explicar el bit fijo
-            0x02 de la trama 0x20 y el código de la trama 0x22 (siempre 1 en las pruebas). El detalle de cada byte
-            está en Diagnóstico en vivo.
+            límite (50/25) del byte 7. El odómetro total son los bytes 8–9 de la trama 0x21 en km (42 km coincidió
+            con la pantalla; el valor viejo 386,1 de los bytes 14–15 queda como dato sin explicar). Quedan sin
+            explicar también el bit fijo 0x02 de la trama 0x20 y el código de la trama 0x22 (siempre 1 en las
+            pruebas). El detalle de cada byte está en Diagnóstico en vivo.
           </p>
         </section>
 
@@ -786,9 +789,9 @@ export function TelemetryModal({
             Mapeo confirmado en vivo: modo = byte 10 de 0x20 (bits bajos: 0 Caminar · 1 Eco · 2 D · 3 S); mismo
             byte bit 0x08 = millas y bit 0x10 = motor delantero; byte 0 bit 0x10 = luces; byte 1 bit 0x20 =
             bloqueo, bit 0x08 = freno y bit 0x40 = cruise; byte 11 bit 0x80 = zero start desactivado (kick start) y
-            bit 0x40 = espejo de cruise; byte 7 = límite 50/25 km/h. El byte 8 de la trama 0x21 queda fijo en 0x2A
-            y no es el modo. Sin explicar: bit fijo 0x02 de Flags B, byte 2, bytes 14–17 en reposo y el código de
-            la trama 0x22 (siempre 1).
+            bit 0x40 = espejo de cruise; byte 7 = límite 50/25 km/h. El odómetro son los bytes 8–9 de 0x21 en km
+            (el byte 8 valía 0x2A = 42 km; por eso la app vieja lo confundía con modo D). Sin explicar: bit fijo
+            0x02 de Flags B, byte 2, bytes 14–15 de 0x21 (386,1) y el código de la trama 0x22 (siempre 1).
           </p>
           <p className="telemetry-note">
             Al encender, el XT5 arranca en <strong>Caminar</strong> (tope 6 km/h) y bloqueado. Las luces pueden

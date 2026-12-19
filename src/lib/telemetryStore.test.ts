@@ -27,7 +27,8 @@ describe('estado de telemetría', () => {
     expect(store.latest.temp1C).toBe(35);
     expect(store.latest.temp2C).toBe(33);
     expect(store.latest.voltageV).toBe(52.4);
-    expect(store.latest.odometerKm).toBe(386.1);
+    expect(store.latest.odometerKm).toBe(42);
+    expect(store.latest.auxReading).toBe(386.1);
     expect(store.latest.mode).toBe(1);
     expect(store.latest.frontMotorOn).toBe(false);
     expect(store.latest.miles).toBe(false);
@@ -47,7 +48,7 @@ describe('estado de telemetría', () => {
       batteryPct: 87,
       speedKmh: 0,
       voltageV: 52.4,
-      odometerKm: 386.1,
+      odometerKm: 42,
       mode: 1,
       state: 1,
     });
@@ -130,8 +131,8 @@ describe('exportación y autonomía', () => {
     expect(lines).toHaveLength(4);
     // Cada trama agrega una muestra con los campos conocidos hasta ese momento.
     expect(lines[1]).toBe('2026-12-18T12:00:00.000Z,87,0.0,,,1,');
-    expect(lines[2]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,386.1,1,');
-    expect(lines[3]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,386.1,1,1');
+    expect(lines[2]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,42.0,1,');
+    expect(lines[3]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,42.0,1,1');
   });
 
   it('estima autonomía con capacidad efectiva y consumo', () => {

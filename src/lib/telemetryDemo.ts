@@ -13,7 +13,7 @@ export interface DemoRideState {
   energyUsedWh: number;
 }
 
-export const DEMO_START_ODOMETER_KM = 386.1;
+export const DEMO_START_ODOMETER_KM = 42;
 export const DEMO_START_BATTERY_PCT = 87;
 export const DEMO_MAX_SPEED_KMH = 50;
 export const DEMO_TICK_MS = 1000;
@@ -79,15 +79,14 @@ export function stepDemoRide(prev: DemoRideState, dtS: number): { state: DemoRid
   info1[16] = 0x10;
   info1[17] = 0x08;
 
-  // Info2 (0x21): voltaje y lectura acumulada; el byte 8 queda fijo como en el XT5 real.
+  // Info2 (0x21): voltaje y odómetro total en km (bytes 8-9 little-endian).
   const info2 = new Array<number>(19).fill(0);
   const voltageRaw = Math.round((42 + (batteryPct / 100) * (54.6 - 42)) * 100);
-  const odometerRaw = Math.round((DEMO_START_ODOMETER_KM + distanceKm) * 10);
+  const odometerKm = Math.round(DEMO_START_ODOMETER_KM + distanceKm);
   info2[2] = voltageRaw & 0xff;
   info2[3] = (voltageRaw >> 8) & 0xff;
-  info2[8] = 0x2a;
-  info2[14] = odometerRaw & 0xff;
-  info2[15] = (odometerRaw >> 8) & 0xff;
+  info2[8] = odometerKm & 0xff;
+  info2[9] = (odometerKm >> 8) & 0xff;
 
   const frames: number[][] = [buildFrame(0x20, info1), buildFrame(0x21, info2)];
   // El heartbeat Info3 se emite al arrancar (para poblar "Estado" enseguida) y luego cada 5 s.

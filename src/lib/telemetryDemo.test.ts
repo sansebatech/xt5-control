@@ -32,7 +32,7 @@ describe('demo de telemetría', () => {
     expect(store.latest.speedKmh!).toBeLessThanOrEqual(50);
     expect(store.latest.voltageV!).toBeGreaterThan(42);
     expect(store.latest.voltageV!).toBeLessThan(54.6);
-    expect(store.latest.odometerKm!).toBeGreaterThan(386.1);
+    expect(store.latest.odometerKm!).toBeGreaterThan(41);
     expect(store.latest.mode).toBe(3);
     expect(store.latest.state).toBe(1);
     expect(store.history.length).toBe(180);
@@ -65,7 +65,7 @@ describe('demo de telemetría', () => {
     expect(lastInfo2.kind).toBe('info2');
     if (lastInfo1.kind === 'info1' && lastInfo2.kind === 'info2') {
       expect(lastInfo1.battery).toBeLessThanOrEqual(DEMO_START_BATTERY_PCT);
-      expect(lastInfo2.total).toBeGreaterThan(387);
+      expect(lastInfo2.odometerKm).toBeGreaterThan(42);
       expect(ride.distanceKm).toBeGreaterThan(1);
     }
   });
