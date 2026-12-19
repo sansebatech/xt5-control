@@ -1,4 +1,4 @@
-const CACHE = 'xt5-panel-v2';
+const CACHE = 'xt5-panel-v3';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', '../assets/favicon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -23,6 +23,8 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // Analíticas: dejar que el navegador las pida siempre (config actualizable sin esperar al SW).
+  if (/\/analytics(?:-config)?\.js$/.test(url.pathname)) return;
 
   // HTML/navegación: red primero para ver siempre la última versión; caché como respaldo offline.
   const isHtml = event.request.mode === 'navigate' || (event.request.headers.get('accept') || '').includes('text/html');

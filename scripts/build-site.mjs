@@ -26,6 +26,9 @@ const appPacks = path.join(OUT, 'app', 'packs');
 if (existsSync(path.join(OUT, 'app', 'tiles')) || existsSync(path.join(OUT, 'app', 'offline'))) {
   throw new Error('El bundle de la app todavía contiene tiles/offline embebidos');
 }
+for (const file of ['analytics-config.js', 'analytics.js']) {
+  if (!existsSync(path.join(OUT, file))) throw new Error(`Falta ${file} en el sitio`);
+}
 void appPacks;
 writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`Sitio armado en ${OUT} (app en /app, packs en /packs, docs en /docs/app.html y /docs/en/app.html)`);

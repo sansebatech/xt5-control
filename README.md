@@ -62,6 +62,11 @@ node scripts/build-map-pack.mjs   # regenera site/packs/*.zip y catalog.json des
 
 La app web se usa localmente con `npm run dev`; el APK y la PC portable son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (publicar los assets `xt5-control-1.1.0.apk` y `xt5-control-pc-1.1.0.zip`, y los de versiones anteriores).
 
+### Analíticas simples y privadas (opcionales)
+
+- **Visitas y clics:** `site/analytics-config.js` + `site/analytics.js` (se copian solos a `dist-site/` con `build:site` y se incluyen en landing ES/EN, descargas, docs ES/EN y panel). Usan **GoatCounter** (gratis, sin cookies ni datos personales; ~3 KB). Por defecto `goatcounter: ''`: no se carga ningún script externo ni se envía nada. Para activarlo, creá una cuenta en https://www.goatcounter.com/, agregá el sitio `https://sansebatech.github.io/xt5-control/` y poné el código del subdominio en `goatcounter` (por ejemplo `'xt5control'`). Se registran solos los eventos de clic `descarga-apk`, `descarga-pc`, `panel-web`, `github`, `docs` (vía `data-track` o detectando el enlace) y no se envían desde `localhost` ni `file://`.
+- **Contador de descargas (ya funciona, sin cuenta):** en `/descargas/` se muestra cuántas descargas acumulan los assets de GitHub Releases (APK y PC), consultando la API pública de GitHub con caché de 10 minutos en `sessionStorage`. Se puede apagar con `githubDownloads: false` en `site/analytics-config.js`. Nota: la API sin token tiene límite de 60 pedidos por hora por IP; el caché alcanza para uso normal.
+
 ## APK Android
 
 El APK se arma con Capacitor 9 desde `android/`:
