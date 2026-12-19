@@ -24,10 +24,10 @@
         XT5 Control
       </a>
       <nav class="nav" aria-label="Principal">
-        <a href="../mapas/">Mapas</a>
         <a href="./" aria-current="page">Descargas</a>
         <a href="../docs/app.html">Documentación</a>
         <a href="../app/">Abrir app</a>
+        <a class="github-link" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub: código fuente" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
         <a class="lang" href="../en/" lang="en">EN</a>
         <button class="theme-btn" type="button" data-theme-toggle>☀ Claro</button>
         <a class="cta" href="#android">Descargar APK</a>
@@ -46,25 +46,25 @@
           <article class="card" id="android">
             <span class="num">ANDROID · v1.1.0</span>
             <h3>APK para Android 8+ (cualquier marca)</h3>
-            <p>Incluye telemetría BLE EROBOT, grabación en segundo plano, reruteo automático offline y administrador de packs de mapas. El APK no trae mapas embebidos: descargá el pack de tu ciudad desde el catálogo o elegí una zona en el mapa y guardala offline. Requiere Android 8.0+, GPS y Android System WebView actualizado (Bluetooth LE solo si querés leer el XT5).</p>
+            <p>La app para tu teléfono Android. Mirá la batería real de tu XT5, grabá tus recorridos y usá mapas sin internet. Desde <code>Ajustes → Mapas offline</code> elegís qué zona guardar. Funciona en cualquier marca, con GPS; el Bluetooth es opcional (solo para ver los datos del XT5).</p>
             <div class="actions">
               <a class="btn btn--primary" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">Descargar APK v1.1.0</a>
-              <a class="btn" href="../mapas/">Packs de mapas</a>
+              <a class="btn" href="../panel/">Abrir panel web</a>
             </div>
-            <p class="fine" style="margin-top:12px">Si tu navegador bloquea descargas directas, usá la sección <a href="https://github.com/sansebatech/xt5-control/releases" target="_blank" rel="noopener">Releases de GitHub</a>. Al instalar, habilitá “instalar apps desconocidas” para el navegador o gestor de archivos. English documentation: <a href="../docs/en/app.html" lang="en">Read in English</a>.</p>
-            <p class="fine" style="margin-top:8px">¿No querés instalar nada? Probá la <a href="../app/"><strong>app web móvil</strong></a> en Chrome/Edge: planificador, autonomía y telemetría BLE en vivo. La versión web no graba en segundo plano con la pantalla apagada ni recalcula sola en viaje; para eso está el APK.</p>
+          <p class="fine" style="margin-top:12px">Si tu navegador bloquea descargas directas, usá la sección <a href="https://github.com/sansebatech/xt5-control/releases" target="_blank" rel="noopener">Releases de GitHub</a>. Al instalar, habilitá “instalar apps desconocidas” para el navegador o gestor de archivos. English documentation: <a href="../docs/en/app.html" lang="en">Read in English</a>.</p>
+            <p class="fine" style="margin-top:8px">¿No querés instalar nada? Probá la <a href="../app/"><strong>app web</strong></a> en Chrome o Edge: planificá rutas, calculá la autonomía y mirá el estado del XT5. No graba con la pantalla apagada ni recalcula sola en viaje; para eso está la app para Android.</p>
           </article>
           <article class="card" id="pc">
             <span class="num">PC · DOS OPCIONES</span>
             <h3>Panel web (versión ligera) o PC portable (versión completa)</h3>
-            <p><strong>Panel web (PWA):</strong> abrila en cualquier navegador sin instalar nada y arrastrá el respaldo que exporta el APK (<code>Ajustes → Datos y respaldo → Crear respaldo</code>). Ves mapa, KPIs, gráficos, salud del pack y exportás GPX/CSV. Todo queda local en tu navegador; no hay cuentas ni servidores.</p>
-            <p><strong>PC portable (avanzado):</strong> ZIP con Node incluido para Windows 10/11 x64. Sincroniza automáticamente los viajes por Wi‑Fi desde el APK, los guarda en <code>pc/datos/viajes</code> (podés llevarlos en Drive) y ahora arranca oculto y abre el navegador solo, sin ventana negra.</p>
+            <p><strong>Versión web (rápida):</strong> abrila en cualquier navegador sin instalar nada y arrastrá el respaldo que exporta la app. Ves el mapa, las estadísticas y la batería de cada viaje, y podés exportarlos.</p>
+            <p><strong>Versión para Windows (completa):</strong> sincroniza los viajes automáticamente por Wi‑Fi desde el teléfono, los guarda en tu PC o en Drive y se abre sola, sin ventanas negras.</p>
             <div class="actions">
               <a class="btn btn--primary" href="../panel/">Abrir panel web</a>
-              <a class="btn" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-pc-1.1.0.zip">Descargar PC portable v1.1.0</a>
+              <a class="btn" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-pc-1.1.0.zip">Descargar versión para Windows v1.1.0</a>
               <a class="btn" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Código fuente</a>
             </div>
-            <p class="fine" style="margin-top:12px">Requisitos del panel web: navegador moderno con JavaScript e IndexedDB (Chrome, Edge, Firefox, Safari). Requisitos del portable: Windows 10/11 de 64 bits, ~150 MB libres y misma red Wi‑Fi que el teléfono para sincronizar. Guía paso a paso en la <a href="../docs/app.html">documentación</a>.</p>
+            <p class="fine" style="margin-top:12px">Para el panel web solo necesitás un navegador actualizado. La versión para Windows funciona en Windows 10/11 de 64 bits, necesita unos 150 MB libres y la misma red Wi‑Fi que el teléfono para sincronizar. Guía paso a paso en la <a href="../docs/app.html">documentación</a>.</p>
           </article>
         </div>
 
@@ -78,13 +78,13 @@
             <tr>
               <td><strong>1.1.0</strong></td>
               <td>2026-12-19</td>
-              <td>Reruteo automático offline, packs de mapas por ciudad, aviso de actualizaciones y proyecto open source.</td>
+              <td>Te avisa y recalcula si te desviás, mapas sin internet, panel en la compu y proyecto open source.</td>
               <td><a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a> · <a href="../panel/">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-pc-1.1.0.zip">PC portable</a></td>
             </tr>
             <tr>
               <td><strong>1.0.0</strong></td>
               <td>2026-12-19</td>
-              <td>Primera versión: BLE EROBOT, viajes con pantalla apagada, mapas offline de Tandil embebidos, voz, favoritos y respaldo.</td>
+              <td>Primera versión: estado del XT5, viajes con pantalla apagada, mapas sin internet, voz y respaldo.</td>
               <td><a href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk">APK</a></td>
             </tr>
           </tbody>

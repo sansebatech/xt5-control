@@ -11,15 +11,13 @@
 - Web PC panel (PWA): https://sansebatech.github.io/xt5-control/panel/ (import APK backup JSON, local IndexedDB storage)
 - Documentation (ES/EN): https://sansebatech.github.io/xt5-control/docs/app.html · https://sansebatech.github.io/xt5-control/docs/en/app.html
 - README (ES/EN): README.md · README.en.md
-- Offline map packs: https://sansebatech.github.io/xt5-control/mapas/ (catalog at /packs/catalog.json; plus custom area picked on the map inside the APK)
+- Offline maps: catalog JSON at https://sansebatech.github.io/xt5-control/packs/catalog.json (not linked from the site menu); the APK also lets you pick a custom area on the map.
 - Donations (optional, copy alias and transfer from your wallet): Mercado Pago alias `ignasanse`; AstroPay user/alias `isanseba`.
 
 ## Capabilities
 - Real Bluetooth LE telemetry from EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor.
 - Trip recording in a foreground service with screen off and no SIM; GPS track, battery, speeds, stops; Wi-Fi sync to optional PC portable; GPX/CSV export.
-- Custom offline area download in the APK: pick a zone by panning/zooming the map (like Google Maps), stores tiles + street graph + places on the phone for offline search, routing and rerouting (same-format pack).
-- Physics-based range/route planning calibrated for the XT5 (48 V 15 Ah, 1600 W dual motor, 32 kg).
-- Downloadable offline map packs by city (streets graph for A* routing, places search index, raster tiles z11-16). The base APK does NOT embed Tandil.
+- Custom offline area download in the APK: pick a zone by panning/zooming the map (like Google Maps), stores tiles + street graph + places on the phone for offline search, routing and rerouting (same-format pack). The base APK does NOT embed maps.
 - Automatic rerouting during a trip: GPS projection on active route, deviation detection (>28 m for 3 s while moving), vibration + voice "Te desviaste, recalculando" / "You're off route, recalculating", native Java A* router through remaining stops and destination respecting one-way streets; updates map, ETA, turn cues and notification.
 - Optional updates via public JSON manifest (updates.json) with changelog and previous versions available; never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.

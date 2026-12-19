@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>XT5 Control · Open source app and offline navigation for Vortex XT5</title>
-  <meta name="description" content="XT5 Control is an open source Android app for the Vortex XT5 Dual Pro: real BLE telemetry, downloadable offline map packs by city or a custom area picked on the map, automatic off-route rerouting and a web PC panel." />
+  <meta name="description" content="XT5 Control is the free Android app for your Vortex XT5 Dual Pro: see real battery, record rides, plan routes and use maps without internet. PC panel included." />
   <meta name="keywords" content="Vortex XT5, XT5 Control, electric scooter, Android app, BLE telemetry, EROBOT, offline maps, offline navigation, open source" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#0c0d0f" />
@@ -18,7 +18,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="XT5 Control · The open source app for your Vortex XT5" />
-  <meta property="og:description" content="Real battery via Bluetooth, screen-off trip recording, downloadable map packs by city and offline automatic rerouting." />
+  <meta property="og:description" content="See your XT5 real battery over Bluetooth, record rides with the screen off, use maps without internet and view your trips on your PC." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/en/" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/capturas/garaje-real.png" />
   <script type="application/ld+json">
@@ -32,7 +32,7 @@
     "license": "https://opensource.org/license/mit",
     "isAccessibleForFree": true,
     "inLanguage": ["es-AR", "en"],
-    "description": "Open source Android app for the Vortex XT5 Dual Pro: BLE telemetry, screen-off trip recording, downloadable offline map packs by city and native automatic off-route rerouting.",
+    "description": "Free Android app for the Vortex XT5 Dual Pro: real battery over Bluetooth, ride recording with the screen off, maps without internet, a warning and recalculation if you go off route, and a PC panel.",
     "author": { "@type": "Organization", "name": "SansebaTech AR", "url": "https://ar.sansebatech.com" }
   }
   </script>
@@ -52,10 +52,10 @@
         XT5 Control
       </a>
       <nav class="nav" aria-label="Primary">
-        <a href="../mapas/">Maps</a>
         <a href="../descargas/">Downloads</a>
         <a href="../docs/en/app.html">Docs</a>
         <a href="../app/">Open app</a>
+        <a class="github-link" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub: source code" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
         <a class="lang" href="../" lang="es-AR">ES</a>
         <button class="theme-btn" type="button" data-theme-toggle>☀ Light</button>
         <a class="cta" href="../descargas/">Download APK</a>
@@ -66,19 +66,19 @@
     <section class="hero wrap">
       <div>
         <p class="kicker">Open source · Android + web panel</p>
-        <h1>Your Vortex XT5, with real battery data and navigation that works without internet.</h1>
-        <p class="lead"><strong>XT5 Control</strong> connects over Bluetooth LE to the EROBOT module, records every trip even with the phone in your pocket, guides you with <strong>downloadable city map packs</strong> and <strong>automatically reroutes if you deviate</strong>.</p>
+        <h1>Your Vortex XT5, with real battery data and rides that work without internet.</h1>
+        <p class="lead"><strong>XT5 Control</strong> shows your XT5 real battery, records every ride even with the phone in your pocket, and helps you find your way without internet. If you take a wrong turn, it warns you and recalculates the route.</p>
         <ul class="chips">
-          <li>Real battery and voltage</li>
-          <li>Screen off, no SIM needed</li>
-          <li>City map packs</li>
-          <li>Offline automatic rerouting</li>
-          <li>Voice and vibration cues</li>
-          <li>Open source (MIT)</li>
+          <li>Real battery and status</li>
+          <li>Works with the screen off</li>
+          <li>Maps without internet</li>
+          <li>Warns you if you go off route</li>
+          <li>Voice and vibration</li>
+          <li>Free and open source</li>
         </ul>
         <div class="actions">
           <a class="btn btn--primary" href="../descargas/">Download Android APK</a>
-          <a class="btn" href="../mapas/">Browse map packs</a>
+          <a class="btn" href="../panel/">Open web panel</a>
           <a class="btn btn--ghost donate" href="#donar">Donate (alias)</a>
         </div>
       </div>
@@ -92,26 +92,26 @@
     <section>
       <div class="wrap">
         <p class="kicker">What it does</p>
-        <h2>Everything the scooter display does not tell you</h2>
+        <h2>Simpler for your rides</h2>
         <div class="grid grid--3" style="margin-top:24px">
-          <article class="card"><span class="num">01 · GARAGE</span><h3>Real BLE status</h3><p>Battery, voltage, range, odometer, mode, lights, lock, brake and front motor decoded from EROBOT frames, with a built-in demo.</p></article>
-          <article class="card"><span class="num">02 · ROUTE</span><h3>Physics-based planner</h3><p>Time and battery per leg using rider weight, weather, slopes, traffic lights and surfaces, with three route alternatives and optimizable stops.</p></article>
-          <article class="card"><span class="num">03 · TRIP</span><h3>Background recording</h3><p>A foreground service keeps GPS and Bluetooth alive with the screen off, storing the track, real battery, speeds and consumption.</p></article>
-          <article class="card"><span class="num">04 · OFFLINE</span><h3>Downloadable map packs</h3><p>The base APK is lightweight: download a city pack or pick your own area on the map (like Google Maps) to save streets, places and tiles for offline use with no SIM.</p></article>
-          <article class="card"><span class="num">05 · REROUTE</span><h3>Automatic off-route rerouting</h3><p>If you miss a turn or leave the route, it vibrates, says “You're off route, recalculating” and the native Java router rebuilds the route through remaining stops, respecting one-way streets.</p></article>
-          <article class="card"><span class="num">06 · PC</span><h3>Web panel (light) or PC portable (advanced)</h3><p><strong>Web panel:</strong> open it in any modern browser with nothing to install and drop the APK backup file (map, KPIs, charts, pack health, GPX/CSV). <strong>PC portable:</strong> optional advanced Windows version with Node included, automatic Wi-Fi sync from the APK, local/Drive data folder and hidden startup that opens the browser by itself.</p></article>
+          <article class="card"><span class="num">01 · STATUS</span><h3>See how your XT5 is doing</h3><p>Battery, speed, mode, lights and lock status in real time on your phone. You can also try the demo without the scooter nearby.</p></article>
+          <article class="card"><span class="num">02 · ROUTE</span><h3>Plan where you are going</h3><p>Choose your destination and stops. The app tells you how long it takes and how much battery you will have left, using your weight, weather and terrain.</p></article>
+          <article class="card"><span class="num">03 · RIDE</span><h3>Record every ride</h3><p>Even if you put the phone in your bag or turn the screen off, the app keeps recording your route, battery and speed.</p></article>
+          <article class="card"><span class="num">04 · NO INTERNET</span><h3>Use it where there is no signal</h3><p>Download the area where you ride and use it without data or Wi-Fi. You can also pick an area directly on the map and save it to your phone.</p></article>
+          <article class="card"><span class="num">05 · WRONG TURN</span><h3>If you miss a street, it helps</h3><p>It vibrates, tells you by voice and recalculates the route. You do not need to look at the screen while riding.</p></article>
+          <article class="card"><span class="num">06 · ON YOUR PC</span><h3>See your rides on your computer</h3><p>Open the panel in your browser with nothing to install, or use the full Windows version. See the map, stats and battery for every ride.</p></article>
         </div>
       </div>
     </section>
     <section>
       <div class="wrap">
-        <p class="kicker">How rerouting works</p>
-        <h2>Built for the handlebar bag, not just for looking at the screen</h2>
+        <p class="kicker">How it works</p>
+        <h2>Made for the street, not just for looking at the screen</h2>
         <div class="steps" style="margin-top:24px">
-          <article class="step"><h3>GPS projection</h3><p>Every second your position is projected onto the active route polyline to measure lateral distance and progress.</p></article>
-          <article class="step"><h3>Hysteresis detection</h3><p>More than 28 m off route for 3 s while moving confirms a missed street or detour. Waiting at a red light does not trigger false alerts.</p></article>
-          <article class="step"><h3>Instant alert</h3><p>Vibration, offline voice prompt and updated fixed notification right away.</p></article>
-          <article class="step"><h3>Native recalculation</h3><p>Java A* over the downloaded pack graph, respecting one-way streets, from your position to remaining stops and destination. Updates map, ETA and cues.</p></article>
+          <article class="step"><h3>Plan your ride</h3><p>Choose where you are going and any stops you need. The app estimates time and battery use.</p></article>
+          <article class="step"><h3>Put the phone away</h3><p>Tap Start trip and put it in your bag. The app keeps working with the screen off.</p></article>
+          <article class="step"><h3>If you go off route, it warns you</h3><p>It vibrates and speaks to let you know you missed a street. You do not need to look at the screen.</p></article>
+          <article class="step"><h3>Get back on track</h3><p>The app recalculates the route by itself, updates the map and tells you how far is left.</p></article>
         </div>
       </div>
     </section>
@@ -121,7 +121,7 @@
           <div class="card">
             <span class="num">OPEN SOURCE</span>
             <h3>Truly open source</h3>
-            <p>The entire project is published on <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub</a> under the MIT license: React/Capacitor app, Android Java plugin, native offline router, pack scripts and a static web PC panel plus an optional Node portable.</p>
+            <p>The code is published on <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub</a> under the MIT license. You can review it, use it or contribute whenever you want.</p>
             <ul><li>No backend, no accounts</li><li>Data stays on your phone and PC</li><li>Map data © OpenStreetMap contributors (ODbL)</li></ul>
           </div>
           <div class="card" id="donar">

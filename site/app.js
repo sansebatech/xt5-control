@@ -3,8 +3,15 @@
     var saved = localStorage.getItem('xt5-site-theme');
     var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
     var theme = saved || (prefersLight ? 'light' : 'dark');
+    var metaTheme = document.querySelector('meta[name="theme-color"]');
+    function syncThemeColor() {
+      if (!metaTheme) return;
+      metaTheme.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'light' ? '#f4f2ec' : '#0c0d0f');
+    }
     if (theme === 'light') document.documentElement.setAttribute('data-theme', 'light');
+    syncThemeColor();
     document.addEventListener('DOMContentLoaded', function () {
+      syncThemeColor();
       var btn = document.querySelector('[data-theme-toggle]');
       if (btn) {
         function label() {
@@ -18,6 +25,7 @@
           if (light) document.documentElement.removeAttribute('data-theme');
           else document.documentElement.setAttribute('data-theme', 'light');
           try { localStorage.setItem('xt5-site-theme', light ? 'dark' : 'light'); } catch (e) {}
+          syncThemeColor();
           label();
         });
       }
