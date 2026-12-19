@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { NativeStatus, NativeTripSummary } from '../../lib/native';
+import { APP_VERSION } from '../../lib/native';
 import { buildSupportReport } from '../../lib/diagnostics';
 import { copyToClipboard, shareText } from '../../lib/fileOps';
 import { getLang, t } from '../../lib/i18n';
@@ -35,7 +36,7 @@ export function ApkDiagnosticsCard({
   const report = useMemo(
     () =>
       buildSupportReport({
-        appVersion: '1.0.0',
+        appVersion: status?.appVersion || APP_VERSION,
         lang: getLang(),
         permissions: status?.permissions ?? null,
         ble: status?.ble ?? null,

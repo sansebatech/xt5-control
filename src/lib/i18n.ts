@@ -369,9 +369,9 @@ const ES: Record<string, string> = {
   'settings.reserveValue': 'Reserva actual: {pct}%',
   'settings.offlineTitle': 'Mapas y ruteo offline',
   'settings.offlineActive': 'Offline activo',
-  'settings.offlinePackReady': 'Pack listo',
-  'settings.offlinePackLabel': 'Pack incluido en el APK',
-  'settings.offlinePackValue': '{title} · tiles zoom 11 a 16 (z16 en el casco urbano)',
+  'settings.offlinePackReady': 'Con red',
+  'settings.offlinePackLabel': 'Pack activo en el teléfono',
+  'settings.offlinePackValue': '{title} · tiles y calles del pack descargado',
   'settings.offlineSearchLabel': 'Búsqueda y ruteo',
   'settings.offlineSearchValue': "Calles y lugares del pack activo guardados en el teléfono",
   'settings.offlineStateLabel': 'Estado ahora',
@@ -854,7 +854,7 @@ const ES: Record<string, string> = {
   // ---------- offline ----------
   'offline.coverageTitle': "Pack de mapas offline",
   'offline.coverageDetail': "Pack descargable por ciudad con calles, lugares y tiles. El APK base no trae mapas embebidos; descargá el de tu ciudad desde Ajustes → Mapas offline.",
-  'offline.noSimsNote': 'No necesita SIM ni datos: el mapa, las calles y el cálculo de rutas viajan dentro del APK.',
+  'offline.noSimsNote': 'No necesita SIM ni datos: el mapa, las calles y el cálculo de rutas viajan en el pack descargado en el teléfono.',
   'offline.outOfCoverage': "Fuera de cobertura del pack offline activo. Elegí puntos dentro de la zona cubierta, descargá otro pack o conectate a internet.",
 
   // ---------- pc sync ----------
@@ -1236,9 +1236,9 @@ const EN: Record<string, string> = {
   'settings.reserveValue': 'Current reserve: {pct}%',
   'settings.offlineTitle': 'Offline maps and routing',
   'settings.offlineActive': 'Offline active',
-  'settings.offlinePackReady': 'Pack ready',
-  'settings.offlinePackLabel': 'Pack included in the APK',
-  'settings.offlinePackValue': '{title} · tiles zoom 11 to 16 (z16 in the city core)',
+  'settings.offlinePackReady': 'Online',
+  'settings.offlinePackLabel': 'Active pack on the phone',
+  'settings.offlinePackValue': '{title} · tiles and streets from the downloaded pack',
   'settings.offlineSearchLabel': 'Search and routing',
   'settings.offlineSearchValue': "Streets and places from the active pack stored on the phone",
   'settings.offlineStateLabel': 'Status now',
@@ -1721,7 +1721,7 @@ const EN: Record<string, string> = {
   // ---------- offline ----------
   'offline.coverageTitle': "Offline map pack",
   'offline.coverageDetail': "Downloadable city pack with streets, places and tiles. The base APK does not embed maps; download your city pack from Settings → Offline maps.",
-  'offline.noSimsNote': 'No SIM or data needed: the map, streets and route calculation travel inside the APK.',
+  'offline.noSimsNote': 'No SIM or data needed: the map, streets and route calculation live in the pack downloaded on your phone.',
   'offline.outOfCoverage': "Outside the active offline pack coverage. Pick points inside the covered area, download another pack or connect to the internet.",
 
   // ---------- pc sync ----------
