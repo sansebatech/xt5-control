@@ -6,15 +6,18 @@ export interface TelemetrySnapshot {
   voltageV: number | null;
   odometerKm: number | null;
   mode: number | null;
-  maxSpeedKmh: number | null;
+  speedLimitKmh: number | null;
   temp1C: number | null;
   temp2C: number | null;
   state: number | null;
-  /** Bytes crudos de la trama 0x20 sin etiqueta confirmada en esta unidad. */
-  flags0: number | null;
-  flags1: number | null;
-  faultByte: number | null;
-  field10_11: number | null;
+  lightsOn: boolean | null;
+  locked: boolean | null;
+  brake: boolean | null;
+  frontMotorOn: boolean | null;
+  cruise: boolean | null;
+  /** true = zero start desactivado y arranque pateando (kick start). */
+  kickStart: boolean | null;
+  miles: boolean | null;
   rawInfo1: string | null;
   rawInfo2: string | null;
   rawInfo3: string | null;
@@ -88,14 +91,17 @@ export function createEmptySnapshot(): TelemetrySnapshot {
     voltageV: null,
     odometerKm: null,
     mode: null,
-    maxSpeedKmh: null,
+    speedLimitKmh: null,
     temp1C: null,
     temp2C: null,
     state: null,
-    flags0: null,
-    flags1: null,
-    faultByte: null,
-    field10_11: null,
+    lightsOn: null,
+    locked: null,
+    brake: null,
+    frontMotorOn: null,
+    cruise: null,
+    kickStart: null,
+    miles: null,
     rawInfo1: null,
     rawInfo2: null,
     rawInfo3: null,
@@ -183,13 +189,17 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
     if (parsed.kind === 'info1') {
       latest.battery = parsed.battery;
       latest.speedKmh = parsed.speed;
-      latest.maxSpeedKmh = parsed.maxSpeed;
+      latest.speedLimitKmh = parsed.speedLimitKmh;
       latest.temp1C = parsed.temp1;
       latest.temp2C = parsed.temp2;
-      latest.flags0 = parsed.data[0] ?? null;
-      latest.flags1 = parsed.data[1] ?? null;
-      latest.faultByte = parsed.data[2] ?? null;
-      latest.field10_11 = parsed.field10_11;
+      latest.mode = parsed.mode;
+      latest.frontMotorOn = parsed.frontMotorOn;
+      latest.miles = parsed.miles;
+      latest.lightsOn = parsed.lightsOn;
+      latest.locked = parsed.locked;
+      latest.brake = parsed.brake;
+      latest.cruise = parsed.cruise;
+      latest.kickStart = parsed.kickStart;
       latest.rawInfo1 = parsed.rawHex;
       history = [...history, { t: now, speedKmh: parsed.speed, batteryPct: parsed.battery }].slice(
         -TELEMETRY_LIMITS.history,
@@ -197,7 +207,6 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
     } else if (parsed.kind === 'info2') {
       latest.voltageV = parsed.voltage;
       latest.odometerKm = parsed.total;
-      latest.mode = parsed.mode;
       latest.rawInfo2 = parsed.rawHex;
     } else {
       latest.state = parsed.state;

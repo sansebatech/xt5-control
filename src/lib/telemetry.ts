@@ -1,9 +1,10 @@
 /**
  * Protocolo BLE del módulo EROBOT del Vortex XT5 / MAXWHEEL S50 Pro.
- * Port en TypeScript del parser de vortex-xt5-telemetry: solo lectura.
+ * Basado en vortex-xt5-telemetry y corregido con una prueba en vivo del XT5: solo lectura.
  *
  * Trama: 1A A1 | cmd | 03 12 | datos... | CRC16 (big-endian) | 1F F1
  * El CRC es CRC-16/MODBUS sobre cmd, header y datos.
+ * Los índices de bytes de abajo son sobre el payload (data) de cada trama.
  */
 
 export const SERVICE_UUID = '0000ff60-0000-1000-8000-00805f9b34fb';
@@ -23,29 +24,39 @@ interface BaseParsedFrame {
 
 export interface Info1Frame extends BaseParsedFrame {
   kind: 'info1';
-  /** Trama 0x20, byte 1: batería en %. */
+  /** Byte 3: batería en %. */
   battery: number;
-  /** Trama 0x20, 10 bits (d[8]&3)<<8 | d[4], ÷10: velocidad en km/h. */
+  /** Bytes 4 y 8 (bits 0-1), 10 bits ÷10: velocidad en km/h. */
   speed: number;
-  /** Trama 0x20, byte 7: límite de velocidad configurado en el XT5 (km/h). */
-  maxSpeed: number;
-  /** Campo crudo sin etiqueta confirmada (coincide con battery en las capturas). */
-  field3: number;
-  /** Trama 0x20, bytes 12-13: temperaturas aproximadas en °C. */
+  /** Byte 7: límite configurado en km/h (50 normal, 25 con limitador). */
+  speedLimitKmh: number;
+  /** Bytes 12-13: temperaturas aproximadas en °C. */
   temp1: number;
   temp2: number;
-  /** Bytes 10-11 sin etiqueta confirmada; se conserva el valor crudo. */
-  field10_11: number;
+  /** Byte 10, bits 0-1: 0 Caminar · 1 Eco · 2 D · 3 S. */
+  mode: number;
+  /** Byte 10, bit 0x10: motor delantero encendido (tracción dual). */
+  frontMotorOn: boolean;
+  /** Byte 10, bit 0x08: pantalla en millas. */
+  miles: boolean;
+  /** Byte 0, bit 0x10: luces encendidas (sensor automático o manual). */
+  lightsOn: boolean;
+  /** Byte 1, bit 0x20: scooter bloqueado (requiere tag NFC). */
+  locked: boolean;
+  /** Byte 1, bit 0x08: freno apretado. */
+  brake: boolean;
+  /** Byte 1, bit 0x40 (duplicado en byte 11): control de crucero activo. */
+  cruise: boolean;
+  /** Byte 11, bit 0x80: zero start desactivado / kick start activado. */
+  kickStart: boolean;
 }
 
 export interface Info2Frame extends BaseParsedFrame {
   kind: 'info2';
-  /** Trama 0x21, bytes 2-3 little-endian, ÷100: voltaje en V. */
+  /** Bytes 2-3 little-endian, ÷100: voltaje en V. */
   voltage: number;
-  /** Trama 0x21, bytes 14-15 little-endian, ÷10: odómetro total en km. */
+  /** Bytes 14-15 little-endian, ÷10: lectura acumulada (a revisar contra pantalla). */
   total: number;
-  /** Trama 0x21, byte 8 & 3: 0 Walk · 1 Eco · 2 D · 3 S. */
-  mode: number;
 }
 
 export interface Info3Frame extends BaseParsedFrame {
@@ -190,16 +201,26 @@ export function parseFrame(frame: number[]): ParsedFrame {
 
   if (cmd === 0x20 && data.length >= 14) {
     const speed = (((data[8] & 0x03) << 8) | data[4]) / 10;
+    const flagsB = data[1] ?? 0;
+    const modeByte = data[10] ?? 0;
+    const byte11 = data[11] ?? 0;
     return {
       ...base,
       kind: 'info1',
       battery: data[3],
       speed,
-      maxSpeed: data[7],
-      field3: data[3],
+      speedLimitKmh: data[7],
       temp1: data[12],
       temp2: data[13],
-      field10_11: ((data[10] & 0xff) << 8) | data[11],
+      // Mapeo confirmado en vivo con el XT5 (no coincide con el byte 8 de 0x21).
+      mode: modeByte & 0x03,
+      frontMotorOn: (modeByte & 0x10) !== 0,
+      miles: (modeByte & 0x08) !== 0,
+      lightsOn: ((data[0] ?? 0) & 0x10) !== 0,
+      locked: (flagsB & 0x20) !== 0,
+      brake: (flagsB & 0x08) !== 0,
+      cruise: (flagsB & 0x40) !== 0,
+      kickStart: (byte11 & 0x80) !== 0,
     };
   }
 
@@ -209,7 +230,6 @@ export function parseFrame(frame: number[]): ParsedFrame {
       kind: 'info2',
       voltage: ((data[3] << 8) | data[2]) / 100,
       total: ((data[15] << 8) | data[14]) / 10,
-      mode: data[8] & 0x03,
     };
   }
 

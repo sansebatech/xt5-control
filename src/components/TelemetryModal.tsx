@@ -165,6 +165,9 @@ export function TelemetryModal({
     }
   };
 
+  const toggleLabel = (value: boolean | null, on: string, off: string): string =>
+    value === null ? '—' : value ? on : off;
+
   const cards: Array<{
     key: string;
     label: string;
@@ -200,7 +203,7 @@ export function TelemetryModal({
       label: 'Odómetro',
       value: latest.odometerKm !== null ? fmt1(latest.odometerKm) : '—',
       unit: 'km',
-      sub: 'Total acumulado',
+      sub: 'Lectura de trama 0x21',
     },
     {
       key: 'mode',
@@ -211,9 +214,14 @@ export function TelemetryModal({
     {
       key: 'speedLimit',
       label: 'Límite de velocidad',
-      value: latest.maxSpeedKmh !== null ? String(latest.maxSpeedKmh) : '—',
+      value: latest.speedLimitKmh !== null ? String(latest.speedLimitKmh) : '—',
       unit: 'km/h',
-      sub: 'Tope configurado',
+      sub:
+        latest.speedLimitKmh === null
+          ? 'Tope configurado'
+          : latest.speedLimitKmh <= 25
+            ? 'Limitador encendido'
+            : 'Sin limitador',
     },
     {
       key: 'temps',
@@ -227,7 +235,7 @@ export function TelemetryModal({
       key: 'state',
       label: 'Estado',
       value: latest.state !== null ? String(latest.state) : '—',
-      sub: 'Código sin decodificar',
+      sub: 'Trama 0x22 · sin decodificar',
     },
   ];
 
@@ -236,36 +244,90 @@ export function TelemetryModal({
     ['Velocidad', latest.speedKmh !== null ? `${fmt1(latest.speedKmh)} km/h` : '—'],
     [
       'Límite de velocidad',
-      latest.maxSpeedKmh !== null ? `${latest.maxSpeedKmh} km/h (tope configurado, no la velocidad alcanzada)` : '—',
+      latest.speedLimitKmh !== null
+        ? `${latest.speedLimitKmh} km/h (${latest.speedLimitKmh <= 25 ? 'limitador encendido' : 'sin limitador'})`
+        : '—',
     ],
     ['Voltaje', latest.voltageV !== null ? `${fmt2(latest.voltageV)} V` : '—'],
-    ['Odómetro', latest.odometerKm !== null ? `${fmt1(latest.odometerKm)} km` : '—'],
     [
-      'Modo (trama 0x21)',
+      'Odómetro (trama 0x21)',
+      latest.odometerKm !== null
+        ? `${fmt1(latest.odometerKm)} km (lectura a revisar contra la pantalla)`
+        : '—',
+    ],
+    [
+      'Modo (trama 0x20)',
       latest.mode !== null
         ? `${modeName(latest.mode)} (${latest.mode}) · ${modeLimitLabel(latest.mode) ?? 'tope sin dato'}`
         : '—',
     ],
+    ['Luces', toggleLabel(latest.lightsOn, 'Encendidas', 'Apagadas')],
+    ['Bloqueo', toggleLabel(latest.locked, 'Bloqueado', 'Desbloqueado')],
+    ['Freno', toggleLabel(latest.brake, 'Apretado', 'Libre')],
+    ['Motor delantero', toggleLabel(latest.frontMotorOn, 'Encendido', 'Apagado')],
+    ['Control de crucero', toggleLabel(latest.cruise, 'Activado', 'Desactivado')],
+    ['Zero start', toggleLabel(latest.kickStart, 'Desactivado (kick start)', 'Activado')],
+    ['Unidades', toggleLabel(latest.miles, 'Millas (mi)', 'Kilómetros (km)')],
     [
       'Temperaturas (aprox.)',
       latest.temp1C !== null && latest.temp2C !== null ? `${latest.temp1C} / ${latest.temp2C} °C` : '—',
     ],
     [
-      'Estado (código)',
-      latest.state !== null ? `${latest.state} — sin descripción confirmada` : '—',
+      'Estado (trama 0x22)',
+      latest.state !== null ? `${latest.state} — sin cambios en las pruebas` : '—',
     ],
   ];
 
-  const rawRows: Array<[string, string]> = [
-    ['Flags A · byte 0 (crudo)', latest.flags0 !== null ? `0x${hex2(latest.flags0)}` : '—'],
-    ['Flags B · byte 1 (crudo)', latest.flags1 !== null ? `0x${hex2(latest.flags1)}` : '—'],
-    ['Byte 2 (crudo)', latest.faultByte !== null ? `0x${hex2(latest.faultByte)}` : '—'],
-    [
-      'Bytes 10–11 (crudo)',
-      latest.field10_11 !== null
-        ? `0x${latest.field10_11.toString(16).padStart(4, '0').toUpperCase()} (${latest.field10_11})`
-        : '—',
-    ],
+  const stateItems: Array<{
+    label: string;
+    value: string;
+    tone: 'on' | 'off' | 'warn' | 'neutral';
+  }> = [
+    {
+      label: 'Luces',
+      value: toggleLabel(latest.lightsOn, 'Encendidas', 'Apagadas'),
+      tone: latest.lightsOn ? 'on' : 'off',
+    },
+    {
+      label: 'Bloqueo',
+      value: toggleLabel(latest.locked, 'Bloqueado', 'Desbloqueado'),
+      tone: latest.locked ? 'warn' : 'on',
+    },
+    {
+      label: 'Freno',
+      value: toggleLabel(latest.brake, 'Apretado', 'Libre'),
+      tone: latest.brake ? 'warn' : 'neutral',
+    },
+    {
+      label: 'Motor delantero',
+      value: toggleLabel(latest.frontMotorOn, 'Encendido', 'Apagado'),
+      tone: latest.frontMotorOn ? 'on' : 'off',
+    },
+    {
+      label: 'Control de crucero',
+      value: toggleLabel(latest.cruise, 'Activado', 'Desactivado'),
+      tone: latest.cruise ? 'on' : 'off',
+    },
+    {
+      label: 'Zero start',
+      value: toggleLabel(latest.kickStart, 'Desactivado (kick start)', 'Activado'),
+      tone: latest.kickStart ? 'neutral' : 'on',
+    },
+    {
+      label: 'Unidades',
+      value: toggleLabel(latest.miles, 'Millas (mi)', 'Kilómetros (km)'),
+      tone: 'neutral',
+    },
+    {
+      label: 'Limitador',
+      value:
+        latest.speedLimitKmh === null
+          ? '—'
+          : latest.speedLimitKmh <= 25
+            ? 'Encendido (25 km/h)'
+            : 'Apagado (50 km/h)',
+      tone: latest.speedLimitKmh !== null && latest.speedLimitKmh <= 25 ? 'on' : 'neutral',
+    },
   ];
 
   return (
@@ -383,6 +445,16 @@ export function TelemetryModal({
                 ) : null}
                 <p className="telemetry-card__sub">{card.sub}</p>
               </article>
+            ))}
+          </div>
+          <div className="telemetry-states" aria-label="Estados del XT5">
+            {stateItems.map((item) => (
+              <div className="telemetry-state" key={item.label}>
+                <span className="telemetry-state__label">{item.label}</span>
+                <span className={`telemetry-state__value telemetry-state__value--${item.tone}`}>
+                  {item.value}
+                </span>
+              </div>
             ))}
           </div>
           {staleFrames.length > 0 ? (
@@ -588,12 +660,6 @@ export function TelemetryModal({
                   <td>{value}</td>
                 </tr>
               ))}
-              {rawRows.map(([label, value]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>{value}</td>
-                </tr>
-              ))}
               <tr>
                 <th scope="row">Trama 0x20 cruda</th>
                 <td className="telemetry-hex">{latest.rawInfo1 ?? '—'}</td>
@@ -609,9 +675,11 @@ export function TelemetryModal({
             </tbody>
           </table>
           <p className="telemetry-note">
-            Las tramas 0x20, 0x21 y 0x22 son las que la app original llama Info1, Info2 e Info3. Los campos marcados
-            como crudos no tienen etiqueta confirmada en esta unidad: se muestran tal cual llegan para no inventar
-            significados.
+            Mapeo confirmado en vivo con el XT5: el modo, el motor delantero, las millas y el zero start salen del
+            byte 10 de la trama 0x20; las luces del byte 0; bloqueo, freno y control de crucero del byte 1; el
+            límite (50/25) del byte 7. El byte 8 de la trama 0x21 no es el modo. Quedan sin explicar el bit fijo
+            0x02 de la trama 0x20 y el código de la trama 0x22 (siempre 1 en las pruebas). El detalle de cada byte
+            está en Diagnóstico en vivo.
           </p>
         </section>
 
@@ -715,15 +783,17 @@ export function TelemetryModal({
           </div>
 
           <p className="telemetry-note">
-            Pista de la familia Voltix (mismo servicio FF60, sin confirmar en tu XT5): en la trama 0x20 el byte 0
-            suele ser el estado de luces, el byte 1 flags de estado (freno, bloqueo, cruise, carga, batería baja) y
-            el byte 2 el código de falla. El byte 0 de la trama 0x22 —el que mostramos como “Estado”— todavía no
-            tiene significado conocido: si cambia al accionar algo, quedaría identificado en “Cambios recientes”.
+            Mapeo confirmado en vivo: modo = byte 10 de 0x20 (bits bajos: 0 Caminar · 1 Eco · 2 D · 3 S); mismo
+            byte bit 0x08 = millas y bit 0x10 = motor delantero; byte 0 bit 0x10 = luces; byte 1 bit 0x20 =
+            bloqueo, bit 0x08 = freno y bit 0x40 = cruise; byte 11 bit 0x80 = zero start desactivado (kick start) y
+            bit 0x40 = espejo de cruise; byte 7 = límite 50/25 km/h. El byte 8 de la trama 0x21 queda fijo en 0x2A
+            y no es el modo. Sin explicar: bit fijo 0x02 de Flags B, byte 2, bytes 14–17 en reposo y el código de
+            la trama 0x22 (siempre 1).
           </p>
           <p className="telemetry-note">
-            Al encender, el XT5 arranca en <strong>Caminar</strong> (tope 6 km/h). Las luces pueden prenderse solas
-            por el sensor de luz: si cambia un flag sin tocar nada, puede ser eso. La demo también arranca en
-            Caminar y pasa a S a los 2 s para mostrar la detección de cambio de modo.
+            Al encender, el XT5 arranca en <strong>Caminar</strong> (tope 6 km/h) y bloqueado. Las luces pueden
+            prenderse solas por el sensor de luz: si cambia el bit 0x10 de Flags A sin tocar nada, es eso. La demo
+            también arranca en Caminar y pasa a S a los 2 s para mostrar la detección de cambio de modo.
           </p>
         </section>
 

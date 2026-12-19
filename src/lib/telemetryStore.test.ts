@@ -23,16 +23,19 @@ describe('estado de telemetría', () => {
     const store = applyTelemetryFrames(createEmptyStore(), capturedFrames, T0);
     expect(store.latest.battery).toBe(87);
     expect(store.latest.speedKmh).toBe(0);
-    expect(store.latest.maxSpeedKmh).toBe(50);
+    expect(store.latest.speedLimitKmh).toBe(50);
     expect(store.latest.temp1C).toBe(35);
     expect(store.latest.temp2C).toBe(33);
-    expect(store.latest.flags0).toBe(0);
-    expect(store.latest.flags1).toBe(2);
-    expect(store.latest.faultByte).toBe(0);
-    expect(store.latest.field10_11).toBe(256);
     expect(store.latest.voltageV).toBe(52.4);
     expect(store.latest.odometerKm).toBe(386.1);
-    expect(store.latest.mode).toBe(2);
+    expect(store.latest.mode).toBe(1);
+    expect(store.latest.frontMotorOn).toBe(false);
+    expect(store.latest.miles).toBe(false);
+    expect(store.latest.lightsOn).toBe(false);
+    expect(store.latest.locked).toBe(false);
+    expect(store.latest.brake).toBe(false);
+    expect(store.latest.cruise).toBe(false);
+    expect(store.latest.kickStart).toBe(false);
     expect(store.latest.state).toBe(1);
     expect(store.latest.updatedAt).toBe(T0);
     expect(store.latest.rawInfo1).toBe(CAPTURED_DEMO_FRAMES[0].toLowerCase());
@@ -45,7 +48,7 @@ describe('estado de telemetría', () => {
       speedKmh: 0,
       voltageV: 52.4,
       odometerKm: 386.1,
-      mode: 2,
+      mode: 1,
       state: 1,
     });
   });
@@ -68,7 +71,7 @@ describe('estado de telemetría', () => {
     expect(first.recentChanges).toEqual([]);
 
     const modified = capturedFrames[0].slice();
-    modified[6] = 0x42; // payload byte 1 (frame[5] es el byte 0)
+    modified[6] = 0x42; // payload byte 1 (frame[5] es el byte 0): enciende cruise (0x40)
     const frame2 = [...modified];
     const crcBody = frame2.slice(2, frame2.length - 4);
     // Recalcular CRC para que la trama modificada sea válida.
@@ -83,7 +86,8 @@ describe('estado de telemetría', () => {
     expect(second.diagnostics[0x20]?.payload[1]).toBe(0x42);
     expect(second.recentChanges).toHaveLength(1);
     expect(second.recentChanges[0]).toMatchObject({ cmd: 0x20, index: 1, from: 0x02, to: 0x42, t: T0 + 1000 });
-    expect(second.latest.flags1).toBe(0x42);
+    expect(second.latest.cruise).toBe(true);
+    expect(second.latest.locked).toBe(false);
 
     // Sin cambios en la siguiente trama, se limpia el resaltado del último frame.
     const third = applyTelemetryFrames(second, [frame2], T0 + 2000);
@@ -125,9 +129,9 @@ describe('exportación y autonomía', () => {
     expect(lines[0]).toBe('timestamp_iso,battery_pct,speed_kmh,voltage_v,total_km,mode,state');
     expect(lines).toHaveLength(4);
     // Cada trama agrega una muestra con los campos conocidos hasta ese momento.
-    expect(lines[1]).toBe('2026-12-18T12:00:00.000Z,87,0.0,,,,');
-    expect(lines[2]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,386.1,2,');
-    expect(lines[3]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,386.1,2,1');
+    expect(lines[1]).toBe('2026-12-18T12:00:00.000Z,87,0.0,,,1,');
+    expect(lines[2]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,386.1,1,');
+    expect(lines[3]).toBe('2026-12-18T12:00:00.000Z,87,0.0,52.40,386.1,1,1');
   });
 
   it('estima autonomía con capacidad efectiva y consumo', () => {

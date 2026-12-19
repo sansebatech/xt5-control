@@ -41,14 +41,14 @@ describe('demo de telemetría', () => {
 
   it('arranca en Caminar (modo 0) y cambia a S a los 2 s', () => {
     const step1 = stepDemoRide(createDemoRide(), 1);
-    const firstInfo2 = parseFrame(step1.frames[1]);
-    expect(firstInfo2.kind).toBe('info2');
-    if (firstInfo2.kind === 'info2') expect(firstInfo2.mode).toBe(0);
+    const firstInfo1 = parseFrame(step1.frames[0]);
+    expect(firstInfo1.kind).toBe('info1');
+    if (firstInfo1.kind === 'info1') expect(firstInfo1.mode).toBe(0);
 
     const step2 = stepDemoRide(step1.state, 1);
-    const secondInfo2 = parseFrame(step2.frames[1]);
-    expect(secondInfo2.kind).toBe('info2');
-    if (secondInfo2.kind === 'info2') expect(secondInfo2.mode).toBe(3);
+    const secondInfo1 = parseFrame(step2.frames[0]);
+    expect(secondInfo1.kind).toBe('info1');
+    if (secondInfo1.kind === 'info1') expect(secondInfo1.mode).toBe(3);
   });
 
   it('la batería baja con el uso y el odómetro avanza', () => {

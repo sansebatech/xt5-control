@@ -32,16 +32,23 @@ describe('protocolo BLE del EROBOT', () => {
     expect(verifyFrame([...capturedFrames[0].slice(0, -1), 0x00])).toBe(false);
   });
 
-  it('decodifica Info1, Info2 e Info3', () => {
+  it('decodifica Info1, Info2 e Info3 con el mapeo confirmado en vivo', () => {
     const info1 = parseFrame(capturedFrames[0]);
     expect(info1.kind).toBe('info1');
     if (info1.kind === 'info1') {
       expect(info1.battery).toBe(87);
       expect(info1.speed).toBe(0);
-      expect(info1.maxSpeed).toBe(50);
+      expect(info1.speedLimitKmh).toBe(50);
       expect(info1.temp1).toBe(35);
       expect(info1.temp2).toBe(33);
-      expect(info1.field10_11).toBe(256);
+      expect(info1.mode).toBe(1); // byte 10 = 0x01 en la captura
+      expect(info1.frontMotorOn).toBe(false);
+      expect(info1.miles).toBe(false);
+      expect(info1.lightsOn).toBe(false);
+      expect(info1.locked).toBe(false);
+      expect(info1.brake).toBe(false);
+      expect(info1.cruise).toBe(false);
+      expect(info1.kickStart).toBe(false);
       expect(info1.rawHex).toBe(CAPTURED_DEMO_FRAMES[0].toLowerCase());
     }
 
@@ -50,13 +57,48 @@ describe('protocolo BLE del EROBOT', () => {
     if (info2.kind === 'info2') {
       expect(info2.voltage).toBe(52.4);
       expect(info2.total).toBe(386.1);
-      expect(info2.mode).toBe(2);
     }
 
     const info3 = parseFrame(capturedFrames[2]);
     expect(info3.kind).toBe('info3');
     if (info3.kind === 'info3') {
       expect(info3.state).toBe(1);
+    }
+  });
+
+  it('decodifica todos los estados de la trama 0x20 confirmados con el scooter', () => {
+    const data = new Array<number>(18).fill(0);
+    data[0] = 0x10; // luces encendidas
+    data[1] = 0x4a; // freno 0x08 + cruise 0x40 + bit fijo 0x02
+    data[3] = 100;
+    data[7] = 25; // limitador encendido
+    data[10] = 0x10 | 0x08 | 3; // motor delantero + millas + modo S
+    data[11] = 0x80; // zero start desactivado (kick start)
+    const parsed = parseFrame(buildFrame(0x20, data));
+    expect(parsed.kind).toBe('info1');
+    if (parsed.kind === 'info1') {
+      expect(parsed.mode).toBe(3);
+      expect(parsed.frontMotorOn).toBe(true);
+      expect(parsed.miles).toBe(true);
+      expect(parsed.lightsOn).toBe(true);
+      expect(parsed.locked).toBe(false);
+      expect(parsed.brake).toBe(true);
+      expect(parsed.cruise).toBe(true);
+      expect(parsed.kickStart).toBe(true);
+      expect(parsed.speedLimitKmh).toBe(25);
+    }
+
+    // Bloqueado: byte 1 = 0x22 (0x20 bloqueo + bit fijo 0x02); byte 10 = 0 (Caminar).
+    const lockedData = new Array<number>(18).fill(0);
+    lockedData[1] = 0x22;
+    lockedData[10] = 0x00;
+    const locked = parseFrame(buildFrame(0x20, lockedData));
+    expect(locked.kind).toBe('info1');
+    if (locked.kind === 'info1') {
+      expect(locked.locked).toBe(true);
+      expect(locked.brake).toBe(false);
+      expect(locked.cruise).toBe(false);
+      expect(locked.mode).toBe(0);
     }
   });
 
@@ -73,7 +115,7 @@ describe('protocolo BLE del EROBOT', () => {
     if (parsed.kind === 'info1') {
       expect(parsed.battery).toBe(64);
       expect(parsed.speed).toBe(97.2);
-      expect(parsed.maxSpeed).toBe(50);
+      expect(parsed.speedLimitKmh).toBe(50);
     }
   });
 
