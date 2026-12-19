@@ -10,6 +10,7 @@ import {
   type MapPackView,
 } from '../../lib/mapPacks';
 import { t } from '../../lib/i18n';
+import { ApkCustomZoneModal } from './ApkCustomZoneModal';
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '—';
@@ -29,6 +30,7 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copiedAlias, setCopiedAlias] = useState<string | null>(null);
+  const [zoneOpen, setZoneOpen] = useState(false);
 
   const copyAlias = async (id: string, alias: string) => {
     const ok = await copyToClipboard(alias);
@@ -118,6 +120,22 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
         </button>
       </div>
       <p className="apk-settings-hint">{t('packs.lead')}</p>
+      <div className="apk-zone-cta">
+        <div>
+          <b>{t('packs.zoneCtaTitle')}</b>
+          <small>{t('packs.zoneCtaDesc')}</small>
+        </div>
+        <button
+          type="button"
+          className="apk-btn apk-btn--primary apk-btn--small"
+          disabled={!native}
+          onClick={() => setZoneOpen(true)}
+          title={native ? undefined : t('packs.zoneNativeOnly')}
+        >
+          {t('packs.zoneOpen')}
+        </button>
+      </div>
+      {!native ? <p className="apk-settings-hint">{t('packs.zoneNativeOnly')}</p> : null}
       {packs.length === 0 && !loading ? <p className="apk-settings-hint">{t('packs.empty')}</p> : null}
       <ul className="apk-pack-list">
         {packs.map((pack) => {
@@ -173,6 +191,19 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
       <p className="apk-settings-hint">{t('packs.attribution')}</p>
       {message ? <p className="apk-settings-hint" role="status">{message}</p> : null}
       {error ? <p className="apk-form-error" role="alert">{error}</p> : null}
+      {zoneOpen ? (
+        <ApkCustomZoneModal
+          onClose={() => setZoneOpen(false)}
+          onCreated={(res) => {
+            setZoneOpen(false);
+            void (async () => {
+              setMessage(t('packs.zoneCreated', { name: res.name, size: formatBytes(res.sizeBytes) }));
+              await refresh(false);
+              onPacksChanged();
+            })();
+          }}
+        />
+      ) : null}
 
       <section className="apk-settings-card apk-about" id="apk-about-card">
         <h3>{t('about.title')}</h3>

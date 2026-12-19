@@ -65,7 +65,7 @@ export function buildOfflineStyle(): StyleSpecification {
         tiles: [tileUrl],
         tileSize: 256,
         minzoom: 1,
-        maxzoom: 17,
+        maxzoom: 16,
         attribution: '© OpenStreetMap contributors',
       },
     },

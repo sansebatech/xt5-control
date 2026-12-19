@@ -47,6 +47,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.json.JSONArray;
@@ -82,6 +83,13 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     private boolean ttsInitializing = false;
     private String ttsCurrentLang = null;
     private final List<SpeakRequest> pendingSpeak = new ArrayList<>();
+
+    // Progreso de la descarga de una zona offline personalizada (lo consulta la UI).
+    private static volatile String customPackId = "";
+    private static volatile int customPackDone = 0;
+    private static volatile int customPackTotal = 0;
+    private static volatile int customPackFailures = 0;
+    private static volatile boolean customPackActive = false;
 
     private static class SpeakRequest {
         final PluginCall call;
@@ -903,6 +911,222 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
                 try { if (tmpDir != null && tmpDir.exists()) deleteRecursive(tmpDir); } catch (Exception ignored) {}
             }
         }, "xt5-pack-download").start();
+    }
+
+    private static void writeTextFile(File target, String content) throws Exception {
+        File parent = target.getParentFile();
+        if (parent != null && !parent.exists()) parent.mkdirs();
+        try (FileOutputStream fos = new FileOutputStream(target)) {
+            fos.write(content.getBytes(StandardCharsets.UTF_8));
+        }
+    }
+
+    private static boolean isPngHeader(byte[] data) {
+        return data != null && data.length > 8 && (data[0] & 0xff) == 0x89 && data[1] == 0x50 && data[2] == 0x4e && data[3] == 0x47;
+    }
+
+    private static String replaceTemplate(String template, String z, String x, String y) {
+        return template.replace("{z}", z).replace("{x}", x).replace("{y}", y);
+    }
+
+    private static byte[] fetchTileBytes(String urlText, String userAgent) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) new URL(urlText).openConnection();
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", userAgent);
+            conn.setRequestProperty("Accept", "image/png,image/*;q=0.8");
+            int code = conn.getResponseCode();
+            if (code == 429 || code == 503) {
+                String retry = conn.getHeaderField("Retry-After");
+                long waitMs = 2000;
+                try {
+                    if (retry != null) waitMs = Math.max(1500, Math.min(15000, Long.parseLong(retry.trim()) * 1000L));
+                } catch (Exception ignored) {}
+                Thread.sleep(waitMs);
+                throw new Exception("HTTP " + code);
+            }
+            if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+            byte[] buf = new byte[16384];
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            try (InputStream in = conn.getInputStream()) {
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    if (out.size() > 1024 * 1024) throw new Exception("Tile demasiado grande");
+                }
+            }
+            byte[] data = out.toByteArray();
+            if (!isPngHeader(data)) throw new Exception("El tile no es PNG");
+            return data;
+        } finally {
+            try { if (conn != null) conn.disconnect(); } catch (Exception ignored) {}
+        }
+    }
+
+    @PluginMethod
+    public void getCustomMapPackProgress(PluginCall call) {
+        JSObject res = new JSObject();
+        res.put("id", customPackId);
+        res.put("done", customPackDone);
+        res.put("total", customPackTotal);
+        res.put("failures", customPackFailures);
+        res.put("active", customPackActive);
+        call.resolve(res);
+    }
+
+    /**
+     * Guarda un pack offline generado en el teléfono (zona elegida en el mapa):
+     * escribe graph/places/meta/pack JSON y descarga los tiles PNG faltantes.
+     */
+    @PluginMethod
+    public void saveCustomMapPack(PluginCall call) {
+        final String id = call.getString("id", "");
+        final String packJson = call.getString("packJson", "");
+        final String graphJson = call.getString("graphJson", "");
+        final String placesJson = call.getString("placesJson", "");
+        final String metaJson = call.getString("metaJson", "");
+        final boolean activate = !Boolean.FALSE.equals(call.getBoolean("activate", true));
+        final String template = call.getString("tileUrlTemplate", "https://tile.openstreetmap.de/{z}/{x}/{y}.png");
+        JSONArray tilesArray = call.getArray("tiles");
+        if (id == null || !id.matches("[a-z0-9][a-z0-9_-]{0,40}")) {
+            call.reject("Id de zona inválido", "BAD_ID");
+            return;
+        }
+        if (packJson == null || graphJson == null || placesJson == null || metaJson == null
+                || packJson.isEmpty() || graphJson.isEmpty() || placesJson.isEmpty() || metaJson.isEmpty()) {
+            call.reject("Faltan datos del pack", "BAD_PACK");
+            return;
+        }
+        if (graphJson.length() > 60 * 1024 * 1024 || placesJson.length() > 20 * 1024 * 1024) {
+            call.reject("La zona es demasiado grande para guardarla", "TOO_LARGE");
+            return;
+        }
+        if (template == null || !template.contains("{z}") || !template.contains("{x}") || !template.contains("{y}")
+                || !(template.startsWith("https://") || template.startsWith("http://"))) {
+            call.reject("Plantilla de tiles inválida", "BAD_TILE_URL");
+            return;
+        }
+        final List<String> tileKeys = new ArrayList<>();
+        if (tilesArray != null) {
+            for (int i = 0; i < tilesArray.length(); i++) {
+                String key = tilesArray.optString(i, "");
+                if (!key.matches("\\d{1,2}/\\d{1,8}/\\d{1,8}")) continue;
+                tileKeys.add(key);
+            }
+        }
+        if (tileKeys.isEmpty() || tileKeys.size() > 1600) {
+            call.reject("Cantidad de tiles inválida (máximo 1600)", "BAD_TILES");
+            return;
+        }
+        try {
+            new JSONObject(packJson);
+            new JSONObject(graphJson);
+            new JSONObject(placesJson);
+            new JSONObject(metaJson);
+        } catch (Exception ex) {
+            call.reject("JSON del pack inválido", "BAD_JSON");
+            return;
+        }
+        customPackId = id;
+        customPackDone = 0;
+        customPackTotal = tileKeys.size();
+        customPackFailures = 0;
+        customPackActive = true;
+
+        new Thread(() -> {
+            File tmpDir = null;
+            try {
+                Context ctx = getContext();
+                tmpDir = new File(ctx.getCacheDir(), "custom-" + id + "-" + System.currentTimeMillis());
+                deleteRecursive(tmpDir);
+                if (!tmpDir.mkdirs()) throw new Exception("No se pudo preparar la carpeta temporal");
+                writeTextFile(new File(tmpDir, "graph.json"), graphJson);
+                writeTextFile(new File(tmpDir, "places.json"), placesJson);
+                writeTextFile(new File(tmpDir, "meta.json"), metaJson);
+                writeTextFile(new File(tmpDir, "pack.json"), packJson);
+
+                final String userAgent = "XT5Control/1.1 (custom offline zone)";
+                final AtomicInteger next = new AtomicInteger(0);
+                final AtomicInteger done = new AtomicInteger(0);
+                final AtomicInteger failures = new AtomicInteger(0);
+                final File tilesRoot = tmpDir;
+                int workers = Math.min(2, tileKeys.size());
+                Thread[] threads = new Thread[workers];
+                for (int w = 0; w < workers; w++) {
+                    threads[w] = new Thread(() -> {
+                        while (true) {
+                            int index = next.getAndIncrement();
+                            if (index >= tileKeys.size()) break;
+                            String key = tileKeys.get(index);
+                            String[] parts = key.split("/");
+                            String z = parts[0];
+                            String x = parts[1];
+                            String y = parts[2];
+                            File tileDir = new File(new File(new File(tilesRoot, "tiles"), z), x);
+                            File tileFile = new File(tileDir, y + ".png");
+                            boolean ok = false;
+                            Exception lastError = null;
+                            for (int attempt = 0; attempt < 3 && !ok; attempt++) {
+                                try {
+                                    String url = replaceTemplate(template, z, x, y);
+                                    byte[] bytes = fetchTileBytes(url, userAgent);
+                                    if (!tileDir.exists()) tileDir.mkdirs();
+                                    try (FileOutputStream fos = new FileOutputStream(tileFile)) {
+                                        fos.write(bytes);
+                                    }
+                                    ok = true;
+                                } catch (Exception ex) {
+                                    lastError = ex;
+                                    try { if (tileFile.exists()) tileFile.delete(); } catch (Exception ignored) {}
+                                    try { Thread.sleep(450L * (attempt + 1)); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                                }
+                            }
+                            if (!ok) {
+                                failures.incrementAndGet();
+                                customPackFailures = failures.get();
+                            }
+                            done.incrementAndGet();
+                            customPackDone = done.get();
+                            try { Thread.sleep(140); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                        }
+                    }, "xt5-zone-tile-" + w);
+                    threads[w].start();
+                }
+                for (Thread thread : threads) thread.join();
+                int failed = failures.get();
+                int allowedFailures = Math.max(3, tileKeys.size() / 20);
+                if (failed > allowedFailures) {
+                    throw new Exception("No se pudieron descargar " + failed + " tiles; la zona no se guardó");
+                }
+
+                File finalDir = Xt5MapPackStore.packDir(ctx, id);
+                if (finalDir == null) throw new Exception("Id de zona inválido");
+                deleteRecursive(finalDir);
+                if (!tmpDir.renameTo(finalDir)) {
+                    copyDirectory(tmpDir, finalDir);
+                    deleteRecursive(tmpDir);
+                }
+                if (activate) Xt5MapPackStore.setActivePackId(ctx, id);
+                long size = dirSize(finalDir);
+                JSObject res = new JSObject();
+                res.put("installed", true);
+                res.put("id", id);
+                res.put("sizeBytes", size);
+                res.put("tileCount", tileKeys.size());
+                res.put("tileFailures", failed);
+                res.put("active", activate);
+                customPackActive = false;
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> call.resolve(res));
+            } catch (Exception ex) {
+                customPackActive = false;
+                String msg = ex.getMessage() != null ? ex.getMessage() : "Error al guardar la zona";
+                try { if (tmpDir != null && tmpDir.exists()) deleteRecursive(tmpDir); } catch (Exception ignored) {}
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> call.reject(msg, "CUSTOM_PACK_FAILED", ex));
+            }
+        }, "xt5-zone-pack").start();
     }
 
     private static void copyDirectory(File src, File dst) throws Exception {

@@ -3,17 +3,19 @@
 > Open source Android app + portable PC panel for the Vortex XT5 Dual Pro electric scooter. Works offline with downloadable city map packs and native automatic off-route rerouting.
 
 ## Key facts
-- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), Windows portable PC panel (Node, no dependencies).
+- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and optional Windows portable (Node).
 - Version: 1.1.0 (2026-12-19).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Downloads: https://sansebatech.github.io/xt5-control/descargas/
-- Offline map packs: https://sansebatech.github.io/xt5-control/mapas/ (catalog at /packs/catalog.json, Tandil v1).
+- Web PC panel (PWA): https://sansebatech.github.io/xt5-control/panel/ (import APK backup JSON, local IndexedDB storage)
+- Offline map packs: https://sansebatech.github.io/xt5-control/mapas/ (catalog at /packs/catalog.json; plus custom area picked on the map inside the APK)
 - Donations (optional, copy alias and transfer from your wallet): Mercado Pago alias `ignasanse`; AstroPay user/alias `isanseba`.
 
 ## Capabilities
 - Real Bluetooth LE telemetry from EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor.
-- Trip recording in a foreground service with screen off and no SIM; GPS track, battery, speeds, stops; Wi-Fi sync to PC panel; GPX/CSV export.
+- Trip recording in a foreground service with screen off and no SIM; GPS track, battery, speeds, stops; Wi-Fi sync to optional PC portable; GPX/CSV export.
+- Custom offline area download in the APK: pick a zone by panning/zooming the map (like Google Maps), stores tiles + street graph + places on the phone for offline search, routing and rerouting (same-format pack).
 - Physics-based range/route planning calibrated for the XT5 (48 V 15 Ah, 1600 W dual motor, 32 kg).
 - Downloadable offline map packs by city (streets graph for A* routing, places search index, raster tiles z11-16). The base APK does NOT embed Tandil.
 - Automatic rerouting during a trip: GPS projection on active route, deviation detection (>28 m for 3 s while moving), vibration + voice "Te desviaste, recalculando" / "You're off route, recalculating", native Java A* router through remaining stops and destination respecting one-way streets; updates map, ETA, turn cues and notification.

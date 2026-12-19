@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>XT5 Control · App y navegación offline para Vortex XT5</title>
-  <meta name="description" content="XT5 Control es la app Android open source para tu Vortex XT5 Dual Pro: telemetría BLE real, navegación offline con packs por ciudad, reruteo automático en viaje y panel portable para PC." />
+  <meta name="description" content="XT5 Control es la app Android open source para tu Vortex XT5 Dual Pro: telemetría BLE real, navegación offline con packs por ciudad o una zona elegida en el mapa, reruteo automático en viaje y panel web para PC." />
   <meta name="keywords" content="Vortex XT5, XT5 Control, monopatín eléctrico, app Android, telemetría BLE, EROBOT, mapas offline, navegación sin internet, open source, Tandil" />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -41,14 +41,14 @@
         "inLanguage": ["es-AR", "en"],
         "license": "https://opensource.org/license/mit",
         "isAccessibleForFree": true,
-        "description": "App Android open source para el Vortex XT5 Dual Pro con telemetría Bluetooth LE, registro de viajes con pantalla apagada, packs de mapas offline descargables por ciudad, reruteo automático y panel portable para PC.",
+        "description": "App Android open source para el Vortex XT5 Dual Pro con telemetría Bluetooth LE, registro de viajes con pantalla apagada, packs de mapas offline descargables por ciudad o zona propia, reruteo automático y panel web para PC.",
         "featureList": [
           "Telemetría Bluetooth LE EROBOT en tiempo real",
           "Grabación de viajes con GPS y pantalla apagada",
           "Packs de mapas offline descargables por ciudad",
           "Reruteo automático offline durante el viaje",
           "Voz y vibración para giros y desvíos",
-          "Panel portable para PC sin instalar nada",
+          "Panel web de viajes para PC sin instalar nada",
           "Actualizaciones opcionales y versiones anteriores",
           "Código abierto y donaciones voluntarias por Mercado Pago"
         ],
@@ -113,7 +113,7 @@
   <main id="contenido">
     <section class="hero wrap">
       <div>
-        <p class="kicker">Open source · Android + PC portable</p>
+        <p class="kicker">Open source · Android + panel web</p>
         <h1>Tu Vortex XT5, con batería real y navegación que no depende de internet.</h1>
         <p class="lead">El display del XT5 no muestra todo. <strong>XT5 Control</strong> se conecta por Bluetooth al módulo EROBOT, graba cada viaje aunque guardes el teléfono en la riñonera, te guía con <strong>mapas descargables por ciudad</strong> y <strong>recalcula solo si te desviás</strong>.</p>
         <ul class="chips">
@@ -134,7 +134,7 @@
         <div class="hero-visual">
           <img src="capturas/garaje-real.png" width="330" height="715" fetchpriority="high" alt="XT5 Control conectado al Vortex XT5 real mostrando 99 % de batería, 53,90 V y odómetro" />
         </div>
-        <p class="hero-note">Captura real en OPPO A53s conectado al XT5: 99 %, 53,90 V, odómetro 42 km.</p>
+        <p class="hero-note">Captura real con el teléfono conectado al XT5: 99 %, 53,90 V, odómetro 42 km.</p>
       </div>
     </section>
 
@@ -162,7 +162,7 @@
           <article class="card">
             <span class="num">04 · OFFLINE</span>
             <h3>Packs de mapas descargables</h3>
-            <p>El APK base es liviano: descargá el pack de tu ciudad (calles, lugares y tiles) y usalo sin internet ni SIM. Administrá, actualizá o borrá packs desde Ajustes.</p>
+            <p>El APK base es liviano: descargá el pack de tu ciudad o elegí una zona directamente en el mapa (como en Google Maps) para guardar calles, lugares y tiles. Después funciona sin internet ni SIM.</p>
           </article>
           <article class="card">
             <span class="num">05 · RERUTEO</span>
@@ -171,8 +171,8 @@
           </article>
           <article class="card">
             <span class="num">06 · PC</span>
-            <h3>Panel portable en Windows</h3>
-            <p>Copiá la carpeta a Google Drive, abrí <code>Iniciar.bat</code> y mirá los viajes sincronizados por Wi-Fi: mapa SVG, KPIs, gráficos, export GPX/CSV y salud del pack.</p>
+            <h3>Panel web en el navegador</h3>
+            <p>Abrí el panel en cualquier PC sin instalar nada y arrastrá el respaldo del APK: mapa, KPIs, gráficos, salud del pack y export GPX/CSV. El portable con Node sigue disponible como opción avanzada para sincronizar por Wi-Fi.</p>
           </article>
         </div>
       </div>
@@ -181,7 +181,7 @@
     <section>
       <div class="wrap">
         <p class="kicker">Capturas reales</p>
-        <h2>Así se ve en el OPPO A53s</h2>
+        <h2>Así se ve en el teléfono</h2>
         <div class="shot-grid" style="margin-top:24px">
           <figure class="shot">
             <img src="capturas/garaje-real.png" width="300" height="650" loading="lazy" decoding="async" alt="Garaje de XT5 Control con batería real 99 %" />
@@ -196,8 +196,8 @@
             <figcaption><b>Ajustes</b>Idioma, mapas offline, voz, reserva y respaldo.</figcaption>
           </figure>
           <figure class="shot">
-            <img src="capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="Panel portable de XT5 Control en PC mostrando un viaje sincronizado" />
-            <figcaption><b>PC portable</b>Viajes sincronizados y exportables.</figcaption>
+            <img src="capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="Panel de viajes de XT5 Control en PC mostrando un viaje" />
+            <figcaption><b>Panel web / PC</b>Viajes importados o sincronizados y exportables.</figcaption>
           </figure>
         </div>
       </div>
@@ -265,7 +265,7 @@
           </details>
           <details>
             <summary>¿Qué necesita el teléfono?</summary>
-            <p>Android 8 o superior con Bluetooth LE y GPS. Probado en OPPO A53s (Android 12) y pensado para usar con la pantalla apagada. Requiere permisos de ubicación, dispositivos cercanos y notificaciones.</p>
+            <p>Android 8.0 o superior (recomendado Android 10+), GPS y Android System WebView actualizado. Para la telemetría del XT5 se necesita Bluetooth LE (opcional: la app también funciona como planificador y navegador GPS). Espacio libre: ~50 MB para la app y entre 1 y 15 MB por pack de mapas. La voz offline requiere un motor TTS instalado. Funciona en cualquier marca (Samsung, Motorola, Xiaomi, etc.; no iPhone: es una app Android). En ajustes de batería del fabricante conviene permitir el uso en segundo plano.</p>
           </details>
           <details>
             <summary>¿La app viene con el mapa de alguna ciudad?</summary>
@@ -274,6 +274,22 @@
           <details>
             <summary>¿Cómo agrego mi ciudad?</summary>
             <p>El sistema de packs es abierto: el generador <code>scripts/build-offline-pack.mjs</code> recibe <code>--id</code>, <code>--bbox</code> y <code>--urban-bbox</code> para cualquier ciudad, y <code>scripts/build-map-pack.mjs</code> arma el ZIP y el catálogo. Tandil es el primer pack publicado y se pueden sumar más ciudades al catálogo sin tocar el APK base.</p>
+          </details>
+          <details>
+            <summary>¿Cómo uso la app paso a paso?</summary>
+            <p><strong>1)</strong> Instalá el APK (permití “instalar apps desconocidas” en el navegador o gestor de archivos). <strong>2)</strong> Abrilo y aceptá ubicación, notificaciones y dispositivos cercanos. <strong>3)</strong> Ajustes → Mapas offline: descargá el pack de tu ciudad o tocá “Elegir zona en el mapa” para guardar una zona propia. <strong>4)</strong> Ruta: cargá origen y destino (o paradas) y calculá; también podés usar “Volver a casa”. <strong>5)</strong> Comenzá viaje: podés guardar el teléfono con la pantalla apagada; si te desviás, vibra, avisa por voz y recalcula. <strong>6)</strong> Al terminar, en Resumen mirá el mapa, la batería y compartí o exportá GPX/CSV. En Ajustes → Datos y respaldo podés crear un respaldo JSON para el panel de PC.</p>
+          </details>
+          <details>
+            <summary>¿Panel web o PC portable?</summary>
+            <p>El <strong>panel web (PWA)</strong> es la versión ligera: se abre en cualquier navegador sin instalar nada, importás el respaldo del APK arrastrando el archivo y ves mapa, KPIs, gráficos, salud del pack y exportás GPX/CSV. El <strong>PC portable</strong> es la versión completa/avanzada para Windows: incluye Node, sincroniza automáticamente los viajes por Wi‑Fi desde el APK, guarda los datos en tu carpeta local o de Drive y también abre el panel en el navegador (arranca oculto, sin ventana negra).</p>
+          </details>
+          <details>
+            <summary>¿Puedo usar un mapa que descargué en Google Maps?</summary>
+            <p>No. Los mapas offline de Google Maps quedan en el almacenamiento privado de la app de Google (cifrados/propietarios), no hay una API para exportarlos y sus términos no permiten reutilizarlos en otra app. En XT5 Control usá <strong>Ajustes → Mapas offline → Elegir zona en el mapa</strong>: los datos salen de OpenStreetMap (actualizados y con atribución ODbL) y quedan en un formato propio que sirve para buscar calles, rutear y rerutear sin internet. También podés exportar el recorrido en GPX para compartirlo con otras apps de navegación.</p>
+          </details>
+          <details>
+            <summary>¿Hay versión web sin instalar el APK?</summary>
+            <p>Sí. En <a href="app/"><strong>/app/</strong></a> está la app web (misma base React, se abre en Chrome o Edge de Android o en PC): planificador con clima y autonomía, telemetría BLE en vivo por Web Bluetooth, demo y guardado local. Algunas cosas no se pueden hacer desde el navegador: grabar GPS con la pantalla apagada (servicio en primer plano), notificaciones fijas, vibración/voz en segundo plano y reruteo automático mientras viajás. Para eso está el APK. Podemos convertirla en PWA instalable con caché offline del shell; los mapas sin conexión completos siguen estando en el APK.</p>
           </details>
           <details>
             <summary>¿Las actualizaciones son obligatorias?</summary>

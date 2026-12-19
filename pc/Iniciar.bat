@@ -1,6 +1,9 @@
 @echo off
-title XT5 Control - Escritorio
 cd /d "%~dp0"
+if exist "%~dp0Abrir.vbs" (
+  start "" wscript.exe "%~dp0Abrir.vbs"
+  exit /b 0
+)
 if exist "runtime\node.exe" (
   "runtime\node.exe" server.mjs %*
 ) else (

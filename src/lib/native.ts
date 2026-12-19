@@ -202,6 +202,29 @@ export interface Xt5NativePlugin {
   setActiveMapPack(options: { id: string }): Promise<{ activeId: string }>;
   readMapPackFile(options: { id: string; name: 'graph.json' | 'places.json' | 'meta.json' | 'pack.json' }): Promise<{ content: string }>;
   getMapPackTile(options: { id: string; z: number; x: number; y: number }): Promise<{ base64: string; mime: string }>;
+  saveCustomMapPack(options: {
+    id: string;
+    tiles: string[];
+    packJson: string;
+    graphJson: string;
+    placesJson: string;
+    metaJson: string;
+    activate?: boolean;
+  }): Promise<{
+    installed: boolean;
+    id: string;
+    sizeBytes: number;
+    tileCount: number;
+    tileFailures: number;
+    active?: boolean;
+  }>;
+  getCustomMapPackProgress(): Promise<{
+    id: string;
+    done: number;
+    total: number;
+    failures: number;
+    active: boolean;
+  }>;
   addListener(
     eventName: 'bleFrames' | 'bleStatus' | 'light' | 'systemTheme',
     listener: (data: unknown) => void,

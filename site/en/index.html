@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>XT5 Control · Open source app and offline navigation for Vortex XT5</title>
-  <meta name="description" content="XT5 Control is an open source Android app for the Vortex XT5 Dual Pro: real BLE telemetry, downloadable offline map packs by city, automatic off-route rerouting and a portable PC panel." />
+  <meta name="description" content="XT5 Control is an open source Android app for the Vortex XT5 Dual Pro: real BLE telemetry, downloadable offline map packs by city or a custom area picked on the map, automatic off-route rerouting and a web PC panel." />
   <meta name="keywords" content="Vortex XT5, XT5 Control, electric scooter, Android app, BLE telemetry, EROBOT, offline maps, offline navigation, open source" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#0c0d0f" />
@@ -65,7 +65,7 @@
   <main id="content">
     <section class="hero wrap">
       <div>
-        <p class="kicker">Open source · Android + portable PC</p>
+        <p class="kicker">Open source · Android + web panel</p>
         <h1>Your Vortex XT5, with real battery data and navigation that works without internet.</h1>
         <p class="lead"><strong>XT5 Control</strong> connects over Bluetooth LE to the EROBOT module, records every trip even with the phone in your pocket, guides you with <strong>downloadable city map packs</strong> and <strong>automatically reroutes if you deviate</strong>.</p>
         <ul class="chips">
@@ -86,7 +86,7 @@
         <div class="hero-visual">
           <img src="../capturas/garaje-real.png" width="330" height="715" fetchpriority="high" alt="XT5 Control connected to a real Vortex XT5 showing 99% battery and 53.90 V" />
         </div>
-        <p class="hero-note">Real capture on an OPPO A53s connected to the XT5: 99%, 53.90 V, 42 km odometer.</p>
+        <p class="hero-note">Real capture with the phone connected to the XT5: 99%, 53.90 V, 42 km odometer.</p>
       </div>
     </section>
     <section>
@@ -97,9 +97,9 @@
           <article class="card"><span class="num">01 · GARAGE</span><h3>Real BLE status</h3><p>Battery, voltage, range, odometer, mode, lights, lock, brake and front motor decoded from EROBOT frames, with a built-in demo.</p></article>
           <article class="card"><span class="num">02 · ROUTE</span><h3>Physics-based planner</h3><p>Time and battery per leg using rider weight, weather, slopes, traffic lights and surfaces, with three route alternatives and optimizable stops.</p></article>
           <article class="card"><span class="num">03 · TRIP</span><h3>Background recording</h3><p>A foreground service keeps GPS and Bluetooth alive with the screen off, storing the track, real battery, speeds and consumption.</p></article>
-          <article class="card"><span class="num">04 · OFFLINE</span><h3>Downloadable map packs</h3><p>The base APK is lightweight: download your city pack (streets, places and tiles) once and use it with no internet or SIM.</p></article>
+          <article class="card"><span class="num">04 · OFFLINE</span><h3>Downloadable map packs</h3><p>The base APK is lightweight: download a city pack or pick your own area on the map (like Google Maps) to save streets, places and tiles for offline use with no SIM.</p></article>
           <article class="card"><span class="num">05 · REROUTE</span><h3>Automatic off-route rerouting</h3><p>If you miss a turn or leave the route, it vibrates, says “You're off route, recalculating” and the native Java router rebuilds the route through remaining stops, respecting one-way streets.</p></article>
-          <article class="card"><span class="num">06 · PC</span><h3>Portable Windows panel</h3><p>Copy the folder to Google Drive, run <code>Iniciar.bat</code> and review synced trips over Wi-Fi with map, KPIs, charts and GPX/CSV export.</p></article>
+          <article class="card"><span class="num">06 · PC</span><h3>Web panel (light) or PC portable (advanced)</h3><p><strong>Web panel:</strong> open it in any modern browser with nothing to install and drop the APK backup file (map, KPIs, charts, pack health, GPX/CSV). <strong>PC portable:</strong> optional advanced Windows version with Node included, automatic Wi-Fi sync from the APK, local/Drive data folder and hidden startup that opens the browser by itself.</p></article>
         </div>
       </div>
     </section>
@@ -121,7 +121,7 @@
           <div class="card">
             <span class="num">OPEN SOURCE</span>
             <h3>Truly open source</h3>
-            <p>The entire project is published on <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub</a> under the MIT license: React/Capacitor app, Android Java plugin, native offline router, pack scripts and a dependency-free Node PC panel.</p>
+            <p>The entire project is published on <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub</a> under the MIT license: React/Capacitor app, Android Java plugin, native offline router, pack scripts and a static web PC panel plus an optional Node portable.</p>
             <ul><li>No backend, no accounts</li><li>Data stays on your phone and PC</li><li>Map data © OpenStreetMap contributors (ODbL)</li></ul>
           </div>
           <div class="card" id="donar">

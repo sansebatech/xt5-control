@@ -1,24 +1,35 @@
-XT5 Control · Escritorio (portable para Windows)
-=================================================
+XT5 Control · Escritorio (portable opcional para Windows)
+========================================================
 
-1. Para llevarlo en Google Drive:
-   Subí esta carpeta completa (XT5Control-Windows) a tu Drive.
-   En cualquier PC con Windows y Drive sincronizado, abrí la carpeta y hacé doble clic en Iniciar.bat.
-   No se instala nada. Los viajes se guardan en la subcarpeta "datos" (también viajan con Drive).
+¿No querés descargar nada en la PC?
+Usá el panel web (PWA), que funciona en el navegador sin instalar nada:
+  https://sansebatech.github.io/xt5-control/panel/
+En el OPPO: Ajustes → Datos y respaldo → Crear respaldo.
+Pasá el archivo xt5control-backup-YYYYMMDD.json a la PC y en el panel web
+tocá "Importar respaldo / viajes" (o arrastralo sobre la página).
 
-2. Node portable:
-   Si la PC no tiene Node.js instalado, copiá node.exe (Windows x64) dentro de la carpeta "runtime".
-   El Iniciar.bat lo usa automáticamente. Esta carpeta ya puede incluir runtime\node.exe.
+Este portable es la opción avanzada con sincronización automática por Wi-Fi:
 
-3. Sincronizar el OPPO:
-   - Abrí Iniciar.bat. El navegador abre http://localhost:4174
-   - En el panel izquierdo vas a ver una dirección (ej. http://192.168.1.4:4174) y un código de 6 caracteres.
-   - En el OPPO: XT5 Control → Ajustes → Sincronizar con la PC. Pegá la dirección y el código y tocá Sincronizar viajes.
-   - Tienen que estar en la misma red Wi-Fi. Si Windows pregunta por el Firewall, permití la red privada para Node.
+1. Uso
+   Descomprimí esta carpeta (XT5Control-Windows) y hacé doble clic en
+   Iniciar.bat. Ya no queda una ventana negra abierta: el servidor arranca
+   oculto y se abre el navegador en http://localhost:4174.
+   Para cerrar el servidor, hacé doble clic en Detener.vbs.
+   Si Windows pregunta por el Firewall, permití la red privada.
 
-4. Si el router aísla los clientes (no se ven entre sí):
-   Probá con el hotspot del OPPO o de otra PC, o compartí los archivos de la carpeta datos\viajes manualmente.
+2. Node portable
+   Ya incluye runtime\node.exe (Windows x64). No hace falta instalar Node.
+   Los viajes se guardan en la carpeta datos\viajes (podés copiar toda la
+   carpeta a Google Drive para tenerlos sincronizados).
 
-5. Qué guarda:
-   - Cada viaje en datos\viajes\trip-<id>.json: recorrido GPS completo, muestras de velocidad y batería, distancia, tiempo, velocidades promedio y máxima, consumo real y comparación con el plan.
-   - El panel muestra historial, mapa, gráficos, exportación GPX/CSV y tendencia de consumo/autonomía equivalente.
+3. Sincronizar el OPPO por Wi-Fi
+   - Con el panel abierto, anotá la dirección (ej. http://192.168.1.4:4174)
+     y el código de 6 caracteres del panel izquierdo.
+   - En el OPPO: XT5 Control → Ajustes → Sincronizar con la PC.
+     Pegá la dirección y el código, y tocá Sincronizar viajes.
+   - Tienen que estar en la misma red Wi-Fi (sirve el hotspot del OPPO).
+
+4. Panel local
+   Muestra historial, mapa SVG, KPIs, gráficos, salud estimada del pack,
+   comparación plan vs real y exportación GPX/CSV. Ahora el panel web (PWA)
+   tiene las mismas vistas y no requiere Node ni ventana alguna.

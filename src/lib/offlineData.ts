@@ -171,6 +171,10 @@ export function resetOfflineDataCache(): void {
   clearPackMemoryCache();
 }
 
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('xt5-pack-change', () => resetOfflineDataCache());
+}
+
 export function offlineAssetUrl(relativePath: string): string {
   return assetUrl(relativePath);
 }
