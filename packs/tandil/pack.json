@@ -1,0 +1,13 @@
+{
+  "id": "tandil",
+  "name": "Tandil y alrededores",
+  "region": "Buenos Aires, Argentina",
+  "country": "AR",
+  "bbox": { "minLon": -59.25, "minLat": -37.4, "maxLon": -59.02, "maxLat": -37.25 },
+  "urbanBbox": { "minLon": -59.19, "minLat": -37.36, "maxLon": -59.075, "maxLat": -37.285 },
+  "zooms": [11, 16],
+  "version": 1,
+  "updatedAt": "2026-12-19",
+  "attribution": "© OpenStreetMap contributors",
+  "notes": "Calles, lugares y tiles z11–16 de Tandil. Ruteo offline y reruteo automático en viaje."
+}

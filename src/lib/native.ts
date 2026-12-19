@@ -1,5 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
+export const APP_VERSION = '1.1.0';
+
 export interface NativePermissions {
   granted: boolean;
   fineLocation: boolean;
@@ -68,6 +70,30 @@ export interface NativeTripLive {
   lockedMoveCount: number;
   lat: number | null;
   lon: number | null;
+  rerouteCount: number;
+  lastRerouteAt: number;
+  offRoute: boolean;
+  rerouting: boolean;
+  remainingDurationS: number;
+  plannedAvgSpeedKmh: number;
+  routeStops?: NativeRouteStop[];
+  routeGeometry?: Array<[number, number]>;
+}
+
+export interface NativeRouteStop {
+  name: string;
+  kind: 'stop' | 'end';
+  lat: number;
+  lon: number;
+  atM: number;
+}
+
+export interface NativeStartStop {
+  name: string;
+  kind: 'stop' | 'end';
+  lat: number;
+  lon: number;
+  atM?: number;
 }
 
 export interface NativeTripSummary {
@@ -93,6 +119,8 @@ export interface NativeTripSummary {
   plannedDurationS: number;
   plannedEndBatteryPct: number | null;
   trackPoints: number;
+  rerouteCount?: number;
+  lastRerouteAt?: number;
 }
 
 export interface NativeTripStatus {
@@ -109,6 +137,19 @@ export interface NativeStatus {
   trip: NativeTripLive;
   lastTrip: NativeTripSummary | null;
   lightSensor: boolean;
+  appVersion?: string;
+  appVersionCode?: number;
+}
+
+export interface NativeMapPackInstalled {
+  id: string;
+  version: string;
+  installedAt: number;
+  sizeBytes: number;
+  hasGraph: boolean;
+  hasTiles: boolean;
+  hasPlaces: boolean;
+  active: boolean;
 }
 
 export interface Xt5NativePlugin {
@@ -125,6 +166,10 @@ export interface Xt5NativePlugin {
     turns?: string;
     voiceEnabled?: boolean;
     lang?: 'es' | 'en';
+    routeGeometry?: Array<[number, number]>;
+    stops?: NativeStartStop[];
+    preference?: string;
+    plannedAvgSpeedKmh?: number;
   }): Promise<{ started: boolean }>;
   stopTrip(): Promise<{ stopping: boolean }>;
   speak(options: { text: string; lang?: 'es' | 'en' }): Promise<{ ready: boolean }>;
@@ -144,6 +189,19 @@ export interface Xt5NativePlugin {
   startLightSensor(): Promise<{ available: boolean }>;
   stopLightSensor(): Promise<void>;
   vibrate(options: { pattern: 'short' | 'right' | 'left' | 'arrive' | 'alert' }): Promise<void>;
+  openUrl(options: { url: string }): Promise<{ opened: boolean }>;
+  downloadMapPack(options: { id: string; url: string; version?: string; activate?: boolean }): Promise<{
+    installed: boolean;
+    id: string;
+    version: string;
+    sizeBytes: number;
+    active: boolean;
+  }>;
+  listMapPacks(): Promise<{ packs: NativeMapPackInstalled[]; activeId: string }>;
+  deleteMapPack(options: { id: string }): Promise<{ deleted: boolean }>;
+  setActiveMapPack(options: { id: string }): Promise<{ activeId: string }>;
+  readMapPackFile(options: { id: string; name: 'graph.json' | 'places.json' | 'meta.json' | 'pack.json' }): Promise<{ content: string }>;
+  getMapPackTile(options: { id: string; z: number; x: number; y: number }): Promise<{ base64: string; mime: string }>;
   addListener(
     eventName: 'bleFrames' | 'bleStatus' | 'light' | 'systemTheme',
     listener: (data: unknown) => void,

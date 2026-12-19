@@ -217,9 +217,15 @@
 
         <div class="stats" id="stats"></div>
 
+        <div id="pc-update-notice" hidden></div>
         <div id="content"></div>
         <div class="bottom-grid" id="bottom"></div>
-        <p class="footnote">XT5 Control · Escritorio · Windows portable · Los viajes nunca salen de tu red local ni de tu carpeta de Drive.</p>
+        <p class="footnote">
+          XT5 Control · Escritorio · Windows portable · Los viajes nunca salen de tu red local ni de tu carpeta de Drive.
+          · <a href="https://link.mercadopago.com.ar/sansebatech" target="_blank" rel="noopener">Donar por Mercado Pago</a>
+          · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a>
+          · Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a>
+        </p>
       </main>
     </div>
     <div class="toast" id="toast" role="status"></div>
@@ -679,6 +685,26 @@
         });
       });
       void loadAll();
+
+      // Aviso opcional de nueva versión (nunca obliga a actualizar).
+      (async () => {
+        try {
+          const res = await fetch('https://sansebatech.github.io/xt5-control/updates.json', { cache: 'no-store' });
+          if (!res.ok) return;
+          const manifest = await res.json();
+          const latest = Number(String(manifest.latest || '0').split('.')[0]) * 10000 + Number(String(manifest.latest || '0').split('.')[1] || 0) * 100;
+          const current = 10100;
+          if (latest > current && manifest.latest) {
+            const box = $('pc-update-notice');
+            if (!box) return;
+            box.hidden = false;
+            box.style.cssText = 'margin:0 0 14px;padding:11px 14px;border:1px solid #ffbe8a;background:#fff4ea;border-radius:10px;font-size:12.5px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center';
+            box.innerHTML = '<span><b>Nueva versión ' + String(manifest.latest).replace(/[<>&]/g, '') + ' disponible.</b> Actualización opcional del panel de PC.</span><a href="https://sansebatech.github.io/xt5-control/descargas/" target="_blank" rel="noopener" style="color:#b8430a;font-weight:700">Descargar</a>';
+          }
+        } catch {
+          // sin internet: no mostramos nada
+        }
+      })();
     </script>
   </body>
 </html>

@@ -2382,3 +2382,21 @@
   display: inline-flex;
   gap: 8px;
 }
+
+/* Packs de mapas offline, actualizaciones y proyecto open source */
+.apk-pack-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.apk-pack { border: 1px solid var(--ap-line, #d8d2c6); border-radius: 14px; padding: 12px 13px; display: flex; flex-direction: column; gap: 5px; background: var(--ap-surface, #fff); }
+.apk-pack.is-active { border-color: var(--ap-orange, #ff6a1a); box-shadow: inset 3px 0 0 var(--ap-orange, #ff6a1a); }
+.apk-pack__head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.apk-pack__head b { font-size: 14px; }
+.apk-pack__badge { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ap-orange, #ff6a1a); }
+.apk-pack small { color: var(--ap-muted, #6c675f); font-size: 11.5px; line-height: 1.45; }
+.apk-pack p { margin: 2px 0 0; font-size: 12px; line-height: 1.45; color: var(--ap-muted, #6c675f); }
+.apk-pack__update { color: var(--ap-orange, #ff6a1a) !important; font-weight: 600; }
+.apk-pack__actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.apk-updates-history { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.apk-updates-history li { display: flex; flex-direction: column; gap: 2px; padding: 9px 10px; border: 1px solid var(--ap-line, #d8d2c6); border-radius: 11px; }
+.apk-updates-history span { font-size: 12px; font-weight: 600; }
+.apk-updates-history small { font-size: 11.5px; color: var(--ap-muted, #6c675f); line-height: 1.45; }
+.apk-updates-history .apk-text-btn { align-self: flex-start; margin-top: 3px; }
+.apk-about .apk-backup-actions { margin-top: 8px; }

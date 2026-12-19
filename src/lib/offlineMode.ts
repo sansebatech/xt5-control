@@ -16,11 +16,30 @@ export const TANDIL_URBAN_BBOX = {
   maxLat: -37.285,
 } as const;
 
-export const OFFLINE_COVERAGE_TITLE = 'Tandil y alrededores';
+export const OFFLINE_COVERAGE_TITLE = 'Tandil';
 export const OFFLINE_COVERAGE_DETAIL =
-  'Calles de Tandil y zona rural cercana (lon -59,25 a -59,02; lat -37,40 a -37,25). Tiles zoom 11 a 16.';
+  'Pack de mapas descargable: calles, lugares y tiles del pack activo. En el APK el pack se descarga desde Ajustes → Mapas offline y no viene embebido en la app.';
 export const OFFLINE_NO_SIMS_NOTE =
-  'No necesita SIM ni datos: el mapa, las calles y el cálculo de rutas viajan dentro del APK.';
+  'Con un pack descargado no necesita SIM ni datos: el mapa, las calles y el cálculo de rutas viajan en el teléfono.';
+
+interface ActiveCoverage {
+  title: string;
+  bbox: { minLon: number; minLat: number; maxLon: number; maxLat: number };
+}
+
+let activeCoverage: ActiveCoverage = { title: 'Tandil', bbox: TANDIL_BBOX };
+
+/** Actualiza la cobertura del pack activo (por defecto Tandil para tests y compatibilidad). */
+export function setActiveCoverage(next: ActiveCoverage): void {
+  activeCoverage = {
+    title: next.title.trim() || 'Tandil',
+    bbox: next.bbox,
+  };
+}
+
+export function getActiveCoverage(): ActiveCoverage {
+  return activeCoverage;
+}
 
 export interface HomeLocation {
   label: string;
@@ -92,16 +111,18 @@ export function isOfflineRequested(): boolean {
 
 export function isWithinTandilCoverage(lon: number, lat: number, marginDeg = 0.008): boolean {
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
+  const b = activeCoverage.bbox;
   return (
-    lon >= TANDIL_BBOX.minLon - marginDeg &&
-    lon <= TANDIL_BBOX.maxLon + marginDeg &&
-    lat >= TANDIL_BBOX.minLat - marginDeg &&
-    lat <= TANDIL_BBOX.maxLat + marginDeg
+    lon >= b.minLon - marginDeg &&
+    lon <= b.maxLon + marginDeg &&
+    lat >= b.minLat - marginDeg &&
+    lat <= b.maxLat + marginDeg
   );
 }
 
 export function offlineCoverageErrorMessage(): string {
-  return 'Fuera de cobertura offline de Tandil. El pack guardado cubre Tandil y sus alrededores; elegí puntos dentro de esa zona o conectate a internet.';
+  const title = activeCoverage.title;
+  return `Fuera de cobertura offline de ${title}. El pack descargado cubre esa zona; elegí puntos dentro de la cobertura, descargá otro pack o conectate a internet.`;
 }
 
 export function loadHome(): HomeLocation | null {

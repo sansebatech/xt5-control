@@ -6,34 +6,66 @@ import type { FeatureCollection, LineString } from 'geojson';
 import type { LngLat, LngLatEle, MarkerSpec, SpeedBand } from '../types';
 import { ROAD_BAND_LABELS } from '../lib/scooter';
 import { isOfflineForced, isOfflineRequested, setRuntimeOffline } from '../lib/offlineMode';
-import { offlineAssetUrl } from '../lib/offlineData';
+import { getActivePackIdSync } from '../lib/mapPacks';
+import { Xt5Native, isNativeAndroid } from '../lib/native';
 import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
+/** PNG transparente 1×1 para el modo offline sin tiles nativos (web). */
+const BLANK_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
-/** Estilo raster local con los tiles de Tandil incluidos en public/tiles. */
-export function buildOfflineStyle(): StyleSpecification {
-  const path = offlineAssetUrl('tiles/{z}/{x}/{y}.png');
-  let tileUrl = path;
+function base64ToArrayBuffer(b64: string): ArrayBuffer {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return bytes.buffer;
+}
+
+let tileProtocolRegistered = false;
+function ensurePackTileProtocol(): void {
+  if (tileProtocolRegistered) return;
   try {
-    if (typeof window !== 'undefined' && window.location?.origin && window.location.origin !== 'null') {
-      tileUrl = `${window.location.origin}${path.startsWith('/') ? path : `/${path}`}`;
-    }
+    if (typeof maplibregl.addProtocol !== 'function') return;
+    const register = maplibregl.addProtocol as unknown as (
+      name: string,
+      handler: (params: { url: string }, abort?: AbortController) => Promise<{ data: ArrayBuffer }>,
+    ) => void;
+    register('xt5pack', async (params: { url: string }) => {
+      const match = /xt5pack:\/\/tiles\/(\d+)\/(\d+)\/(\d+)\.png/.exec(params.url);
+      if (!match) throw new Error('Tile offline inválido');
+      if (!isNativeAndroid()) return { data: base64ToArrayBuffer(BLANK_PNG_B64) };
+      const id = getActivePackIdSync();
+      if (!id) throw new Error('No hay pack de mapas activo');
+      const res = await Xt5Native.getMapPackTile({
+        id,
+        z: Number(match[1]),
+        x: Number(match[2]),
+        y: Number(match[3]),
+      });
+      return { data: base64ToArrayBuffer(res.base64) };
+    });
+    tileProtocolRegistered = true;
   } catch {
-    tileUrl = path;
+    // Sin protocolo custom: el estilo queda sin tiles pero dibuja rutas y marcadores.
   }
+}
+
+/** Estilo raster del pack descargado (tiles nativos vía xt5pack:// o fondo liso en web). */
+export function buildOfflineStyle(): StyleSpecification {
+  ensurePackTileProtocol();
+  const tileUrl = 'xt5pack://tiles/{z}/{x}/{y}.png';
   return {
     version: 8,
-    name: 'XT5 Tandil offline',
+    name: 'XT5 pack offline',
     sources: {
       'xt5-osm-raster': {
         type: 'raster',
         tiles: [tileUrl],
         tileSize: 256,
-        minzoom: 11,
-        maxzoom: 16,
+        minzoom: 1,
+        maxzoom: 17,
         attribution: '© OpenStreetMap contributors',
       },
     },

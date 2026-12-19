@@ -34,7 +34,8 @@ import { FavoriteModal } from './components/FavoriteModal';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
-import { isApkUi, isNativeAndroid, Xt5Native } from './lib/native';
+import { APP_VERSION, isApkUi, isNativeAndroid, Xt5Native } from './lib/native';
+import { checkForUpdates } from './lib/updates';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
 import {
   isNetworkOffline,
@@ -58,6 +59,7 @@ import {
 } from './lib/places';
 import {
   buildActivePlan,
+  buildNativeTripStops,
   clearActivePlan,
   loadActivePlan,
   saveActivePlan,
@@ -1167,6 +1169,23 @@ export default function App() {
     }
   };
 
+  // Chequeo opcional de actualizaciones al abrir la app (nunca obliga ni bloquea).
+  useEffect(() => {
+    if (!apkMode || !online) return undefined;
+    let cancelled = false;
+    void checkForUpdates(APP_VERSION).then((res) => {
+      if (cancelled || !res?.updateAvailable) return;
+      try {
+        showToast(t('toast.updateAvailable', { version: res.latestVersion }), 'info');
+      } catch {
+        // ignorar
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [apkMode, online, showToast]);
+
   // Barras del sistema (estado/navegación) a tono con el tema claro u oscuro.
   useEffect(() => {
     if (!apkMode || !isNativeAndroid()) return;
@@ -1203,6 +1222,8 @@ export default function App() {
     if (telemetry.demo) telemetry.disconnect();
     const plan = buildActivePlan(result, selectedOption, Date.now());
     const turns = buildTurnCues(selectedOption.geometry, selectedOption.segments);
+    const nativeStops = buildNativeTripStops(result, selectedOption);
+    const routeGeometry = selectedOption.geometry.map(([lon, lat]) => [lon, lat] as [number, number]);
     const ok = await apkTrip.startTrip({
       plannedDistanceM: selectedOption.distanceM,
       plannedDurationS: selectedOption.timeS,
@@ -1211,6 +1232,10 @@ export default function App() {
       turns: JSON.stringify(turns),
       voiceEnabled,
       lang: getLang(),
+      routeGeometry,
+      stops: nativeStops.map((stop) => ({ name: stop.name, kind: stop.kind, lat: stop.lat, lon: stop.lon, atM: stop.atM })),
+      preference: selectedOption.preference,
+      plannedAvgSpeedKmh: selectedOption.avgSpeedKmh,
     });
     if (ok) {
       saveActivePlan(plan);

@@ -4,8 +4,9 @@ import { Xt5Native, isNativeAndroid, type NativeStatus, type NativeTripSummary }
 import type { ThemeMode } from '../../hooks/useNative';
 import type { ScooterSettings } from '../../types';
 import { loadPcSyncConfig, normalizePcUrl, savePcSyncConfig, syncTripsToPc } from '../../lib/pcSync';
-import { OFFLINE_COVERAGE_DETAIL } from '../../lib/offlineMode';
 import { t, type LangPref } from '../../lib/i18n';
+import { ApkMapPacksCard } from './ApkMapPacksCard';
+import { ApkUpdatesCard } from './ApkUpdatesCard';
 import { reservePctOf, MIN_RESERVE_PCT, MAX_RESERVE_PCT } from '../../lib/reserve';
 import type { FavoritePlace } from '../../lib/places';
 import type { SafetyEvent } from '../../lib/safety';
@@ -115,6 +116,12 @@ const PREVIEW_STATUS: NativeStatus = {
     lockedMoveCount: 0,
     lat: null,
     lon: null,
+    rerouteCount: 0,
+    lastRerouteAt: 0,
+    offRoute: false,
+    rerouting: false,
+    remainingDurationS: 0,
+    plannedAvgSpeedKmh: 0,
   },
   lastTrip: null,
   lightSensor: true,
@@ -161,7 +168,6 @@ export function ApkSettings({
   const [syncMsg, setSyncMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [ttsStatus, setTtsStatus] = useState<TtsStatus>('unknown');
   const [restoreNonce, setRestoreNonce] = useState(0);
-  const [offlinePack, setOfflinePack] = useState<{ tiles: boolean; graph: boolean; places: boolean } | null>(null);
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
 
   const refreshStatus = useCallback(async () => {
@@ -194,30 +200,6 @@ export function ApkSettings({
     return () => {
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
-    };
-  }, []);
-
-  // Chequeo liviano del pack offline incluido en el APK (para el informe de soporte).
-  useEffect(() => {
-    let cancelled = false;
-    void (async () => {
-      const check = async (url: string) => {
-        try {
-          const res = await fetch(url, { method: 'HEAD' });
-          return res.ok;
-        } catch {
-          return false;
-        }
-      };
-      const [meta, graph, places] = await Promise.all([
-        check('./offline/tandil-meta.json'),
-        check('./offline/tandil-graph.json'),
-        check('./offline/tandil-places.json'),
-      ]);
-      if (!cancelled) setOfflinePack({ tiles: meta, graph, places });
-    })();
-    return () => {
-      cancelled = true;
     };
   }, []);
 
@@ -414,7 +396,6 @@ export function ApkSettings({
     onRestored();
     setRestoreNonce((value) => value + 1);
     void refreshStatus();
-    setOfflinePack(null);
   };
 
   const perms = status?.permissions;
@@ -590,6 +571,9 @@ export function ApkSettings({
 
       <ApkBackupCard trips={trips} onRestored={applyRestored} />
 
+      <ApkUpdatesCard />
+      <ApkMapPacksCard onPacksChanged={() => void refreshStatus()} />
+
       <ApkDiagnosticsCard
         status={status}
         trips={trips}
@@ -599,7 +583,7 @@ export function ApkSettings({
         online={online}
         voiceEnabled={voiceEnabled}
         ttsStatus={ttsStatus}
-        offlinePack={offlinePack}
+        offlinePack={null}
         onRefresh={() => void refreshStatus()}
       />
 
@@ -613,7 +597,7 @@ export function ApkSettings({
         <div className="apk-offline-status">
           <div>
             <span>{t('settings.offlinePackLabel')}</span>
-            <b>{t('settings.offlinePackValue', { title: t('offline.coverageTitle') })}</b>
+            <b>{t('offline.coverageTitle')}</b>
           </div>
           <div>
             <span>{t('settings.offlineSearchLabel')}</span>
@@ -640,7 +624,7 @@ export function ApkSettings({
           </i>
         </label>
         <p className="apk-settings-hint">{t('settings.offlineHint1', { note: t('offline.noSimsNote') })}</p>
-        <p className="apk-settings-hint">{t('settings.offlineCoverage', { detail: t('offline.coverageDetail') || OFFLINE_COVERAGE_DETAIL })}</p>
+        <p className="apk-settings-hint">{t('offline.coverageDetail')}</p>
         <p className="apk-settings-hint">{t('settings.offlineHint2')}</p>
         <p className="apk-settings-hint">{t('settings.offlineHint3')}</p>
       </section>

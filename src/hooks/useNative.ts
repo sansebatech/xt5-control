@@ -3,6 +3,7 @@ import {
   Xt5Native,
   isNativeAndroid,
   type NativeBleStatus,
+  type NativeStartStop,
   type NativeTripLive,
   type NativeTripSummary,
 } from '../lib/native';
@@ -17,6 +18,10 @@ export interface StartTripParams {
   turns?: string;
   voiceEnabled?: boolean;
   lang?: 'es' | 'en';
+  routeGeometry?: Array<[number, number]>;
+  stops?: NativeStartStop[];
+  preference?: string;
+  plannedAvgSpeedKmh?: number;
 }
 
 export function useNativeTrip() {
@@ -75,6 +80,10 @@ export function useNativeTrip() {
           turns: params.turns ?? '[]',
           voiceEnabled: params.voiceEnabled,
           lang: params.lang,
+          routeGeometry: params.routeGeometry,
+          stops: params.stops,
+          preference: params.preference,
+          plannedAvgSpeedKmh: params.plannedAvgSpeedKmh,
         });
         await refresh();
         return true;

@@ -38,12 +38,17 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -207,6 +212,11 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
             res.put("trip", new JSObject(Xt5TripService.liveSnapshot().toString()));
             res.put("lastTrip", readLastSummary());
             res.put("lightSensor", lightSensor != null);
+            try {
+                android.content.pm.PackageInfo info = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+                res.put("appVersion", info.versionName);
+                res.put("appVersionCode", Build.VERSION.SDK_INT >= 28 ? info.getLongVersionCode() : info.versionCode);
+            } catch (Exception ignored) {}
         } catch (Exception ignored) {}
         call.resolve(res);
     }
@@ -280,6 +290,23 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         intent.putExtra(Xt5TripService.EXTRA_VOICE_ENABLED, Boolean.TRUE.equals(call.getBoolean("voiceEnabled", false)));
         String lang = call.getString("lang", "es");
         intent.putExtra(Xt5TripService.EXTRA_LANG, "en".equalsIgnoreCase(lang) ? "en" : "es");
+        try {
+            JSONArray geometry = call.getArray("routeGeometry");
+            if (geometry != null) intent.putExtra(Xt5TripService.EXTRA_ROUTE_GEOMETRY, geometry.toString());
+            else {
+                String geometryRaw = call.getString("routeGeometry", null);
+                if (geometryRaw != null) intent.putExtra(Xt5TripService.EXTRA_ROUTE_GEOMETRY, geometryRaw);
+            }
+            JSONArray stops = call.getArray("stops");
+            if (stops != null) intent.putExtra(Xt5TripService.EXTRA_STOPS, stops.toString());
+            else {
+                String stopsRaw = call.getString("stops", null);
+                if (stopsRaw != null) intent.putExtra(Xt5TripService.EXTRA_STOPS, stopsRaw);
+            }
+        } catch (Exception ignored) {}
+        String preference = call.getString("preference", "balanced");
+        intent.putExtra(Xt5TripService.EXTRA_PREFERENCE, preference != null ? preference : "balanced");
+        intent.putExtra(Xt5TripService.EXTRA_PLANNED_SPEED, call.getDouble("plannedAvgSpeedKmh", 0.0));
         try {
             ContextCompat.startForegroundService(getContext(), intent);
             call.resolve(new JSObject().put("started", true));
@@ -727,6 +754,310 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         ttsInitializing = false;
         ttsCurrentLang = null;
         super.handleOnDestroy();
+    }
+
+    // ---------------------------------------------------------------------
+    // Packs de mapas offline (descarga y extracción nativa + tile para el mapa sin conexión)
+    // ---------------------------------------------------------------------
+
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        String url = call.getString("url", "");
+        if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
+            call.reject("URL inválida", "BAD_URL");
+            return;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(intent);
+            call.resolve(new JSObject().put("opened", true));
+        } catch (Exception ex) {
+            call.reject("No se pudo abrir el enlace", "OPEN_FAILED", ex);
+        }
+    }
+
+    private static void deleteRecursive(File f) {
+        if (f == null || !f.exists()) return;
+        if (f.isDirectory()) {
+            File[] children = f.listFiles();
+            if (children != null) for (File c : children) deleteRecursive(c);
+        }
+        try { f.delete(); } catch (Exception ignored) {}
+    }
+
+    private static long dirSize(File dir) {
+        if (dir == null || !dir.exists()) return 0;
+        if (dir.isFile()) return dir.length();
+        long total = 0;
+        File[] children = dir.listFiles();
+        if (children != null) for (File c : children) total += dirSize(c);
+        return total;
+    }
+
+    @PluginMethod
+    public void downloadMapPack(PluginCall call) {
+        final String id = call.getString("id", "");
+        final String url = call.getString("url", "");
+        final String version = call.getString("version", "1");
+        final boolean activate = !Boolean.FALSE.equals(call.getBoolean("activate", true));
+        if (id == null || !id.matches("[a-z0-9][a-z0-9_-]{0,40}")) {
+            call.reject("Id de pack inválido", "BAD_ID");
+            return;
+        }
+        if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
+            call.reject("URL de pack inválida", "BAD_URL");
+            return;
+        }
+        new Thread(() -> {
+            HttpURLConnection conn = null;
+            File tmpZip = null;
+            File tmpDir = null;
+            try {
+                Context ctx = getContext();
+                File mapsDir = Xt5MapPackStore.mapsDir(ctx);
+                tmpZip = new File(ctx.getCacheDir(), "pack-" + id + ".zip");
+                conn = (HttpURLConnection) new URL(url).openConnection();
+                conn.setConnectTimeout(20000);
+                conn.setReadTimeout(60000);
+                conn.setInstanceFollowRedirects(true);
+                conn.setRequestProperty("User-Agent", "XT5Control/1.1 (map pack download)");
+                int code = conn.getResponseCode();
+                if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                long totalBytes = 0;
+                try (InputStream in = conn.getInputStream(); FileOutputStream out = new FileOutputStream(tmpZip)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) {
+                        out.write(buf, 0, n);
+                        totalBytes += n;
+                        if (totalBytes > 150L * 1024 * 1024) throw new Exception("Pack demasiado grande");
+                    }
+                }
+                tmpDir = new File(ctx.getCacheDir(), "pack-" + id + "-extract");
+                deleteRecursive(tmpDir);
+                if (!tmpDir.mkdirs()) throw new Exception("No se pudo preparar la extracción");
+                long extracted = 0;
+                try (ZipInputStream zin = new ZipInputStream(new FileInputStream(tmpZip))) {
+                    ZipEntry entry;
+                    while ((entry = zin.getNextEntry()) != null) {
+                        String name = entry.getName();
+                        if (name == null) continue;
+                        name = name.replace('\\', '/');
+                        if (name.startsWith("/") || name.contains("..") || name.startsWith("__MACOSX")) continue;
+                        File target = new File(tmpDir, name);
+                        String canonicalDir = tmpDir.getCanonicalPath();
+                        if (!target.getCanonicalPath().startsWith(canonicalDir)) continue;
+                        if (entry.isDirectory()) {
+                            target.mkdirs();
+                            continue;
+                        }
+                        File parent = target.getParentFile();
+                        if (parent != null && !parent.exists()) parent.mkdirs();
+                        try (FileOutputStream fos = new FileOutputStream(target)) {
+                            byte[] buf = new byte[16384];
+                            int n;
+                            while ((n = zin.read(buf)) > 0) {
+                                fos.write(buf, 0, n);
+                                extracted += n;
+                                if (extracted > 200L * 1024 * 1024) throw new Exception("Contenido demasiado grande");
+                            }
+                        }
+                    }
+                }
+                File graph = new File(tmpDir, "graph.json");
+                if (!graph.exists() || graph.length() < 100) throw new Exception("El pack no contiene graph.json");
+                JSONObject packMeta = new JSONObject();
+                packMeta.put("id", id);
+                packMeta.put("version", version != null ? version : "1");
+                packMeta.put("installedAt", System.currentTimeMillis());
+                packMeta.put("sizeBytes", extracted);
+                File metaFile = new File(tmpDir, "pack.json");
+                if (!metaFile.exists()) {
+                    try (FileOutputStream fos = new FileOutputStream(metaFile)) {
+                        fos.write(packMeta.toString().getBytes(StandardCharsets.UTF_8));
+                    }
+                }
+                File finalDir = Xt5MapPackStore.packDir(ctx, id);
+                if (finalDir == null) throw new Exception("Id inválido");
+                deleteRecursive(finalDir);
+                if (!tmpDir.renameTo(finalDir)) {
+                    // Si no se puede renombrar entre directorios, copiamos archivo por archivo.
+                    copyDirectory(tmpDir, finalDir);
+                }
+                if (activate) Xt5MapPackStore.setActivePackId(ctx, id);
+                long size = dirSize(finalDir);
+                JSObject res = new JSObject();
+                res.put("installed", true);
+                res.put("id", id);
+                res.put("version", packMeta.optString("version", "1"));
+                res.put("sizeBytes", size);
+                res.put("active", activate);
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> call.resolve(res));
+            } catch (Exception ex) {
+                String msg = ex.getMessage() != null ? ex.getMessage() : "Error al descargar";
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> call.reject(msg, "DOWNLOAD_FAILED", ex));
+            } finally {
+                try { if (conn != null) conn.disconnect(); } catch (Exception ignored) {}
+                try { if (tmpZip != null) tmpZip.delete(); } catch (Exception ignored) {}
+                try { if (tmpDir != null && tmpDir.exists()) deleteRecursive(tmpDir); } catch (Exception ignored) {}
+            }
+        }, "xt5-pack-download").start();
+    }
+
+    private static void copyDirectory(File src, File dst) throws Exception {
+        if (!dst.exists() && !dst.mkdirs()) throw new Exception("No se pudo crear la carpeta del pack");
+        File[] children = src.listFiles();
+        if (children == null) return;
+        for (File c : children) {
+            File target = new File(dst, c.getName());
+            if (c.isDirectory()) copyDirectory(c, target);
+            else {
+                try (FileInputStream in = new FileInputStream(c); FileOutputStream out = new FileOutputStream(target)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+            }
+        }
+    }
+
+    @PluginMethod
+    public void listMapPacks(PluginCall call) {
+        JSONArray packs = new JSONArray();
+        try {
+            Context ctx = getContext();
+            File root = Xt5MapPackStore.mapsDir(ctx);
+            File[] dirs = root.listFiles();
+            String active = Xt5MapPackStore.activePackId(ctx);
+            if (dirs != null) {
+                for (File dir : dirs) {
+                    if (!dir.isDirectory()) continue;
+                    File graph = new File(dir, "graph.json");
+                    if (!graph.exists()) continue;
+                    JSONObject info = new JSONObject();
+                    info.put("id", dir.getName());
+                    String version = "1";
+                    long installedAt = dir.lastModified();
+                    try {
+                        File metaFile = new File(dir, "pack.json");
+                        if (metaFile.exists()) {
+                            JSONObject meta = new JSONObject(readFile(metaFile));
+                            version = meta.optString("version", "1");
+                            installedAt = meta.optLong("installedAt", installedAt);
+                        }
+                    } catch (Exception ignored) {}
+                    info.put("version", version);
+                    info.put("installedAt", installedAt);
+                    info.put("sizeBytes", dirSize(dir));
+                    info.put("hasGraph", graph.exists());
+                    info.put("hasTiles", new File(dir, "tiles").isDirectory());
+                    info.put("hasPlaces", new File(dir, "places.json").exists());
+                    info.put("active", dir.getName().equals(active));
+                    packs.put(info);
+                }
+            }
+        } catch (Exception ignored) {}
+        JSObject res = new JSObject();
+        res.put("packs", packs);
+        res.put("activeId", Xt5MapPackStore.activePackId(getContext()));
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void deleteMapPack(PluginCall call) {
+        String id = call.getString("id", "");
+        File dir = Xt5MapPackStore.packDir(getContext(), id);
+        if (dir == null) {
+            call.reject("Id de pack inválido", "BAD_ID");
+            return;
+        }
+        deleteRecursive(dir);
+        if (id.equals(Xt5MapPackStore.activePackId(getContext()))) {
+            Xt5MapPackStore.setActivePackId(getContext(), "");
+        }
+        call.resolve(new JSObject().put("deleted", true));
+    }
+
+    @PluginMethod
+    public void setActiveMapPack(PluginCall call) {
+        String id = call.getString("id", "");
+        if (id != null && !id.isEmpty()) {
+            File dir = Xt5MapPackStore.packDir(getContext(), id);
+            if (dir == null || !dir.isDirectory()) {
+                call.reject("Pack no instalado", "NOT_FOUND");
+                return;
+            }
+        }
+        Xt5MapPackStore.setActivePackId(getContext(), id != null ? id : "");
+        call.resolve(new JSObject().put("activeId", id != null ? id : ""));
+    }
+
+    @PluginMethod
+    public void readMapPackFile(PluginCall call) {
+        String id = call.getString("id", "");
+        String name = call.getString("name", "");
+        if (name == null || !(name.equals("graph.json") || name.equals("places.json") || name.equals("meta.json") || name.equals("pack.json"))) {
+            call.reject("Archivo de pack no permitido", "BAD_FILE");
+            return;
+        }
+        File dir = Xt5MapPackStore.packDir(getContext(), id);
+        if (dir == null) {
+            call.reject("Id de pack inválido", "BAD_ID");
+            return;
+        }
+        File f = new File(dir, name);
+        if (!f.exists()) {
+            call.reject("Archivo no encontrado", "NOT_FOUND");
+            return;
+        }
+        String content = readFile(f);
+        if (content == null) {
+            call.reject("No se pudo leer el archivo", "READ_FAILED");
+            return;
+        }
+        JSObject res = new JSObject();
+        res.put("content", content);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void getMapPackTile(PluginCall call) {
+        String id = call.getString("id", "");
+        int z = call.getInt("z", -1);
+        int x = call.getInt("x", -1);
+        int y = call.getInt("y", -1);
+        if (z < 0 || z > 20 || x < 0 || y < 0) {
+            call.reject("Tile inválido", "BAD_TILE");
+            return;
+        }
+        File dir = Xt5MapPackStore.packDir(getContext(), id);
+        if (dir == null) {
+            call.reject("Id de pack inválido", "BAD_ID");
+            return;
+        }
+        File tile = new File(new File(new File(dir, "tiles"), String.valueOf(z)), String.valueOf(x));
+        tile = new File(tile, y + ".png");
+        if (!tile.exists()) {
+            call.reject("Tile no encontrado", "NOT_FOUND");
+            return;
+        }
+        try (FileInputStream in = new FileInputStream(tile)) {
+            byte[] bytes = new byte[(int) Math.min(tile.length(), 4 * 1024 * 1024)];
+            int read = 0;
+            while (read < bytes.length) {
+                int n = in.read(bytes, read, bytes.length - read);
+                if (n <= 0) break;
+                read += n;
+            }
+            if (read != bytes.length) bytes = java.util.Arrays.copyOf(bytes, read);
+            JSObject res = new JSObject();
+            res.put("base64", android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP));
+            res.put("mime", "image/png");
+            call.resolve(res);
+        } catch (Exception ex) {
+            call.reject("No se pudo leer el tile", "READ_FAILED", ex);
+        }
     }
 
     // ---------------------------------------------------------------------

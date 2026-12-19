@@ -77,6 +77,67 @@ export function buildActivePlan(result: PlanResult, option: RouteOption, started
   };
 }
 
+/**
+ * Arma las paradas con coordenadas para el motor nativo de reruteo: mismo
+ * nombre, tipo y distancia acumulada que buildActivePlan, más lat/lon.
+ */
+export function buildNativeTripStops(result: PlanResult, option: RouteOption): NativeTripStop[] {
+  const markerById = new Map(result.markers.map((marker) => [marker.id, marker]));
+  const stops: NativeTripStop[] = [];
+  if (option.legs.length > 0) {
+    option.legs.forEach((leg, index) => {
+      const marker = markerById.get(leg.toMarkerId);
+      const startMarker = markerById.get(leg.fromMarkerId);
+      const isLast = index === option.legs.length - 1;
+      const fallbackName = isLast ? result.title : `Parada ${index + 1}`;
+      const name = (leg.toName || marker?.name || fallbackName).trim() || fallbackName;
+      const lon = marker?.lon ?? (index === option.legs.length - 1 ? (option.geometry[option.geometry.length - 1]?.[0] ?? NaN) : NaN);
+      const lat = marker?.lat ?? (index === option.legs.length - 1 ? (option.geometry[option.geometry.length - 1]?.[1] ?? NaN) : NaN);
+      const atM = Number.isFinite(leg.endM) && leg.endM > 0 ? leg.endM : index === option.legs.length - 1 ? option.distanceM : 0;
+      void startMarker;
+      if (!Number.isFinite(lon) || !Number.isFinite(lat) || !(atM > 0)) return;
+      stops.push({
+        name,
+        kind: isLast || marker?.kind === 'end' ? 'end' : 'stop',
+        lat,
+        lon,
+        atM,
+      });
+    });
+  }
+  if (stops.length === 0) {
+    const last = option.geometry[option.geometry.length - 1];
+    const lastMarker = result.markers[result.markers.length - 1];
+    if (last) {
+      stops.push({
+        name: lastMarker?.name || result.title || 'Destino',
+        kind: 'end',
+        lat: last[1],
+        lon: last[0],
+        atM: Math.max(1, option.distanceM),
+      });
+    }
+  }
+  const cleaned: NativeTripStop[] = [];
+  for (const stop of stops) {
+    if (cleaned.length > 0 && stop.atM <= cleaned[cleaned.length - 1].atM + 1) {
+      if (stop.kind === 'end') cleaned[cleaned.length - 1] = { ...cleaned[cleaned.length - 1], ...stop };
+      continue;
+    }
+    cleaned.push(stop);
+  }
+  if (cleaned.length > 0) cleaned[cleaned.length - 1] = { ...cleaned[cleaned.length - 1], kind: 'end' };
+  return cleaned;
+}
+
+export interface NativeTripStop {
+  name: string;
+  kind: 'stop' | 'end';
+  lat: number;
+  lon: number;
+  atM: number;
+}
+
 function isActivePlan(raw: unknown): raw is ActivePlan {
   if (!raw || typeof raw !== 'object') return false;
   const plan = raw as Partial<ActivePlan>;

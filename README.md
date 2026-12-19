@@ -2,7 +2,7 @@
 
 Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (antes ScooterMaps). Muestra el estado en vivo por Bluetooth LE, calcula autonomía y planifica rutas con tiempo y batería ajustados al monopatín eléctrico.
 
-**Repo privado:** https://github.com/sansebatech/xt5-control (ya no se publica en GitHub Pages).
+**Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias:** [Mercado Pago](https://link.mercadopago.com.ar/sansebatech)
 
 ![Vista de planificación](docs/planificacion.png)
 
@@ -48,9 +48,17 @@ npm run preview     # sirve el build en http://localhost:4173
 npm test            # pruebas del modelo, optimizador, BRouter y telemetría BLE
 ```
 
-## Publicación
+## Publicación open source
 
-Este repo es privado y ya no se publica en GitHub Pages. La app se usa localmente (`npm run dev`), desde el APK Android en el OPPO o con la app portable de PC en `pc/` (ver `pc/LEEME.txt`). La app simple de telemetría (`vortex-xt5-telemetry`) sigue disponible por separado en su propia URL.
+El proyecto es público bajo licencia MIT (`LICENSE`). El sitio estático vive en `site/` (landing ES/EN con SEO/GEO, catálogo de mapas, descargas, documentación en `docs/app.html`, `robots.txt`, `sitemap.xml`, `llms.txt` y manifiesto `updates.json`) y se publica en GitHub Pages con `.github/workflows/deploy.yml`: la landing queda en la raíz, la app web en `/app/` (build con `VITE_BASE=/xt5-control/app/`), los packs en `/packs/` y la doc en `/docs/app.html`.
+
+```bash
+npm run build       # app web
+npm run build:site  # ensambla dist-site/ (landing + app + docs + packs)
+node scripts/build-map-pack.mjs   # regenera site/packs/*.zip y catalog.json desde packs/<ciudad>/
+```
+
+La app web se usa localmente con `npm run dev`; el APK y la PC portable son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (publicar los assets `xt5-control-1.1.0.apk` y `xt5-control-pc-1.1.0.zip`, y los de versiones anteriores).
 
 ## APK Android
 
@@ -77,20 +85,30 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 - **Seguridad**: registro local `xt5.safety.v1` cuando aumenta `lockedMoveCount` durante un viaje: vibración de alerta, aviso en Viaje activo y lista en Ajustes. Aclaración visible: el bit real de alarma del XT5 no está confirmado; es detección por movimiento/velocidad con bloqueo.
 - **Claves nuevas de `localStorage`**: `xt5.lang`, `xt5.favorites.v1`, `xt5.activePlan.v1`, `xt5.maintenance.v1`, `xt5.safety.v1`, `xt5.voiceEnabled`, `xt5.vibrateTurns`, `xt5.voiceUnavailable`, `xt5.lastErrors.v1`, `xt5.lastOdometer`. Se mantienen `xt5.home` sincronizada con Casa y las claves `scootermaps.*` existentes.
 
-### Mapas y ruteo offline (Tandil)
+### Mapas offline descargables por ciudad (sin Tandil embebido)
 
-El APK incluye un pack offline para Tandil y alrededores (lon -59,25 a -59,02; lat -37,40 a -37,25): tiles raster de OpenStreetMap en `public/tiles/{z}/{x}/{y}.png` (zoom 11 a 15 en toda la zona y zoom 16 en el casco urbano; ~6 MB, atribución "© OpenStreetMap contributors" visible en el mapa), grafo vial en `public/offline/tandil-graph.json` (~0,8 MB) e índice de calles y lugares en `public/offline/tandil-places.json`. Funciona sin SIM, sin Wi‑Fi y en modo avión: el mapa, la búsqueda de direcciones, el cálculo de rutas y el botón **Comenzar viaje** no dependen de internet.
+El APK base **no incluye mapas**: pesa ~10 MB y trae solo la app. En **Ajustes → Mapas offline** se ve el catálogo público (`/packs/catalog.json`), se descarga el pack de la ciudad (ZIP con tiles raster OSM, `graph.json`, `places.json` y `meta.json`), se puede actualizar, activar entre varios packs o borrar. La descarga y desextracción es nativa (`HttpURLConnection` + `ZipInputStream`) en `files/maps/<id>/`; los tiles se sirven a MapLibre con el protocolo `xt5pack://` vía puente nativo, y el ruteo nativo del viaje lee el grafo del pack activo.
 
-- Se activa solo si `navigator.onLine` es falso o si falla la carga del mapa online, o a mano con el interruptor **Usar mapas offline siempre** en Ajustes (APK o web), con `localStorage['xt5.offlineMaps']` o con `?offline=1`.
-- En modo offline el cálculo usa el modelo físico del XT5 sobre las calles de Tandil, pero sin pendientes reales (relieve 0 m). Los puntos fuera de cobertura muestran "Fuera de cobertura offline de Tandil".
-- En el Garaje se puede guardar **Casa** (en el mapa, por ubicación actual o buscando una dirección de Tandil) y tocar **Volver a casa** para que la app tome el GPS actual, calcule el recorrido offline y lo deje listo para revisar y tocar **Comenzar viaje**.
-- Para regenerar el pack (requiere internet; Overpass API y tile.openstreetmap.org con User-Agent, reintentos y rate limit):
+- Pack publicado de ejemplo: Tandil y alrededores (939 tiles z11–16, 9.591 calles, 6.562 nodos, 1.493 lugares; ZIP ~12,25 MB en `site/packs/tandil.zip`). Datos © OpenStreetMap contributors (ODbL).
+- Fuentes y generación: `packs/<id>/` (datos fuente) + `scripts/build-offline-tandil.mjs` (descarga OSM/Overpass/tiles a `packs/tandil/`) + `scripts/build-map-pack.mjs` (arma ZIP, copias JSON y catálogo). Para sumar otra ciudad: crear `packs/<id>/` con `pack.json`, `graph.json`, `places.json` y `tiles/`, y correr el script.
+- En el navegador web se guardan grafo y lugares en `localStorage` para ruteo offline básico; los tiles offline completos están en el APK.
+- En modo offline el cálculo usa el modelo físico del XT5 sobre las calles del pack activo, sin pendientes reales (relieve 0 m). Fuera de cobertura muestra el error del pack activo.
+- Sin SIM, sin Wi‑Fi y en modo avión: mapa, búsqueda, cálculo de rutas y **reruteo automático en viaje** usan solo el pack descargado.
 
-```bash
-node scripts/build-offline-tandil.mjs              # tiles + grafo + lugares + metadatos
-node scripts/build-offline-tandil.mjs --skip-tiles # solo grafo y lugares
-node scripts/build-offline-tandil.mjs --skip-graph # solo tiles
-```
+### Reruteo automático durante el viaje
+
+- Al tocar **Comenzar viaje** con un plan calculado, la app envía al servicio nativo `routeGeometry`, `stops` (nombre, tipo, coordenadas y `atM`), `preference` y velocidad promedio del plan.
+- El servicio en primer plano (`Xt5TripService`) proyecta cada fix GPS sobre la polilínea activa. Si la distancia lateral supera 28 m durante 3 s seguidos en movimiento (ignora semáforos/detenido, precisión GPS > 45 m y una gracia inicial de 10 s), confirma desvío o calle pasada.
+- Aviso inmediato: vibración patrón alerta + voz offline “Te desviaste, recalculando” / “You're off route, recalculating” + notificación fija actualizada.
+- `Xt5OfflineRouter` (Java puro, dentro del APK, testeado con JUnit) ejecuta A* sobre el grafo del pack activo respetando sentidos únicos, con accesos peatonales ≤ 120 m, encadenando la posición actual con las paradas restantes y el destino. Calcula geometría, distancia, `atM` por parada y giros con nombre de calle.
+- Al terminar: reemplaza geometría, giros, paradas, `plannedDistanceM` (distancia recorrida + nueva) y `plannedDurationS`; actualiza ETA por parada, distancia restante y notificación; expone `routeGeometry`, `routeStops`, `rerouteCount`, `offRoute`, `rerouting` en `getTrip()`. La pantalla de Viaje activo dibuja el mapa SVG de la ruta activa y marca el aviso de ruta recalculada. Si falla (sin pack o fuera de cobertura), avisa una vez con cooldown de 15 s y conserva la ruta anterior.
+- Tests: `src/lib/reroute.test.ts` simula trayectorias siguiendo la ruta, pasándose de largo en un giro, doblar al revés, detenido con deriva GPS y reruteo offline con paradas; `Xt5OfflineRouterTest.java` prueba el router nativo, sentidos únicos y el pack real de Tandil.
+
+### Actualizaciones opcionales, open source y donaciones
+
+- `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
+- Versión actual 1.1.0 (versionCode 2). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.0`, `v1.0.0`).
+- **Ajustes → Proyecto open source** y pie de la web/PC incluyen enlace de donación por Mercado Pago (`https://link.mercadopago.com.ar/sansebatech`), código en GitHub y documentación (`/docs/app.html`).
 
 ## PC portable
 
@@ -216,7 +234,7 @@ src/
 
 ## Pruebas
 
-- `npm test` corre 83 pruebas en 15 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo y decodificación de todos los estados confirmados en vivo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada (arranque en Caminar y cambio a S), estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío), URL/parser de BRouter, optimizador, ruteo/búsqueda offline de Tandil, i18n (detección de idioma del sistema, cambio y diccionarios es/en completos), lugares frecuentes y migración de Casa, salud de batería, mantenimiento, ETA de paradas, respaldo JSON y reserva mínima de batería con comparación de ahorro.
+- `npm test` corre 95 pruebas en 17 archivos: modelo físico (autonomía a 25 km/h, tope de velocidad, subidas, semáforos duplicados, batería insuficiente y carga, frío, multi-parada, orden óptimo), protocolo BLE EROBOT (CRC, tramas capturadas, reensamblado, recuperación de errores, topes por modo y decodificación de todos los estados confirmados en vivo), store de telemetría (límites, CSV, autonomía, consumo observado, detección de bytes cambiados y exportación de captura), demo simulada (arranque en Caminar y cambio a S), estimador rápido de autonomía (calibración 25/50 km/h, 1 vs 2 motores, peso y frío), URL/parser de BRouter, optimizador, ruteo/búsqueda offline de Tandil, i18n (detección de idioma del sistema, cambio y diccionarios es/en completos), lugares frecuentes y migración de Casa, salud de batería, mantenimiento, ETA de paradas, respaldo JSON, reserva mínima de batería con comparación de ahorro, detección de desvío/reruteo offline (trayectorias simuladas pasándose de calle), y actualizaciones opcionales (comparación de versiones e historial). Las pruebas Java (`gradlew testDebugUnitTest`) cubren el router nativo `Xt5OfflineRouter` con grafo sintético, sentidos únicos y el pack real de Tandil.
 - El flujo completo se probó con Chrome real vía Playwright: búsqueda, selección con teclado, cálculo, alternativas, tabs, tooltip, guardado, GPX, ajustes, ejemplo y selección en mapa. El script de humo usado durante el desarrollo no forma parte del bundle.
 - La telemetría se verificó en Chrome real con la demo, en escritorio (1440×900) y mobile (390×844): franja de estado arriba del panel, modal con tarjetas y textos nuevos, diagnóstico en vivo con bytes cambiados resaltados y cambios recientes, batería manual y en vivo, 1 motor a 50 km/h con límite sostenible, batería aplicada al planificador y recálculo del recorrido, sin errores de consola ni desbordes horizontales.
 
@@ -224,7 +242,7 @@ src/
 
 - BRouter es un router ciclista: no conoce prohibiciones locales para monopatines ni velocidad máxima legal por calle. Las alertas de avenidas y el límite legal son orientativos.
 - El clima se consulta al momento de calcular, no a la hora futura de salida. No hay pronóstico por franja horaria ni lluvia en el modelo (solo temperatura y viento).
-- No incluye navegación giro a giro ni seguimiento en vivo; para eso exportá el GPX.
+- La navegación giro a giro y el reruteo automático funcionan con el pack de la ciudad activo (en el APK); fuera de su cobertura se conserva la ruta anterior y se avisa. Para compartir el recorrido en otras apps también podés exportar el GPX.
 - El ruteo de BRouter no tiene en cuenta el tiempo real de semáforos; usamos una espera media. En hora pico puede quedarse corto.
 - La autonomía es una estimación física; el estado real de la batería, la presión de neumáticos y la forma de manejar pueden cambiarla bastante.
 - La telemetría BLE solo está disponible en Chrome/Edge (Android o Windows) y es de solo lectura. El protocolo EROBOT se obtuvo por ingeniería inversa: algunos campos crudos pueden variar entre unidades. La batería llega en pasos de 1 % y el odómetro en 0,1 km, así que el consumo observado es aproximado.

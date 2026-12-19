@@ -119,6 +119,12 @@ const PREVIEW_LIVE: NativeTripLive = {
   lockedMoveCount: 0,
   lat: -37.331,
   lon: -59.135,
+  rerouteCount: 0,
+  lastRerouteAt: 0,
+  offRoute: false,
+  rerouting: false,
+  remainingDurationS: 300,
+  plannedAvgSpeedKmh: 13.9,
 };
 
 const PREVIEW_PLAN: ActivePlan = {
@@ -201,6 +207,62 @@ function buildTrackMapPath(points: TrackPoint[]) {
   return { path, start: pts[0], end: pts[pts.length - 1], width, height };
 }
 
+function buildLiveRouteMap(
+  route: Array<[number, number]> | undefined,
+  track: TrackPoint[],
+  current: { lat: number | null; lon: number | null } | null,
+  stops: Array<{ lat: number; lon: number; kind: string }> | undefined,
+) {
+  const routeCoords: Array<[number, number]> = Array.isArray(route)
+    ? route.filter((p): p is [number, number] => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))
+    : [];
+  const trackCoords = track
+    .filter((p): p is TrackPoint & { lat: number; lon: number } => typeof p.lat === 'number' && typeof p.lon === 'number')
+    .map((p) => [p.lon, p.lat] as [number, number]);
+  const stopCoords = (stops ?? [])
+    .filter((s) => Number.isFinite(s.lon) && Number.isFinite(s.lat))
+    .map((s) => [s.lon, s.lat] as [number, number]);
+  const all = [...routeCoords, ...trackCoords, ...stopCoords];
+  if (current && typeof current.lat === 'number' && typeof current.lon === 'number') all.push([current.lon, current.lat]);
+  if (all.length < 2) return null;
+  let minLat = Infinity;
+  let maxLat = -Infinity;
+  let minLon = Infinity;
+  let maxLon = -Infinity;
+  for (const [lon, lat] of all) {
+    minLat = Math.min(minLat, lat);
+    maxLat = Math.max(maxLat, lat);
+    minLon = Math.min(minLon, lon);
+    maxLon = Math.max(maxLon, lon);
+  }
+  const padLat = Math.max(0.0004, (maxLat - minLat) * 0.16);
+  const padLon = Math.max(0.0004, (maxLon - minLon) * 0.16);
+  const width = 284;
+  const height = 148;
+  const project = ([lon, lat]: [number, number]) => ({
+    x: 10 + ((lon - (minLon - padLon)) / (maxLon - minLon + padLon * 2)) * (width - 20),
+    y: 10 + ((maxLat + padLat - lat) / (maxLat - minLat + padLat * 2)) * (height - 20),
+  });
+  const toPath = (coords: Array<[number, number]>) =>
+    coords
+      .map((coord, i) => {
+        const p = project(coord);
+        return `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+      })
+      .join(' ');
+  return {
+    width,
+    height,
+    routePath: routeCoords.length >= 2 ? toPath(routeCoords) : null,
+    trackPath: trackCoords.length >= 2 ? toPath(trackCoords) : null,
+    stops: stopCoords.map((coord) => ({ ...project(coord) })),
+    current:
+      current && typeof current.lat === 'number' && typeof current.lon === 'number'
+        ? project([current.lon, current.lat])
+        : null,
+  };
+}
+
 export function ApkTrip({
   trip,
   lastTrip,
@@ -276,6 +338,23 @@ export function ApkTrip({
 
   const planForTrip = useMemo<ActivePlan | null>(() => {
     if (!active || !liveTrip) return null;
+    const nativeStops = liveTrip.routeStops;
+    if (Array.isArray(nativeStops) && nativeStops.length > 0) {
+      const lastStop = nativeStops[nativeStops.length - 1];
+      return {
+        planId: `native-${liveTrip.startedAt}-${liveTrip.rerouteCount ?? 0}-${Math.round(lastStop.atM)}`,
+        routeName: liveTrip.routeName || 'Recorrido',
+        startedAt: liveTrip.startedAt,
+        plannedDistanceM: liveTrip.plannedDistanceM,
+        plannedDurationS: liveTrip.plannedDurationS,
+        plannedEndBatteryPct: liveTrip.plannedEndBatteryPct,
+        stops: nativeStops.map((stop) => ({
+          name: stop.name,
+          kind: stop.kind,
+          atM: stop.atM,
+        })),
+      };
+    }
     if (activePlan) return activePlan;
     if (preview) return PREVIEW_PLAN;
     if (liveTrip.plannedDistanceM > 0) {
@@ -323,6 +402,16 @@ export function ApkTrip({
 
   const chart = useMemo(() => buildChartPaths(track), [track]);
   const mapShape = useMemo(() => buildTrackMapPath(track), [track]);
+  const liveRouteShape = useMemo(
+    () =>
+      buildLiveRouteMap(
+        liveTrip?.routeGeometry,
+        track,
+        liveTrip ? { lat: liveTrip.lat, lon: liveTrip.lon } : null,
+        liveTrip?.routeStops,
+      ),
+    [liveTrip?.routeGeometry, liveTrip?.lat, liveTrip?.lon, liveTrip?.routeStops, track],
+  );
 
   const handleShareTrip = async () => {
     if (!summary) return;
@@ -399,6 +488,19 @@ export function ApkTrip({
 
         {gpsWaiting ? <div className="apk-alert">{t('trip.gpsWaiting')}</div> : null}
         {bleLost ? <div className="apk-alert apk-alert--soft">{t('trip.bleLost')}</div> : null}
+        {(cur.rerouting || cur.offRoute) && !previewTrip ? (
+          <div className="apk-alert apk-alert--soft" role="status">
+            <b>{cur.rerouting ? t('trip.rerouting') : t('trip.offRoute')}</b>
+          </div>
+        ) : null}
+        {!cur.offRoute && !cur.rerouting && (cur.rerouteCount ?? 0) > 0 && !previewTrip ? (
+          <div className="apk-alert apk-alert--soft" role="status">
+            {t('trip.rerouted', {
+              count: cur.rerouteCount,
+              s: cur.rerouteCount === 1 ? t('trip.rerouteTimes') : t('trip.rerouteTimesPlural'),
+            })}
+          </div>
+        ) : null}
         {cur.lockedMoveCount > 0 ? (
           <div className="apk-alert apk-alert--danger" role="alert">
             <b>{t('trip.lockedMoveAlert')}</b>
@@ -432,6 +534,29 @@ export function ApkTrip({
               </div>
             </div>
           </>
+        ) : null}
+
+        {liveRouteShape && ((cur.routeGeometry?.length ?? 0) >= 2 || previewTrip) ? (
+          <div className="apk-summary-map apk-live-map">
+            <svg viewBox={`0 0 ${liveRouteShape.width} ${liveRouteShape.height}`} preserveAspectRatio="none" aria-label={t('trip.liveMapAria')}>
+              {liveRouteShape.trackPath ? (
+                <path d={liveRouteShape.trackPath} fill="none" stroke="var(--ap-line-strong)" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.75" />
+              ) : null}
+              {liveRouteShape.routePath ? (
+                <path d={liveRouteShape.routePath} fill="none" stroke="var(--ap-orange)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+              ) : null}
+              {liveRouteShape.stops.map((stop, index) => (
+                <rect key={index} x={stop.x - 4} y={stop.y - 4} width="8" height="8" rx="2" fill="var(--ap-orange)" stroke="var(--ap-ink)" strokeWidth="1.4" />
+              ))}
+              {liveRouteShape.current ? (
+                <circle cx={liveRouteShape.current.x} cy={liveRouteShape.current.y} r="5" fill="var(--ap-ink)" stroke="var(--ap-surface)" strokeWidth="2.4" />
+              ) : null}
+            </svg>
+            <span className="apk-summary-map__tag">
+              {t('trip.liveMap')}
+              {(cur.rerouteCount ?? 0) > 0 ? ` · ${t('trip.rerouted', { count: cur.rerouteCount, s: cur.rerouteCount === 1 ? t('trip.rerouteTimes') : t('trip.rerouteTimesPlural') })}` : ''}
+            </span>
+          </div>
         ) : null}
 
         {stopLive && stopLive.stops.length > 0 ? (

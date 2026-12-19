@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Construye el pack offline de Tandil:
-//   - public/tiles/{z}/{x}/{y}.png  (tiles raster OSM, z11-z15 bbox + z16 casco urbano)
-//   - public/offline/tandil-graph.json  (grafo vial compacto para ruteo A*)
-//   - public/offline/tandil-places.json (índice de calles y lugares para búsqueda offline)
-//   - public/offline/tandil-meta.json   (metadatos de cobertura y tamaños)
+//   - packs/tandil/tiles/{z}/{x}/{y}.png  (tiles raster OSM, z11-z15 bbox + z16 casco urbano)
+//   - packs/tandil/graph.json  (grafo vial compacto para ruteo A*)
+//   - packs/tandil/places.json (índice de calles y lugares para búsqueda offline)
+//   - packs/tandil/meta.json   (metadatos de cobertura y tamaños)
+// Después correr `node scripts/build-map-pack.mjs` para generar site/packs/tandil.zip y el catálogo.
+// El pack NO se embebe en el APK: se descarga desde la app (Ajustes → Mapas offline).
 //
 // Uso:
 //   node scripts/build-offline-tandil.mjs
@@ -19,8 +21,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const TILES_DIR = path.join(ROOT, 'public', 'tiles');
-const OFFLINE_DIR = path.join(ROOT, 'public', 'offline');
+const TILES_DIR = path.join(ROOT, 'packs', 'tandil', 'tiles');
+const OFFLINE_DIR = path.join(ROOT, 'packs', 'tandil');
 
 const BBOX = { minLon: -59.25, minLat: -37.4, maxLon: -59.02, maxLat: -37.25 };
 // Casco urbano de Tandil para zoom 16 (calles legibles al navegar).
@@ -586,7 +588,7 @@ out skel qt;`;
   console.log('  Procesando grafo...');
   const built = buildGraph(osm);
   const graphText = JSON.stringify(built.graph);
-  await writeFile(path.join(OFFLINE_DIR, 'tandil-graph.json'), graphText);
+  await writeFile(path.join(OFFLINE_DIR, 'graph.json'), graphText);
   console.log(
     `  Grafo: ${built.graph.nodes.length} nodos, ${built.graph.edges.length} aristas (${built.wayCount} ways, ${built.nodeCount} nodos OSM), ${(graphText.length / 1024 / 1024).toFixed(2)} MB`,
   );
@@ -595,7 +597,7 @@ out skel qt;`;
   const poiData = await fetchPois();
   const places = buildPlaces(built.streetCandidates, poiData);
   const placesText = JSON.stringify(places);
-  await writeFile(path.join(OFFLINE_DIR, 'tandil-places.json'), placesText);
+  await writeFile(path.join(OFFLINE_DIR, 'places.json'), placesText);
   console.log(`  Lugares: ${places.places.length} entradas, ${(placesText.length / 1024).toFixed(0)} KB`);
 
   const meta = {
@@ -611,7 +613,7 @@ out skel qt;`;
     graphEdges: built.graph.edges.length,
     places: places.places.length,
   };
-  await writeFile(path.join(OFFLINE_DIR, 'tandil-meta.json'), JSON.stringify(meta, null, 2));
+  await writeFile(path.join(OFFLINE_DIR, 'meta.json'), JSON.stringify(meta, null, 2));
   console.log('Listo.');
 }
 

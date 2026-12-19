@@ -17,8 +17,8 @@ import { searchOfflinePlaces, prepareOfflinePlaces, normalizeText } from './offl
 import { searchPlaces, reverseGeocode } from './geocoding';
 import { resetOfflineSearchIndex } from './offlineSearch';
 
-const realGraph = JSON.parse(readFileSync('public/offline/tandil-graph.json', 'utf8')) as OfflineGraphData;
-const realPlaces = JSON.parse(readFileSync('public/offline/tandil-places.json', 'utf8'));
+const realGraph = JSON.parse(readFileSync('packs/tandil/graph.json', 'utf8')) as OfflineGraphData;
+const realPlaces = JSON.parse(readFileSync('packs/tandil/places.json', 'utf8'));
 
 /** Grafo chico dentro del bbox de Tandil: 0 y 2 unidos por avenida primaria (oneway), y por una calle residencial más larga vía 1. */
 const tinyGraph: OfflineGraphData = {
@@ -104,7 +104,7 @@ describe('ruteo offline en Tandil', () => {
       snapToGraph(graph, -58.38, -34.6, 99);
     } catch (error) {
       expect((error as PlannerError).code).toBe('offline_coverage');
-      expect((error as Error).message).toContain('Fuera de cobertura offline de Tandil');
+      expect((error as Error).message).toContain('Fuera de cobertura offline de');
     }
   });
 
@@ -153,7 +153,7 @@ describe('ruteo offline en Tandil', () => {
   it('planTrip offline arma un PlanResult completo para una vuelta con paradas', async () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
-      if (url.includes('tandil-graph.json')) {
+      if (url.includes('graph.json')) {
         return new Response(JSON.stringify(realGraph), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       throw new Error(`fetch inesperado en modo offline: ${url}`);
@@ -184,7 +184,7 @@ describe('ruteo offline en Tandil', () => {
     expect(option.elevationGainM).toBe(0);
     expect(option.maxSlopePct).toBe(0);
     const urls = fetchMock.mock.calls.map(([input]) => String(input));
-    expect(urls.every((u) => u.includes('tandil-graph.json'))).toBe(true);
+    expect(urls.every((u) => u.includes('graph.json'))).toBe(true);
   });
 });
 
@@ -207,7 +207,7 @@ describe('búsqueda geocodificación offline', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes('photon.komoot.io')) throw new TypeError('Failed to fetch');
-      if (url.includes('tandil-places.json')) {
+      if (url.includes('places.json')) {
         return new Response(JSON.stringify(realPlaces), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       throw new Error(`fetch inesperado: ${url}`);
@@ -223,7 +223,7 @@ describe('búsqueda geocodificación offline', () => {
     const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes('photon.komoot.io')) throw new TypeError('Failed to fetch');
-      if (url.includes('tandil-graph.json')) {
+      if (url.includes('graph.json')) {
         return new Response(JSON.stringify(tinyGraph), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       throw new Error(`fetch inesperado: ${url}`);

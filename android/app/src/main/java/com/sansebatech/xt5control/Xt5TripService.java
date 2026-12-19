@@ -24,8 +24,11 @@ import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
+import java.io.BufferedReader;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -50,6 +53,10 @@ public class Xt5TripService extends Service {
     public static final String EXTRA_SELF_TEST = "selfTest";
     public static final String EXTRA_VOICE_ENABLED = "voiceEnabled";
     public static final String EXTRA_LANG = "lang";
+    public static final String EXTRA_ROUTE_GEOMETRY = "routeGeometry";
+    public static final String EXTRA_STOPS = "stops";
+    public static final String EXTRA_PREFERENCE = "preference";
+    public static final String EXTRA_PLANNED_SPEED = "plannedAvgSpeedKmh";
 
     private static final String CHANNEL_ID = "xt5_trip";
     private static final int NOTIFICATION_ID = 4101;
@@ -84,6 +91,14 @@ public class Xt5TripService extends Service {
     public static volatile double recentAvgSpeedKmh = 0;
     public static volatile long lockedMoveAlertAt = 0;
     public static volatile int lockedMoveCount = 0;
+    public static volatile int rerouteCount = 0;
+    public static volatile long lastRerouteAt = 0;
+    public static volatile boolean offRoute = false;
+    public static volatile boolean rerouting = false;
+    public static volatile String lastRerouteError = null;
+    public static volatile double remainingDurationS = 0;
+    public static volatile String liveRouteGeometryJson = "[]";
+    public static volatile String liveRouteStopsJson = "[]";
     public static final JSONArray track = new JSONArray();
     public static volatile String lastSavedSummary = null;
 
@@ -124,6 +139,37 @@ public class Xt5TripService extends Service {
     private String voiceLang = "es";
     private final List<String> pendingVoice = new ArrayList<>();
 
+    // Reruteo automático offline (motor nativo).
+    private static class RouteStop {
+        String name;
+        String kind;
+        double lat;
+        double lon;
+        double absAtM;
+    }
+
+    private final List<RouteStop> routeStops = new ArrayList<>();
+    private int remainingStopIndex = 0;
+    private double[] routeLon = new double[0];
+    private double[] routeLat = new double[0];
+    private double[] routeCum = new double[0];
+    private double routeStartDistM = 0;
+    private String routePreference = "balanced";
+    public static volatile double plannedAvgSpeedKmh = 0;
+    private volatile Xt5OfflineRouter router = null;
+    private volatile boolean routerLoadFailed = false;
+    private volatile boolean routerLoading = false;
+    private long routeGraceUntilElapsed = 0;
+    private double offRouteSinceElapsed = 0;
+    private long lastDeviationElapsed = 0;
+    private boolean deviationLatched = false;
+    private double lastFixLat = Double.NaN;
+    private double lastFixLon = Double.NaN;
+    private long lastFixAtMs = 0;
+    private long lastMovedAtElapsed = 0;
+    private long lastRerouteFailureVoiceAt = 0;
+    private double lastRerouteVoiceAt = 0;
+
     public static JSONObject liveSnapshot() {
         JSONObject o = new JSONObject();
         try {
@@ -159,6 +205,16 @@ public class Xt5TripService extends Service {
             o.put("lockedMoveCount", lockedMoveCount);
             o.put("lat", lastLocationAt > 0 ? currentLat : JSONObject.NULL);
             o.put("lon", lastLocationAt > 0 ? currentLon : JSONObject.NULL);
+            o.put("rerouteCount", rerouteCount);
+            o.put("lastRerouteAt", lastRerouteAt);
+            o.put("offRoute", offRoute);
+            o.put("rerouting", rerouting);
+            o.put("remainingDurationS", remainingDurationS);
+            o.put("plannedAvgSpeedKmh", plannedAvgSpeedKmh);
+            try {
+                o.put("routeStops", new JSONArray(liveRouteStopsJson));
+                o.put("routeGeometry", new JSONArray(liveRouteGeometryJson));
+            } catch (Exception ignored) {}
         } catch (Exception ignored) {}
         return o;
     }
@@ -195,6 +251,7 @@ public class Xt5TripService extends Service {
         plannedDistanceM = intent.getDoubleExtra(EXTRA_PLANNED_DISTANCE, 0);
         plannedDurationS = intent.getDoubleExtra(EXTRA_PLANNED_DURATION, 0);
         plannedEndBatteryPct = intent.getDoubleExtra(EXTRA_PLANNED_END_BATTERY, -1);
+        remainingDurationS = plannedDurationS;
         selfTest = intent.getBooleanExtra(EXTRA_SELF_TEST, false);
         try {
             String rawTurns = intent.getStringExtra(EXTRA_TURNS);
@@ -220,6 +277,21 @@ public class Xt5TripService extends Service {
         startedElapsed = SystemClock.elapsedRealtime();
         lastTickElapsed = startedElapsed;
         running = true;
+
+        try {
+            String rawGeometry = intent.getStringExtra(EXTRA_ROUTE_GEOMETRY);
+            String rawStops = intent.getStringExtra(EXTRA_STOPS);
+            String pref = intent.getStringExtra(EXTRA_PREFERENCE);
+            routePreference = pref != null && !pref.isEmpty() ? pref : "balanced";
+            double avgSpeed = intent.getDoubleExtra(EXTRA_PLANNED_SPEED, 0);
+            if (!(avgSpeed > 0) && plannedDistanceM > 0 && plannedDurationS > 0) {
+                avgSpeed = (plannedDistanceM / 1000.0) / (plannedDurationS / 3600.0);
+            }
+            plannedAvgSpeedKmh = Math.max(6.0, Math.min(35.0, avgSpeed > 0 ? avgSpeed : 15.0));
+            initRoute(rawGeometry, rawStops);
+            routeGraceUntilElapsed = startedElapsed + 10000;
+            if (!selfTest && routeLon.length >= 2 && !routeStops.isEmpty()) preloadRouter();
+        } catch (Exception ignored) {}
 
         // Primer plano inmediato.
         try {
@@ -293,9 +365,396 @@ public class Xt5TripService extends Service {
         lockedMovingStartElapsed = 0;
         lockedMoveLatched = false;
         pendingVoice.clear();
+        rerouteCount = 0;
+        lastRerouteAt = 0;
+        offRoute = false;
+        rerouting = false;
+        lastRerouteError = null;
+        remainingDurationS = plannedDurationS;
+        liveRouteGeometryJson = "[]";
+        liveRouteStopsJson = "[]";
+        routeLon = new double[0];
+        routeLat = new double[0];
+        routeCum = new double[0];
+        routeStartDistM = 0;
+        routeStops.clear();
+        remainingStopIndex = 0;
+        routeGraceUntilElapsed = 0;
+        offRouteSinceElapsed = 0;
+        lastDeviationElapsed = 0;
+        deviationLatched = false;
+        lastFixLat = Double.NaN;
+        lastFixLon = Double.NaN;
+        lastFixAtMs = 0;
+        lastMovedAtElapsed = 0;
+        lastRerouteFailureVoiceAt = 0;
+        lastRerouteVoiceAt = 0;
+        router = null;
+        routerLoadFailed = false;
+        routerLoading = false;
         synchronized (track) {
             while (track.length() > 0) track.remove(0);
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Reruteo automático offline
+    // ------------------------------------------------------------------
+
+    private void initRoute(String geometryJson, String stopsJson) {
+        try {
+            if (geometryJson != null && !geometryJson.isEmpty()) {
+                JSONArray geom = new JSONArray(geometryJson);
+                double[] lons = new double[geom.length()];
+                double[] lats = new double[geom.length()];
+                int count = 0;
+                for (int i = 0; i < geom.length(); i += 1) {
+                    JSONArray pair = geom.optJSONArray(i);
+                    if (pair == null || pair.length() < 2) continue;
+                    double lon = pair.optDouble(0);
+                    double lat = pair.optDouble(1);
+                    if (!Double.isFinite(lon) || !Double.isFinite(lat)) continue;
+                    if (count > 0 && Math.abs(lons[count - 1] - lon) < 1e-9 && Math.abs(lats[count - 1] - lat) < 1e-9) continue;
+                    lons[count] = lon;
+                    lats[count] = lat;
+                    count += 1;
+                }
+                routeLon = new double[count];
+                routeLat = new double[count];
+                routeCum = new double[count];
+                System.arraycopy(lons, 0, routeLon, 0, count);
+                System.arraycopy(lats, 0, routeLat, 0, count);
+                for (int i = 1; i < count; i += 1) {
+                    routeCum[i] = routeCum[i - 1] + Xt5OfflineRouter.haversineM(routeLon[i - 1], routeLat[i - 1], routeLon[i], routeLat[i]);
+                }
+            }
+            routeStops.clear();
+            if (stopsJson != null && !stopsJson.isEmpty()) {
+                JSONArray arr = new JSONArray(stopsJson);
+                for (int i = 0; i < arr.length(); i += 1) {
+                    JSONObject s = arr.optJSONObject(i);
+                    if (s == null) continue;
+                    double lat = s.optDouble("lat", Double.NaN);
+                    double lon = s.optDouble("lon", Double.NaN);
+                    if (!Double.isFinite(lat) || !Double.isFinite(lon)) continue;
+                    RouteStop stop = new RouteStop();
+                    stop.name = s.optString("name", i + 1 == arr.length() ? "Destino" : "Parada " + (i + 1));
+                    stop.kind = "end".equals(s.optString("kind", "")) ? "end" : "stop";
+                    stop.lat = lat;
+                    stop.lon = lon;
+                    stop.absAtM = s.optDouble("atM", 0);
+                    if (!(stop.absAtM > 0)) stop.absAtM = 0;
+                    routeStops.add(stop);
+                }
+                if (!routeStops.isEmpty()) {
+                    routeStops.get(routeStops.size() - 1).kind = "end";
+                }
+            }
+            remainingStopIndex = 0;
+            publishRouteState();
+        } catch (Exception ignored) {}
+    }
+
+    private void publishRouteState() {
+        try {
+            JSONArray geom = new JSONArray();
+            for (int i = 0; i < routeLon.length; i += 1) {
+                JSONArray pair = new JSONArray();
+                pair.put(round6(routeLon[i]));
+                pair.put(round6(routeLat[i]));
+                geom.put(pair);
+            }
+            liveRouteGeometryJson = geom.toString();
+            JSONArray stops = new JSONArray();
+            for (int i = remainingStopIndex; i < routeStops.size(); i += 1) {
+                RouteStop stop = routeStops.get(i);
+                JSONObject o = new JSONObject();
+                o.put("name", stop.name);
+                o.put("kind", stop.kind);
+                o.put("lat", round6(stop.lat));
+                o.put("lon", round6(stop.lon));
+                o.put("atM", Math.round(stop.absAtM * 10) / 10.0);
+                stops.put(o);
+            }
+            liveRouteStopsJson = stops.toString();
+        } catch (Exception ignored) {}
+    }
+
+    private void preloadRouter() {
+        if (router != null || routerLoading || routerLoadFailed) return;
+        routerLoading = true;
+        Thread loader = new Thread(() -> {
+            try {
+                router = loadRouter();
+            } catch (Exception ex) {
+                routerLoadFailed = true;
+            } finally {
+                routerLoading = false;
+            }
+        }, "xt5-router-load");
+        loader.setDaemon(true);
+        loader.start();
+    }
+
+    private Xt5OfflineRouter loadRouter() throws Exception {
+        File graph = Xt5MapPackStore.activeGraphFile(this);
+        if (graph == null || !graph.exists()) {
+            throw new Xt5OfflineRouter.RouteException("offline_asset", "No hay un pack de mapas descargado para recalcular.");
+        }
+        StringBuilder sb = new StringBuilder((int) Math.min(graph.length(), 8_000_000));
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(graph), StandardCharsets.UTF_8))) {
+            char[] buf = new char[8192];
+            int n;
+            while ((n = reader.read(buf)) > 0) sb.append(buf, 0, n);
+        }
+        return Xt5OfflineRouter.fromJson(sb.toString());
+    }
+
+    /** Proyección del punto sobre la geometría activa; devuelve [distanceM, alongM] o null. */
+    private double[] projectOnActiveRoute(double lon, double lat) {
+        int n = routeLon.length;
+        if (n == 0) return null;
+        if (n == 1) {
+            return new double[] { Xt5OfflineRouter.haversineM(lon, lat, routeLon[0], routeLat[0]), 0 };
+        }
+        double cosLat = Math.cos(Math.toRadians(lat));
+        double kx = 111320.0 * cosLat;
+        double ky = 110540.0;
+        double bestDist = 1e18;
+        double bestAlong = 0;
+        for (int i = 0; i + 1 < n; i += 1) {
+            double ax = (routeLon[i] - lon) * kx;
+            double ay = (routeLat[i] - lat) * ky;
+            double bx = (routeLon[i + 1] - lon) * kx;
+            double by = (routeLat[i + 1] - lat) * ky;
+            double dx = bx - ax;
+            double dy = by - ay;
+            double len2 = dx * dx + dy * dy;
+            double t = len2 > 0 ? -(ax * dx + ay * dy) / len2 : 0;
+            if (t < 0) t = 0;
+            if (t > 1) t = 1;
+            double px = ax + dx * t;
+            double py = ay + dy * t;
+            double d = Math.hypot(px, py);
+            if (d < bestDist) {
+                bestDist = d;
+                bestAlong = routeCum[i] + (routeCum[i + 1] - routeCum[i]) * t;
+            }
+        }
+        return new double[] { bestDist, bestAlong };
+    }
+
+    private static final double DEVIATION_THRESHOLD_M = 28.0;
+    private static final long DEVIATION_CONFIRM_MS = 3000;
+    private static final double DEVIATION_MIN_SPEED_KMH = 2.5;
+
+    private void handleRouteOnFix(Location location) {
+        if (selfTest || routeLon.length < 2 || routeStops.isEmpty() || remainingStopIndex >= routeStops.size()) return;
+        long nowElapsed = SystemClock.elapsedRealtime();
+        long nowMs = System.currentTimeMillis();
+        double lat = location.getLatitude();
+        double lon = location.getLongitude();
+        if (location.hasAccuracy() && location.getAccuracy() > 45f) return;
+
+        double[] proj = projectOnActiveRoute(lon, lat);
+        if (proj == null) return;
+
+        // Avance sobre la ruta y paso por paradas.
+        if (proj[0] <= 80.0) {
+            double progressAbs = routeStartDistM + proj[1];
+            boolean onRoute = proj[0] <= 60.0;
+            while (remainingStopIndex < routeStops.size()) {
+                RouteStop stop = routeStops.get(remainingStopIndex);
+                double distStop = Xt5OfflineRouter.haversineM(lon, lat, stop.lon, stop.lat);
+                boolean reached = distStop <= 35.0 || (onRoute && stop.absAtM > 0 && progressAbs >= stop.absAtM + 30.0 && distStop <= 220.0);
+                if (!reached) break;
+                remainingStopIndex += 1;
+                publishRouteState();
+            }
+        }
+        if (remainingStopIndex >= routeStops.size()) {
+            offRoute = false;
+            offRouteSinceElapsed = 0;
+            deviationLatched = false;
+            return;
+        }
+
+        // Movimiento real (GPS o desplazamiento entre fixes) para evitar falsos positivos parado.
+        double speedKmh = location.hasSpeed() ? Math.max(0f, location.getSpeed() * 3.6f) : -1;
+        boolean moved = false;
+        if (!Double.isNaN(lastFixLat)) {
+            double step = Xt5OfflineRouter.haversineM(lastFixLon, lastFixLat, lon, lat);
+            double dtS = lastFixAtMs > 0 ? Math.max(0.2, (nowMs - lastFixAtMs) / 1000.0) : 0;
+            if (step > 1.5 && (speedKmh < 0 ? step / Math.max(0.2, dtS) > (DEVIATION_MIN_SPEED_KMH / 3.6) * 0.5 : true)) {
+                moved = true;
+            }
+        }
+        double inferred = -1;
+        if (!Double.isNaN(lastFixLat) && lastFixAtMs > 0) {
+            double step = Xt5OfflineRouter.haversineM(lastFixLon, lastFixLat, lon, lat);
+            inferred = step / Math.max(0.2, (nowMs - lastFixAtMs) / 1000.0) * 3.6;
+        }
+        boolean moving = moved || (speedKmh >= DEVIATION_MIN_SPEED_KMH) || inferred >= DEVIATION_MIN_SPEED_KMH;
+        lastFixLat = lat;
+        lastFixLon = lon;
+        lastFixAtMs = nowMs;
+        if (moving) lastMovedAtElapsed = nowElapsed;
+
+        boolean inGrace = nowElapsed < routeGraceUntilElapsed;
+        boolean isOff = proj[0] > DEVIATION_THRESHOLD_M && moving && !inGrace;
+        if (!isOff) {
+            offRouteSinceElapsed = 0;
+            deviationLatched = false;
+            offRoute = false;
+            return;
+        }
+        if (offRouteSinceElapsed == 0) offRouteSinceElapsed = nowElapsed;
+        offRoute = true;
+        if (!deviationLatched && nowElapsed - offRouteSinceElapsed >= DEVIATION_CONFIRM_MS) {
+            boolean cooldownOk = lastDeviationElapsed == 0 || nowElapsed - lastDeviationElapsed >= DEVIATION_CONFIRM_MS;
+            if (cooldownOk) {
+                deviationLatched = true;
+                lastDeviationElapsed = nowElapsed;
+                triggerReroute();
+            }
+        }
+    }
+
+    private void triggerReroute() {
+        if (rerouting) return;
+        if (remainingStopIndex >= routeStops.size()) return;
+        if (Double.isNaN(currentLat) || Double.isNaN(currentLon) || lastLocationAt == 0) return;
+        final double fromLat = currentLat;
+        final double fromLon = currentLon;
+        final List<Xt5OfflineRouter.Stop> targets = new ArrayList<>();
+        for (int i = remainingStopIndex; i < routeStops.size(); i += 1) {
+            RouteStop stop = routeStops.get(i);
+            targets.add(new Xt5OfflineRouter.Stop(stop.name, stop.kind, stop.lat, stop.lon));
+        }
+        rerouting = true;
+        lastRerouteError = null;
+        Thread worker = new Thread(() -> {
+            try {
+                Xt5OfflineRouter local = router;
+                if (local == null) {
+                    local = loadRouter();
+                    router = local;
+                }
+                Xt5OfflineRouter.RouteResult result = local.route(
+                    new Xt5OfflineRouter.Point(fromLon, fromLat),
+                    targets,
+                    routePreference
+                );
+                handler.post(() -> applyReroute(result));
+            } catch (Exception ex) {
+                String msg = ex.getMessage() != null ? ex.getMessage() : "No se pudo recalcular";
+                handler.post(() -> onRerouteFailed(msg));
+            }
+        }, "xt5-reroute");
+        worker.setDaemon(true);
+        worker.start();
+    }
+
+    private void onRerouteFailed(String message) {
+        rerouting = false;
+        offRoute = false;
+        offRouteSinceElapsed = 0;
+        deviationLatched = true;
+        lastRerouteError = message;
+        long nowElapsed = SystemClock.elapsedRealtime();
+        if (nowElapsed - lastRerouteFailureVoiceAt > 15000) {
+            lastRerouteFailureVoiceAt = nowElapsed;
+            if (voiceEnabled && !selfTest) {
+                announceVoice("en".equalsIgnoreCase(voiceLang)
+                    ? "No offline route found. Continue carefully"
+                    : "No encontré ruta offline. Seguí con cuidado");
+            }
+        }
+        updateNotification();
+    }
+
+    private void applyReroute(Xt5OfflineRouter.RouteResult result) {
+        rerouting = false;
+        if (result == null || result.geometry.size() < 2 || !(result.distanceM > 0.5)) {
+            onRerouteFailed("Ruta vacía");
+            return;
+        }
+        long nowElapsed = SystemClock.elapsedRealtime();
+        long nowMs = System.currentTimeMillis();
+        routeGraceUntilElapsed = nowElapsed + 8000;
+        offRouteSinceElapsed = 0;
+        deviationLatched = false;
+        offRoute = false;
+
+        // Geometría nueva.
+        int count = result.geometry.size();
+        double[] lons = new double[count];
+        double[] lats = new double[count];
+        for (int i = 0; i < count; i += 1) {
+            lons[i] = result.geometry.get(i)[0];
+            lats[i] = result.geometry.get(i)[1];
+        }
+        routeLon = lons;
+        routeLat = lats;
+        routeCum = new double[count];
+        for (int i = 1; i < count; i += 1) {
+            routeCum[i] = routeCum[i - 1] + Xt5OfflineRouter.haversineM(routeLon[i - 1], routeLat[i - 1], routeLon[i], routeLat[i]);
+        }
+        routeStartDistM = distanceM;
+
+        // Paradas restantes con distancias absolutas nuevas.
+        routeStops.clear();
+        for (Xt5OfflineRouter.StopAt stop : result.stops) {
+            RouteStop rs = new RouteStop();
+            rs.name = stop.name;
+            rs.kind = stop.kind;
+            rs.lat = stop.lat;
+            rs.lon = stop.lon;
+            rs.absAtM = distanceM + stop.atM;
+            routeStops.add(rs);
+        }
+        remainingStopIndex = 0;
+
+        // Giros nuevos en coordenadas absolutas de distanceM.
+        JSONArray newCues = new JSONArray();
+        for (Xt5OfflineRouter.TurnCue cue : result.cues) {
+            try {
+                JSONObject o = new JSONObject();
+                o.put("atM", Math.round((distanceM + cue.atM) * 10) / 10.0);
+                o.put("dir", cue.dir);
+                if (cue.name != null && !cue.name.isEmpty()) o.put("name", cue.name);
+                newCues.put(o);
+            } catch (Exception ignored) {}
+        }
+        turnCues = newCues;
+        int cueCount = turnCues.length();
+        turnFired = new boolean[cueCount];
+        turnFarFired = new boolean[cueCount];
+        turnNearFired = new boolean[cueCount];
+        arrivedCue = false;
+
+        // Distancias y duración estimada.
+        double avgMs = (plannedAvgSpeedKmh > 0 ? plannedAvgSpeedKmh : 15.0) / 3.6;
+        double newDurationS = result.distanceM / Math.max(1.5, avgMs);
+        double elapsedS = Math.max(0, (nowMs - startedAt) / 1000.0);
+        plannedDistanceM = distanceM + result.distanceM;
+        remainingDurationS = newDurationS;
+        plannedDurationS = elapsedS + newDurationS;
+
+        rerouteCount += 1;
+        lastRerouteAt = nowMs;
+        lastRerouteError = null;
+        publishRouteState();
+
+        // Aviso inmediato: vibración + voz + notificación.
+        buzz("alert");
+        if (voiceEnabled && !selfTest) {
+            announceVoice("en".equalsIgnoreCase(voiceLang)
+                ? "You're off route, recalculating"
+                : "Te desviaste, recalculando");
+            lastRerouteVoiceAt = nowElapsed;
+        }
+        updateNotification();
     }
 
     private void acquireWakeLock() {
@@ -389,6 +848,7 @@ public class Xt5TripService extends Service {
         currentLon = lon;
         if (!initial) lastLocationAt = nowMs;
         else if (lastLocationAt == 0) lastLocationAt = nowMs;
+        if (running) handleRouteOnFix(location);
     }
 
     private static double haversine(double lat1, double lon1, double lat2, double lon2) {
@@ -493,6 +953,19 @@ public class Xt5TripService extends Service {
         } else {
             lockedMovingStartElapsed = 0;
             lockedMoveLatched = false;
+        }
+
+        // Tiempo restante estimado (se actualiza al recalcular la ruta).
+        if (plannedDurationS > 0) {
+            long elapsedNowS = Math.max(0, (nowElapsed - startedElapsed) / 1000);
+            remainingDurationS = Math.max(0, plannedDurationS - elapsedNowS);
+        }
+
+        // Si se detuvo fuera de ruta, no seguir marcando desvío por deriva del GPS.
+        if (offRoute && !rerouting && lastMovedAtElapsed > 0 && nowElapsed - lastMovedAtElapsed > 2500) {
+            offRoute = false;
+            offRouteSinceElapsed = 0;
+            deviationLatched = false;
         }
 
         // Avisos hápticos y por voz: un pulso por giro (2 = derecha, 1 largo = izquierda) y llegada.
@@ -664,6 +1137,7 @@ public class Xt5TripService extends Service {
         if ("right".equals(pattern) || "R".equals(pattern)) timings = new long[] { 0, 70, 70, 70 };
         else if ("left".equals(pattern) || "L".equals(pattern)) timings = new long[] { 0, 240 };
         else if ("arrive".equals(pattern)) timings = new long[] { 0, 120, 90, 120, 90, 240 };
+        else if ("alert".equals(pattern)) timings = new long[] { 0, 250, 120, 250, 120, 250 };
         else timings = new long[] { 0, 45 };
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -710,6 +1184,14 @@ public class Xt5TripService extends Service {
             }
         } else {
             text.append(" · ").append(km);
+        }
+        long nowWall = System.currentTimeMillis();
+        if (rerouting) {
+            text.append(" · Recalculando…");
+        } else if (lastRerouteAt > 0 && nowWall - lastRerouteAt < 10000) {
+            text.append(" · Ruta recalculada");
+        } else if (offRoute) {
+            text.append(" · Fuera de ruta");
         }
 
         Intent open = new Intent(this, MainActivity.class);
@@ -784,6 +1266,9 @@ public class Xt5TripService extends Service {
             o.put("plannedDurationS", plannedDurationS);
             o.put("plannedEndBatteryPct", plannedEndBatteryPct > 0 ? plannedEndBatteryPct : JSONObject.NULL);
             o.put("trackPoints", trackCount);
+            o.put("rerouteCount", rerouteCount);
+            o.put("lastRerouteAt", lastRerouteAt);
+            o.put("plannedDistanceMAtEnd", plannedDistanceM);
         } catch (Exception ignored) {}
         return o;
     }

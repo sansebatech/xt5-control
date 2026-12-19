@@ -346,10 +346,7 @@ export function snapToGraph(
   }
   if (!best) throw new PlannerError(offlineCoverageErrorMessage(), 'offline_coverage');
   if (best.residualM > maxResidualM) {
-    throw new PlannerError(
-      'Fuera de cobertura offline de Tandil. No hay calles del pack cerca de ese punto.',
-      'offline_coverage',
-    );
+    throw new PlannerError(offlineCoverageErrorMessage(), 'offline_coverage');
   }
 
   const edge = graph.edges[best.edgeIdx];
@@ -630,7 +627,7 @@ export function routeOfflineGraph(
   const arcs = astar(graph, startSnap, endSnap, preference, extra, extraCoords);
   if (!arcs || arcs.length === 0) {
     throw new PlannerError(
-      'No hay un camino transitable entre esos puntos en el mapa offline de Tandil.',
+      'No hay un camino transitable entre esos puntos en el pack de mapas offline.',
       'offline_no_route',
     );
   }
@@ -657,7 +654,7 @@ export function routeOfflineGraphWithAccess(
   const arcs = astar(graph, startSnap, endSnap, preference, extra, extraCoords);
   if (!arcs || arcs.length === 0) {
     throw new PlannerError(
-      'No hay un camino transitable entre esos puntos en el mapa offline de Tandil.',
+      'No hay un camino transitable entre esos puntos en el pack de mapas offline.',
       'offline_no_route',
     );
   }
@@ -704,7 +701,7 @@ export function getPreparedOfflineGraph(): Promise<PreparedGraph> {
       .catch(() => {
         preparedPromise = null;
         throw new PlannerError(
-          'No pudimos cargar el mapa offline de Tandil guardado en el teléfono. Reinstalá el APK o probá con conexión.',
+          'No pudimos cargar el pack de mapas offline descargado. Probá descargarlo de nuevo en Ajustes → Mapas offline.',
           'offline_asset',
         );
       });
