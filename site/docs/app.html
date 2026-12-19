@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentación · XT5 Control 1.1.0</title>
-  <meta name="description" content="Documentación de XT5 Control 1.1.0: APK Android, telemetría BLE, reruteo automático offline, packs de mapas por ciudad o zona propia, panel web para PC, actualizaciones opcionales y proyecto open source." />
+  <title>Documentación · XT5 Control 1.1.1</title>
+  <meta name="description" content="Documentación de XT5 Control 1.1.1: APK Android, telemetría BLE, reruteo automático offline, packs de mapas por ciudad o zona propia, panel web para PC, actualizaciones opcionales y proyecto open source." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -91,7 +91,7 @@
       <p class="kicker">Documentación · v1.1.0 · Diciembre 2026</p>
       <h1>XT5 Control: app Android + panel web para tu Vortex XT5</h1>
       <p class="lead">Guía de uso y referencia técnica. Todo el código es open source (MIT) y gratuito; las donaciones por Mercado Pago son opcionales.</p>
-      <div class="note"><strong>Novedades 1.1.0:</strong> reruteo automático offline en viaje, packs de mapas offline descargables por ciudad o zona elegida en el mapa (sin mapas embebidos), panel web (PWA) sin instalar nada, portable PC opcional mejorado, aviso de actualizaciones y proyecto open source.</div>
+      <div class="note"><strong>Novedades 1.1.1:</strong> app de escritorio nativa para Windows (.exe, sin Node ni VBS), mapa que sigue el tema claro/oscuro y se puede agrandar para elegir puntos, y mejoras de la app; reruteo automático offline en viaje, packs de mapas offline descargables por ciudad o zona elegida en el mapa (sin mapas embebidos), panel web (PWA) sin instalar nada, portable PC opcional mejorado, aviso de actualizaciones y proyecto open source.</div>
     </section>
 
     <section>
@@ -113,7 +113,7 @@
           <ul>
             <li><strong>Panel web</strong> en <code>/panel/</code>: se abre en cualquier navegador sin instalar nada, guarda los viajes en IndexedDB y permite importar el respaldo del APK (o viajes sueltos) arrastrando el archivo.</li>
             <li>Muestra mapa SVG, KPIs, gráficos, salud del pack, comparación plan vs real y export GPX/CSV; se puede instalar como app (PWA).</li>
-            <li><strong>Portable opcional</strong> en <code>pc/</code> con Node incluido y <code>Iniciar.bat</code>: ahora arranca oculto (sin ventana negra) y abre el navegador solo, para sincronización automática por Wi‑Fi desde Ajustes del APK.</li>
+            <li><strong>Portable opcional</strong> en <code>pc/</code> con Node incluido y <code>Iniciar.bat</code>: es un ?nico .exe nativo (sin Node ni scripts) que se instala solo, abre el panel en el navegador y sirve para sincronización automática por Wi‑Fi desde Ajustes del APK.</li>
             <li>Respaldo/importación JSON y aviso opcional de actualizaciones.</li>
           </ul>
         </article>
@@ -139,7 +139,7 @@
           <h3>Panel web (versión ligera) y PC portable (versión completa)</h3>
           <ul>
             <li><strong>Panel web (PWA, <code>/panel/</code>):</strong> cualquier navegador moderno de PC, tablet o teléfono con JavaScript e IndexedDB (Chrome, Edge, Firefox, Safari). No instala nada; se puede “Instalar como app” desde el navegador y funciona offline una vez cargado.</li>
-            <li><strong>PC portable (avanzado):</strong> Windows 10/11 de 64 bits, ~150 MB libres; incluye <code>runtime/node.exe</code> y no requiere instalar Node. Para sincronizar por Wi‑Fi, PC y teléfono en la misma red y permitir el Firewall en red privada.</li>
+            <li><strong>PC portable (avanzado):</strong> Windows 10/11 de 64 bits, ~50 MB libres; es un ?nico <code>.exe</code> descargable, sin instalar Node ni nada m?s. Para sincronizar por Wi‑Fi, PC y teléfono en la misma red y permitir el Firewall en red privada.</li>
             <li>El panel web es la versión ligera: importa el respaldo JSON del APK y muestra los viajes. El portable es la versión completa: sincronización automática por Wi‑Fi, datos locales o en Drive, servidor local y aviso de actualizaciones.</li>
             <li><strong>App web (<code>/app/</code>):</strong> la misma app React en el navegador, sin instalar, con la misma interfaz que el APK (Garaje, Ruta, Viaje y Ajustes) y en español o inglés. Sirve para planificar, ver el estado del XT5 y usar telemetría BLE en vivo en Chrome/Edge de Android (Web Bluetooth) o en PC. No graba GPS con la pantalla apagada, no tiene notificaciones fijas ni reruteo automático en segundo plano, y no guarda tiles offline completos; para eso está el APK.</li>
           </ul>

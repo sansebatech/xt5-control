@@ -11,7 +11,16 @@ import { Xt5Native, isNativeAndroid } from '../lib/native';
 import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+const LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+function styleUrlForTheme(): string {
+  try {
+    const app = typeof document !== 'undefined' ? document.querySelector('.cc-app') : null;
+    return app && app.getAttribute('data-theme') === 'light' ? LIGHT_STYLE_URL : DARK_STYLE_URL;
+  } catch {
+    return DARK_STYLE_URL;
+  }
+}
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 /** PNG transparente 1×1 para el modo offline sin tiles nativos (web). */
 const BLANK_PNG_B64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
@@ -169,6 +178,10 @@ export function MapView({
   const [ready, setReady] = useState(false);
   const [styleVersion, setStyleVersion] = useState(0);
   const [loadError, setLoadError] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  const expandedRef = useRef(false);
+  expandedRef.current = expanded;
+  const autoExpandedRef = useRef(false);
 
   const clearFailTimer = useCallback(() => {
     if (failTimerRef.current !== null) {
@@ -218,7 +231,7 @@ export function MapView({
     appliedOfflineRef.current = initialOffline;
     const map = new maplibregl.Map({
       container,
-      style: initialOffline ? buildOfflineStyle() : STYLE_URL,
+      style: initialOffline ? buildOfflineStyle() : styleUrlForTheme(),
       center: [-64.5, -34.5],
       zoom: 4.2,
       minZoom: 3,
@@ -306,7 +319,7 @@ export function MapView({
     setLoadError(false);
     armTimerRef.current();
     try {
-      map.setStyle(offlineMap ? buildOfflineStyle() : STYLE_URL);
+      map.setStyle(offlineMap ? buildOfflineStyle() : styleUrlForTheme());
     } catch {
       if (!offlineMap) {
         fallbackRef.current();
@@ -501,12 +514,68 @@ export function MapView({
     }
   }, [markers, ready]);
 
+  // Al elegir un punto en el mapa se agranda solo; al cancelar vuelve si lo abrimos nosotros.
+  useEffect(() => {
+    if (pickMode && !expandedRef.current) {
+      autoExpandedRef.current = true;
+      setExpanded(true);
+    } else if (!pickMode && autoExpandedRef.current) {
+      autoExpandedRef.current = false;
+      setExpanded(false);
+    }
+  }, [pickMode]);
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => mapRef.current?.resize());
+    return () => window.cancelAnimationFrame(frame);
+  }, [expanded]);
+
+  useEffect(() => {
+    const app = typeof document !== 'undefined' ? document.querySelector('.cc-app') : null;
+    if (!app) return undefined;
+    app.classList.toggle('map-expanded', expanded);
+    return () => app.classList.remove('map-expanded');
+  }, [expanded]);
+
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setExpanded(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [expanded]);
+
   // Cursor de selección en el mapa.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
     map.getCanvas().style.cursor = pickMode ? 'crosshair' : '';
   }, [pickMode]);
+
+  // El mapa base sigue el tema claro/oscuro elegido en la app.
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    const app = document.querySelector('.cc-app');
+    if (!app || typeof MutationObserver === 'undefined') return undefined;
+    let currentStyle = styleUrlForTheme();
+    const observer = new MutationObserver(() => {
+      const next = styleUrlForTheme();
+      if (next === currentStyle) return;
+      currentStyle = next;
+      const map = mapRef.current;
+      if (!map || offlineMapRef.current) return;
+      try {
+        setReady(false);
+        armTimerRef.current();
+        map.setStyle(next);
+      } catch {
+        // Si falla el cambio de estilo se mantiene el mapa anterior.
+      }
+    });
+    observer.observe(app, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => observer.disconnect();
+  }, []);
 
   const fitToContent = useCallback(() => {
     const map = mapRef.current;
@@ -569,14 +638,14 @@ export function MapView({
     setReady(false);
     armTimerRef.current();
     try {
-      map.setStyle(offlineMapRef.current ? buildOfflineStyle() : STYLE_URL);
+      map.setStyle(offlineMapRef.current ? buildOfflineStyle() : styleUrlForTheme());
     } catch {
       setLoadError(true);
     }
   };
 
   return (
-    <div className={`map-shell ${pickMode ? 'is-picking' : ''} ${offlineMap ? 'is-offline' : ''}`}>
+    <div className={`map-shell ${pickMode ? 'is-picking' : ''} ${offlineMap ? 'is-offline' : ''} ${expanded ? 'is-expanded' : ''}`}>
       <div ref={containerRef} className="map-canvas" role="region" aria-label={t('map.canvasAria')} />
 
       {offlineMap && !loadError ? (
@@ -668,6 +737,16 @@ export function MapView({
           title={t('map.fitTitle')}
         >
           <Icon name="fit" size={19} />
+        </button>
+        <button
+          type="button"
+          className="map-control-btn"
+          onClick={() => setExpanded((value) => !value)}
+          aria-label={expanded ? t('map.collapse') : t('map.expand')}
+          title={expanded ? t('map.collapse') : t('map.expand')}
+          aria-pressed={expanded}
+        >
+          <Icon name={expanded ? 'collapse' : 'expand'} size={19} />
         </button>
       </div>
 

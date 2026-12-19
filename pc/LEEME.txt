@@ -12,9 +12,9 @@ Este portable es la opción avanzada con sincronización automática por Wi-Fi:
 
 1. Uso
    Descomprimí esta carpeta (XT5Control-Windows) y hacé doble clic en
-   Iniciar.bat. Ya no queda una ventana negra abierta: el servidor arranca
+   Iniciar.bat. Se abre una ventana de consola mientras el panel está activo (cerrala para detenerlo).
    oculto y se abre el navegador en http://localhost:4174.
-   Para cerrar el servidor, hacé doble clic en Detener.vbs.
+   Para cerrar el servidor, cerrá la ventana de consola.
    Si Windows pregunta por el Firewall, permití la red privada.
 
 2. Node portable
@@ -47,9 +47,9 @@ This portable package is the advanced option with automatic Wi-Fi sync:
 
 1. Usage
    Extract this folder (XT5Control-Windows) and double-click Iniciar.bat.
-   The server now starts hidden (no black console window) and the browser
+   The console window stays open while the panel runs; close it to stop.
    opens automatically at http://localhost:4174.
-   To stop the server, double-click Detener.vbs.
+   To stop the server, close that console window.
    If Windows asks about the Firewall, allow private networks.
 
 2. Portable Node

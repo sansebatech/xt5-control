@@ -2613,3 +2613,71 @@
   .apk-zone-overlay { padding: 22px; align-items: center; }
   .apk-zone-modal { height: min(860px, 100%); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45); }
 }
+
+/* Mapa y controles también siguen el tema claro/oscuro. */
+.cc-app.apk .cc-route .map-controls,
+.cc-app.apk .cc-route .map-legend {
+  border-color: var(--ap-line-strong);
+  background: color-mix(in srgb, var(--ap-surface) 94%, transparent);
+  color: var(--ap-ink);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: 0 10px 24px -18px rgba(0, 0, 0, 0.35);
+}
+.cc-app.apk .cc-route .map-control-btn { color: var(--ap-ink); }
+.cc-app.apk .cc-route .map-control-btn:hover:not(:disabled) { background: var(--ap-surface-2); }
+.cc-app.apk .cc-route .map-legend__title { color: var(--ap-ink); }
+.cc-app.apk .cc-route .map-legend__row { color: var(--ap-muted); }
+.cc-app.apk .cc-route .maplibregl-ctrl-attrib,
+.cc-app.apk .cc-route .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: color-mix(in srgb, var(--ap-surface) 88%, transparent) !important;
+  color: var(--ap-muted) !important;
+}
+.cc-app.apk .cc-route .maplibregl-ctrl-attrib a { color: var(--ap-ink) !important; }
+
+/* Mapa agrandado (pantalla completa) para ver o elegir puntos con comodidad. */
+.cc-app.apk .map-shell.is-expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  width: 100%;
+  height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  background: var(--ap-surface);
+}
+.cc-app.apk .map-shell.is-expanded .map-controls {
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  right: 12px;
+}
+.cc-app.apk .map-shell.is-expanded .map-legend {
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+}
+.cc-app.apk .map-shell.is-expanded .pick-banner {
+  top: calc(10px + env(safe-area-inset-top, 0px));
+  left: 10px;
+  right: 64px;
+  width: auto;
+  max-width: none;
+  transform: none;
+}
+.cc-app.apk .map-shell.is-expanded .maplibregl-ctrl-bottom-right {
+  bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Pantalla completa real del mapa: oculta cabecera/nav y panel, deja solo el mapa. */
+.cc-app.map-expanded .cc-header,
+.cc-app.map-expanded .cc-bottom-nav,
+.cc-app.map-expanded .apk-start-cta { display: none !important; }
+.cc-app.map-expanded .cc-route.apk-route {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+.cc-app.map-expanded .cc-route.apk-route .map-region { position: absolute; inset: 0; border: 0; border-radius: 0; }
+.cc-app.map-expanded .cc-route.apk-route .route-panel { display: none; }
+.cc-app.apk .cc-route .map-shell.is-expanded { position: absolute; inset: 0; width: auto; height: auto; z-index: 1; }

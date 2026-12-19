@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.0</title>
-  <meta name="description" content="XT5 Control 1.1.0 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, optional updates and open source project." />
+  <title>Documentation · XT5 Control 1.1.1</title>
+  <meta name="description" content="XT5 Control 1.1.1 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, optional updates and open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -91,7 +91,7 @@
       <p class="kicker">Documentation · v1.1.0 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
       <p class="lead">User guide and technical reference. All the code is open source (MIT) and free; Mercado Pago donations are optional.</p>
-      <div class="note"><strong>What's new in 1.1.0:</strong> automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, improved optional PC portable, optional update notice and open source project.</div>
+      <div class="note"><strong>What's new in 1.1.1:</strong> native Windows desktop app (.exe, no Node or VBS), map that follows the light/dark theme and can be enlarged for picking points, plus app improvements; automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, improved optional PC portable, optional update notice and open source project.</div>
     </section>
 
     <section>
@@ -113,7 +113,7 @@
           <ul>
             <li><strong>Web panel</strong> at <code>/panel/</code>: opens in any browser with nothing to install, stores trips in IndexedDB and imports the APK backup (or individual trips) by dropping the file.</li>
             <li>Shows SVG map, KPIs, charts, pack health, plan vs. real comparison and GPX/CSV export; can be installed as an app (PWA).</li>
-            <li><strong>Optional portable</strong> in <code>pc/</code> with bundled Node and <code>Iniciar.bat</code>: now starts hidden (no black window) and opens the browser by itself, for automatic Wi-Fi sync from the APK Settings screen.</li>
+            <li><strong>Optional portable</strong> in <code>pc/</code> is a single native <code>.exe</code> (no Node or scripts) that installs itself, opens the panel in your browser and works for automatic Wi-Fi sync from the APK Settings screen.</li>
             <li>JSON backup/import and optional update notice.</li>
           </ul>
         </article>
@@ -139,7 +139,7 @@
           <h3>Web panel (light version) and PC portable (full version)</h3>
           <ul>
             <li><strong>Web panel (PWA, <code>/panel/</code>):</strong> any modern browser on PC, tablet or phone with JavaScript and IndexedDB (Chrome, Edge, Firefox, Safari). Nothing to install; it can be “Installed as an app” from the browser and works offline once loaded.</li>
-            <li><strong>PC portable (advanced):</strong> 64-bit Windows 10/11, ~150 MB free; includes <code>runtime/node.exe</code> and does not require installing Node. For Wi-Fi sync, PC and phone must be on the same network and Windows Firewall must allow private networks.</li>
+            <li><strong>PC portable (advanced):</strong> 64-bit Windows 10/11, ~50 MB free; it is a single <code>.exe</code> download, with no Node or anything else to install. For Wi-Fi sync, PC and phone must be on the same network and Windows Firewall must allow private networks.</li>
             <li>The web panel is the light version: imports the APK JSON backup and shows trips. The portable is the full version: automatic Wi-Fi sync, local or Drive data folder, local server and update notice.</li>
             <li><strong>Web app (<code>/app/</code>):</strong> the same React app in the browser, no install, with the same interface as the APK (Garage, Route, Trip and Settings) in Spanish or English. Use it to plan routes, see the XT5 status and view live BLE telemetry in Chrome/Edge on Android (Web Bluetooth) or on PC. It does not record GPS with the screen off, has no fixed notifications or background automatic rerouting, and does not store full offline tiles; that is what the APK is for.</li>
           </ul>
@@ -182,7 +182,7 @@
           <h3>4. Web panel (light) and PC portable (advanced)</h3>
           <ul>
             <li><strong>Web panel:</strong> open <a href="../../panel/" style="color:var(--orange)">/panel/</a> in any browser. Tap <strong>Import backup / trips</strong> or drag the <code>xt5control-backup-YYYYMMDD.json</code> file created on your phone (it also accepts individual JSON trips or the old PC backup). Data stays in that browser's IndexedDB; you can export GPX/CSV or your own backup.</li>
-            <li><strong>PC portable (full version):</strong> download and extract the ZIP on Windows. Double-click <code>Iniciar.bat</code>: the server starts hidden and opens the browser at <code>http://localhost:4174</code> (no black console window). Copy the address and code from the left panel, then on your phone go to <strong>Settings → Sync with PC</strong>, paste both values and tap <strong>Sync trips</strong> (same Wi-Fi network). To stop it, double-click <code>Detener.vbs</code>. Trips are saved in <code>pc/datos/viajes</code>; you can copy the whole folder to Google Drive.</li>
+            <li><strong>PC portable (full version):</strong> download the <code>.exe</code> and double-click it: it installs for your user, creates a Start Menu shortcut and opens the panel at <code>http://localhost:4174</code> (it stays in the taskbar tray). Copy the address and code from the left panel, then on your phone go to <strong>Settings → Sync with PC</strong>, paste both values and tap <strong>Sync trips</strong> (same Wi-Fi network). To stop it, right-click the tray icon ? Quit. Trips are saved in <code>%LOCALAPPDATA%\XT5 Control\datos\viajes</code>; you can copy that folder to Google Drive.</li>
           </ul>
         </article>
       </div>

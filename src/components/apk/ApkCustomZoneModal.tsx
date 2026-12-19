@@ -16,6 +16,15 @@ import {
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 const PICKER_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
+const PICKER_LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+function pickerStyleForTheme(): string {
+  try {
+    const app = typeof document !== 'undefined' ? document.querySelector('.cc-app') : null;
+    return app && app.getAttribute('data-theme') === 'light' ? PICKER_LIGHT_STYLE_URL : PICKER_STYLE_URL;
+  } catch {
+    return PICKER_STYLE_URL;
+  }
+}
 const DEFAULT_CENTER: [number, number] = [-64.5, -34.5];
 
 function formatBytes(bytes: number): string {
@@ -75,7 +84,7 @@ export function ApkCustomZoneModal({ onClose, onCreated }: ApkCustomZoneModalPro
       (coverage.bbox.maxLon - coverage.bbox.minLon < 20 || coverage.bbox.maxLat - coverage.bbox.minLat < 20);
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: PICKER_STYLE_URL,
+      style: pickerStyleForTheme(),
       center: hasPackCoverage ? [(coverage.bbox.minLon + coverage.bbox.maxLon) / 2, (coverage.bbox.minLat + coverage.bbox.maxLat) / 2] : DEFAULT_CENTER,
       zoom: hasPackCoverage ? 13 : 4.2,
       minZoom: 3,

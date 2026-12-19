@@ -63,7 +63,7 @@ npm run build:site  # assembles dist-site/ (landing + app + docs + packs)
 node scripts/build-map-pack.mjs   # regenerates site/packs/*.zip and catalog.json from packs/<city>/
 ```
 
-The web app runs locally with `npm run dev`; the APK and PC panel are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.0.apk`, `xt5-control-pc-1.1.0.zip` and previous versions).
+The web app runs locally with `npm run dev`; the APK and PC panel are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.1.apk`, `xt5-control-desktop-1.1.1.exe` and previous versions).
 
 ### Simple, private analytics
 
@@ -128,13 +128,13 @@ The base APK **embeds no maps and no default city**: it weighs ~10.9 MB and ship
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.0 (versionCode 2). Site download links point to GitHub Releases (`v1.1.0`, `v1.0.0`).
+- Current version 1.1.1 (versionCode 3). Site download links point to GitHub Releases (`v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases** (“Copy alias” button): Mercado Pago `ignasanse` and AstroPay user/alias `isanseba`. No payment links; the person copies the alias and transfers from their wallet. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and PC portable (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **PC portable (advanced, optional):** `pc/` remains a dependency-free Node server + local panel, ready for Google Drive with `runtime/node.exe` (Node 24 x64, ~94 MB) included. `Iniciar.bat` now launches `Abrir.vbs` in the background (no black window) and `server.mjs` opens the browser automatically at `http://localhost:4174`; `Detener.vbs` stops that folder's server. Automatic Wi‑Fi sync: on the phone, Settings → Sync with PC (address + 6-character code), both on the same Wi‑Fi. Stores trips in `pc/datos/viajes/trip-<id>.json`, exports/imports JSON backup, shows pack health and optional update notice. This is the full-featured version; the web panel is the light version without a server.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.1.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the taskbar tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings ? Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 
