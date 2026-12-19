@@ -29,7 +29,9 @@ export type IconName =
   | 'wind'
   | 'loop'
   | 'save'
-  | 'closeCircle';
+  | 'closeCircle'
+  | 'controls'
+  | 'arrowRight';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;
@@ -37,7 +39,7 @@ interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
 }
 
 /**
- * Set propio de iconos de ScooterMaps: trazo grueso, remates redondeados y motivos de ruta.
+ * Set propio de iconos de XT5 Control: trazo grueso, remates redondeados y motivos de ruta.
  * Cada glifo representa un concepto real de la app (no se usan como decoración).
  */
 export function Icon({ name, size = 20, strokeWidth = 2, ...rest }: IconProps) {
@@ -265,6 +267,20 @@ export function Icon({ name, size = 20, strokeWidth = 2, ...rest }: IconProps) {
           <path d="M8 4v6h8V4M8 20v-6h8v6" />
         </svg>
       );
+    case 'controls':
+      return (
+        <svg {...common}>
+          <rect x="3" y="6" width="18" height="12" rx="4" />
+          <circle cx="8.5" cy="12" r="1.6" />
+          <circle cx="15.5" cy="12" r="1.6" />
+        </svg>
+      );
+    case 'arrowRight':
+      return (
+        <svg {...common}>
+          <path d="M4 12h16M14 6l6 6-6 6" />
+        </svg>
+      );
     default:
       return null;
   }
@@ -273,10 +289,10 @@ export function Icon({ name, size = 20, strokeWidth = 2, ...rest }: IconProps) {
 export function BrandMark({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" fill="none" aria-hidden="true" focusable="false">
-      <rect width="40" height="40" rx="11" fill="#14170F" />
-      <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#C9F24A" strokeWidth="4.6" strokeLinecap="round" />
-      <circle cx="9" cy="27.5" r="3.7" fill="#FAF8F2" />
-      <circle cx="30.4" cy="13.5" r="3.7" fill="#C9F24A" stroke="#14170F" strokeWidth="1.4" />
+      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" strokeWidth="1.5" />
+      <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" strokeWidth="4.6" strokeLinecap="round" />
+      <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+      <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" strokeWidth="1.4" />
     </svg>
   );
 }

@@ -51,10 +51,10 @@ export const MODEL = {
 const G = 9.81;
 
 export const INFRA_META: Record<InfraClass, { label: string; color: string }> = {
-  bike: { label: 'Ciclovía o carril bici', color: '#0E6F63' },
-  quiet: { label: 'Calles residenciales', color: '#7D9A3A' },
-  avenue: { label: 'Avenidas', color: '#D08A2E' },
-  other: { label: 'Otros tramos', color: '#9A9A8A' },
+  bike: { label: 'Ciclovía o carril bici', color: '#FF6A1A' },
+  quiet: { label: 'Calles residenciales', color: '#FFB25C' },
+  avenue: { label: 'Avenidas', color: '#D9572B' },
+  other: { label: 'Otros tramos', color: '#8B8880' },
 };
 
 export const SURFACE_LABELS: Record<SurfaceClass, string> = {
@@ -70,9 +70,9 @@ export const SURFACE_LABELS: Record<SurfaceClass, string> = {
 };
 
 export const ROAD_BAND_LABELS: Record<SpeedBand, { label: string; range: string; color: string }> = {
-  fast: { label: 'Rápido', range: '35 km/h o más', color: '#0E8A78' },
-  mid: { label: 'Ritmo normal', range: '20 a 34 km/h', color: '#A6D626' },
-  slow: { label: 'Lento', range: 'menos de 20 km/h', color: '#E07A3F' },
+  fast: { label: 'Rápido', range: '35 km/h o más', color: '#FF7A2F' },
+  mid: { label: 'Ritmo normal', range: '20 a 34 km/h', color: '#FFB25C' },
+  slow: { label: 'Lento', range: 'menos de 20 km/h', color: '#D9572B' },
 };
 
 interface WayClassification {

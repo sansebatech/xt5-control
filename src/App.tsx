@@ -20,13 +20,22 @@ import { loadDraft, loadSettings, loadTrips, persistTrips, saveDraft, saveSettin
 import { MapView, type MapRoute } from './components/MapView';
 import { PlanningPanel } from './components/PlanningPanel';
 import { ResultsPanel } from './components/ResultsPanel';
-import { SettingsModal } from './components/SettingsModal';
 import { SavedTripsModal } from './components/SavedTripsModal';
 import { SaveTripModal } from './components/SaveTripModal';
-import { TelemetryModal } from './components/TelemetryModal';
-import { ScooterStatusStrip } from './components/ScooterStatusStrip';
-import { BrandMark, Icon } from './components/Icons';
+import { EstadoSection } from './components/EstadoSection';
+import { AutonomiaSection } from './components/AutonomiaSection';
+import { AtajosSection } from './components/AtajosSection';
+import { AjustesSection } from './components/AjustesSection';
+import { ApkGarage } from './components/apk/ApkGarage';
+import { ApkTrip } from './components/apk/ApkTrip';
+import { ApkSettings } from './components/apk/ApkSettings';
+import { AppFooter } from './components/AppFooter';
+import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
+import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
+import { isApkUi, isNativeAndroid, Xt5Native } from './lib/native';
+import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
+import { SECTIONS, type SectionKey } from './navigation';
 
 const MAX_WAYPOINTS = 10;
 const DEFAULT_CENTER = { lon: -59.1332, lat: -37.3217 };
@@ -55,7 +64,23 @@ const EXAMPLE_WAYPOINTS: Waypoint[] = [
   },
 ];
 
-type ModalState = null | 'settings' | 'saved' | 'save' | 'telemetry';
+type ModalState = null | 'saved' | 'save';
+
+const NAV_ICONS: Record<SectionKey, IconName> = {
+  estado: 'gauge',
+  ruta: 'route',
+  viaje: 'clock',
+  autonomia: 'battery',
+  atajos: 'controls',
+  ajustes: 'settings',
+};
+
+const APK_SECTIONS: ReadonlyArray<{ key: SectionKey; label: string }> = [
+  { key: 'estado', label: 'Garaje' },
+  { key: 'ruta', label: 'Ruta' },
+  { key: 'viaje', label: 'Viaje' },
+  { key: 'ajustes', label: 'Ajustes' },
+];
 
 interface ToastState {
   id: number;
@@ -79,6 +104,36 @@ function metersBetween(aLon: number, aLat: number, bLon: number, bLat: number): 
   const h =
     Math.sin(dLat / 2) ** 2 + Math.cos(toRad(aLat)) * Math.cos(toRad(bLat)) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function buildTurnCues(geometry: Array<[number, number]>): Array<{ atM: number; dir: 'L' | 'R' }> {
+  if (geometry.length < 3) return [];
+  const cues: Array<{ atM: number; dir: 'L' | 'R' }> = [];
+  const bearing = (a: [number, number], b: [number, number]) => {
+    const latMid = (((a[1] + b[1]) / 2) * Math.PI) / 180;
+    return Math.atan2(b[1] - a[1], (b[0] - a[0]) * Math.cos(latMid));
+  };
+  const norm = (v: number) => {
+    let x = v;
+    while (x > Math.PI) x -= 2 * Math.PI;
+    while (x < -Math.PI) x += 2 * Math.PI;
+    return x;
+  };
+  let cumulative = 0;
+  let lastCue = -999;
+  for (let i = 1; i < geometry.length - 1; i += 1) {
+    const a = geometry[i - 1];
+    const b = geometry[i];
+    const c = geometry[i + 1];
+    cumulative += metersBetween(a[0], a[1], b[0], b[1]);
+    const delta = norm(bearing(b, c) - bearing(a, b));
+    if (Math.abs(delta) > 0.62 && cumulative - lastCue > 25) {
+      cues.push({ atM: Math.round(cumulative), dir: delta > 0 ? 'L' : 'R' });
+      lastCue = cumulative;
+      if (cues.length >= 80) break;
+    }
+  }
+  return cues;
 }
 
 function buildPlanningMarkers(waypoints: Waypoint[], roundTrip: boolean): MarkerSpec[] {
@@ -125,9 +180,21 @@ export default function App() {
   const [formError, setFormError] = useState<string | null>(null);
   const [pickIndex, setPickIndex] = useState<number | null>(null);
   const [activeModal, setActiveModal] = useState<ModalState>(null);
+  const [section, setSection] = useState<SectionKey>('estado');
   const [toast, setToast] = useState<ToastState | null>(null);
   const panelScrollRef = useRef<HTMLDivElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const telemetry = useTelemetry();
+  const apkMode = isApkUi();
+  const apkTrip = useNativeTrip();
+  const ambient = useAmbientTheme();
+  const [stoppingTrip, setStoppingTrip] = useState(false);
+  const previewTheme =
+    !apkMode || typeof window === 'undefined'
+      ? null
+      : new URLSearchParams(window.location.search).get('theme');
+  const apkTheme: 'light' | 'dark' = previewTheme === 'dark' || previewTheme === 'light' ? previewTheme : ambient.theme;
+  const navItems = apkMode ? APK_SECTIONS : SECTIONS;
 
   const loading = phase === 'loading';
 
@@ -141,7 +208,11 @@ export default function App() {
 
   useEffect(() => {
     panelScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-  }, [view, result?.id]);
+  }, [view, result?.id, section]);
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
+  }, [section]);
 
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ id: Date.now() + Math.random(), message, tone });
@@ -567,9 +638,11 @@ export default function App() {
   const handleSaveSettings = (next: ScooterSettings) => {
     const changed = JSON.stringify(next) !== JSON.stringify(settings);
     setSettings(next);
-    setActiveModal(null);
-    if (!changed) return;
-    if (isResultView) {
+    if (!changed) {
+      showToast('Ajustes guardados.', 'success');
+      return;
+    }
+    if (result) {
       setView('plan');
       setResult(null);
       setSelectedOptionId(null);
@@ -629,6 +702,7 @@ export default function App() {
     setFormError(null);
     setPickIndex(null);
     setActiveModal(null);
+    setSection('ruta');
   };
 
   const handleDeleteTrip = (id: string) => {
@@ -652,143 +726,327 @@ export default function App() {
     }
   };
 
+  // Barras del sistema (estado/navegación) a tono con el tema claro u oscuro.
+  useEffect(() => {
+    if (!apkMode || !isNativeAndroid()) return;
+    void Xt5Native.setSystemBars({ theme: apkTheme }).catch(() => undefined);
+  }, [apkMode, apkTheme]);
+
+  // Al volver de una notificación o abrir la app con un viaje activo, mostrar el tablero de parada.
+  useEffect(() => {
+    if (!apkMode) return;
+    if (apkTrip.trip?.active && !apkTrip.trip.selfTest) setSection('viaje');
+  }, [apkMode, apkTrip.trip?.active, apkTrip.trip?.selfTest]);
+
+  const handleStartFreeTrip = async () => {
+    if (!apkMode) return;
+    if (telemetry.demo) telemetry.disconnect();
+    const ok = await apkTrip.startTrip({ routeName: 'Viaje libre' });
+    if (ok) {
+      setSection('viaje');
+      if (isNativeAndroid()) void Xt5Native.vibrate({ pattern: 'short' }).catch(() => undefined);
+    } else {
+      showToast('No se pudo iniciar el viaje. Revisá permisos de ubicación y Bluetooth.', 'error');
+    }
+  };
+
+  const handleStartPlannedTrip = async () => {
+    if (!apkMode || !result || !selectedOption) return;
+    if (telemetry.demo) telemetry.disconnect();
+    const ok = await apkTrip.startTrip({
+      plannedDistanceM: selectedOption.distanceM,
+      plannedDurationS: selectedOption.timeS,
+      plannedEndBatteryPct: selectedOption.batteryEndPct,
+      routeName: result.title || 'Recorrido',
+      turns: JSON.stringify(buildTurnCues(selectedOption.geometry)),
+    });
+    if (ok) {
+      setSection('viaje');
+      if (isNativeAndroid()) void Xt5Native.vibrate({ pattern: 'right' }).catch(() => undefined);
+    } else {
+      showToast('No se pudo iniciar el viaje. Revisá permisos de ubicación y Bluetooth.', 'error');
+    }
+  };
+
+  const handleStopTrip = async () => {
+    if (stoppingTrip) return;
+    setStoppingTrip(true);
+    await apkTrip.stopTrip();
+    setStoppingTrip(false);
+    if (isNativeAndroid()) void Xt5Native.vibrate({ pattern: 'arrive' }).catch(() => undefined);
+    showToast('Viaje guardado en el teléfono.', 'success');
+    const pcCfg = loadPcSyncConfig();
+    if (pcCfg) {
+      void syncTripsToPc(pcCfg)
+        .then((res) => {
+          if (res.sent > 0) showToast(`Sincronizado con la PC (${res.sent} viaje${res.sent === 1 ? '' : 's'}).`, 'success');
+        })
+        .catch(() => undefined);
+    }
+  };
+
+  useEffect(() => {
+    if (!apkMode || !isNativeAndroid()) return undefined;
+    const checkShortcut = async () => {
+      try {
+        const res = await Xt5Native.getLaunchAction();
+        if (res.action === 'free_trip') {
+          await handleStartFreeTrip();
+        } else if (res.action === 'open_trip') {
+          setSection('viaje');
+        }
+      } catch {
+        // ignorar
+      }
+    };
+    void checkShortcut();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void checkShortcut();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apkMode]);
+
   const toastIcon = toast?.tone === 'success' ? 'check' : toast?.tone === 'error' ? 'warning' : 'info';
+  const connected = telemetry.status === 'connected';
+  const navBattery = telemetry.liveBatteryPct ?? telemetry.store.latest.battery;
+  const connectionAria = connected
+    ? `Ir a Estado del XT5 (${telemetry.demo ? 'demo' : 'en vivo'}${navBattery !== null ? `, batería ${navBattery} %` : ''})`
+    : telemetry.status === 'connecting'
+      ? 'Ir a Estado del XT5 (conectando)'
+      : 'Ir a Estado del XT5 para conectar el EROBOT';
 
   return (
-    <div className="app">
-      <aside className="panel" aria-label="Planificador de recorridos">
-        <header className="topbar">
-          <div className="brand">
-            <BrandMark size={36} />
-            <div className="brand__text">
-              <span className="brand__name">ScooterMaps</span>
-              <span className="brand__sub">Planificador para Vortex XT5</span>
-            </div>
-          </div>
-          <div className="topbar__actions">
-            <button
-              type="button"
-              className="topbar-btn"
-              onClick={() => setActiveModal('saved')}
-              aria-label={`Abrir recorridos guardados (${trips.length})`}
-            >
-              <Icon name="bookmark" size={18} />
-              <span>Guardados</span>
-              {trips.length > 0 ? <span className="topbar-btn__count">{trips.length}</span> : null}
-            </button>
-            <button
-              type="button"
-              className="icon-btn icon-btn--bordered"
-              onClick={() => setActiveModal('settings')}
-              aria-label="Abrir ajustes del XT5"
-              title="Ajustes del XT5"
-            >
-              <Icon name="settings" size={19} />
-            </button>
-          </div>
-        </header>
+    <div className={`cc-app ${apkMode ? 'apk' : ''}`} data-theme={apkMode ? apkTheme : undefined}>
+      <header className="cc-header">
+        <button
+          type="button"
+          className="cc-brand"
+          onClick={() => setSection('estado')}
+          aria-label="XT5 Control, ir a Estado"
+        >
+          <BrandMark size={38} />
+          <span className="cc-brand__text">
+            <strong>XT5 Control</strong>
+            <small>Vortex XT5 Dual Pro</small>
+          </span>
+        </button>
 
-        {telemetry.status === 'connected' ? (
-          <ScooterStatusStrip
-            demo={telemetry.demo}
-            batteryPct={telemetry.liveBatteryPct ?? telemetry.store.latest.battery}
-            speedKmh={telemetry.store.latest.speedKmh}
-            voltageV={telemetry.store.latest.voltageV}
-            mode={telemetry.store.latest.mode}
-            onOpen={() => setActiveModal('telemetry')}
+        <nav className="cc-nav" aria-label="Secciones principales">
+          {navItems.map((item) => {
+            const active = section === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                className={`cc-nav__tab ${active ? 'is-active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => setSection(item.key)}
+              >
+                <Icon name={NAV_ICONS[item.key]} size={18} />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <button
+          type="button"
+          className={`cc-conn ${connected ? 'is-live' : ''}`}
+          onClick={() => setSection('estado')}
+          aria-label={connectionAria}
+        >
+          <span className={`cc-live-dot ${connected ? 'is-on' : ''}`} aria-hidden="true" />
+          <span className="cc-conn__label">
+            {connected
+              ? telemetry.demo
+                ? 'Demo'
+                : 'En vivo'
+              : telemetry.status === 'connecting'
+                ? 'Conectando…'
+                : 'Conectar XT5'}
+          </span>
+          {connected && navBattery !== null ? <span className="cc-conn__battery">{navBattery} %</span> : null}
+        </button>
+      </header>
+
+      <main
+        ref={mainRef}
+        className={`cc-main ${section === 'ruta' ? 'cc-main--route' : ''} ${apkMode ? 'apk-main' : ''}`}
+      >
+        {section === 'estado' && !apkMode ? (
+          <EstadoSection telemetry={telemetry} settings={settings} onNavigate={setSection} />
+        ) : null}
+
+        {section === 'estado' && apkMode ? (
+          <ApkGarage
+            telemetry={telemetry}
+            settings={settings}
+            lastTrip={apkTrip.lastTrip}
+            tripActive={Boolean(apkTrip.trip?.active)}
+            onPlanTrip={() => setSection('ruta')}
+            onStartFreeTrip={() => void handleStartFreeTrip()}
+            onOpenSummary={() => setSection('viaje')}
           />
         ) : null}
 
-        <div className="panel-scroll" id="panel-main" ref={panelScrollRef} role="region" aria-label="Contenido del planificador">
-          {isResultView && result && selectedOption ? (
-            <ResultsPanel
-              result={result}
-              option={selectedOption}
-              onSelectOption={handleSelectOption}
-              onEdit={handleEdit}
-              onSave={handleOpenSave}
-              onExport={handleExport}
-              onOpenSettings={() => setActiveModal('settings')}
-              liveBatteryPct={telemetry.liveBatteryPct}
-              recalculating={loading}
-              onRecalculateWithLive={handleRecalculateWithLive}
-            />
-          ) : (
-            <PlanningPanel
-              draft={draft}
-              settings={settings}
-              bias={bias}
-              errors={errors}
-              formError={formError}
-              loading={loading}
-              onTextChange={handleTextChange}
-              onResolve={handleResolve}
-              onMove={handleMove}
-              onRemove={handleRemove}
-              onAddStop={handleAddStop}
-              onPickOnMap={handlePickOnMap}
-              onLocate={handleLocate}
-              onToggleRoundTrip={handleToggleRoundTrip}
-              onToggleOptimize={handleToggleOptimize}
-              onPreferenceChange={handlePreferenceChange}
-              onSettingsChange={handleSettingsChange}
-              onOpenSettings={() => setActiveModal('settings')}
-              onCalculate={() => void handleCalculate()}
-              onLoadExample={handleLoadExample}
-              liveBatteryPct={telemetry.liveBatteryPct}
-              telemetryConnected={telemetry.status === 'connected'}
-              onUseLiveBattery={() => {
-                if (telemetry.liveBatteryPct !== null) applyLiveBattery(telemetry.liveBatteryPct);
-              }}
-              onOpenTelemetry={() => setActiveModal('telemetry')}
-            />
-          )}
+        {section === 'viaje' && apkMode ? (
+          <ApkTrip
+            trip={apkTrip.trip}
+            lastTrip={apkTrip.lastTrip}
+            ble={apkTrip.ble}
+            tripsCount={apkTrip.trips.length}
+            stopping={stoppingTrip}
+            onStop={() => void handleStopTrip()}
+            onGoRoute={() => setSection('ruta')}
+          />
+        ) : null}
 
-          <footer className="panel-footer">
-            <span>Datos de OpenStreetMap, BRouter y Open-Meteo</span>
-            <span className="panel-footer__sep" aria-hidden="true">
-              ·
-            </span>
-            <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">
-              Diseñado por SansebaTech AR
-            </a>
-          </footer>
-        </div>
-      </aside>
+        {section === 'ruta' ? (
+          <section className={`cc-route ${apkMode ? 'apk-route' : ''}`} aria-label="Planificar recorrido">
+            <div className="panel route-panel" aria-label="Planificador de recorridos">
+              <div className="route-panel__bar">
+                <span className="route-panel__title">
+                  <Icon name="route" size={18} />
+                  Planificador
+                </span>
+                <div className="route-panel__actions">
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => setActiveModal('saved')}
+                    aria-label={`Abrir recorridos guardados (${trips.length})`}
+                  >
+                    <Icon name="bookmark" size={16} />
+                    <span>Guardados</span>
+                    {trips.length > 0 ? <span className="route-panel__count">{trips.length}</span> : null}
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn--bordered"
+                    onClick={() => setSection('ajustes')}
+                    aria-label="Abrir ajustes del XT5"
+                    title="Ajustes del XT5"
+                  >
+                    <Icon name="settings" size={18} />
+                  </button>
+                </div>
+              </div>
+              <div
+                className="panel-scroll route-panel__scroll"
+                id="panel-main"
+                ref={panelScrollRef}
+                role="region"
+                aria-label="Contenido del planificador"
+              >
+                {isResultView && result && selectedOption ? (
+                  <ResultsPanel
+                    result={result}
+                    option={selectedOption}
+                    onSelectOption={handleSelectOption}
+                    onEdit={handleEdit}
+                    onSave={handleOpenSave}
+                    onExport={handleExport}
+                    onOpenSettings={() => setSection('ajustes')}
+                    liveBatteryPct={telemetry.liveBatteryPct}
+                    recalculating={loading}
+                    onRecalculateWithLive={handleRecalculateWithLive}
+                  />
+                ) : (
+                  <PlanningPanel
+                    draft={draft}
+                    settings={settings}
+                    bias={bias}
+                    errors={errors}
+                    formError={formError}
+                    loading={loading}
+                    onTextChange={handleTextChange}
+                    onResolve={handleResolve}
+                    onMove={handleMove}
+                    onRemove={handleRemove}
+                    onAddStop={handleAddStop}
+                    onPickOnMap={handlePickOnMap}
+                    onLocate={handleLocate}
+                    onToggleRoundTrip={handleToggleRoundTrip}
+                    onToggleOptimize={handleToggleOptimize}
+                    onPreferenceChange={handlePreferenceChange}
+                    onSettingsChange={handleSettingsChange}
+                    onOpenSettings={() => setSection('ajustes')}
+                    onCalculate={() => void handleCalculate()}
+                    onLoadExample={handleLoadExample}
+                    liveBatteryPct={telemetry.liveBatteryPct}
+                    telemetryConnected={connected}
+                    onUseLiveBattery={() => {
+                      if (telemetry.liveBatteryPct !== null) applyLiveBattery(telemetry.liveBatteryPct);
+                    }}
+                    onOpenTelemetry={() => setSection('estado')}
+                  />
+                )}
+                <AppFooter note="Datos de OpenStreetMap, BRouter y Open-Meteo" />
+              </div>
+            </div>
+            <div className="map-region" aria-label="Mapa del recorrido">
+              <MapView
+                markers={markers}
+                routes={mapRoutes}
+                selectedRouteId={isResultView && selectedOption ? selectedOption.id : null}
+                pickMode={pickMode}
+                onMapClick={(lon, lat) => void handleMapClick(lon, lat)}
+                onCancelPick={() => setPickIndex(null)}
+                fitKey={fitKey}
+                legendVisible={isResultView}
+              />
+            </div>
+            {apkMode && isResultView && result && selectedOption ? (
+              <div className="apk-start-cta">
+                <div className="apk-start-cta__info">
+                  <span>Plan listo</span>
+                  <strong>
+                    {(selectedOption.distanceM / 1000).toFixed(1)} km · {Math.round(selectedOption.timeS / 60)} min ·
+                    llegás con {Math.round(selectedOption.batteryEndPct)}%
+                  </strong>
+                </div>
+                <button type="button" className="apk-btn apk-btn--primary" onClick={() => void handleStartPlannedTrip()}>
+                  Comenzar viaje
+                </button>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
 
-      <div className="map-region" aria-label="Mapa del recorrido">
-        <MapView
-          markers={markers}
-          routes={mapRoutes}
-          selectedRouteId={isResultView && selectedOption ? selectedOption.id : null}
-          pickMode={pickMode}
-          onMapClick={(lon, lat) => void handleMapClick(lon, lat)}
-          onCancelPick={() => setPickIndex(null)}
-          fitKey={fitKey}
-          legendVisible={isResultView}
-          telemetryStatus={telemetry.status}
-          telemetryDemo={telemetry.demo}
-          liveBatteryPct={telemetry.liveBatteryPct}
-          onOpenTelemetry={() => setActiveModal('telemetry')}
-        />
-      </div>
+        {section === 'autonomia' && !apkMode ? (
+          <AutonomiaSection telemetry={telemetry} settings={settings} onNavigate={setSection} />
+        ) : null}
 
-      {activeModal === 'telemetry' ? (
-        <TelemetryModal
-          telemetry={telemetry}
-          batteryHealthPct={settings.batteryHealthPct}
-          riderKg={settings.riderKg}
-          cargoKg={settings.cargoKg}
-          defaultBatteryPct={settings.batteryPct}
-          canApplyToPlan={!isResultView}
-          onApplyBattery={applyLiveBattery}
-          onClose={() => setActiveModal(null)}
-        />
-      ) : null}
+        {section === 'atajos' && !apkMode ? <AtajosSection /> : null}
 
-      {activeModal === 'settings' ? (
-        <SettingsModal settings={settings} onSave={handleSaveSettings} onClose={() => setActiveModal(null)} />
-      ) : null}
+        {section === 'ajustes' && !apkMode ? (
+          <AjustesSection settings={settings} telemetry={telemetry} onSave={handleSaveSettings} />
+        ) : null}
+
+        {section === 'ajustes' && apkMode ? (
+          <ApkSettings themeMode={ambient.mode} setThemeMode={ambient.setMode} theme={apkTheme} />
+        ) : null}
+      </main>
+
+      <nav className="cc-bottom-nav" aria-label="Secciones principales">
+        {navItems.map((item) => {
+          const active = section === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              className={`cc-bottom-nav__tab ${active ? 'is-active' : ''}`}
+              aria-current={active ? 'page' : undefined}
+              onClick={() => setSection(item.key)}
+            >
+              <Icon name={NAV_ICONS[item.key]} size={20} />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {activeModal === 'saved' ? (
         <SavedTripsModal

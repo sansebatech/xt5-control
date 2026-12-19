@@ -1,5 +1,5 @@
 /**
- * Tipos mínimos de Web Bluetooth usados por ScooterMaps.
+ * Tipos mínimos de Web Bluetooth usados por XT5 Control.
  * TypeScript no los incluye en lib.dom y solo necesitamos el subconjunto
  * de lectura que usa el módulo EROBOT del Vortex XT5.
  */

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="free_trip"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_free_label"
+        android:shortcutLongLabel="@string/shortcut_free_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.sansebatech.xt5control"
+            android:targetClass="com.sansebatech.xt5control.MainActivity">
+            <extra android:name="shortcut" android:value="free_trip" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_trip"
+        android:enabled="true"
+        android:shortcutShortLabel="@string/shortcut_trip_label"
+        android:shortcutLongLabel="@string/shortcut_trip_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.sansebatech.xt5control"
+            android:targetClass="com.sansebatech.xt5control.MainActivity">
+            <extra android:name="shortcut" android:value="open_trip" />
+        </intent>
+    </shortcut>
+</shortcuts>

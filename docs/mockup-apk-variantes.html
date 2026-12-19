@@ -1,0 +1,2046 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Variantes · XT5 Control APK para OPPO</title>
+    <style>
+      @font-face {
+        font-family: 'Oxanium';
+        src: url('../node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'DM Sans';
+        src: url('../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 100 1000;
+        font-display: swap;
+      }
+
+      :root {
+        --page: #151619;
+        --page-soft: #1d1f23;
+        --page-text: #edeae3;
+        --page-muted: #98958d;
+        --page-line: #2b2d33;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--page-text);
+        font-family: 'DM Sans', 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .stage {
+        width: min(1460px, 100%);
+        margin: 0 auto;
+        padding: 36px 28px 52px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px 46px;
+        flex-wrap: wrap;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--page-line);
+      }
+
+      .page-head__main {
+        flex: 1 1 640px;
+        max-width: 930px;
+      }
+
+      .page-kicker {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #ff6414;
+      }
+
+      .page-head h1 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: clamp(30px, 3vw, 43px);
+        font-weight: 700;
+        line-height: 1.02;
+      }
+
+      .page-head p {
+        margin: 11px 0 0;
+        max-width: 680px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--page-muted);
+      }
+
+      .page-head p strong {
+        color: var(--page-text);
+        font-weight: 600;
+      }
+
+      .head-index {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .head-index span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px;
+        border: 1px solid var(--page-line);
+        border-radius: 8px;
+        background: var(--page-soft);
+        font-size: 11.5px;
+        font-weight: 650;
+        color: var(--page-text);
+      }
+
+      .head-index b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 11px;
+        color: #ff6414;
+      }
+
+      /* ---------- Filas de variantes ---------- */
+
+      .variant {
+        display: grid;
+        grid-template-columns: 236px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+        padding: 34px 0 38px;
+        border-bottom: 1px solid var(--page-line);
+      }
+
+      .variant:last-of-type {
+        border-bottom: 0;
+      }
+
+      .variant__side {
+        position: sticky;
+        top: 20px;
+      }
+
+      .variant__letter {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: #ff6414;
+        color: #170a03;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .variant__side h2 {
+        margin: 11px 0 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.05;
+      }
+
+      .variant__tagline {
+        margin: 9px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--page-muted);
+      }
+
+      .variant__notes {
+        list-style: none;
+        margin: 16px 0 0;
+        padding: 14px 0 0;
+        border-top: 1px solid var(--page-line);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--page-muted);
+      }
+
+      .variant__notes b {
+        display: block;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #ff6414;
+        margin-bottom: 1px;
+      }
+
+      .variant__notes span {
+        color: var(--page-text);
+        opacity: 0.85;
+      }
+
+      .variant__phones {
+        display: grid;
+        grid-template-columns: repeat(4, 256px);
+        gap: 18px 16px;
+        justify-content: start;
+      }
+
+      .phone-col {
+        min-width: 0;
+      }
+
+      .phone-col figcaption {
+        margin-top: 12px;
+        padding: 0 2px;
+        font-size: 11.5px;
+        line-height: 1.35;
+        color: var(--page-muted);
+      }
+
+      .phone-col figcaption b {
+        display: block;
+        margin-bottom: 2px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--page-text);
+      }
+
+      /* ---------- Estructura base del teléfono ---------- */
+
+      .device-scale {
+        width: 256px;
+        height: 548px;
+        overflow: hidden;
+        border-radius: 40px;
+        box-shadow: 0 46px 80px -44px rgba(0, 0, 0, 0.85);
+      }
+
+      .device {
+        width: 312px;
+        height: 668px;
+        padding: 9px;
+        border-radius: 48px;
+        background: #08090a;
+        box-shadow:
+          0 0 0 1px #2c2e33,
+          inset 0 0 0 2px #17181b;
+        transform: scale(0.82);
+        transform-origin: top left;
+        position: relative;
+      }
+
+      .screen {
+        position: relative;
+        height: 100%;
+        border-radius: 40px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        font-family: 'DM Sans', sans-serif;
+        --radius-card: 14px;
+        --radius-btn: 12px;
+      }
+
+      /* Tema A · Instrumento (claro / oscuro) */
+      .v-a {
+        --bg: #f3f1ea;
+        --surface: #fcfbf7;
+        --surface-2: #eae7de;
+        --ink: #0e0f11;
+        --muted: #6a675f;
+        --line: #d7d2c6;
+        --line-strong: #b9b3a6;
+        --orange: #ff5a12;
+        --orange-ink: #170a03;
+        --accent: #0e9ace;
+        --cell-fill: #ff5a12;
+        --track: #e6e2d8;
+        --road: #c9c4b8;
+        --road-2: #d6d1c6;
+        --route-line: #ff5a12;
+      }
+
+      .v-a.is-night {
+        --bg: #0a0b0d;
+        --surface: #121418;
+        --surface-2: #171b21;
+        --ink: #f2ede4;
+        --muted: #9c978e;
+        --line: #232730;
+        --line-strong: #3b414b;
+        --orange: #ff6414;
+        --orange-ink: #160a04;
+        --accent: #7bd8ff;
+        --cell-fill: #ff6414;
+        --track: #0c0e11;
+        --road: #252b34;
+        --road-2: #1c2229;
+        --route-line: #ff6414;
+      }
+
+      /* Tema B · Display XT5 (LCD técnico / fósforo celeste) */
+      .v-b {
+        --bg: #eaf2f5;
+        --surface: #f5fafc;
+        --surface-2: #deeaf0;
+        --ink: #06161e;
+        --muted: #55717d;
+        --line: #c5d7df;
+        --line-strong: #8cb1c0;
+        --orange: #ff5a12;
+        --orange-ink: #170a03;
+        --accent: #0a8fbf;
+        --cell-fill: #0a8fbf;
+        --track: #d5e4ea;
+        --road: #b8cfd9;
+        --road-2: #cfe0e7;
+        --route-line: #0a8fbf;
+        --radius-card: 7px;
+        --radius-btn: 6px;
+      }
+
+      .v-b.is-night {
+        --bg: #040a0d;
+        --surface: #081218;
+        --surface-2: #0c1b23;
+        --ink: #e9f7ff;
+        --muted: #7fa3b3;
+        --line: #15303c;
+        --line-strong: #2b5d71;
+        --orange: #ff6a1a;
+        --orange-ink: #170a03;
+        --accent: #7bd8ff;
+        --cell-fill: #7bd8ff;
+        --track: #081218;
+        --road: #173744;
+        --road-2: #102833;
+        --route-line: #7bd8ff;
+        --radius-card: 7px;
+        --radius-btn: 6px;
+      }
+
+      /* Tema C · Señalética off-road (naranja / negro) */
+      .v-c {
+        --bg: #ff5a12;
+        --surface: #fff8ec;
+        --surface-2: #ffe5d5;
+        --ink: #0b0c0e;
+        --muted: #3d1c0d;
+        --line: #0b0c0e;
+        --line-strong: #0b0c0e;
+        --orange: #0b0c0e;
+        --orange-ink: #fff8ec;
+        --accent: #0b0c0e;
+        --cell-fill: #0b0c0e;
+        --track: #ffc2a3;
+        --road: #0b0c0e;
+        --road-2: #b9b1a4;
+        --route-line: #ff5a12;
+        --radius-card: 4px;
+        --radius-btn: 4px;
+      }
+
+      .v-c.is-night {
+        --bg: #0a0b0d;
+        --surface: #14171b;
+        --surface-2: #1b1f25;
+        --ink: #f4efe6;
+        --muted: #a7a198;
+        --line: #2e333b;
+        --line-strong: #3f4650;
+        --orange: #ff6414;
+        --orange-ink: #170a03;
+        --accent: #ff6414;
+        --cell-fill: #ff6414;
+        --track: #0c0e11;
+        --road: #343a44;
+        --road-2: #262c34;
+        --route-line: #ff6414;
+        --radius-card: 4px;
+        --radius-btn: 4px;
+      }
+
+      /* ---------- Comunes ---------- */
+
+      .statusbar {
+        position: relative;
+        flex-shrink: 0;
+        height: 30px;
+        padding: 10px 20px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+
+      .statusbar::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 9px;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        border-radius: 50%;
+        background: #050607;
+        box-shadow: 0 0 0 1.5px #1d1e21;
+      }
+
+      .sig {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 9px;
+      }
+
+      .sig i {
+        display: block;
+        width: 2.5px;
+        border-radius: 1px;
+        background: currentColor;
+      }
+      .sig i:nth-child(1) {
+        height: 3px;
+      }
+      .sig i:nth-child(2) {
+        height: 5px;
+      }
+      .sig i:nth-child(3) {
+        height: 7px;
+      }
+      .sig i:nth-child(4) {
+        height: 9px;
+      }
+
+      .appbar {
+        position: relative;
+        flex-shrink: 0;
+        height: 46px;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand strong {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .mark {
+        width: 25px;
+        height: 25px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
+        background: var(--surface);
+        font-size: 9.5px;
+        font-weight: 750;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .pill i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--orange);
+      }
+
+      .body {
+        flex: 1;
+        min-height: 0;
+        padding: 6px 16px 10px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .kicker {
+        display: block;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 9.5px;
+        font-weight: 750;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+
+      .kicker--orange {
+        color: var(--orange);
+      }
+
+      .spacer {
+        flex: 1;
+        min-height: 6px;
+      }
+
+      .hero-num {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 106px;
+        font-weight: 700;
+        line-height: 0.8;
+        letter-spacing: -0.05em;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
+      .hero-num span {
+        margin-left: 2px;
+        font-size: 0.34em;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--muted);
+      }
+
+      .batt-hero {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 1px;
+      }
+
+      .batt-side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        padding-bottom: 5px;
+        text-align: right;
+      }
+
+      .batt-side b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .batt-side small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .cells {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 4px;
+        height: 22px;
+        margin: 12px 0 13px;
+      }
+
+      .cell {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: 3px;
+        background: var(--track);
+      }
+
+      .cell i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--cell-fill);
+      }
+
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 11px 0 12px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .duo > div + div {
+        padding-left: 12px;
+        border-left: 1px solid var(--line);
+      }
+
+      .mid-num {
+        display: block;
+        margin-top: 3px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mid-num small {
+        font-size: 0.58em;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .tell-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 10px;
+        margin-top: 12px;
+      }
+
+      .tell {
+        display: grid;
+        grid-template-columns: 7px minmax(0, 1fr);
+        gap: 2px 7px;
+        align-items: center;
+      }
+
+      .tell i {
+        width: 7px;
+        height: 7px;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        grid-row: 1 / span 2;
+      }
+
+      .tell.is-on i {
+        border-color: var(--orange);
+        background: var(--orange);
+      }
+
+      .tell span {
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+        line-height: 1.1;
+      }
+
+      .tell b {
+        grid-column: 2;
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 50px;
+        border-radius: var(--radius-btn);
+        background: var(--orange);
+        color: var(--orange-ink);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 14px;
+        font-weight: 750;
+        line-height: 1;
+        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+      }
+
+      .btn svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .btn--line {
+        height: 40px;
+        margin-top: 8px;
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+        box-shadow: none;
+        font-size: 12.5px;
+        font-weight: 650;
+      }
+
+      .btn--ink {
+        background: var(--ink);
+        color: var(--bg);
+        box-shadow: none;
+      }
+
+      .btn--sm {
+        height: 44px;
+        font-size: 13px;
+      }
+
+      .actions-row {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 8px;
+      }
+
+      .actions-row .btn--line {
+        margin-top: 0;
+      }
+
+      .micro {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 7px;
+        font-size: 9.5px;
+        line-height: 1.3;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      .micro svg {
+        width: 11px;
+        height: 11px;
+        flex-shrink: 0;
+      }
+
+      .nav {
+        flex-shrink: 0;
+        height: 58px;
+        padding: 5px 10px 9px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+      }
+
+      .nav a {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 9px;
+        font-weight: 650;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .nav svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .nav a.is-active {
+        color: var(--ink);
+      }
+
+      .nav a.is-active svg {
+        color: var(--orange);
+      }
+
+      .nav a.is-active::before {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: 28%;
+        right: 28%;
+        height: 2px;
+        border-radius: 0 0 2px 2px;
+        background: var(--orange);
+      }
+
+      /* Planificar */
+
+      .route-list {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        margin-top: 7px;
+      }
+
+      .route-stop {
+        display: grid;
+        grid-template-columns: 12px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .route-stop i {
+        width: 9px;
+        height: 9px;
+        margin: 0 auto;
+        border-radius: 50%;
+        border: 2px solid var(--ink);
+      }
+
+      .route-stop.is-end i {
+        border-radius: 2px;
+        border-color: var(--orange);
+        background: var(--orange);
+      }
+
+      .route-stop b {
+        font-size: 13.5px;
+        font-weight: 650;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .route-stop small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .route-link {
+        margin-left: 35px;
+        width: 1px;
+        height: 15px;
+        background: repeating-linear-gradient(to bottom, var(--line-strong) 0 3px, transparent 3px 6px);
+      }
+
+      .route-meta {
+        display: flex;
+        gap: 6px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        height: 21px;
+        padding: 0 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .map-bit {
+        height: 98px;
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-card);
+        background: var(--surface-2);
+      }
+
+      .map-bit svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .map-road {
+        fill: none;
+        stroke: var(--road);
+        stroke-width: 1.2;
+      }
+
+      .map-road--wide {
+        stroke-width: 8;
+        stroke-linecap: round;
+        opacity: 0.5;
+      }
+
+      .map-route {
+        fill: none;
+        stroke: var(--route-line);
+        stroke-width: 4;
+        stroke-linecap: round;
+      }
+
+      .map-start {
+        fill: var(--ink);
+      }
+
+      .map-start-dot {
+        fill: var(--bg);
+      }
+
+      .map-end {
+        fill: var(--orange);
+        stroke: var(--ink);
+        stroke-width: 2;
+      }
+
+      .map-label {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 8px;
+        font-weight: 700;
+        fill: var(--muted);
+      }
+
+      .panel-ink {
+        margin-top: 10px;
+        padding: 12px 14px 11px;
+        border-radius: var(--radius-card);
+        background: var(--ink);
+        color: var(--bg);
+      }
+
+      .panel-ink .kicker {
+        color: var(--orange);
+      }
+
+      .panel-ink__row {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 2px;
+      }
+
+      .panel-ink__num {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 46px;
+        font-weight: 700;
+        line-height: 0.85;
+        letter-spacing: -0.03em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .panel-ink__num span {
+        font-size: 0.42em;
+        font-weight: 600;
+        margin-left: 1px;
+        opacity: 0.7;
+      }
+
+      .panel-ink__copy {
+        padding-bottom: 2px;
+        text-align: right;
+        font-size: 10.5px;
+        line-height: 1.35;
+        opacity: 0.85;
+      }
+
+      .compare {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 9px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .compare .bar {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.18);
+        overflow: hidden;
+      }
+
+      .compare .bar i {
+        display: block;
+        height: 100%;
+        width: 83%;
+        background: var(--orange);
+      }
+
+      /* Viaje */
+
+      .trip-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .live {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .live i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--orange);
+      }
+
+      .trip-time {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+
+      .trip-hero {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .trip-hero .hero-num {
+        font-size: 96px;
+      }
+
+      .trip-hero .batt-side b {
+        font-size: 16px;
+      }
+
+      .arrive {
+        margin-top: 10px;
+        padding: 11px 13px;
+        border-radius: var(--radius-card);
+        background: var(--ink);
+        color: var(--bg);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .arrive .kicker {
+        color: var(--orange);
+      }
+
+      .arrive__num {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 0.9;
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .arrive__num span {
+        font-size: 0.45em;
+        opacity: 0.65;
+      }
+
+      .arrive__info {
+        text-align: right;
+        font-size: 10.5px;
+        line-height: 1.35;
+        opacity: 0.88;
+      }
+
+      .arrive__info b {
+        display: block;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .progress {
+        margin-top: 12px;
+      }
+
+      .progress__line {
+        position: relative;
+        height: 5px;
+        border-radius: 3px;
+        background: var(--track);
+        border: 1px solid var(--line);
+      }
+
+      .progress__line i {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        border-radius: 3px;
+        background: var(--orange);
+      }
+
+      .progress__line b {
+        position: absolute;
+        top: 50%;
+        width: 11px;
+        height: 11px;
+        margin: -5.5px 0 0 -5.5px;
+        border-radius: 50%;
+        background: var(--ink);
+        border: 2px solid var(--bg);
+        box-shadow: 0 0 0 1.5px var(--ink);
+      }
+
+      .progress__labels {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 6px;
+        font-size: 9.5px;
+        font-weight: 650;
+        color: var(--muted);
+      }
+
+      .next {
+        margin-top: 12px;
+        padding: 10px 0 11px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .next strong {
+        display: block;
+        margin-top: 3px;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .next span.dist {
+        display: block;
+        margin-top: 2px;
+        font-size: 10.5px;
+        color: var(--muted);
+      }
+
+      .trip-facts {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 11px;
+      }
+
+      .trip-facts > div {
+        padding: 8px 9px 7px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+
+      .trip-facts b {
+        display: block;
+        margin-top: 3px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ============ Ajustes Tema A ============ */
+      .v-a.is-night .panel-ink,
+      .v-a.is-night .arrive {
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 1px solid var(--line-strong);
+      }
+
+      /* ============ Ajustes Tema B · Display XT5 ============ */
+      .v-b .pill {
+        border-color: var(--accent);
+        background: transparent;
+        color: var(--accent);
+      }
+
+      .v-b .pill i {
+        background: var(--accent);
+      }
+
+      .v-b .hero-num {
+        letter-spacing: -0.035em;
+      }
+
+      .v-b .cells {
+        height: 18px;
+        gap: 4px;
+      }
+
+      .v-b .cell {
+        border-radius: 2px;
+        background: transparent;
+        border-color: var(--line-strong);
+      }
+
+      .v-b .duo {
+        border-color: var(--line);
+      }
+
+      .v-b .btn {
+        border-radius: var(--radius-btn);
+        background: var(--orange);
+        color: var(--orange-ink);
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        box-shadow: none;
+      }
+
+      .v-b .btn--line {
+        border: 1.5px solid var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+      }
+
+      .v-b .btn--ink {
+        background: var(--accent);
+        color: #031017;
+      }
+
+      .v-b .panel-ink,
+      .v-b .arrive {
+        background: transparent;
+        border: 1.5px solid var(--line-strong);
+        color: var(--ink);
+      }
+
+      .v-b .panel-ink .kicker,
+      .v-b .arrive .kicker {
+        color: var(--accent);
+      }
+
+      .v-b .panel-ink__num,
+      .v-b .arrive__num {
+        color: var(--accent);
+      }
+
+      .v-b .panel-ink__num {
+        text-shadow: 0 0 22px var(--accent-glow, rgba(10, 143, 191, 0.25));
+      }
+
+      .v-b.is-night .hero-num {
+        text-shadow: 0 0 28px rgba(123, 216, 255, 0.28);
+      }
+
+      .v-b .panel-ink__copy {
+        opacity: 0.72;
+      }
+
+      .v-b .compare .bar {
+        background: var(--track);
+        border: 1px solid var(--line);
+      }
+
+      .v-b .compare .bar i {
+        background: var(--accent);
+      }
+
+      .v-b .route-stop.is-end i {
+        border-color: var(--accent);
+        background: var(--accent);
+      }
+
+      .v-b .tag {
+        border-radius: 4px;
+        border-color: var(--line-strong);
+        color: var(--accent);
+        font-family: 'Oxanium', sans-serif;
+      }
+
+      .v-b .map-bit {
+        border: 1.5px solid var(--line-strong);
+        border-radius: 7px;
+      }
+
+      .v-b .map-route {
+        stroke-width: 3.5;
+      }
+
+      .v-b .map-start-dot {
+        fill: var(--surface);
+      }
+
+      .v-b .map-end {
+        stroke: var(--ink);
+      }
+
+      .v-b .progress__line {
+        border-radius: 2px;
+        border-color: var(--line-strong);
+        background: transparent;
+      }
+
+      .v-b .progress__line i {
+        background: var(--accent);
+        border-radius: 1px;
+      }
+
+      .v-b .progress__line b {
+        border-radius: 2px;
+        background: var(--accent);
+        border-color: var(--bg);
+        box-shadow: 0 0 0 1.5px var(--accent);
+      }
+
+      .v-b .trip-facts > div {
+        background: transparent;
+        border-color: var(--line-strong);
+        border-radius: 6px;
+      }
+
+      .v-b.is-night .next,
+      .v-b.is-night .duo {
+        border-color: var(--line);
+      }
+
+      .v-b .nav {
+        background: transparent;
+        border-top: 1.5px solid var(--line-strong);
+      }
+
+      .v-b .nav a.is-active svg {
+        color: var(--accent);
+      }
+
+      .v-b .nav a.is-active::before {
+        border-radius: 0;
+        background: var(--accent);
+      }
+
+      .v-b .appbar {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .v-b .brand strong {
+        letter-spacing: 0.08em;
+      }
+
+      /* ============ Ajustes Tema C · Señalética ============ */
+
+      .v-c .appbar {
+        margin-bottom: 0;
+        background: transparent;
+      }
+
+      .v-c .screen::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 76px;
+        height: 7px;
+        background: repeating-linear-gradient(
+          135deg,
+          #0b0c0e 0 5px,
+          #ff5a12 5px 10px
+        );
+        pointer-events: none;
+      }
+
+      .v-c .body {
+        padding-top: 13px;
+      }
+
+      .v-c .pill {
+        border: 2px solid var(--ink);
+        border-radius: 3px;
+        background: var(--ink);
+        color: var(--surface);
+        font-family: 'Oxanium', sans-serif;
+      }
+
+      .v-c .pill i {
+        background: var(--surface);
+      }
+
+      .v-c.is-night .pill {
+        border-color: var(--orange);
+        background: transparent;
+        color: var(--orange);
+      }
+
+      .v-c.is-night .pill i {
+        background: var(--orange);
+      }
+
+      .v-c .statusbar {
+        color: var(--ink);
+      }
+
+      .v-c.is-night .statusbar {
+        color: var(--ink);
+      }
+
+      .v-c .kicker {
+        font-family: 'Oxanium', sans-serif;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+      }
+
+      .v-c .kicker--orange {
+        color: var(--ink);
+      }
+
+      .v-c.is-night .kicker--orange,
+      .v-c.is-night .kicker {
+        color: var(--muted);
+      }
+
+      .v-c.is-night .kicker--orange {
+        color: var(--orange);
+      }
+
+      .v-c .hero-num {
+        font-weight: 800;
+        letter-spacing: -0.055em;
+      }
+
+      .v-c .batt-side b {
+        font-weight: 800;
+      }
+
+      .v-c .batt-side small {
+        font-weight: 600;
+      }
+
+      .v-c .cells {
+        height: 18px;
+        gap: 5px;
+      }
+
+      .v-c .cell {
+        border: 2px solid var(--line);
+        border-radius: 1px;
+        background: transparent;
+      }
+
+      .v-c .cell i {
+        background: var(--cell-fill);
+      }
+
+      .v-c .duo {
+        padding: 10px 11px;
+        border: 2px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .v-c .duo > div + div {
+        border-left-color: var(--line);
+      }
+
+      .v-c .duo .kicker {
+        color: var(--muted);
+      }
+
+      .v-c .tell-grid {
+        padding: 10px 11px;
+        border: 2px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .v-c .tell span {
+        color: var(--muted);
+      }
+
+      .v-c .tell.is-on i {
+        border-color: var(--ink);
+        background: var(--ink);
+      }
+
+      .v-c .btn {
+        border-radius: var(--radius-btn);
+        background: var(--ink);
+        color: var(--surface);
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12.5px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        box-shadow: 4px 4px 0 rgba(11, 12, 14, 0.26);
+      }
+
+      .v-c .btn--line {
+        border: 2px solid var(--ink);
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: none;
+      }
+
+      .v-c .btn--ink {
+        background: var(--ink);
+        color: var(--surface);
+      }
+
+      .v-c.is-night .btn {
+        background: var(--orange);
+        color: #170a03;
+        box-shadow: 4px 4px 0 rgba(255, 100, 20, 0.16);
+      }
+
+      .v-c.is-night .btn--line {
+        border: 2px solid var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+        box-shadow: none;
+      }
+
+      .v-c.is-night .btn--ink {
+        background: var(--orange);
+        color: #170a03;
+      }
+
+      .v-c .panel-ink,
+      .v-c .arrive {
+        border-radius: var(--radius-card);
+        background: #0b0c0e;
+        color: #fff8ec;
+      }
+
+      .v-c .panel-ink .kicker,
+      .v-c .arrive .kicker {
+        color: #ff8a3d;
+      }
+
+      .v-c.is-night .panel-ink,
+      .v-c.is-night .arrive {
+        background: var(--surface-2);
+        color: var(--ink);
+        border: 2px solid var(--orange);
+      }
+
+      .v-c.is-night .panel-ink .kicker,
+      .v-c.is-night .arrive .kicker {
+        color: var(--orange);
+      }
+
+      .v-c.is-night .panel-ink__num,
+      .v-c.is-night .arrive__num {
+        color: var(--orange);
+      }
+
+      .v-c .compare .bar {
+        background: rgba(255, 255, 255, 0.22);
+        border-radius: 0;
+      }
+
+      .v-c .compare .bar i {
+        background: #ff5a12;
+      }
+
+      .v-c.is-night .compare .bar {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .v-c .route-stop.is-end i {
+        border-radius: 0;
+        border-color: var(--ink);
+        background: var(--ink);
+      }
+
+      .v-c .route-link {
+        background: repeating-linear-gradient(to bottom, var(--ink) 0 3px, transparent 3px 6px);
+      }
+
+      .v-c .tag {
+        border: 2px solid var(--line);
+        border-radius: 3px;
+        color: var(--ink);
+        font-family: 'Oxanium', sans-serif;
+        font-weight: 700;
+      }
+
+      .v-c .map-bit {
+        border: 2px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+      }
+
+      .v-c .map-label {
+        fill: var(--muted);
+      }
+
+      .v-c .next {
+        border-top: 2px solid var(--line);
+        border-bottom: 2px solid var(--line);
+      }
+
+      .v-c .next strong {
+        font-family: 'Oxanium', sans-serif;
+        font-weight: 700;
+      }
+
+      .v-c .trip-facts > div {
+        border: 2px solid var(--line);
+        border-radius: var(--radius-card);
+        background: var(--surface);
+        color: var(--ink);
+      }
+
+      .v-c .progress__line {
+        border: 2px solid var(--line);
+        border-radius: 0;
+        background: var(--surface);
+        height: 7px;
+      }
+
+      .v-c .progress__line i {
+        border-radius: 0;
+        background: var(--ink);
+      }
+
+      .v-c.is-night .progress__line i {
+        background: var(--orange);
+      }
+
+      .v-c .progress__line b {
+        border-radius: 0;
+        background: var(--ink);
+        border-color: var(--bg);
+        box-shadow: 0 0 0 1.5px var(--ink);
+      }
+
+      .v-c .nav {
+        background: #0b0c0e;
+        border-top: 2px solid #0b0c0e;
+        color: #b7b0a5;
+      }
+
+      .v-c .nav a {
+        color: #9d978e;
+        font-family: 'Oxanium', sans-serif;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .v-c .nav a.is-active {
+        color: #fff8ec;
+      }
+
+      .v-c .nav a.is-active svg {
+        color: #ff6414;
+      }
+
+      .v-c .nav a.is-active::before {
+        border-radius: 0;
+        background: #ff6414;
+      }
+
+      .v-c.is-night .nav {
+        background: #0b0c0e;
+        border-top: 2px solid var(--orange);
+      }
+
+      .v-c.is-night .hero-num {
+        color: var(--orange);
+      }
+
+      .v-c.is-night .hero-num span {
+        color: var(--ink);
+      }
+
+      .v-c.is-night .tell.is-on i {
+        border-color: var(--orange);
+        background: var(--orange);
+      }
+
+      .v-c.is-night .route-stop.is-end i {
+        border-color: var(--orange);
+        background: var(--orange);
+      }
+
+      .v-c.is-night .next,
+      .v-c.is-night .duo,
+      .v-c.is-night .trip-facts > div,
+      .v-c.is-night .tell-grid,
+      .v-c.is-night .map-bit,
+      .v-c.is-night .tag,
+      .v-c.is-night .btn--line {
+        border-color: var(--line-strong);
+      }
+
+      .v-c.is-night .next {
+        border-top-color: var(--line);
+        border-bottom-color: var(--line);
+      }
+
+      .v-c.is-night .screen::after {
+        background: repeating-linear-gradient(
+          135deg,
+          #ff6414 0 5px,
+          #0b0c0e 5px 10px
+        );
+      }
+
+      /* ---------- Pie ---------- */
+
+      .page-foot {
+        margin-top: 22px;
+        padding-top: 20px;
+        border-top: 1px solid var(--page-line);
+        display: flex;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: 11.5px;
+        color: #78756e;
+      }
+
+      @media (max-width: 1280px) {
+        .variant {
+          grid-template-columns: 1fr;
+          gap: 18px;
+        }
+
+        .variant__side {
+          position: static;
+          max-width: 640px;
+        }
+
+        .variant__phones {
+          grid-template-columns: repeat(4, 256px);
+        }
+      }
+
+      @media (max-width: 1120px) {
+        .variant__phones {
+          grid-template-columns: repeat(auto-fit, 256px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <header class="page-head">
+        <div class="page-head__main">
+          <p class="page-kicker">Opciones visuales · mismo flujo, misma información</p>
+          <h1>Tres personalidades para el APK</h1>
+          <p>
+            Las tres muestran exactamente las mismas cuatro pantallas: <strong>Garaje</strong>, <strong>Planificar</strong>,
+            <strong>Viaje de día</strong> y <strong>Viaje de noche</strong>. Cambia el lenguaje visual, no lo que tenés que
+            hacer para usarlo.
+          </p>
+        </div>
+        <div class="head-index">
+          <span><b>A</b> Instrumento</span>
+          <span><b>B</b> Display XT5</span>
+          <span><b>C</b> Señalética</span>
+        </div>
+      </header>
+
+      <main id="variants"></main>
+
+      <footer class="page-foot">
+        <span>Mockup conceptual para elegir dirección visual antes de programar el APK.</span>
+        <span>Pantalla del OPPO A53s: 360 × 800 dp · Las tres comparten flujo, datos y servicio en segundo plano.</span>
+      </footer>
+    </div>
+
+    <script>
+      const mark = `<svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
+        <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
+        <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+        <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
+      </svg>`;
+
+      const icoNav = {
+        garage: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17a9 9 0 0 1 14 0"/><path d="M12 15l3-5"/></svg>`,
+        route: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>`,
+        trip: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>`,
+        settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>`,
+      };
+
+      const icons = {
+        route: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>`,
+        play: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>`,
+        lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`,
+        pin: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>`,
+      };
+
+      const statusBar = (clock) => `
+        <div class="statusbar">
+          <span>${clock}</span>
+          <span class="sig"><i></i><i></i><i></i><i></i></span>
+        </div>`;
+
+      const appBar = (right, liveDot = false) => `
+        <div class="appbar">
+          <span class="brand">${mark}<strong>XT5 Control</strong></span>
+          <span class="pill">${liveDot ? '<i></i>' : ''}${right}</span>
+        </div>`;
+
+      const nav = (active) => `
+        <div class="nav">
+          <a href="#" class="${active === 'garage' ? 'is-active' : ''}">${icoNav.garage}Garaje</a>
+          <a href="#" class="${active === 'route' ? 'is-active' : ''}">${icoNav.route}Ruta</a>
+          <a href="#" class="${active === 'trip' ? 'is-active' : ''}">${icoNav.trip}Viaje</a>
+          <a href="#" class="${active === 'settings' ? 'is-active' : ''}">${icoNav.settings}Ajustes</a>
+        </div>`;
+
+      function cells(pct) {
+        let html = '';
+        for (let i = 0; i < 10; i += 1) {
+          const fill = Math.min(100, Math.max(0, (pct - i * 10) * 10));
+          html += `<span class="cell"><i style="width:${fill}%"></i></span>`;
+        }
+        return `<div class="cells" aria-hidden="true">${html}</div>`;
+      }
+
+      function garageScreen() {
+        return `
+          ${statusBar('09:41')}
+          ${appBar('EROBOT', true)}
+          <div class="body">
+            <span class="kicker">Batería real del XT5</span>
+            <div class="batt-hero">
+              <div class="hero-num">87<span>%</span></div>
+              <div class="batt-side">
+                <b>48,2 V</b>
+                <small>pack de 48 V</small>
+                <small>Actualizado 09:41</small>
+              </div>
+            </div>
+            ${cells(87)}
+            <div class="duo">
+              <div><span class="kicker">Autonomía real</span><strong class="mid-num">41,3 <small>km</small></strong></div>
+              <div><span class="kicker">Odómetro</span><strong class="mid-num">42,0 <small>km</small></strong></div>
+            </div>
+            <div class="tell-grid">
+              <div class="tell is-on"><i></i><span>Luces</span><b>Encendidas</b></div>
+              <div class="tell is-on"><i></i><span>Bloqueo</span><b>Desbloqueado</b></div>
+              <div class="tell is-on"><i></i><span>Tracción</span><b>Dual</b></div>
+              <div class="tell"><i></i><span>Freno</span><b>Libre</b></div>
+            </div>
+            <div class="spacer"></div>
+            <div class="btn">${icons.route}Planear viaje</div>
+            <div class="btn btn--line">Viaje libre, sin recorrido</div>
+          </div>
+          ${nav('garage')}`;
+      }
+
+      function planScreen() {
+        return `
+          ${statusBar('09:42')}
+          ${appBar('RUTA')}
+          <div class="body">
+            <span class="kicker kicker--orange">Recorrido elegido</span>
+            <div class="route-list">
+              <div class="route-stop"><i></i><b>Plaza Independencia</b><small>Tandil</small></div>
+              <div class="route-link"></div>
+              <div class="route-stop is-end"><i></i><b>Lago del Fuerte</b><small>llegada</small></div>
+            </div>
+            <div class="route-meta">
+              <span class="tag">4,8 km</span><span class="tag">21 min</span><span class="tag">Equilibrada</span>
+            </div>
+            <div class="map-bit" aria-hidden="true">
+              <svg viewBox="0 0 280 98" fill="none" preserveAspectRatio="xMidYMid slice">
+                <path class="map-road" d="M-10 78 C40 58 78 84 120 60 S190 30 300 44" />
+                <path class="map-road" d="M-10 26 C55 38 92 20 150 32 S235 54 300 22" />
+                <path class="map-road" d="M56 -8 C70 28 66 62 84 110" />
+                <path class="map-road" d="M182 -8 C176 30 196 64 188 110" />
+                <path class="map-road map-road--wide" d="M118 110 C130 78 146 58 160 30 C170 14 190 8 212 12" />
+                <path class="map-route" d="M42 76 C74 66 94 66 116 54 S148 24 212 14" />
+                <circle class="map-start" cx="42" cy="76" r="7" />
+                <circle class="map-start-dot" cx="42" cy="76" r="2.8" />
+                <rect class="map-end" x="206" y="8" width="12" height="12" rx="2.5" />
+                <text class="map-label" x="96" y="86">Av. Colón</text>
+              </svg>
+            </div>
+            <div class="panel-ink">
+              <span class="kicker">Al llegar, con tu batería real</span>
+              <div class="panel-ink__row">
+                <div class="panel-ink__num">72<span>%</span></div>
+                <div class="panel-ink__copy">Te sobran<br /><b>13 km</b> de margen</div>
+              </div>
+              <div class="compare"><span>87%</span><span class="bar"><i></i></span><span>72%</span></div>
+            </div>
+            <div class="spacer"></div>
+            <div class="btn">${icons.play}Comenzar viaje</div>
+            <div class="micro">${icons.lock}Podés guardar el teléfono: el viaje sigue con la pantalla apagada.</div>
+          </div>
+          ${nav('route')}`;
+      }
+
+      function tripScreen(t) {
+        return `
+          ${statusBar(t.clock)}
+          <div class="body" style="padding-top:14px">
+            <div class="trip-top">
+              <span class="live"><i></i>En viaje</span>
+              <span class="trip-time">${t.time}</span>
+            </div>
+            <div style="margin-top:10px">
+              <span class="kicker">Batería real ahora</span>
+              <div class="trip-hero">
+                <div class="hero-num">${t.battery}<span>%</span></div>
+                <div class="batt-side">
+                  <b>${t.volt}</b>
+                  <small>${t.temp}</small>
+                  <small>${t.dest}</small>
+                </div>
+              </div>
+            </div>
+            ${cells(t.battery)}
+            <div class="arrive">
+              <div><span class="kicker">Llegás con</span><div class="arrive__num">${t.arrive}<span>%</span></div></div>
+              <div class="arrive__info">Faltan <b>${t.remain}</b>${t.remainInfo}</div>
+            </div>
+            <div class="progress" aria-hidden="true">
+              <div class="progress__line"><i style="width:${t.progress}%"></i><b style="left:${t.progress}%"></b></div>
+              <div class="progress__labels"><span>${t.from}</span><span>${t.to}</span></div>
+            </div>
+            <div class="next">
+              <span class="kicker kicker--orange">Próximo paso</span>
+              <strong>${t.next}</strong>
+              <span class="dist">${t.nextSub}</span>
+            </div>
+            <div class="trip-facts">
+              <div><span class="kicker">Recorrido</span><b>${t.km}</b></div>
+              <div><span class="kicker">Velocidad</span><b>0,0 km/h</b></div>
+              <div><span class="kicker">Modo</span><b>${t.mode}</b></div>
+            </div>
+            <div class="spacer"></div>
+            <div class="actions-row">
+              <div class="btn btn--sm btn--ink">${icons.pin}Ver mapa</div>
+              <div class="btn btn--sm btn--line">Terminar viaje</div>
+            </div>
+            <div class="micro">${icons.lock}${t.note}</div>
+          </div>
+          ${nav('trip')}`;
+      }
+
+      const tripDay = {
+        clock: '18:28',
+        time: '00:14:32',
+        battery: 74,
+        volt: '46,9 V',
+        temp: '21 °C',
+        dest: 'Lago del Fuerte',
+        arrive: 61,
+        remain: '3,2 km',
+        remainInfo: '12 min · 17,7 Wh/km',
+        progress: 36,
+        from: 'Plaza Independencia',
+        to: 'Lago del Fuerte',
+        next: 'Seguí derecho por Av. Colón',
+        nextSub: '450 m · después a la derecha por 14 de Julio',
+        km: '1,6 km',
+        mode: 'S · 50',
+        note: 'Sigue activo con la pantalla apagada y el teléfono guardado.',
+      };
+
+      const tripNight = {
+        clock: '22:05',
+        time: '00:26:08',
+        battery: 52,
+        volt: '44,8 V',
+        temp: '19 °C',
+        dest: 'Vuelta a casa',
+        arrive: 38,
+        remain: '5,8 km',
+        remainInfo: '19 min · 16,9 Wh/km',
+        progress: 58,
+        from: 'Lago del Fuerte',
+        to: 'Casa',
+        next: 'Doblá a la izquierda en Pinto',
+        nextSub: '280 m · después seguí por Belgrano',
+        km: '6,4 km',
+        mode: 'D · 15',
+        note: 'Tema oscuro automático por sensor de luz ambiente.',
+      };
+
+      const variants = [
+        {
+          id: 'a',
+          letter: 'A',
+          title: 'Instrumento',
+          tagline: 'Papel técnico claro de día, negro mate de noche. Números Oxanium gigantes y celdas de batería.',
+          day: 'Crema claro, tinta negra y naranja de seguridad.',
+          night: 'Grafito casi negro, sin brillos ni vidrio.',
+          feel: 'Preciso, silencioso y muy legible al sol. La opción más directa y versátil.',
+        },
+        {
+          id: 'b',
+          letter: 'B',
+          title: 'Display XT5',
+          tagline: 'La lógica de la pantalla física del scooter llevada a toda la app: contornos técnicos, celeste hielo y naranja.',
+          day: 'LCD claro gris hielo con líneas azul técnico.',
+          night: 'Negro profundo con trazos celestes tipo fósforo.',
+          feel: 'Más tecnológico y pegado al producto. Personalidad fuerte aunque un poco más frío.',
+        },
+        {
+          id: 'c',
+          letter: 'C',
+          title: 'Señalética',
+          tagline: 'Influjo off-road y de cartelería de seguridad: naranja a pleno, negro, bordes gruesos y cero vueltas.',
+          day: 'Pantalla naranja con bloques negros y tarjetas marfil.',
+          night: 'Negro con acentos naranja y el mismo trazo duro.',
+          feel: 'La más enérgica y distinta. Se ve de lejos; puede ser más invasiva para uso nocturno.',
+        },
+      ];
+
+      const html = variants
+        .map((v) => {
+          const rig = (screen, title, sub, night) => `
+            <figure class="phone-col">
+              <div class="device-scale">
+                <div class="device v-${v.id} ${night ? 'is-night' : ''}">
+                  <div class="screen">${screen}</div>
+                </div>
+              </div>
+              <figcaption><b>${title}</b>${sub}</figcaption>
+            </figure>`;
+          return `
+            <section class="variant">
+              <aside class="variant__side">
+                <span class="variant__letter">${v.letter}</span>
+                <h2>${v.title}</h2>
+                <p class="variant__tagline">${v.tagline}</p>
+                <ul class="variant__notes">
+                  <li><b>Día</b><span>${v.day}</span></li>
+                  <li><b>Noche</b><span>${v.night}</span></li>
+                  <li><b>Sensación</b><span>${v.feel}</span></li>
+                </ul>
+              </aside>
+              <div class="variant__phones">
+                ${rig(garageScreen(), 'Garaje', 'Batería real · día', false)}
+                ${rig(planScreen(), 'Planificar', 'Llegada estimada · día', false)}
+                ${rig(tripScreen(tripDay), 'Viaje · parada', 'Batería real y resto · día', false)}
+                ${rig(tripScreen(tripNight), 'Viaje · noche', 'Tema automático por luz', true)}
+              </div>
+            </section>`;
+        })
+        .join('');
+
+      document.getElementById('variants').innerHTML = html;
+    </script>
+  </body>
+</html>

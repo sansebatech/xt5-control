@@ -8,8 +8,11 @@ const HEIGHT = 190;
 const PAD = { left: 34, right: 42, top: 16, bottom: 26 };
 const SPEED_TICKS = [60, 45, 30, 15, 0];
 const BATTERY_TICKS = [100, 75, 50, 25, 0];
-const SPEED_COLOR = '#E07A3F';
-const BATTERY_COLOR = '#0E6F63';
+const SPEED_COLOR = 'var(--cc-orange)';
+const BATTERY_COLOR = 'var(--cc-orange-soft)';
+const GRID_COLOR = 'var(--cc-line)';
+const DOT_STROKE = 'var(--cc-surface)';
+const AREA_FILL = 'rgba(255, 106, 26, 0.10)';
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -102,7 +105,7 @@ export function TelemetryChart({ history }: { history: TelemetryChartPoint[] }) 
                   x2={PAD.left + chart.plotW}
                   y1={y}
                   y2={y}
-                  stroke="#D9D4C6"
+                  stroke={GRID_COLOR}
                   strokeWidth="1"
                 />
                 <text
@@ -143,7 +146,7 @@ export function TelemetryChart({ history }: { history: TelemetryChartPoint[] }) 
             ))
           )}
 
-          {chart.batteryArea ? <path d={chart.batteryArea} fill="rgba(14, 111, 99, 0.08)" /> : null}
+          {chart.batteryArea ? <path d={chart.batteryArea} fill={AREA_FILL} /> : null}
           <path
             d={chart.speedPath}
             fill="none"
@@ -166,7 +169,7 @@ export function TelemetryChart({ history }: { history: TelemetryChartPoint[] }) 
             cy={chart.ySpeed(chart.last.speedKmh)}
             r="4"
             fill={SPEED_COLOR}
-            stroke="#FAF8F2"
+            stroke={DOT_STROKE}
             strokeWidth="2"
           />
           <circle
@@ -174,7 +177,7 @@ export function TelemetryChart({ history }: { history: TelemetryChartPoint[] }) 
             cy={chart.yBat(chart.last.batteryPct)}
             r="4"
             fill={BATTERY_COLOR}
-            stroke="#FAF8F2"
+            stroke={DOT_STROKE}
             strokeWidth="2"
           />
         </svg>

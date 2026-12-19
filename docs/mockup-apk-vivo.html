@@ -1,0 +1,3833 @@
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mockup vivo · XT5 Control APK + PC</title>
+    <style>
+      @font-face {
+        font-family: 'Oxanium';
+        src: url('../node_modules/@fontsource-variable/oxanium/files/oxanium-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 200 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: 'DM Sans';
+        src: url('../node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2') format('woff2-variations');
+        font-weight: 100 1000;
+        font-display: swap;
+      }
+
+      :root {
+        --page: #151619;
+        --page-soft: #1c1e22;
+        --page-text: #edeae3;
+        --page-muted: #99968e;
+        --page-line: #2b2d33;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--page);
+        color: var(--page-text);
+        font-family: 'DM Sans', 'Segoe UI', sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .stage {
+        width: min(1440px, 100%);
+        margin: 0 auto;
+        padding: 36px 28px 56px;
+      }
+
+      .page-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px 46px;
+        flex-wrap: wrap;
+        padding-bottom: 24px;
+        border-bottom: 1px solid var(--page-line);
+      }
+
+      .page-head__main {
+        flex: 1 1 660px;
+        max-width: 960px;
+      }
+
+      .page-kicker {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #ff6414;
+      }
+
+      .page-head h1 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: clamp(29px, 3vw, 42px);
+        font-weight: 700;
+        line-height: 1.04;
+      }
+
+      .page-head p {
+        margin: 11px 0 0;
+        max-width: 700px;
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--page-muted);
+      }
+
+      .page-head p strong {
+        color: var(--page-text);
+        font-weight: 600;
+      }
+
+      .section {
+        padding: 34px 0 40px;
+        border-bottom: 1px solid var(--page-line);
+      }
+
+      .section:last-of-type {
+        border-bottom: 0;
+      }
+
+      .section-title {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        margin: 0 0 22px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+      }
+
+      .section-title span {
+        color: #ff6414;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+      }
+
+      /* ================= TELÉFONO A ================= */
+
+      .demo-grid {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 48px;
+        align-items: start;
+      }
+
+      .device {
+        --bg: #f3f1ea;
+        --surface: #fcfbf7;
+        --surface-2: #eae7de;
+        --ink: #0e0f11;
+        --muted: #6a675f;
+        --line: #d7d2c6;
+        --line-strong: #b9b3a6;
+        --orange: #ff5a12;
+        --orange-ink: #170a03;
+        --track: #e6e2d8;
+        --shadow: rgba(20, 18, 12, 0.16);
+
+        width: 340px;
+        height: 724px;
+        padding: 10px;
+        border-radius: 52px;
+        background: #08090a;
+        box-shadow:
+          0 60px 110px -52px rgba(0, 0, 0, 0.92),
+          0 0 0 1px #2c2e33,
+          inset 0 0 0 2px #17181b;
+        position: relative;
+        transition: box-shadow 0.35s ease;
+      }
+
+      .device.is-night {
+        --bg: #0a0b0d;
+        --surface: #121418;
+        --surface-2: #171b21;
+        --ink: #f2ede4;
+        --muted: #9c978e;
+        --line: #232730;
+        --line-strong: #3b414b;
+        --orange: #ff6414;
+        --orange-ink: #160a04;
+        --track: #0c0e11;
+        --shadow: rgba(0, 0, 0, 0.6);
+      }
+
+      .device::before,
+      .device::after {
+        content: '';
+        position: absolute;
+        right: -3px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: #2b2d32;
+      }
+
+      .device::before {
+        top: 148px;
+        height: 58px;
+      }
+
+      .device::after {
+        top: 220px;
+        height: 38px;
+      }
+
+      .screen {
+        position: relative;
+        height: 100%;
+        border-radius: 43px;
+        overflow: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        display: flex;
+        flex-direction: column;
+        transition: background-color 0.35s ease, color 0.35s ease;
+      }
+
+      .statusbar {
+        position: relative;
+        flex-shrink: 0;
+        height: 30px;
+        padding: 10px 22px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 10.5px;
+        font-weight: 700;
+      }
+
+      .statusbar::after {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 9px;
+        width: 8px;
+        height: 8px;
+        margin-left: -4px;
+        border-radius: 50%;
+        background: #050607;
+        box-shadow: 0 0 0 1.5px #1d1e21;
+      }
+
+      .sig {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 9px;
+      }
+
+      .sig i {
+        display: block;
+        width: 2.5px;
+        border-radius: 1px;
+        background: currentColor;
+      }
+      .sig i:nth-child(1) {
+        height: 3px;
+      }
+      .sig i:nth-child(2) {
+        height: 5px;
+      }
+      .sig i:nth-child(3) {
+        height: 7px;
+      }
+      .sig i:nth-child(4) {
+        height: 9px;
+      }
+
+      .appbar {
+        flex-shrink: 0;
+        height: 44px;
+        padding: 0 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .brand strong {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .mark {
+        width: 26px;
+        height: 26px;
+        flex-shrink: 0;
+        display: block;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 8px;
+        border: 1px solid var(--line-strong);
+        border-radius: 7px;
+        background: var(--surface);
+        font-size: 9.5px;
+        font-weight: 750;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .pill i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--orange);
+        animation: live-blink 2s ease-in-out infinite;
+      }
+
+      .body {
+        flex: 1;
+        min-height: 0;
+        padding: 4px 18px 8px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .kicker {
+        display: block;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 9.5px;
+        font-weight: 750;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        line-height: 1.3;
+        color: var(--muted);
+      }
+
+      .kicker--orange {
+        color: var(--orange);
+      }
+
+      /* Hero de instrumento (sin render) */
+
+      .hero-panel {
+        padding: 2px 0 0;
+      }
+
+      .hero-panel__top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-height: 17px;
+      }
+
+      .live-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 8.5px;
+        font-weight: 750;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--orange);
+      }
+
+      .live-chip i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--orange);
+        animation: live-blink 1.6s ease-in-out infinite;
+      }
+
+      .hero-batt {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 1px;
+      }
+
+      .hero-panel .hero-big {
+        font-size: 102px;
+      }
+
+      .hero-side {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 2px;
+        padding-bottom: 5px;
+        text-align: right;
+      }
+
+      .hero-side b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hero-side small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .signal {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 9px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .signal-bars {
+        display: inline-flex;
+        align-items: flex-end;
+        gap: 2px;
+        height: 10px;
+      }
+
+      .signal-bars i {
+        display: block;
+        width: 3px;
+        border-radius: 1px;
+        background: var(--orange);
+        transform-origin: bottom;
+        animation: signal-bars 1.3s ease-in-out infinite alternate;
+      }
+
+      .signal-bars i:nth-child(1) {
+        height: 4px;
+        animation-delay: 0s;
+      }
+
+      .signal-bars i:nth-child(2) {
+        height: 7px;
+        animation-delay: 0.16s;
+      }
+
+      .signal-bars i:nth-child(3) {
+        height: 10px;
+        animation-delay: 0.32s;
+      }
+
+      .hero-panel .cells {
+        height: 34px;
+        gap: 5px;
+        margin: 13px 0 9px;
+      }
+
+      .hero-panel .cell {
+        border-radius: 4px;
+      }
+
+      .hero-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 9px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .hero-foot b {
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .garage-hero {
+        position: relative;
+        height: 254px;
+        margin: 0 -4px;
+        flex-shrink: 0;
+      }
+
+      .hero-halo {
+        position: absolute;
+        left: 42%;
+        top: 54%;
+        width: 230px;
+        height: 210px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 116, 34, 0.18) 0%, rgba(255, 116, 34, 0.06) 42%, transparent 70%);
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+      }
+
+      .is-night .hero-halo {
+        background: radial-gradient(circle, rgba(255, 100, 20, 0.26) 0%, rgba(255, 100, 20, 0.08) 42%, transparent 72%);
+      }
+
+      .hero-ground {
+        position: absolute;
+        left: 17%;
+        right: 4%;
+        bottom: 12px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+        opacity: 0.75;
+      }
+
+      .hero-copy {
+        position: absolute;
+        left: 0;
+        top: 8px;
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .hero-big {
+        display: flex;
+        align-items: baseline;
+        margin-top: 1px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 86px;
+        font-weight: 700;
+        line-height: 0.82;
+        letter-spacing: -0.05em;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+        transition: color 0.3s ease;
+      }
+
+      .hero-big span {
+        margin-left: 2px;
+        font-size: 0.32em;
+        font-weight: 600;
+        letter-spacing: 0;
+        color: var(--muted);
+      }
+
+      .hero-meta {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+        margin-top: 8px;
+      }
+
+      .hero-meta b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        transition: opacity 0.2s ease;
+      }
+
+      .hero-meta small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+
+      .hero-upd {
+        margin-top: 4px;
+        font-size: 9.5px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .scooter-wrap {
+        position: absolute;
+        right: -8px;
+        bottom: 2px;
+        width: 190px;
+        height: 232px;
+        z-index: 2;
+        transform-origin: 50% 100%;
+        transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+      }
+
+      .scooter-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        filter: drop-shadow(0 16px 16px var(--shadow));
+        transition: filter 0.35s ease;
+      }
+
+      .is-night .scooter-img {
+        filter: drop-shadow(0 18px 24px rgba(0, 0, 0, 0.75)) brightness(1.04);
+      }
+
+      .ov-beam {
+        position: absolute;
+        left: 31%;
+        top: 4%;
+        width: 118px;
+        height: 62px;
+        z-index: 3;
+        opacity: 0;
+        transform-origin: 0 52%;
+        transform: scaleX(0.72);
+        background: linear-gradient(90deg, rgba(255, 225, 190, 0.92), rgba(255, 146, 70, 0.45) 42%, rgba(255, 106, 26, 0));
+        clip-path: polygon(0 42%, 100% 0, 100% 100%, 0 58%);
+        filter: blur(1.5px);
+        pointer-events: none;
+        transition: opacity 0.32s ease, transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .lights-on .ov-beam {
+        opacity: 0.92;
+        transform: scaleX(1);
+      }
+
+      .ov-headglow {
+        position: absolute;
+        left: 29.5%;
+        top: 3%;
+        width: 11px;
+        height: 11px;
+        z-index: 4;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff4e6 0%, #ffb27a 55%, transparent 75%);
+        opacity: 0;
+        box-shadow: 0 0 18px 6px rgba(255, 156, 82, 0.85);
+        transition: opacity 0.25s ease;
+        pointer-events: none;
+      }
+
+      .lights-on .ov-headglow {
+        opacity: 1;
+      }
+
+      .ov-motor {
+        position: absolute;
+        left: 7.5%;
+        top: 79%;
+        width: 17%;
+        aspect-ratio: 1;
+        z-index: 4;
+        border: 2px dashed rgba(255, 106, 26, 0.32);
+        border-radius: 50%;
+        opacity: 0.45;
+        transition: opacity 0.25s ease, border-color 0.25s ease;
+        pointer-events: none;
+      }
+
+      .dual-on .ov-motor {
+        border-color: var(--orange);
+        opacity: 1;
+        animation: ring-spin 2.4s linear infinite;
+      }
+
+      .ov-brake {
+        position: absolute;
+        left: 72%;
+        top: 68%;
+        width: 26%;
+        height: 23%;
+        z-index: 3;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 77, 53, 0.72) 0%, rgba(255, 77, 53, 0.18) 46%, transparent 70%);
+        opacity: 0;
+        filter: blur(2px);
+        transition: opacity 0.18s ease;
+        pointer-events: none;
+      }
+
+      .brake-on .ov-brake {
+        opacity: 1;
+      }
+
+      .ov-lock {
+        position: absolute;
+        left: 34%;
+        top: 47%;
+        z-index: 6;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 9px;
+        border: 1px solid var(--orange);
+        border-radius: 8px;
+        background: #0e0f11;
+        color: #fff4e6;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateY(6px) scale(0.9);
+        box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.55);
+        transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+        pointer-events: none;
+      }
+
+      .ov-lock svg {
+        width: 11px;
+        height: 11px;
+        color: var(--orange);
+      }
+
+      .locked .ov-lock {
+        opacity: 1;
+        transform: none;
+      }
+
+      .ov-scan {
+        position: absolute;
+        left: -8%;
+        right: -8%;
+        top: 0;
+        height: 26px;
+        z-index: 5;
+        background: linear-gradient(180deg, transparent, rgba(255, 100, 20, 0.22) 70%, rgba(255, 100, 20, 0.8) 98%, transparent);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .is-scanning .ov-scan {
+        animation: scan-down 0.75s ease-out 1;
+      }
+
+      .live-badge {
+        position: absolute;
+        right: 4px;
+        top: 8px;
+        z-index: 4;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 7px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--surface);
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .live-badge i {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--orange);
+        animation: live-blink 1.6s ease-in-out infinite;
+      }
+
+      /* Celdas y datos */
+
+      .cells {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 4px;
+        height: 20px;
+        margin: 8px 0 10px;
+      }
+
+      .cell {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: 3px;
+        background: var(--track);
+      }
+
+      .cell i {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--orange);
+        transition: width 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+
+      .cell.is-tick {
+        animation: cell-tick 0.45s ease;
+      }
+
+      @keyframes cell-tick {
+        40% {
+          filter: brightness(1.22);
+        }
+      }
+
+      .duo {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 9px 0 10px;
+        border-top: 1px solid var(--line);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .duo > div + div {
+        padding-left: 12px;
+        border-left: 1px solid var(--line);
+      }
+
+      .mid-num {
+        display: block;
+        margin-top: 2px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .mid-num small {
+        font-size: 0.58em;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .tell-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px 10px;
+        margin-top: 10px;
+      }
+
+      .tell {
+        display: grid;
+        grid-template-columns: 7px minmax(0, 1fr);
+        gap: 2px 7px;
+        align-items: center;
+      }
+
+      .tell i {
+        width: 7px;
+        height: 7px;
+        border: 1px solid var(--line-strong);
+        border-radius: 2px;
+        grid-row: 1 / span 2;
+        transition: background-color 0.2s ease, border-color 0.2s ease;
+      }
+
+      .tell.is-on i {
+        border-color: var(--orange);
+        background: var(--orange);
+      }
+
+      .tell.is-warn i {
+        border-color: #ffb27a;
+        background: #ffb27a;
+      }
+
+      .tell span {
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--muted);
+        line-height: 1.1;
+      }
+
+      .tell b {
+        grid-column: 2;
+        font-size: 11px;
+        font-weight: 650;
+        line-height: 1.1;
+        white-space: nowrap;
+      }
+
+      .garage-extra {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        margin-top: 10px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--line);
+      }
+
+      .garage-extra > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px 10px 7px;
+        background: var(--surface);
+      }
+
+      .garage-extra b {
+        font-size: 11.5px;
+        font-weight: 650;
+        line-height: 1.2;
+      }
+
+      .last-trip {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 8px;
+        padding: 9px 11px 8px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--surface);
+      }
+
+      .last-trip > div {
+        min-width: 0;
+      }
+
+      .last-trip strong {
+        display: block;
+        margin-top: 2px;
+        overflow: hidden;
+        font-size: 11.5px;
+        font-weight: 650;
+        line-height: 1.25;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .last-trip small {
+        display: block;
+        margin-top: 2px;
+        font-size: 9.5px;
+        color: var(--muted);
+      }
+
+      .last-trip svg {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+        color: var(--orange);
+      }
+
+      .spacer {
+        flex: 1;
+        min-height: 5px;
+      }
+
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        height: 48px;
+        border-radius: 12px;
+        background: var(--orange);
+        color: var(--orange-ink);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 13.5px;
+        font-weight: 750;
+        line-height: 1;
+        box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.16);
+      }
+
+      .btn svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .btn--line {
+        height: 36px;
+        margin-top: 7px;
+        border: 1px solid var(--line-strong);
+        background: transparent;
+        color: var(--ink);
+        box-shadow: none;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .nav {
+        flex-shrink: 0;
+        height: 58px;
+        padding: 5px 10px 9px;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--line);
+        background: var(--surface);
+        transition: background-color 0.3s ease;
+      }
+
+      .nav a {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 9px;
+        font-weight: 650;
+        color: var(--muted);
+        text-decoration: none;
+      }
+
+      .nav svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .nav a.is-active {
+        color: var(--ink);
+      }
+
+      .nav a.is-active svg {
+        color: var(--orange);
+      }
+
+      .nav a.is-active::before {
+        content: '';
+        position: absolute;
+        top: -6px;
+        left: 28%;
+        right: 28%;
+        height: 2px;
+        border-radius: 0 0 2px 2px;
+        background: var(--orange);
+      }
+
+      /* Panel de explicación al lado del demo */
+
+      .demo-side {
+        max-width: 700px;
+      }
+
+      .demo-side h2 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.12;
+      }
+
+      .demo-side > p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--page-muted);
+      }
+
+      .demo-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 18px;
+      }
+
+      .demo-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 14px;
+        border: 1px solid var(--page-line);
+        border-radius: 10px;
+        background: var(--page-soft);
+        color: var(--page-text);
+        font-family: 'DM Sans', sans-serif;
+        font-size: 12.5px;
+        font-weight: 650;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background-color 0.16s ease;
+      }
+
+      .demo-btn:hover {
+        border-color: #4a4d55;
+        background: #23252a;
+      }
+
+      .demo-btn.is-on {
+        border-color: #ff6414;
+        background: rgba(255, 100, 20, 0.12);
+        color: #ffb27a;
+      }
+
+      .demo-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12px;
+        color: var(--page-muted);
+      }
+
+      .demo-hint i {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #ff6414;
+        animation: live-blink 1.6s ease-in-out infinite;
+      }
+
+      .motion-list {
+        list-style: none;
+        margin: 20px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .motion-list li {
+        padding: 13px 14px;
+        border: 1px solid var(--page-line);
+        border-radius: 12px;
+        background: var(--page-soft);
+      }
+
+      .motion-list b {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--page-text);
+      }
+
+      .motion-list b em {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        background: rgba(255, 100, 20, 0.16);
+        color: #ff8a45;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 9px;
+        font-style: normal;
+        font-weight: 700;
+      }
+
+      .motion-list span {
+        display: block;
+        margin-top: 5px;
+        font-size: 11.5px;
+        line-height: 1.45;
+        color: var(--page-muted);
+      }
+
+      /* ================= RESUMEN DEL VIAJE ================= */
+
+      .summary-grid {
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+        gap: 48px;
+        align-items: start;
+      }
+
+      .summary-copy h2,
+      .pc-copy h2 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 27px;
+        font-weight: 700;
+        line-height: 1.12;
+      }
+
+      .summary-copy > p,
+      .pc-copy > p {
+        margin: 10px 0 0;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--page-muted);
+      }
+
+      .save-list {
+        margin: 18px 0 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .save-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 11px 12px;
+        border: 1px solid var(--page-line);
+        border-radius: 10px;
+        background: var(--page-soft);
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--page-muted);
+      }
+
+      .save-list b {
+        color: var(--page-text);
+        font-weight: 600;
+      }
+
+      .save-list i {
+        flex-shrink: 0;
+        width: 7px;
+        height: 7px;
+        margin-top: 4px;
+        border-radius: 2px;
+        background: #ff6414;
+      }
+
+      /* Resumen phone */
+
+      .sum-title {
+        margin: 2px 0 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+      }
+
+      .sum-title small {
+        display: block;
+        margin-top: 3px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0;
+        color: var(--muted);
+      }
+
+      .sum-map {
+        position: relative;
+        height: 112px;
+        margin-top: 9px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: var(--surface-2);
+      }
+
+      .sum-map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .map-road {
+        fill: none;
+        stroke: var(--line-strong);
+        opacity: 0.55;
+      }
+
+      .map-road--wide {
+        stroke-width: 7;
+        stroke-linecap: round;
+        opacity: 0.28;
+      }
+
+      .map-track {
+        fill: none;
+        stroke: var(--orange);
+        stroke-width: 3.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .map-start {
+        fill: var(--ink);
+      }
+
+      .map-start-dot {
+        fill: var(--surface);
+      }
+
+      .map-end {
+        fill: var(--orange);
+        stroke: var(--ink);
+        stroke-width: 1.8;
+      }
+
+      .map-replay {
+        fill: var(--ink);
+        stroke: var(--surface);
+        stroke-width: 2;
+      }
+
+      .map-label {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 8px;
+        font-weight: 700;
+        fill: var(--muted);
+      }
+
+      .sum-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        margin-top: 9px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--line);
+      }
+
+      .sum-stat {
+        padding: 8px 9px 7px;
+        background: var(--surface);
+      }
+
+      .sum-stat span {
+        display: block;
+        font-size: 8px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .sum-stat strong {
+        display: block;
+        margin-top: 2px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.05;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .sum-stat strong small {
+        font-size: 0.6em;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .sum-stat.is-good strong {
+        color: var(--orange);
+      }
+
+      .sum-chart {
+        margin-top: 9px;
+        padding: 8px 10px 6px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--surface);
+      }
+
+      .sum-chart__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 2px;
+      }
+
+      .sum-chart__legend {
+        display: flex;
+        gap: 9px;
+        font-size: 8.5px;
+        font-weight: 650;
+        color: var(--muted);
+      }
+
+      .sum-chart__legend i {
+        display: inline-block;
+        width: 10px;
+        height: 2px;
+        margin-right: 4px;
+        vertical-align: middle;
+        background: var(--orange);
+      }
+
+      .sum-chart__legend i.batt {
+        background: var(--ink);
+        opacity: 0.55;
+      }
+
+      .sum-compare {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 8px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 10px;
+        line-height: 1.3;
+      }
+
+      .sum-compare span {
+        opacity: 0.75;
+      }
+
+      .sum-compare b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--orange);
+        white-space: nowrap;
+      }
+
+      .sum-actions {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 8px;
+        margin-top: 9px;
+      }
+
+      .sum-actions .btn {
+        height: 42px;
+        font-size: 12px;
+      }
+
+      .sum-actions .btn--dark {
+        background: var(--ink);
+        color: var(--bg);
+        box-shadow: none;
+      }
+
+      .sum-actions .btn--line {
+        margin-top: 0;
+        height: 42px;
+        border-radius: 12px;
+      }
+
+      .sum-note {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 6px;
+        font-size: 9px;
+        line-height: 1.3;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      /* ================= RESUMEN DETALLADO ================= */
+
+      .summary-detail {
+        margin-top: 34px;
+        padding-top: 24px;
+        border-top: 1px solid var(--page-line);
+      }
+
+      .summary-detail > h3 {
+        margin: 0 0 18px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .detail-row {
+        display: grid;
+        grid-template-columns: 340px 340px minmax(0, 1fr);
+        gap: 30px;
+        align-items: start;
+      }
+
+      .detail-notes {
+        padding-top: 6px;
+      }
+
+      .detail-notes h4 {
+        margin: 0 0 8px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .detail-notes > p {
+        margin: 0 0 16px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--page-muted);
+      }
+
+      .detail-points {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .detail-points li {
+        display: grid;
+        grid-template-columns: 22px minmax(0, 1fr);
+        gap: 8px;
+        padding: 12px 13px;
+        border: 1px solid var(--page-line);
+        border-radius: 11px;
+        background: var(--page-soft);
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--page-muted);
+      }
+
+      .detail-points b {
+        display: block;
+        margin-bottom: 2px;
+        font-size: 12.5px;
+        font-weight: 650;
+        color: var(--page-text);
+      }
+
+      .detail-points em {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: rgba(255, 100, 20, 0.15);
+        color: #ff9354;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 9.5px;
+        font-style: normal;
+        font-weight: 700;
+      }
+
+      .replay-title {
+        margin: 2px 0 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1.13;
+      }
+
+      .replay-title small {
+        display: block;
+        margin-top: 3px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+
+      .replay-map {
+        position: relative;
+        height: 232px;
+        margin-top: 9px;
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        border-radius: 13px;
+        background: var(--surface-2);
+      }
+
+      .replay-map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .replay-chip {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 5px;
+        padding: 6px 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .replay-chip span {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 8.5px;
+        font-weight: 650;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .replay-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .play-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--orange);
+        color: var(--orange-ink);
+      }
+
+      .play-btn svg {
+        width: 14px;
+        height: 14px;
+      }
+
+      .replay-track {
+        position: relative;
+        flex: 1;
+        height: 22px;
+      }
+
+      .replay-track__rail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 50%;
+        height: 4px;
+        margin-top: -2px;
+        border: 1px solid var(--line);
+        border-radius: 2px;
+        background: var(--track);
+      }
+
+      .replay-track__fill {
+        position: absolute;
+        left: 0;
+        top: 50%;
+        height: 4px;
+        margin-top: -2px;
+        width: 42%;
+        border-radius: 2px;
+        background: var(--orange);
+      }
+
+      .replay-track__dot {
+        position: absolute;
+        left: 42%;
+        top: 50%;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border-radius: 50%;
+        border: 2px solid var(--surface);
+        background: var(--ink);
+        box-shadow: 0 0 0 1.5px var(--ink);
+      }
+
+      .replay-track__stop {
+        position: absolute;
+        top: 50%;
+        width: 6px;
+        height: 6px;
+        margin: -3px 0 0 -3px;
+        border-radius: 50%;
+        background: var(--muted);
+        border: 1px solid var(--surface);
+      }
+
+      .replay-speed {
+        flex-shrink: 0;
+        padding: 5px 7px;
+        border: 1px solid var(--line-strong);
+        border-radius: 6px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+
+      .replay-now {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 7px;
+        margin-top: 10px;
+      }
+
+      .replay-now > div {
+        padding: 8px 9px 7px;
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        background: var(--surface);
+      }
+
+      .replay-now span {
+        display: block;
+        font-size: 8px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .replay-now b {
+        display: block;
+        margin-top: 2px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .replay-events {
+        margin-top: 10px;
+        border-top: 1px solid var(--line);
+      }
+
+      .replay-event {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 10.5px;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+
+      .replay-event i {
+        width: 6px;
+        height: 6px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--line-strong);
+      }
+
+      .replay-event.is-key i {
+        background: var(--orange);
+      }
+
+      .replay-event b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10.5px;
+        color: var(--ink);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .sum-micro-foot {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: auto;
+        padding-top: 8px;
+        font-size: 9.5px;
+        line-height: 1.35;
+        color: var(--muted);
+      }
+
+      /* Análisis */
+
+      .ana-chart {
+        margin-top: 8px;
+        padding: 9px 10px 7px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+
+      .ana-chart__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .ana-chart__title {
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .ana-legend {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 8.5px;
+        font-weight: 650;
+        color: var(--muted);
+      }
+
+      .ana-legend i {
+        display: inline-block;
+        width: 10px;
+        height: 2px;
+        margin-right: 4px;
+        vertical-align: middle;
+        background: var(--orange);
+      }
+
+      .ana-legend i.batt {
+        background: var(--ink);
+        opacity: 0.55;
+      }
+
+      .ana-stats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1px;
+        margin-top: 9px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--line);
+      }
+
+      .ana-stat {
+        padding: 8px 9px 7px;
+        background: var(--surface);
+      }
+
+      .ana-stat span {
+        display: block;
+        font-size: 8px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .ana-stat strong {
+        display: block;
+        margin-top: 2px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ana-stat strong small {
+        font-size: 0.62em;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .ana-modes {
+        margin-top: 10px;
+        padding: 10px 11px 9px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: var(--surface);
+      }
+
+      .ana-modes__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 7px;
+      }
+
+      .ana-modes__head span {
+        font-size: 8.5px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .ana-modes__head b {
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .ana-bar {
+        display: flex;
+        height: 7px;
+        overflow: hidden;
+        border-radius: 3px;
+        background: var(--track);
+      }
+
+      .ana-bar i:nth-child(1) {
+        background: var(--orange);
+      }
+
+      .ana-bar i:nth-child(2) {
+        background: var(--ink);
+      }
+
+      .ana-bar i:nth-child(3) {
+        background: #b9b3a6;
+      }
+
+      .ana-modes__legend {
+        display: flex;
+        gap: 12px;
+        margin-top: 6px;
+        font-size: 9.5px;
+        color: var(--muted);
+      }
+
+      .ana-modes__legend b {
+        color: var(--ink);
+        font-family: 'Oxanium', sans-serif;
+        font-weight: 700;
+      }
+
+      .ana-compare {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 9px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--ink);
+        color: var(--bg);
+        font-size: 10px;
+        line-height: 1.35;
+      }
+
+      .ana-compare span {
+        opacity: 0.78;
+      }
+
+      .ana-compare b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--orange);
+        white-space: nowrap;
+      }
+
+      /* ================= PC DETALLE ================= */
+
+      .pc-detail-grid {
+        display: grid;
+        grid-template-columns: 1.18fr 0.82fr;
+        gap: 14px;
+        margin-top: 14px;
+      }
+
+      .pcx {
+        padding: 16px 17px 15px;
+        border: 1px solid #30333a;
+        border-radius: 14px;
+      }
+
+      .pcx--light {
+        background: #f3f1ea;
+        color: #0e0f11;
+        border-color: #2f3238;
+      }
+
+      .pcx--dark {
+        background: #0d0f12;
+        color: #f2ede4;
+      }
+
+      .pcx-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+
+      .pcx-k {
+        display: block;
+        margin-bottom: 4px;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 0.11em;
+        text-transform: uppercase;
+        color: #ff5a12;
+      }
+
+      .pcx-head h4 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+
+      .pcx-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+        padding: 5px 8px;
+        border: 1px solid #d7d2c6;
+        border-radius: 7px;
+        background: #fcfbf7;
+        font-size: 9.5px;
+        font-weight: 650;
+        color: #6a675f;
+        white-space: nowrap;
+      }
+
+      .pcx-chip i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ff5a12;
+      }
+
+      .pcx--dark .pcx-chip {
+        border-color: #2a2e35;
+        background: #14171b;
+        color: #b9b3a9;
+      }
+
+      .health-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+        gap: 14px;
+        align-items: center;
+      }
+
+      .health-chart {
+        padding: 8px 10px 4px;
+        border: 1px solid #d7d2c6;
+        border-radius: 11px;
+        background: #fcfbf7;
+      }
+
+      .health-chart svg {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .health-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .health-stat {
+        padding: 9px 10px 8px;
+        border: 1px solid #d7d2c6;
+        border-radius: 10px;
+        background: #fcfbf7;
+      }
+
+      .health-stat span {
+        display: block;
+        font-size: 8px;
+        font-weight: 750;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6a675f;
+      }
+
+      .health-stat b {
+        display: block;
+        margin-top: 2px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .health-stat b.or {
+        color: #ff5a12;
+      }
+
+      .health-stat small {
+        display: block;
+        margin-top: 3px;
+        font-size: 9.5px;
+        line-height: 1.3;
+        color: #6a675f;
+      }
+
+      .health-note {
+        margin: 10px 0 0;
+        font-size: 10px;
+        line-height: 1.45;
+        color: #6a675f;
+      }
+
+      .pair-grid {
+        display: grid;
+        grid-template-columns: 136px minmax(0, 1fr);
+        gap: 15px;
+        align-items: center;
+      }
+
+      .fake-qr {
+        width: 136px;
+        height: 136px;
+        padding: 8px;
+        border-radius: 10px;
+        background: #f8f6f0;
+      }
+
+      .fake-qr svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .pair-steps {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .pair-steps li {
+        display: grid;
+        grid-template-columns: 20px minmax(0, 1fr);
+        gap: 8px;
+        font-size: 11px;
+        line-height: 1.45;
+        color: #b9b3a9;
+      }
+
+      .pair-steps b {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 20px;
+        height: 20px;
+        border-radius: 6px;
+        background: rgba(255, 100, 20, 0.16);
+        color: #ff9b5e;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .pair-steps strong {
+        color: #f2ede4;
+        font-weight: 600;
+      }
+
+      .folder-tree {
+        margin-top: 13px;
+        padding: 10px 11px;
+        border: 1px solid #242830;
+        border-radius: 10px;
+        background: #0a0c0f;
+        font-family: 'Oxanium', monospace;
+        font-size: 10px;
+        line-height: 1.35;
+      }
+
+      .folder-tree > span {
+        display: block;
+        margin-bottom: 6px;
+        color: #ff8a45;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .tree-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 4px 0;
+        border-top: 1px solid #181c22;
+      }
+
+      .tree-row b {
+        color: #e6e1d8;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .tree-row em {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 9.5px;
+        font-style: normal;
+        color: #85817a;
+        text-align: right;
+      }
+
+      @media (max-width: 1080px) {
+        .detail-row {
+          grid-template-columns: 340px 340px;
+        }
+        .detail-notes {
+          grid-column: 1 / -1;
+        }
+        .pc-detail-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 760px) {
+        .detail-row {
+          grid-template-columns: 1fr;
+        }
+        .health-grid,
+        .pair-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      /* ================= PC ================= */
+
+      .pc-frame {
+        overflow: hidden;
+        border: 1px solid #30333a;
+        border-radius: 16px;
+        background: #f3f1ea;
+        color: #0e0f11;
+        box-shadow: 0 50px 100px -54px rgba(0, 0, 0, 0.9);
+      }
+
+      .pc-titlebar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 38px;
+        padding: 0 14px;
+        background: #0b0c0e;
+        color: #c9c4ba;
+        font-size: 11px;
+        font-weight: 600;
+      }
+
+      .pc-titlebar__left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-family: 'Oxanium', sans-serif;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        font-size: 10px;
+        color: #f2ede4;
+      }
+
+      .pc-dots {
+        display: inline-flex;
+        gap: 5px;
+        margin-right: 4px;
+      }
+
+      .pc-dots i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #3a3f47;
+      }
+
+      .pc-sync {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #c9c4ba;
+      }
+
+      .pc-sync i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ff6414;
+      }
+
+      .pc-shell {
+        display: grid;
+        grid-template-columns: 196px minmax(0, 1fr);
+        min-height: 655px;
+      }
+
+      .pc-side {
+        display: flex;
+        flex-direction: column;
+        padding: 16px 12px 14px;
+        background: #0e1013;
+        color: #f2ede4;
+      }
+
+      .pc-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 4px 6px 15px;
+        border-bottom: 1px solid #232730;
+      }
+
+      .pc-brand strong {
+        display: block;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        line-height: 1;
+      }
+
+      .pc-brand small {
+        display: block;
+        margin-top: 3px;
+        font-size: 9.5px;
+        color: #9c978e;
+      }
+
+      .pc-nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 12px 0;
+      }
+
+      .pc-nav a {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 8px 10px;
+        border-radius: 7px;
+        color: #9c978e;
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .pc-nav a svg {
+        width: 15px;
+        height: 15px;
+      }
+
+      .pc-nav a.is-active {
+        background: #191c21;
+        color: #f2ede4;
+      }
+
+      .pc-nav a.is-active svg {
+        color: #ff6414;
+      }
+
+      .pc-nav a small {
+        margin-left: auto;
+        padding: 1px 5px;
+        border-radius: 4px;
+        background: rgba(255, 100, 20, 0.16);
+        color: #ff9b5e;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 9px;
+        font-weight: 700;
+      }
+
+      .pc-device {
+        margin-top: auto;
+        padding: 11px 11px 10px;
+        border: 1px solid #232730;
+        border-radius: 10px;
+        background: #14171b;
+      }
+
+      .pc-device span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #9c978e;
+      }
+
+      .pc-device span i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ff6414;
+      }
+
+      .pc-device strong {
+        display: block;
+        margin-top: 5px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .pc-device small {
+        display: block;
+        margin-top: 3px;
+        font-size: 9.5px;
+        line-height: 1.35;
+        color: #88847c;
+      }
+
+      .pc-main {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 18px 20px 18px;
+        background: #f3f1ea;
+        min-width: 0;
+      }
+
+      .pc-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .pc-head h3 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 23px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .pc-head__actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .pc-search {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: 185px;
+        height: 32px;
+        padding: 0 10px;
+        border: 1px solid #d7d2c6;
+        border-radius: 8px;
+        background: #fcfbf7;
+        color: #6a675f;
+        font-size: 11px;
+      }
+
+      .pc-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        padding: 0 11px;
+        border: 1px solid #b9b3a6;
+        border-radius: 8px;
+        background: #fcfbf7;
+        color: #0e0f11;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .pc-btn--orange {
+        border-color: #ff5a12;
+        background: #ff5a12;
+        color: #170a03;
+      }
+
+      .pc-body {
+        display: grid;
+        grid-template-columns: 296px minmax(0, 1fr);
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .pc-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .pc-list__head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 2px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6a675f;
+      }
+
+      .pc-trip-row {
+        padding: 11px 12px 10px;
+        border: 1px solid #d7d2c6;
+        border-radius: 11px;
+        background: #fcfbf7;
+      }
+
+      .pc-trip-row.is-active {
+        border-color: #ff5a12;
+        box-shadow: inset 3px 0 0 #ff5a12;
+      }
+
+      .pc-trip-row__top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 9.5px;
+        color: #6a675f;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pc-trip-row__top b {
+        font-weight: 700;
+        color: #0e0f11;
+      }
+
+      .pc-trip-row h4 {
+        margin: 5px 0 5px;
+        font-size: 12.5px;
+        font-weight: 650;
+        line-height: 1.25;
+      }
+
+      .pc-trip-row__meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10.5px;
+        font-weight: 600;
+        color: #6a675f;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pc-trip-row__meta span.or {
+        color: #ff5a12;
+      }
+
+      .pc-detail {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .pc-map {
+        position: relative;
+        height: 245px;
+        overflow: hidden;
+        border: 1px solid #d7d2c6;
+        border-radius: 13px;
+        background: #eae7de;
+      }
+
+      .pc-map svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .pc-map__badge {
+        position: absolute;
+        left: 12px;
+        top: 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 9px;
+        border: 1px solid #d7d2c6;
+        border-radius: 8px;
+        background: #fcfbf7;
+        font-size: 10px;
+        font-weight: 650;
+        color: #0e0f11;
+      }
+
+      .pc-map__badge i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #ff5a12;
+      }
+
+      .pc-kpis {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .pc-kpi {
+        padding: 10px 11px 9px;
+        border: 1px solid #d7d2c6;
+        border-radius: 11px;
+        background: #fcfbf7;
+      }
+
+      .pc-kpi span {
+        display: block;
+        font-size: 8.5px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #6a675f;
+      }
+
+      .pc-kpi strong {
+        display: block;
+        margin-top: 4px;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pc-kpi strong small {
+        font-size: 0.58em;
+        font-weight: 600;
+        color: #6a675f;
+      }
+
+      .pc-kpi--accent {
+        border-color: #ff5a12;
+        background: #fff1e8;
+      }
+
+      .pc-kpi--accent strong {
+        color: #ff5a12;
+      }
+
+      .pc-lower {
+        display: grid;
+        grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .pc-panel {
+        padding: 12px 14px 11px;
+        border: 1px solid #d7d2c6;
+        border-radius: 12px;
+        background: #fcfbf7;
+        min-width: 0;
+      }
+
+      .pc-panel__head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 7px;
+      }
+
+      .pc-panel__head h5 {
+        margin: 0;
+        font-family: 'Oxanium', sans-serif;
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .pc-panel__head span {
+        font-size: 9px;
+        color: #6a675f;
+      }
+
+      .pc-compare-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 0;
+        border-bottom: 1px solid #e6e2d8;
+        font-size: 11px;
+      }
+
+      .pc-compare-row:last-of-type {
+        border-bottom: 0;
+      }
+
+      .pc-compare-row span {
+        color: #6a675f;
+      }
+
+      .pc-compare-row b {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pc-compare-row b.or {
+        color: #ff5a12;
+      }
+
+      .pc-note {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 12px;
+        border: 1px dashed #b9b3a6;
+        border-radius: 10px;
+        font-size: 11px;
+        line-height: 1.4;
+        color: #6a675f;
+      }
+
+      .pc-note b {
+        color: #0e0f11;
+        font-weight: 650;
+      }
+
+      .pc-note svg {
+        width: 16px;
+        height: 16px;
+        color: #ff5a12;
+        flex-shrink: 0;
+      }
+
+      /* PC features */
+
+      .pc-features {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 18px;
+      }
+
+      .pc-feature {
+        padding: 16px 16px 15px;
+        border: 1px solid var(--page-line);
+        border-radius: 12px;
+        background: var(--page-soft);
+      }
+
+      .pc-feature span {
+        font-family: 'Oxanium', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #ff6414;
+      }
+
+      .pc-feature h4 {
+        margin: 7px 0 5px;
+        font-size: 14px;
+        font-weight: 650;
+      }
+
+      .pc-feature p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.5;
+        color: var(--page-muted);
+      }
+
+      .pc-feature p b {
+        color: var(--page-text);
+        font-weight: 600;
+      }
+
+      .ideas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+
+      .ideas span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border: 1px solid var(--page-line);
+        border-radius: 8px;
+        background: var(--page-soft);
+        font-size: 11.5px;
+        color: var(--page-muted);
+      }
+
+      .ideas b {
+        color: var(--page-text);
+        font-weight: 600;
+      }
+
+      .foot {
+        padding-top: 18px;
+        font-size: 11.5px;
+        line-height: 1.5;
+        color: #78756e;
+        text-align: center;
+      }
+
+      /* Animaciones */
+
+      @keyframes ring-spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes signal-bars {
+        from {
+          transform: scaleY(0.45);
+          opacity: 0.45;
+        }
+        to {
+          transform: scaleY(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes scan-down {
+        0% {
+          top: 0;
+          opacity: 0;
+        }
+        12% {
+          opacity: 0.9;
+        }
+        100% {
+          top: 92%;
+          opacity: 0;
+        }
+      }
+
+      @keyframes live-blink {
+        50% {
+          opacity: 0.35;
+        }
+      }
+
+      @keyframes dash-move {
+        to {
+          stroke-dashoffset: -24;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      @media (max-width: 1080px) {
+        .demo-grid,
+        .summary-grid {
+          grid-template-columns: 1fr;
+          gap: 30px;
+        }
+        .demo-side,
+        .summary-copy {
+          max-width: none;
+        }
+        .pc-shell {
+          grid-template-columns: 1fr;
+        }
+        .pc-side {
+          display: none;
+        }
+        .pc-body {
+          grid-template-columns: 1fr;
+        }
+        .pc-features {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <header class="page-head">
+        <div class="page-head__main">
+          <p class="page-kicker">La dirección A · movimiento con propósito + archivo de viajes</p>
+          <h1>XT5 Control vivo: los datos se mueven y el viaje queda</h1>
+          <p>
+            Todo esto va sobre la base de <strong>Instrumento (A)</strong>: día claro, noche grafito, sin scooter de
+            por medio. Acá se suman animaciones con propósito sobre los indicadores y el circuito completo
+            <strong>OPPO + PC portable</strong>.
+          </p>
+        </div>
+      </header>
+
+      <!-- ============ 1. GARAJE VIVO ============ -->
+      <section class="section">
+        <h2 class="section-title"><span>01</span> Garaje vivo · indicadores que reaccionan</h2>
+        <div class="demo-grid">
+          <div>
+            <div class="device is-night" id="demo-device">
+              <div class="screen">
+                <div class="statusbar">
+                  <span>09:41</span>
+                  <span class="sig"><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="appbar">
+                  <span class="brand">
+                    <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                      <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
+                      <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
+                      <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+                      <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
+                    </svg>
+                    <strong>XT5 Control</strong>
+                  </span>
+                  <span class="pill"><i></i>EROBOT</span>
+                </div>
+
+                <div class="body">
+                  <div class="hero-panel">
+                    <div class="hero-panel__top">
+                      <span class="kicker">Batería real del XT5</span>
+                      <span class="live-chip"><i></i>En vivo</span>
+                    </div>
+                    <div class="hero-batt">
+                      <div class="hero-big">87<span>%</span></div>
+                      <div class="hero-side">
+                        <b id="demo-volt">48,2 V</b>
+                        <small>pack de 48 V</small>
+                        <span class="signal">
+                          <span class="signal-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                          Señal estable
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="cells" aria-hidden="true">
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 100%"></i></span>
+                      <span class="cell"><i style="width: 70%"></i></span>
+                      <span class="cell"></span>
+                    </div>
+
+                    <div class="hero-foot">
+                      <span id="demo-upd">Actualizado 09:41:00</span>
+                      <span>EROBOT conectado</span>
+                    </div>
+                  </div>
+
+                  <div class="duo">
+                    <div><span class="kicker">Autonomía real</span><strong class="mid-num">41,3 <small>km</small></strong></div>
+                    <div><span class="kicker">Odómetro</span><strong class="mid-num">42,0 <small>km</small></strong></div>
+                  </div>
+
+                  <div class="tell-grid">
+                    <div class="tell is-on" id="t-lights"><i></i><span>Luces</span><b>Encendidas</b></div>
+                    <div class="tell" id="t-lock"><i></i><span>Bloqueo</span><b>Desbloqueado</b></div>
+                    <div class="tell is-on" id="t-motor"><i></i><span>Tracción</span><b>Dual</b></div>
+                    <div class="tell" id="t-brake"><i></i><span>Freno</span><b>Libre</b></div>
+                  </div>
+
+                  <div class="garage-extra">
+                    <div><span class="kicker">Modo actual</span><b>S · hasta 50 km/h</b></div>
+                    <div><span class="kicker">Límite</span><b>50 km/h · sin limitador</b></div>
+                  </div>
+
+                  <div class="last-trip">
+                    <div>
+                      <span class="kicker">Último viaje</span>
+                      <strong>Plaza Independencia → Lago del Fuerte</strong>
+                      <small>4,9 km · 21 min · 13,9 km/h prom. · hoy 18:42</small>
+                    </div>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                  </div>
+
+                  <div class="spacer"></div>
+                  <div class="btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="6" r="2.2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>
+                    Planear viaje
+                  </div>
+                  <div class="btn btn--line">Viaje libre, sin recorrido</div>
+                </div>
+
+                <div class="nav">
+                  <a class="is-active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17a9 9 0 0 1 14 0"/><path d="M12 15l3-5"/></svg>Garaje</a>
+                  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>Ruta</a>
+                  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>Viaje</a>
+                  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-side">
+            <h2>Indicadores vivos, sin adornos de más</h2>
+            <p>
+              Esta pantalla está simulando la conexión con el EROBOT en vivo: mirá cómo reaccionan los indicadores
+              cuando cambian luces, bloqueo, tracción y freno. No hay scooter dibujado ni palabras técnicas: los
+              protagonistas son los datos y su lectura rápida.
+            </p>
+
+            <div class="demo-controls">
+              <button class="demo-btn" id="theme-btn" type="button">
+                <span id="theme-icon">☀</span><span id="theme-label">Ver de día</span>
+              </button>
+              <span class="demo-hint"><i></i>Ciclo automático de estados cada 2,4 s</span>
+            </div>
+
+            <ul class="motion-list">
+              <li>
+                <b><em>01</em>Cifras que acompañan</b>
+                <span>Batería, voltaje y odómetro se actualizan con transiciones suaves; las celdas se llenan o vacían con un pulso breve, sin saltos.</span>
+              </li>
+              <li>
+                <b><em>02</em>Conexión viva</b>
+                <span>El punto de “En vivo” y las barras de señal laten solo mientras hay enlace con el EROBOT. Si se corta, pasan a gris y avisan.</span>
+              </li>
+              <li>
+                <b><em>03</em>Estados que cambian</b>
+                <span>Las lámparas de Luces, Bloqueo, Tracción y Freno se encienden y apagan con un fundido corto, y el texto acompaña el cambio (acá en ciclo de demo).</span>
+              </li>
+              <li>
+                <b><em>04</em>Día y noche</b>
+                <span>El tema cambia solo con el sensor de luz del OPPO. Misma composición y jerarquía; la transición es un cruce suave de colores.</span>
+              </li>
+              <li>
+                <b><em>05</em>Toque y navegación</b>
+                <span>La pestaña activa se desliza, los botones responden al presionar y el cambio de pantalla entra en 200 ms.</span>
+              </li>
+              <li>
+                <b><em>06</em>Resumen con movimiento</b>
+                <span>Al terminar el viaje, la línea del gráfico se dibuja al entrar y el punto del replay recorre el mapa sin apuro.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 2. RESUMEN DEL VIAJE ============ -->
+      <section class="section">
+        <h2 class="section-title"><span>02</span> Al terminar el viaje · queda todo guardado</h2>
+        <div class="summary-grid">
+          <div>
+            <div class="device">
+              <div class="screen">
+                <div class="statusbar">
+                  <span>18:42</span>
+                  <span class="sig"><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="appbar">
+                  <span class="brand">
+                    <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                      <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
+                      <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
+                      <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+                      <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
+                    </svg>
+                    <strong>XT5 Control</strong>
+                  </span>
+                  <span class="pill">Resumen</span>
+                </div>
+
+                <div class="body">
+                  <span class="kicker kicker--orange">Viaje terminado · sáb 19 dic · 18:42</span>
+                  <h3 class="sum-title">
+                    Plaza Independencia → Lago del Fuerte
+                    <small>Recorrido guardado en el OPPO · 47 puntos GPS · 21 min 08 s</small>
+                  </h3>
+
+                  <div class="sum-map" aria-label="Mapa del viaje con replay">
+                    <svg viewBox="0 0 300 112" fill="none" preserveAspectRatio="xMidYMid slice">
+                      <path class="map-road" d="M-8 90 C34 68 82 92 130 64 S224 38 312 52" />
+                      <path class="map-road" d="M12 12 C78 26 118 8 164 22 S252 48 312 18" />
+                      <path class="map-road" d="M172 -6 C168 32 198 64 184 122" />
+                      <path class="map-road map-road--wide" d="M112 124 C128 90 152 62 170 38 C186 16 224 8 262 14" />
+                      <path class="map-road" d="M64 126 C76 82 74 42 100 0" />
+                      <path class="map-road" d="M228 118 C222 78 240 58 286 48" />
+                      <path
+                        class="map-track"
+                        d="M42 88 C72 78 92 82 118 64 C138 50 142 30 176 26 C204 22 220 12 252 16"
+                      />
+                      <circle class="map-start" cx="42" cy="88" r="6.5" />
+                      <circle class="map-start-dot" cx="42" cy="88" r="2.4" />
+                      <rect class="map-end" x="246" y="10" width="11" height="11" rx="2.5" />
+                      <circle class="map-replay" r="5">
+                        <animateMotion
+                          dur="7s"
+                          repeatCount="indefinite"
+                          path="M42 88 C72 78 92 82 118 64 C138 50 142 30 176 26 C204 22 220 12 252 16"
+                        />
+                      </circle>
+                      <text class="map-label" x="32" y="104">Plaza Independencia</text>
+                      <text class="map-label" x="212" y="36">Lago del Fuerte</text>
+                    </svg>
+                  </div>
+
+                  <div class="sum-stats">
+                    <div class="sum-stat"><span>Distancia</span><strong>4,9 <small>km</small></strong></div>
+                    <div class="sum-stat"><span>Tiempo</span><strong>21:08</strong></div>
+                    <div class="sum-stat"><span>Vel. promedio</span><strong>13,9 <small>km/h</small></strong></div>
+                    <div class="sum-stat"><span>Vel. máxima</span><strong>27,3 <small>km/h</small></strong></div>
+                    <div class="sum-stat"><span>Batería</span><strong>87→63<small>%</small></strong></div>
+                    <div class="sum-stat is-good"><span>Consumo real</span><strong>17,6 <small>Wh/km</small></strong></div>
+                  </div>
+
+                  <div class="sum-chart">
+                    <div class="sum-chart__head">
+                      <span class="kicker">Velocidad y batería minuto a minuto</span>
+                      <span class="sum-chart__legend"><i></i>km/h <i class="batt"></i>%</span>
+                    </div>
+                    <svg viewBox="0 0 272 62" width="100%" height="62" fill="none" aria-hidden="true">
+                      <path d="M0 46 H272" stroke="var(--line)" />
+                      <path d="M0 26 H272" stroke="var(--line)" />
+                      <path d="M0 56 H272" stroke="var(--line)" />
+                      <path
+                        d="M4 52 L24 42 L42 46 L60 28 L78 12 L96 26 L116 38 L138 30 L160 18 L184 24 L208 10 L232 30 L256 42 L268 44"
+                        stroke="var(--orange)"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                      />
+                      <path
+                        d="M4 8 L66 12 L128 18 L190 24 L268 34"
+                        stroke="var(--ink)"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-dasharray="5 4"
+                        opacity="0.6"
+                      />
+                    </svg>
+                  </div>
+
+                  <div class="sum-compare">
+                    <span>El modelo estimaba 19,1 Wh/km y gastaste 17,6 · recalibrado -8%</span>
+                    <b>✓ aprendió</b>
+                  </div>
+
+                  <div class="sum-actions">
+                    <div class="btn btn--dark">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-5V3"/><path d="M4 17h5v4"/><path d="M5.5 9A8 8 0 0 1 19 7l1 0"/><path d="M18.5 15A8 8 0 0 1 5 17l-1 0"/></svg>
+                      Sincronizar con la PC
+                    </div>
+                    <div class="btn btn--line">Exportar GPX</div>
+                  </div>
+                  <div class="sum-note">
+                    <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                    Se envía sola cuando la PC con XT5 Control está en la misma Wi-Fi.
+                  </div>
+                </div>
+
+                <div class="nav">
+                  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17a9 9 0 0 1 14 0"/><path d="M12 15l3-5"/></svg>Garaje</a>
+                  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>Ruta</a>
+                  <a class="is-active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>Viaje</a>
+                  <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="summary-copy">
+            <h2>No se guarda sólo la batería: se guarda el viaje entero</h2>
+            <p>
+              El servicio en primer plano graba GPS y telemetría aunque la pantalla esté apagada en la riñonera. Al
+              tocar <b>Terminar viaje</b> queda un archivo completo en el teléfono, listo para revisar ahí o en la PC.
+            </p>
+            <ul class="save-list">
+              <li><i></i><span><b>Recorrido GPS completo</b> con marcas de tiempo y puntos guardados (~1 punto/s).</span></li>
+              <li><i></i><span><b>Distancia y tiempo reales</b>, más tiempo en movimiento y detenido.</span></li>
+              <li><i></i><span><b>Velocidad máxima y promedio</b>, y serie de velocidad durante todo el viaje.</span></li>
+              <li><i></i><span><b>Batería inicial, final y usada</b>; voltaje y temperaturas del pack.</span></li>
+              <li><i></i><span><b>Consumo real Wh/km</b> comparado con lo que había estimado el planificador.</span></li>
+              <li><i></i><span><b>Predicción vs. realidad</b>: llegada estimada, modo usado, cambios de estado.</span></li>
+              <li><i></i><span><b>Calibración automática</b>: el modelo de autonomía aprende de tu forma de andar.</span></li>
+              <li><i></i><span><b>Replay sobre el mapa</b>: el punto recorre el viaje y podés ver dónde bajó la batería.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="summary-detail">
+          <h3>Más pantallas del viaje: replay sobre el mapa y análisis</h3>
+          <div class="detail-row">
+            <!-- Replay -->
+            <figure class="shot" style="margin: 0">
+              <div class="device">
+                <div class="screen">
+                  <div class="statusbar">
+                    <span>18:43</span>
+                    <span class="sig"><i></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="appbar">
+                    <span class="brand">
+                      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
+                        <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
+                        <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+                        <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
+                      </svg>
+                      <strong>XT5 Control</strong>
+                    </span>
+                    <span class="pill">Replay</span>
+                  </div>
+                  <div class="body">
+                    <span class="kicker kicker--orange">Recorrido grabado · 47 puntos GPS</span>
+                    <h3 class="replay-title">
+                      Plaza Independencia → Lago del Fuerte
+                      <small>Sábado 19 de diciembre · salida 18:21 · llegada 18:42</small>
+                    </h3>
+
+                    <div class="replay-map">
+                      <svg viewBox="0 0 300 245" fill="none" preserveAspectRatio="xMidYMid slice">
+                        <path class="map-road" d="M-10 190 C48 166 110 186 166 144 S260 78 312 96" />
+                        <path class="map-road" d="M18 22 C96 42 142 18 198 36 S268 78 312 48" />
+                        <path class="map-road" d="M204 -10 C198 62 232 132 212 256" />
+                        <path class="map-road" d="M86 256 C98 176 102 110 142 -10" />
+                        <path class="map-road map-road--wide" d="M146 256 C166 176 198 114 236 62 C258 32 272 20 302 18" />
+                        <path class="map-road" d="M232 256 C224 190 246 156 306 130" />
+                        <path class="map-road" d="M-4 96 C42 100 66 88 96 64" />
+                        <path
+                          class="map-track"
+                          d="M42 196 C92 172 128 182 166 144 C198 112 188 58 252 42"
+                        />
+                        <circle class="map-start" cx="42" cy="196" r="7" />
+                        <circle class="map-start-dot" cx="42" cy="196" r="2.6" />
+                        <rect class="map-end" x="246" y="36" width="12" height="12" rx="2.5" />
+                        <circle r="6" fill="var(--orange)" stroke="var(--surface)" stroke-width="2.5">
+                          <animateMotion
+                            dur="7s"
+                            repeatCount="indefinite"
+                            path="M42 196 C92 172 128 182 166 144 C198 112 188 58 252 42"
+                          />
+                        </circle>
+                        <circle cx="128" cy="170" r="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" />
+                        <circle cx="194" cy="96" r="4" fill="var(--surface)" stroke="var(--ink)" stroke-width="2" />
+                        <text class="map-label" x="30" y="218">Plaza Independencia</text>
+                        <text class="map-label" x="204" y="66">Lago del Fuerte</text>
+                        <text class="map-label" x="120" y="142" style="font-size: 7.5px">Av. Colón</text>
+                        <text class="map-label" x="214" y="140" style="font-size: 7.5px">14 de Julio</text>
+                      </svg>
+                      <span class="replay-chip">24,6 km/h <span>· 80% batería</span></span>
+                    </div>
+
+                    <div class="replay-controls">
+                      <span class="play-btn" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                      </span>
+                      <div class="replay-track" aria-hidden="true">
+                        <span class="replay-track__rail"></span>
+                        <span class="replay-track__fill"></span>
+                        <span class="replay-track__stop" style="left: 22%"></span>
+                        <span class="replay-track__stop" style="left: 70%"></span>
+                        <span class="replay-track__dot"></span>
+                      </div>
+                      <span class="replay-speed">4x</span>
+                    </div>
+
+                    <div class="replay-now">
+                      <div><span>Momento</span><b>18:31</b></div>
+                      <div><span>Recorrido</span><b>2,1 km</b></div>
+                      <div><span>Batería</span><b>80%</b></div>
+                    </div>
+
+                    <div class="replay-events">
+                      <div class="replay-event"><i></i><b>18:24</b><span>Salida · batería 87% · modo S</span></div>
+                      <div class="replay-event"><i></i><b>18:27</b><span>Parada 1:10 · semáforo · 80%</span></div>
+                      <div class="replay-event is-key"><i></i><b>18:29</b><span>Velocidad máxima: 27,3 km/h</span></div>
+                    </div>
+                    <div class="sum-micro-foot">
+                      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                      Arrastrá la barra para volver a cualquier momento del viaje.
+                    </div>
+                  </div>
+                  <div class="nav">
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17a9 9 0 0 1 14 0"/><path d="M12 15l3-5"/></svg>Garaje</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>Ruta</a>
+                    <a class="is-active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>Viaje</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+                  </div>
+                </div>
+              </div>
+            </figure>
+
+            <!-- Análisis -->
+            <figure class="shot" style="margin: 0">
+              <div class="device">
+                <div class="screen">
+                  <div class="statusbar">
+                    <span>18:43</span>
+                    <span class="sig"><i></i><i></i><i></i><i></i></span>
+                  </div>
+                  <div class="appbar">
+                    <span class="brand">
+                      <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
+                        <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
+                        <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+                        <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
+                      </svg>
+                      <strong>XT5 Control</strong>
+                    </span>
+                    <span class="pill">Análisis</span>
+                  </div>
+                  <div class="body">
+                    <span class="kicker kicker--orange">Cómo fue el viaje</span>
+                    <h3 class="replay-title">
+                      Velocidad, batería y consumo
+                      <small>Mismos datos que recibe la PC para comparar y aprender</small>
+                    </h3>
+
+                    <div class="ana-chart">
+                      <div class="ana-chart__head">
+                        <span class="ana-chart__title">Serie completa · 2 s</span>
+                        <span class="ana-legend"><i></i>km/h <i class="batt"></i>% batería</span>
+                      </div>
+                      <svg viewBox="0 0 286 126" width="100%" height="126" fill="none" aria-hidden="true">
+                        <path d="M6 24 H280 M6 58 H280 M6 94 H280" stroke="var(--line)" />
+                        <path d="M6 94 H280" stroke="var(--line-strong)" />
+                        <text x="8" y="20" font-family="Oxanium, sans-serif" font-size="8" fill="var(--muted)">30</text>
+                        <text x="8" y="54" font-family="Oxanium, sans-serif" font-size="8" fill="var(--muted)">20</text>
+                        <text x="8" y="90" font-family="Oxanium, sans-serif" font-size="8" fill="var(--muted)">10</text>
+                        <path
+                          d="M6 90 L22 82 L38 86 L54 68 L70 44 L86 32 L102 48 L120 62 L136 54 L154 40 L172 30 L190 46 L206 74 L222 62 L240 48 L258 66 L280 78 L280 104 L6 104 Z"
+                          fill="rgba(255, 90, 18, 0.12)"
+                        />
+                        <path
+                          d="M6 90 L22 82 L38 86 L54 68 L70 44 L86 32 L102 48 L120 62 L136 54 L154 40 L172 30 L190 46 L206 74 L222 62 L240 48 L258 66 L280 78"
+                          stroke="var(--orange)"
+                          stroke-width="2.3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M6 20 L62 26 L122 34 L182 43 L232 52 L280 64"
+                          stroke="var(--ink)"
+                          stroke-width="1.9"
+                          stroke-linecap="round"
+                          stroke-dasharray="5 4"
+                          opacity="0.55"
+                        />
+                        <line x1="172" y1="8" x2="172" y2="104" stroke="var(--line-strong)" stroke-dasharray="2 3" />
+                        <circle cx="172" cy="30" r="4" fill="var(--orange)" stroke="var(--surface)" stroke-width="2" />
+                        <circle cx="172" cy="43" r="3.4" fill="var(--ink)" stroke="var(--surface)" stroke-width="2" />
+                        <rect x="112" y="3" width="122" height="20" rx="5" fill="var(--ink)" />
+                        <text x="173" y="16.5" text-anchor="middle" font-family="Oxanium, sans-serif" font-size="9" font-weight="700" fill="var(--bg)">18:29 · 27,3 km/h</text>
+                        <text x="6" y="119" font-family="DM Sans, sans-serif" font-size="7.5" fill="var(--muted)">18:21</text>
+                        <text x="138" y="119" font-family="DM Sans, sans-serif" font-size="7.5" fill="var(--muted)">18:32</text>
+                        <text x="254" y="119" font-family="DM Sans, sans-serif" font-size="7.5" fill="var(--muted)">18:42</text>
+                      </svg>
+                    </div>
+
+                    <div class="ana-stats">
+                      <div class="ana-stat"><span>En movimiento</span><strong>19:12</strong></div>
+                      <div class="ana-stat"><span>Detenido</span><strong>01:56</strong></div>
+                      <div class="ana-stat"><span>Paradas</span><strong>2</strong></div>
+                      <div class="ana-stat"><span>Vel. máxima</span><strong>27,3 <small>km/h</small></strong></div>
+                      <div class="ana-stat"><span>Consumo</span><strong>17,6 <small>Wh/km</small></strong></div>
+                      <div class="ana-stat"><span>Batería usada</span><strong>24<small>%</small></strong></div>
+                    </div>
+
+                    <div class="ana-modes">
+                      <div class="ana-modes__head">
+                        <span>Reparto por modo</span>
+                        <b>total 21:08</b>
+                      </div>
+                      <div class="ana-bar" aria-hidden="true">
+                        <i style="width: 64%"></i>
+                        <i style="width: 26%"></i>
+                        <i style="width: 10%"></i>
+                      </div>
+                      <div class="ana-modes__legend">
+                        <span><b>S</b> 64%</span>
+                        <span><b>D</b> 26%</span>
+                        <span><b>Eco</b> 10%</span>
+                      </div>
+                    </div>
+
+                    <div class="ana-compare">
+                      <span>Predicción 19,1 → real 17,6 Wh/km</span>
+                      <b>-8% ✓</b>
+                    </div>
+                    <div class="sum-micro-foot">
+                      <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                      Salud del pack: 97% estimada · voltaje mínimo 44,6 V.
+                    </div>
+                  </div>
+                  <div class="nav">
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M5 17a9 9 0 0 1 14 0"/><path d="M12 15l3-5"/></svg>Garaje</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>Ruta</a>
+                    <a class="is-active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l11 7-11 7z"/></svg>Viaje</a>
+                    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+                  </div>
+                </div>
+              </div>
+            </figure>
+
+            <div class="detail-notes">
+              <h4>Tres niveles de detalle: de un vistazo a la lupa</h4>
+              <p>
+                Todos miran el mismo viaje guardado. El teléfono sirve para revisar rápido lo importante; la PC es
+                donde tiene sentido sentarse a comparar y aprender.
+              </p>
+              <ul class="detail-points">
+                <li>
+                  <em>1</em>
+                  <span>
+                    <b>Resumen</b>
+                    Lo que mirás primero: mapa, distancia, tiempo, velocidades, batería usada y consumo real. Si no
+                    querés pensar más, con esa pantalla alcanza.
+                  </span>
+                </li>
+                <li>
+                  <em>2</em>
+                  <span>
+                    <b>Replay</b>
+                    El recorrido se reproduce sobre el mapa con velocidad y batería en cada momento. Sirve para
+                    entender dónde se fue la energía: una subida, un tramo a fondo o una parada larga.
+                  </span>
+                </li>
+                <li>
+                  <em>3</em>
+                  <span>
+                    <b>Análisis</b>
+                    Gráfico completo de velocidad y batería, tiempo en movimiento vs. detenido, reparto por modo y
+                    comparación con lo que había estimado el planificador.
+                  </span>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. APP DE PC ============ -->
+      <section class="section">
+        <h2 class="section-title"><span>03</span> En la PC · carpeta portable en Google Drive + sincronización con el OPPO</h2>
+        <div class="pc-frame">
+          <div class="pc-titlebar">
+            <span class="pc-titlebar__left">
+              <span class="pc-dots"><i></i><i></i><i></i></span>
+              XT5 Control · Escritorio
+            </span>
+            <span class="pc-sync"><i></i>OPPO A53s sincronizado · hace 2 min</span>
+          </div>
+          <div class="pc-shell">
+            <aside class="pc-side">
+              <div class="pc-brand">
+                <svg class="mark" viewBox="0 0 40 40" fill="none" aria-hidden="true" style="width: 30px; height: 30px">
+                  <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
+                  <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
+                  <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
+                  <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
+                </svg>
+                <div><strong>XT5 Control</strong><small>Archivo de viajes</small></div>
+              </div>
+              <nav class="pc-nav">
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Resumen</a>
+                <a class="is-active" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 17c4-1 2-6 6-7s4-2 4-2"/></svg>Viajes<small>12</small></a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Planificador</a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="15" height="10" rx="2.5"/><path d="M21 11v4M6 11v4M9 11v4M12 11v4"/></svg>Batería</a>
+                <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Ajustes</a>
+              </nav>
+              <div class="pc-device">
+                <span><i></i>Conectado</span>
+                <strong>OPPO A53s</strong>
+                <small>Última sincronización 18:44 · misma Wi-Fi<br />3 viajes nuevos recibidos</small>
+              </div>
+            </aside>
+
+            <main class="pc-main">
+              <div class="pc-head">
+                <h3>Viajes</h3>
+                <div class="pc-head__actions">
+                  <span class="pc-search">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>
+                    Buscar recorrido, fecha...
+                  </span>
+                  <span class="pc-btn">Exportar</span>
+                  <span class="pc-btn pc-btn--orange">Sincronizar OPPO</span>
+                </div>
+              </div>
+
+              <div class="pc-body">
+                <div class="pc-list">
+                  <div class="pc-list__head"><span>Diciembre · 4 viajes</span><span>Total 19,4 km</span></div>
+                  <div class="pc-trip-row is-active">
+                    <div class="pc-trip-row__top"><b>Hoy · 18:42</b><span>OPPO A53s</span></div>
+                    <h4>Plaza Independencia → Lago del Fuerte</h4>
+                    <div class="pc-trip-row__meta"><span>4,9 km</span><span>21:08</span><span>13,9 km/h</span><span class="or">-24%</span></div>
+                  </div>
+                  <div class="pc-trip-row">
+                    <div class="pc-trip-row__top"><b>Vie · 12:10</b><span>OPPO A53s</span></div>
+                    <h4>Vuelta a casa por Belgrano</h4>
+                    <div class="pc-trip-row__meta"><span>7,1 km</span><span>28:40</span><span>16,2 km/h</span><span>-31%</span></div>
+                  </div>
+                  <div class="pc-trip-row">
+                    <div class="pc-trip-row__top"><b>Mié · 09:25</b><span>OPPO A53s</span></div>
+                    <h4>Tandil centro → Campus UNICEN</h4>
+                    <div class="pc-trip-row__meta"><span>5,6 km</span><span>22:24</span><span>15,0 km/h</span><span>-27%</span></div>
+                  </div>
+                  <div class="pc-trip-row">
+                    <div class="pc-trip-row__top"><b>Sáb 27 nov · 17:05</b><span>OPPO A53s</span></div>
+                    <h4>Prueba de frenos · Parque</h4>
+                    <div class="pc-trip-row__meta"><span>1,8 km</span><span>11:30</span><span>9,4 km/h</span><span>-8%</span></div>
+                  </div>
+                  <div class="pc-note">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-5V3"/><path d="M4 17h5v4"/><path d="M5.5 9A8 8 0 0 1 19 7l1 0"/><path d="M18.5 15A8 8 0 0 1 5 17l-1 0"/></svg>
+                    <span><b>Todo se guarda en la carpeta de Drive.</b> Abrís el mismo archivo desde cualquier PC con Windows.</span>
+                  </div>
+                </div>
+
+                <div class="pc-detail">
+                  <div class="pc-map">
+                    <svg viewBox="0 0 760 245" fill="none" preserveAspectRatio="xMidYMid slice">
+                      <path d="M-20 190 C90 150 210 196 340 148 S580 78 800 112" stroke="#cfcabd" stroke-width="2" />
+                      <path d="M20 20 C180 58 280 22 390 54 S610 120 800 42" stroke="#d8d3c8" stroke-width="1.6" />
+                      <path d="M430 -10 C420 70 490 140 450 270" stroke="#cfcabd" stroke-width="2.2" />
+                      <path d="M120 280 C150 180 180 120 280 -10" stroke="#d8d3c8" stroke-width="1.6" />
+                      <path d="M590 270 C574 190 620 130 760 104" stroke="#d8d3c8" stroke-width="1.6" />
+                      <path d="M250 270 C296 184 352 122 420 72 C476 30 560 16 660 30" stroke="#cfcabd" stroke-width="16" stroke-linecap="round" opacity="0.55" />
+                      <path d="M84 196 C170 172 224 176 288 134 C336 102 346 52 432 44 C512 36 566 16 652 28" stroke="#ff5a12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M84 196 C170 172 224 176 288 134 C336 102 346 52 432 44 C512 36 566 16 652 28" stroke="#fff8ee" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="6 9" opacity="0.8" />
+                      <circle cx="84" cy="196" r="12" fill="#0e0f11" />
+                      <circle cx="84" cy="196" r="4.5" fill="#f3f1ea" />
+                      <rect x="640" y="16" width="24" height="24" rx="5" fill="#ff5a12" stroke="#0e0f11" stroke-width="4" />
+                      <circle r="9" fill="#ff5a12" stroke="#fcfbf7" stroke-width="3.5">
+                        <animateMotion
+                          dur="8s"
+                          repeatCount="indefinite"
+                          path="M84 196 C170 172 224 176 288 134 C336 102 346 52 432 44 C512 36 566 16 652 28"
+                        />
+                      </circle>
+                      <text x="60" y="230" font-family="DM Sans, sans-serif" font-size="12" font-weight="700" fill="#3a3833">Plaza Independencia</text>
+                      <text x="586" y="64" font-family="DM Sans, sans-serif" font-size="12" font-weight="700" fill="#3a3833">Lago del Fuerte</text>
+                      <text x="330" y="106" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" fill="#6a675f">Av. Colón</text>
+                      <text x="512" y="170" font-family="DM Sans, sans-serif" font-size="11" font-weight="600" fill="#6a675f">14 de Julio</text>
+                    </svg>
+                    <span class="pc-map__badge"><i></i>Replay del viaje · 4,9 km grabados</span>
+                  </div>
+
+                  <div class="pc-kpis">
+                    <div class="pc-kpi"><span>Distancia</span><strong>4,9<small> km</small></strong></div>
+                    <div class="pc-kpi"><span>Tiempo</span><strong>21:08</strong></div>
+                    <div class="pc-kpi"><span>Vel. promedio</span><strong>13,9<small> km/h</small></strong></div>
+                    <div class="pc-kpi"><span>Vel. máxima</span><strong>27,3<small> km/h</small></strong></div>
+                    <div class="pc-kpi pc-kpi--accent"><span>Consumo real</span><strong>17,6<small> Wh/km</small></strong></div>
+                  </div>
+
+                  <div class="pc-lower">
+                    <div class="pc-panel">
+                      <div class="pc-panel__head">
+                        <h5>Velocidad y batería</h5>
+                        <span>Serie completa · 1 punto cada 2 s</span>
+                      </div>
+                      <svg viewBox="0 0 430 138" width="100%" height="138" fill="none" aria-hidden="true">
+                        <path d="M0 22 H430 M0 54 H430 M0 86 H430 M0 118 H430" stroke="#e6e2d8" />
+                        <path d="M0 118 H430" stroke="#d7d2c6" />
+                        <text x="4" y="18" font-family="Oxanium, sans-serif" font-size="9" fill="#6a675f">30 km/h</text>
+                        <text x="4" y="50" font-family="Oxanium, sans-serif" font-size="9" fill="#6a675f">20</text>
+                        <text x="4" y="82" font-family="Oxanium, sans-serif" font-size="9" fill="#6a675f">10</text>
+                        <text x="394" y="132" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">18:42</text>
+                        <text x="6" y="132" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">18:21</text>
+                        <path
+                          d="M8 112 L36 104 L58 108 L82 90 L108 68 L130 78 L154 92 L180 78 L206 56 L232 66 L260 82 L296 60 L328 72 L360 48 L392 86 L420 102"
+                          stroke="#ff5a12"
+                          stroke-width="2.6"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        />
+                        <path
+                          d="M8 24 L96 30 L182 38 L274 48 L344 58 L420 72"
+                          stroke="#0e0f11"
+                          stroke-width="2.2"
+                          stroke-linecap="round"
+                          stroke-dasharray="6 5"
+                          opacity="0.6"
+                        />
+                        <circle cx="328" cy="72" r="4" fill="#ff5a12" />
+                        <circle cx="328" cy="55" r="4" fill="#0e0f11" opacity="0.7" />
+                      </svg>
+                    </div>
+
+                    <div class="pc-panel">
+                      <div class="pc-panel__head">
+                        <h5>Predicción vs. realidad</h5>
+                        <span>viaje seleccionado</span>
+                      </div>
+                      <div class="pc-compare-row"><span>Batería inicial → final</span><b>87% → 63%</b></div>
+                      <div class="pc-compare-row"><span>Batería usada</span><b>24% · 165 Wh</b></div>
+                      <div class="pc-compare-row"><span>Estimado por el plan</span><b>19,1 Wh/km</b></div>
+                      <div class="pc-compare-row"><span>Consumo real</span><b class="or">17,6 Wh/km (-8%)</b></div>
+                      <div class="pc-compare-row"><span>Llegada estimada / real</span><b>63% / 63%</b></div>
+                      <div class="pc-compare-row"><span>Velocidad promedio / máx.</span><b>13,9 / 27,3 km/h</b></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </main>
+          </div>
+        </div>
+
+        <div class="pc-detail-grid">
+          <div class="pcx pcx--light">
+            <div class="pcx-head">
+              <div>
+                <span class="pcx-k">Batería y eficiencia</span>
+                <h4>Tu XT5 en el tiempo</h4>
+              </div>
+              <span class="pcx-chip">Últimas 6 semanas</span>
+            </div>
+            <div class="health-grid">
+              <div class="health-chart">
+                <svg viewBox="0 0 380 168" fill="none" aria-hidden="true">
+                  <path d="M34 24 H362 M34 62 H362 M34 100 H362 M34 138 H362" stroke="#e6e2d8" />
+                  <path d="M34 138 H362" stroke="#d7d2c6" />
+                  <text x="4" y="38" font-family="Oxanium, sans-serif" font-size="9" fill="#6a675f">46 km</text>
+                  <text x="4" y="78" font-family="Oxanium, sans-serif" font-size="9" fill="#6a675f">43</text>
+                  <text x="4" y="116" font-family="Oxanium, sans-serif" font-size="9" fill="#6a675f">40</text>
+                  <path
+                    d="M34 50 L98 58 L162 64 L226 70 L290 79 L354 87 L354 138 L34 138 Z"
+                    fill="rgba(255, 90, 18, 0.1)"
+                  />
+                  <path
+                    d="M34 50 L98 58 L162 64 L226 70 L290 79 L354 87"
+                    stroke="#ff5a12"
+                    stroke-width="2.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                  <path d="M34 42 L98 46 L162 50 L226 56 L290 64 L354 72" stroke="#b9b3a6" stroke-width="1.7" stroke-dasharray="5 4" stroke-linecap="round" />
+                  <circle cx="34" cy="50" r="3.4" fill="#fcfbf7" stroke="#ff5a12" stroke-width="2" />
+                  <circle cx="98" cy="58" r="3.4" fill="#fcfbf7" stroke="#ff5a12" stroke-width="2" />
+                  <circle cx="162" cy="64" r="3.4" fill="#fcfbf7" stroke="#ff5a12" stroke-width="2" />
+                  <circle cx="226" cy="70" r="3.4" fill="#fcfbf7" stroke="#ff5a12" stroke-width="2" />
+                  <circle cx="290" cy="79" r="3.4" fill="#fcfbf7" stroke="#ff5a12" stroke-width="2" />
+                  <circle cx="354" cy="87" r="4.5" fill="#ff5a12" stroke="#fcfbf7" stroke-width="2" />
+                  <rect x="304" y="58" width="66" height="18" rx="5" fill="#0e0f11" />
+                  <text x="337" y="70.5" text-anchor="middle" font-family="Oxanium, sans-serif" font-size="9.5" font-weight="700" fill="#fcfbf7">41,3 km</text>
+                  <text x="28" y="158" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">11 nov</text>
+                  <text x="94" y="158" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">21 nov</text>
+                  <text x="152" y="158" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">29 nov</text>
+                  <text x="220" y="158" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">6 dic</text>
+                  <text x="284" y="158" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">13 dic</text>
+                  <text x="332" y="158" font-family="DM Sans, sans-serif" font-size="9" fill="#6a675f">hoy</text>
+                </svg>
+              </div>
+              <div class="health-stats">
+                <div class="health-stat">
+                  <span>Autonomía estimada hoy</span>
+                  <b>41,3 km</b>
+                  <small>-4% vs. hace 6 semanas · con tu peso y modo S</small>
+                </div>
+                <div class="health-stat">
+                  <span>Consumo real acumulado</span>
+                  <b class="or">17,6 Wh/km</b>
+                  <small>12 viajes · 58,4 km · 2 h 14 min registrados</small>
+                </div>
+                <div class="health-stat">
+                  <span>Salud estimada del pack</span>
+                  <b>97%</b>
+                  <small>Voltaje mínimo bajo carga: 46,0 V → 44,6 V</small>
+                </div>
+              </div>
+            </div>
+            <p class="health-note">
+              Es una estimación armada con voltaje bajo carga y energía consumida. Sirve para ver tendencias; no
+              reemplaza una prueba de capacidad.
+            </p>
+          </div>
+
+          <div class="pcx pcx--dark">
+            <div class="pcx-head">
+              <div>
+                <span class="pcx-k">Sincronización local</span>
+                <h4>Emparejar el OPPO</h4>
+              </div>
+              <span class="pcx-chip"><i></i>OPPO A53s</span>
+            </div>
+            <div class="pair-grid">
+              <div class="fake-qr" id="fake-qr" aria-label="QR de ejemplo"></div>
+              <ol class="pair-steps">
+                <li><b>1</b><span>En la PC tocá <strong>Sincronizar OPPO</strong>: aparece este QR.</span></li>
+                <li><b>2</b><span>En el teléfono: <strong>Ajustes → Sincronizar con PC → Escanear QR</strong>.</span></li>
+                <li><b>3</b><span>Quedan vinculados por Wi-Fi local. Cuando coinciden en la misma red, los viajes nuevos suben solos.</span></li>
+              </ol>
+            </div>
+            <div class="folder-tree">
+              <span>Google Drive / XT5Control-Windows</span>
+              <div class="tree-row"><b>Iniciar.bat</b><em>abre el panel en el navegador</em></div>
+              <div class="tree-row"><b>app/</b><em>interfaz + servidor local</em></div>
+              <div class="tree-row"><b>datos/viajes/</b><em>2026-12-19_1842.xt5 + respaldo automático</em></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pc-features">
+          <div class="pc-feature">
+            <span>01 · PORTABLE</span>
+            <h4>Una carpeta en Google Drive, sin instalar nada</h4>
+            <p>
+              <b>XT5Control-Windows</b> incluye Node portable, el mini servidor local y la interfaz. Doble clic en
+              <b>Iniciar.bat</b> en cualquier PC con Windows y Drive sincronizado: se abre el panel en el navegador.
+              Los viajes quedan en la misma carpeta, así que viajan con Drive a todas tus computadoras.
+            </p>
+          </div>
+          <div class="pc-feature">
+            <span>02 · SINCRONIZACIÓN</span>
+            <h4>Se conectan por Wi-Fi en tu casa, sin nube propia</h4>
+            <p>
+              La PC muestra un QR una sola vez y el OPPO lo escanea desde la app: quedan vinculados por un token local.
+              Cuando el teléfono entra a esa Wi-Fi, sube solos los viajes pendientes (JSON liviano). Si no hay PC
+              cerca, guarda todo en el teléfono y sincroniza después; también exporta <b>.xt5 / GPX / CSV</b>.
+            </p>
+          </div>
+          <div class="pc-feature">
+            <span>03 · EXTRAS QUE SUMAN</span>
+            <h4>Lo que se puede hacer con esos datos ya guardados</h4>
+            <p>
+              <b>Salud de la batería:</b> seguimiento de voltaje bajo carga y autonomía real a lo largo de las semanas.
+              <b>Rutas que consumen menos:</b> ranking de tus recorridos por Wh/km. <b>Planificar en PC</b> y mandar el
+              recorrido al teléfono. <b>Replay</b> del viaje con velocidad y batería sincronizadas.
+            </p>
+          </div>
+        </div>
+        <div class="ideas">
+          <span><b>Guardar todo</b> en el OPPO con Room/SQLite</span>
+          <span><b>Sincronizar</b> por Wi-Fi local con token</span>
+          <span><b>Portable</b> en Drive, datos incluidos</span>
+          <span><b>Calibrar</b> el consumo real por trayecto</span>
+          <span><b>Exportar</b> GPX / CSV / .xt5</span>
+          <span><b>Backup</b> automático por Drive</span>
+        </div>
+        <p class="foot">
+          Mockup interactivo. Las animaciones del teléfono se pueden ver acá y después pasarlas al APK; la app de PC
+          y la sincronización se implementan después del núcleo Android.
+        </p>
+      </section>
+    </div>
+
+    <script>
+      const device = document.getElementById('demo-device');
+      const labels = {
+        lights: document.getElementById('t-lights'),
+        lock: document.getElementById('t-lock'),
+        motor: document.getElementById('t-motor'),
+        brake: document.getElementById('t-brake'),
+        volt: document.getElementById('demo-volt'),
+        upd: document.getElementById('demo-upd'),
+      };
+
+      const themes = [
+        { lightsOn: true, locked: false, dual: true, brake: false, volt: '48,2 V' },
+        { lightsOn: true, locked: false, dual: true, brake: true, volt: '48,1 V' },
+        { lightsOn: false, locked: false, dual: false, brake: false, volt: '48,2 V' },
+        { lightsOn: true, locked: true, dual: false, brake: false, volt: '48,3 V' },
+      ];
+      let step = 0;
+      let startedAt = Date.now();
+
+      function setText(node, value) {
+        const b = node.querySelector('b');
+        if (b) b.textContent = value;
+      }
+
+      function setTone(node, tone) {
+        node.classList.remove('is-on', 'is-warn');
+        if (tone === 'on') node.classList.add('is-on');
+        if (tone === 'warn') node.classList.add('is-warn');
+      }
+
+      function applyState(state) {
+        setText(labels.lights, state.lightsOn ? 'Encendidas' : 'Apagadas');
+        setTone(labels.lights, state.lightsOn ? 'on' : null);
+
+        setText(labels.lock, state.locked ? 'Bloqueado' : 'Desbloqueado');
+        setTone(labels.lock, state.locked ? 'warn' : 'on');
+
+        setText(labels.motor, state.dual ? 'Dual' : 'Trasera');
+        setTone(labels.motor, state.dual ? 'on' : null);
+
+        setText(labels.brake, state.brake ? 'Apretado' : 'Libre');
+        setTone(labels.brake, state.brake ? 'warn' : null);
+
+        labels.volt.textContent = state.volt;
+
+        // pequeño pulso en celdas al actualizar la lectura
+        document.querySelectorAll('.cell').forEach((cell, i) => {
+          cell.classList.remove('is-tick');
+          void cell.offsetWidth;
+          if (i === 8) cell.classList.add('is-tick');
+        });
+
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        labels.upd.textContent = `Actualizado ${hh}:${mm}:${ss}`;
+      }
+
+      applyState(themes[0]);
+      setInterval(() => {
+        step = (step + 1) % themes.length;
+        applyState(themes[step]);
+      }, 2400);
+
+      const themeBtn = document.getElementById('theme-btn');
+      const themeLabel = document.getElementById('theme-label');
+      const themeIcon = document.getElementById('theme-icon');
+      themeBtn.addEventListener('click', () => {
+        const night = device.classList.toggle('is-night');
+        themeLabel.textContent = night ? 'Ver de día' : 'Ver de noche';
+        themeIcon.textContent = night ? '☀' : '☾';
+        themeBtn.classList.toggle('is-on', !night);
+      });
+    </script>
+    <script>
+      // QR de ejemplo (no es un código real)
+      (function drawSampleQr() {
+        const host = document.getElementById('fake-qr');
+        if (!host) return;
+        const n = 25;
+        const grid = Array.from({ length: n }, () => Array(n).fill(0));
+        let seed = 20261219;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return seed / 4294967296;
+        };
+        for (let y = 0; y < n; y += 1) {
+          for (let x = 0; x < n; x += 1) {
+            grid[y][x] = rand() > 0.52 ? 1 : 0;
+          }
+        }
+        const finder = (x0, y0) => {
+          for (let y = -1; y <= 7; y += 1) {
+            for (let x = -1; x <= 7; x += 1) {
+              const px = x0 + x;
+              const py = y0 + y;
+              if (px < 0 || py < 0 || px >= n || py >= n) continue;
+              let v = 0;
+              if (x >= 0 && x <= 6 && y >= 0 && y <= 6) {
+                const edge = x === 0 || x === 6 || y === 0 || y === 6;
+                const core = x >= 2 && x <= 4 && y >= 2 && y <= 4;
+                v = edge || core ? 1 : 0;
+              }
+              grid[py][px] = v;
+            }
+          }
+        };
+        finder(0, 0);
+        finder(n - 7, 0);
+        finder(0, n - 7);
+        for (let i = 8; i < n - 8; i += 1) {
+          grid[6][i] = i % 2 === 0 ? 1 : 0;
+          grid[i][6] = i % 2 === 0 ? 1 : 0;
+        }
+        let rects = '';
+        for (let y = 0; y < n; y += 1) {
+          for (let x = 0; x < n; x += 1) {
+            if (grid[y][x]) rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`;
+          }
+        }
+        host.innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR de ejemplo, no escaneable"><g fill="#0e0f11">${rects}</g></svg>`;
+      })();
+    </script>
+  </body>
+</html>

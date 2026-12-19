@@ -7,7 +7,7 @@ import type { LngLat, LngLatEle, MarkerSpec, SpeedBand } from '../types';
 import { ROAD_BAND_LABELS } from '../lib/scooter';
 import { Icon } from './Icons';
 
-const STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
+const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const EMPTY_FC: FeatureCollection = { type: 'FeatureCollection', features: [] };
 
 // Vite hashea el bundle principal, así que MapLibre no puede deducir la URL del worker por su cuenta.
@@ -182,9 +182,9 @@ export function MapView({
         source: 'sm-alt',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#4F5849',
+          'line-color': '#9AA0A8',
           'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 4.5, 17, 6.5],
-          'line-opacity': 0.42,
+          'line-opacity': 0.55,
         },
       },
       {
@@ -193,9 +193,9 @@ export function MapView({
         source: 'sm-casing',
         layout: { 'line-join': 'round', 'line-cap': 'round' },
         paint: {
-          'line-color': '#14170F',
-          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5.5, 14, 8.5, 17, 12],
-          'line-opacity': 0.92,
+          'line-color': '#08090B',
+          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 6.5, 14, 9.5, 17, 13],
+          'line-opacity': 0.95,
         },
       },
       {
@@ -208,14 +208,14 @@ export function MapView({
             'match',
             ['get', 'band'],
             'fast',
-            '#0E8A78',
+            '#FF7A2F',
             'mid',
-            '#A6D626',
+            '#FFB25C',
             'slow',
-            '#E07A3F',
-            '#A6D626',
+            '#D9572B',
+            '#FF7A2F',
           ],
-          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 5.2, 17, 8],
+          'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3.2, 14, 5.6, 17, 8.5],
         },
       },
     ];

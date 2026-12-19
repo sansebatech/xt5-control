@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EROBOT_NAME_PREFIX, NOTIFY_UUID, SERVICE_UUID, extractFrames } from '../lib/telemetry';
+import { Xt5Native, isNativeAndroid, type NativeBleStatus } from '../lib/native';
 import {
   applyTelemetryFrames,
   createEmptyStore,
@@ -57,7 +58,9 @@ function clampBatteryPercent(value: number): number {
 }
 
 export function useTelemetry(): TelemetryController {
-  const [status, setStatus] = useState<TelemetryStatus>(() => (bluetoothAvailable() ? 'disconnected' : 'unsupported'));
+  const [status, setStatus] = useState<TelemetryStatus>(() =>
+    isNativeAndroid() ? 'disconnected' : bluetoothAvailable() ? 'disconnected' : 'unsupported',
+  );
   const [deviceName, setDeviceName] = useState<string | null>(null);
   const [demo, setDemo] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +74,7 @@ export function useTelemetry(): TelemetryController {
   const rxBufferRef = useRef<number[]>([]);
   const demoRideRef = useRef<DemoRideState>(createDemoRide());
   const demoTimerRef = useRef<number | null>(null);
+  const demoRef = useRef(false);
 
   const ingestFrames = useCallback((frames: number[][]) => {
     if (frames.length === 0) return;
@@ -139,6 +143,33 @@ export function useTelemetry(): TelemetryController {
 
   const connectInternal = useCallback(
     async (showAll: boolean) => {
+      if (isNativeAndroid()) {
+        stopDemoTimer();
+        demoRef.current = false;
+        setDemo(false);
+        setError(null);
+        setDeviceName(null);
+        setStatus('connecting');
+        try {
+          const perm = await Xt5Native.ensurePermissions();
+          if (!perm.granted) {
+            setError('Faltan permisos de Bluetooth y ubicación para conectar el EROBOT.');
+            setStatus('error');
+            return;
+          }
+          if (!perm.bluetoothEnabled) {
+            setError('Activá Bluetooth para conectar el EROBOT.');
+            setStatus('error');
+            return;
+          }
+          await Xt5Native.connect({ scanAll: showAll });
+        } catch (err) {
+          setError(errorMessage(err));
+          setStatus('error');
+        }
+        return;
+      }
+
       const bluetooth = typeof navigator !== 'undefined' ? navigator.bluetooth : undefined;
       if (!bluetooth) {
         setStatus('unsupported');
@@ -147,7 +178,8 @@ export function useTelemetry(): TelemetryController {
 
       // Si había una demo o una conexión previa, se cierran antes de abrir el selector.
       stopDemoTimer();
-      setDemo(false);
+      demoRef.current = false;
+        setDemo(false);
       const previous = deviceRef.current;
       detachDevice();
       if (previous?.gatt?.connected) {
@@ -177,7 +209,8 @@ export function useTelemetry(): TelemetryController {
           notifyHandlerRef.current = null;
           rxBufferRef.current = [];
           setDeviceName(null);
-          setDemo(false);
+          demoRef.current = false;
+        setDemo(false);
           setStatus('disconnected');
         };
         disconnectHandlerRef.current = handleGattDisconnected;
@@ -194,6 +227,7 @@ export function useTelemetry(): TelemetryController {
         await characteristic.startNotifications();
 
         setDeviceName(selected.name || EROBOT_NAME_PREFIX);
+        demoRef.current = false;
         setDemo(false);
         setStatus('connected');
       } catch (err) {
@@ -214,6 +248,7 @@ export function useTelemetry(): TelemetryController {
           }
         }
         setDeviceName(null);
+        demoRef.current = false;
         setDemo(false);
         setError(errorMessage(err));
         setStatus('error');
@@ -232,6 +267,17 @@ export function useTelemetry(): TelemetryController {
 
   const disconnect = useCallback(() => {
     stopDemoTimer();
+    if (isNativeAndroid()) {
+      if (!demo) {
+        void Xt5Native.disconnect().catch(() => undefined);
+      }
+      demoRef.current = false;
+        setDemo(false);
+      setDeviceName(null);
+      setError(null);
+      setStatus('disconnected');
+      return;
+    }
     const current = deviceRef.current;
     detachDevice();
     if (current?.gatt?.connected) {
@@ -241,14 +287,19 @@ export function useTelemetry(): TelemetryController {
         // Ignorar.
       }
     }
-    setDemo(false);
+    demoRef.current = false;
+        setDemo(false);
     setDeviceName(null);
     setError(null);
-    setStatus(bluetoothAvailable() ? 'disconnected' : 'unsupported');
-  }, [detachDevice, stopDemoTimer]);
+    setStatus(isNativeAndroid() ? 'disconnected' : bluetoothAvailable() ? 'disconnected' : 'unsupported');
+  }, [detachDevice, demo, stopDemoTimer]);
 
   const startDemo = useCallback(() => {
     stopDemoTimer();
+    demoRef.current = true;
+    if (isNativeAndroid()) {
+      void Xt5Native.disconnect().catch(() => undefined);
+    }
     const previous = deviceRef.current;
     detachDevice();
     if (previous?.gatt?.connected) {
@@ -262,6 +313,7 @@ export function useTelemetry(): TelemetryController {
     setStore(createEmptyStore());
     demoRideRef.current = createDemoRide();
     setDeviceName('Demo');
+    demoRef.current = true;
     setDemo(true);
     setStatus('connected');
     setNowMs(Date.now());
@@ -293,12 +345,12 @@ export function useTelemetry(): TelemetryController {
 
   const exportCsv = useCallback(() => {
     if (store.samples.length === 0) return;
-    downloadCsv(samplesToCsv(store.samples), 'scootermaps-telemetria');
+    downloadCsv(samplesToCsv(store.samples), 'xt5-control-telemetria');
   }, [downloadCsv, store.samples]);
 
   const exportCapture = useCallback(() => {
     if (store.logRows.length === 0) return;
-    downloadCsv(logRowsToCsv(store.logRows), 'scootermaps-captura');
+    downloadCsv(logRowsToCsv(store.logRows), 'xt5-control-captura');
   }, [downloadCsv, store.logRows]);
 
   // Refresca el reloj para saber si la última trama sigue siendo reciente.
@@ -309,10 +361,69 @@ export function useTelemetry(): TelemetryController {
     return () => window.clearInterval(timer);
   }, [status]);
 
+  // Conexión nativa Android (servicio BLE propio) mediante el plugin Xt5Native.
+  useEffect(() => {
+    if (!isNativeAndroid()) return undefined;
+    let disposed = false;
+    const handles: Array<{ remove: () => Promise<void> }> = [];
+
+    void (async () => {
+      try {
+        const framesHandle = await Xt5Native.addListener('bleFrames', (raw) => {
+          if (disposed) return;
+          const data = raw as { frames?: number[][] };
+          if (data.frames && data.frames.length > 0) ingestFrames(data.frames);
+        });
+        handles.push(framesHandle);
+
+        const statusHandle = await Xt5Native.addListener('bleStatus', (raw) => {
+          if (disposed || demoRef.current) return;
+          const data = raw as NativeBleStatus;
+          if (data.status === 'connected') {
+            setDeviceName(data.deviceName || 'EROBOT');
+            demoRef.current = false;
+        setDemo(false);
+            setError(null);
+            setStatus('connected');
+          } else if (data.status === 'error') {
+            setError(data.error || 'conexión');
+            setDeviceName(null);
+            setStatus('error');
+          } else if (data.status === 'disconnected') {
+            setDeviceName(null);
+            setStatus('disconnected');
+          } else {
+            setDeviceName(data.deviceName || null);
+            setStatus('connecting');
+          }
+        });
+        handles.push(statusHandle);
+
+        const st = await Xt5Native.getStatus();
+        if (disposed) return;
+        if (st.ble.status === 'connected') {
+          setDeviceName(st.ble.deviceName || 'EROBOT');
+          setStatus('connected');
+        } else if (st.ble.status === 'error') {
+          setError(st.ble.error || 'conexión');
+          setStatus('error');
+        }
+      } catch {
+        // Si el plugin no está disponible, seguimos con la demo.
+      }
+    })();
+
+    return () => {
+      disposed = true;
+      handles.forEach((h) => void h.remove().catch(() => undefined));
+    };
+  }, [ingestFrames]);
+
   // Al desmontar la app se corta la conexión y la demo.
   useEffect(() => {
     return () => {
       stopDemoTimer();
+      if (isNativeAndroid()) return;
       const current = deviceRef.current;
       detachDevice();
       if (current?.gatt?.connected) {

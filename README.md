@@ -1,8 +1,8 @@
-# ScooterMaps
+# XT5 Control
 
-Planificador de recorridos y telemetría en vivo para un **Vortex XT5 Dual Pro**. Calcula tiempo, batería de llegada, pendientes, superficie y rutas alternativas con un modelo pensado para monopatín eléctrico, no para auto ni bicicleta.
+Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (antes ScooterMaps). Muestra el estado en vivo por Bluetooth LE, calcula autonomía y planifica rutas con tiempo y batería ajustados al monopatín eléctrico.
 
-**URL online:** https://sansebatech.github.io/scootermaps/ · **Repo:** https://github.com/sansebatech/scootermaps
+**Repo privado:** https://github.com/sansebatech/xt5-control (ya no se publica en GitHub Pages).
 
 ![Vista de planificación](docs/planificacion.png)
 
@@ -44,18 +44,33 @@ Para la telemetría en vivo usá Chrome o Edge (Android o Windows): Web Bluetoot
 
 ```bash
 npm run build       # chequeo de tipos + build de producción en dist/
-npm run build:pages # build con base /scootermaps/ para GitHub Pages
 npm run preview     # sirve el build en http://localhost:4173
 npm test            # pruebas del modelo, optimizador, BRouter y telemetría BLE
 ```
 
-## Publicación online
+## Publicación
 
-La app se publica automáticamente en GitHub Pages al hacer push a `main`: el workflow `.github/workflows/deploy.yml` corre las pruebas, compila con `npm run build:pages` y despliega `dist/`. La app simple de telemetría (`vortex-xt5-telemetry`) sigue disponible por separado en su propia URL.
+Este repo es privado y ya no se publica en GitHub Pages. La app se usa localmente (`npm run dev`), desde el APK Android en el OPPO o con la app portable de PC en `pc/` (ver `pc/LEEME.txt`). La app simple de telemetría (`vortex-xt5-telemetry`) sigue disponible por separado en su propia URL.
+
+## APK Android
+
+El APK se arma con Capacitor 9 desde `android/`:
+
+```bash
+npm run build
+npx cap sync android
+cd android && gradlew.bat assembleDebug
+```
+
+Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+## PC portable
+
+La carpeta `pc/` es un servidor Node sin dependencias + panel web, lista para copiar a Google Drive con `runtime/node.exe` incluido. Doble clic en `pc/Iniciar.bat` y se abre `http://localhost:4174`. El OPPO sincroniza desde Ajustes → Sincronizar con la PC usando la dirección y el código que muestra el panel.
 
 ## Telemetría en vivo (Bluetooth LE)
 
-Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) como módulo TypeScript dentro de ScooterMaps.
+Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) como módulo TypeScript dentro de XT5 Control.
 
 ![Franja de estado del XT5 arriba del panel](docs/telemetria-estado.png)
 

@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">XT5 Control</string>
+    <string name="title_activity_main">XT5 Control</string>
+    <string name="package_name">com.sansebatech.xt5control</string>
+    <string name="custom_url_scheme">com.sansebatech.xt5control</string>
+    <string name="shortcut_free_label">Viaje libre</string>
+    <string name="shortcut_free_long">Iniciar un viaje libre</string>
+    <string name="shortcut_trip_label">Último viaje</string>
+    <string name="shortcut_trip_long">Ver el último viaje guardado</string>
+</resources>

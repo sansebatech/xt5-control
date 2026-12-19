@@ -1,12 +1,12 @@
 {
-  "name": "ScooterMaps · Planificador para Vortex XT5",
-  "short_name": "ScooterMaps",
-  "description": "Recorridos para Vortex XT5 con tiempos y batería calculados para un monopatín eléctrico.",
+  "name": "XT5 Control · Centro de control para Vortex XT5",
+  "short_name": "XT5 Control",
+  "description": "Estado en vivo por Bluetooth, autonomía y rutas para un Vortex XT5.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F3F0E7",
-  "theme_color": "#F3F0E7",
+  "background_color": "#07080A",
+  "theme_color": "#07080A",
   "lang": "es-AR",
   "icons": [
     {

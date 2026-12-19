@@ -33,7 +33,7 @@ export function buildGpx(option: RouteOption, markers: MarkerSpec[], name: strin
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<gpx version="1.1" creator="ScooterMaps" xmlns="http://www.topografix.com/GPX/1/1">
+<gpx version="1.1" creator="XT5 Control" xmlns="http://www.topografix.com/GPX/1/1">
   <metadata><name>${escapeXml(name)}</name><time>${new Date().toISOString()}</time></metadata>
 ${wpts}
   <trk>
