@@ -70,7 +70,7 @@
             </div>
             <p style="margin:0;color:var(--muted);font-size:14.5px">El generador de packs es parte del código abierto: con el script se extraen calles (Overpass/OSM), tiles y lugares, y se publica el ZIP más la entrada en el catálogo.</p>
             <ul>
-              <li><code>scripts/build-offline-tandil.mjs</code> obtiene datos de una bbox</li>
+              <li><code>scripts/build-offline-pack.mjs --id ciudad --bbox ...</code> obtiene datos de cualquier bbox (<code>build-offline-tandil.mjs</code> es el atajo de Tandil)</li>
               <li><code>scripts/build-map-pack.mjs</code> arma el ZIP y el catálogo</li>
               <li>La app lee <code>packs/catalog.json</code> y permite instalar varios packs</li>
             </ul>

@@ -9,6 +9,7 @@
     "build": "tsc -b && vite build",
     "build:site": "node scripts/build-site.mjs",
     "packs": "node scripts/build-map-pack.mjs",
+    "pack:build": "node scripts/build-offline-pack.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

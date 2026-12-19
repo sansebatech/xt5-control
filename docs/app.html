@@ -144,9 +144,9 @@ Resultado:  plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeomet
           <ul>
             <li>Catálogo público: <code>packs/catalog.json</code> (sitio: <code>/packs/catalog.json</code>).</li>
             <li>Pack publicado: <code>/packs/tandil.zip</code> (12,25 MB, 939 tiles, 9.591 calles, 1.493 lugares).</li>
-            <li><code>scripts/build-offline-tandil.mjs</code> regenera datos OSM de Tandil en <code>packs/tandil/</code>.</li>
+            <li><code>scripts/build-offline-pack.mjs --id &lt;ciudad&gt; --bbox minLon,minLat,maxLon,maxLat</code> genera tiles, grafo y lugares en <code>packs/&lt;id&gt;/</code>; <code>scripts/build-offline-tandil.mjs</code> es el atajo de Tandil.</li>
             <li><code>scripts/build-map-pack.mjs</code> arma el ZIP, las copias JSON y el catálogo.</li>
-            <li>Para sumar otra ciudad: crear <code>packs/&lt;id&gt;/</code> con <code>pack.json</code>, <code>graph.json</code>, <code>places.json</code> y <code>tiles/</code>, y correr el script.</li>
+            <li>Para sumar otra ciudad: correr el generador con <code>--id</code>, <code>--name</code>, <code>--region</code>, <code>--bbox</code> y <code>--urban-bbox</code> opcional, y después <code>build-map-pack.mjs &lt;id&gt;</code>.</li>
           </ul>
         </article>
       </div>

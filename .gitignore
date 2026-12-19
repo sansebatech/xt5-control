@@ -10,5 +10,6 @@ playwright-report
 test-results
 pc/runtime/
 pc/datos/
+release/
 
 dist-site/
