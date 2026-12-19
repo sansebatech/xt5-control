@@ -216,8 +216,8 @@ export function MapView({
     const map = new maplibregl.Map({
       container,
       style: initialOffline ? buildOfflineStyle() : STYLE_URL,
-      center: [-59.1332, -37.3217],
-      zoom: 12.3,
+      center: [-64.5, -34.5],
+      zoom: 4.2,
       minZoom: 3,
       maxZoom: 18,
       attributionControl: false,

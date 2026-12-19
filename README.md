@@ -87,7 +87,7 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 
 ### Mapas offline descargables por ciudad (sin Tandil embebido)
 
-El APK base **no incluye mapas**: pesa ~10 MB y trae solo la app. En **Ajustes → Mapas offline** se ve el catálogo público (`/packs/catalog.json`), se descarga el pack de la ciudad (ZIP con tiles raster OSM, `graph.json`, `places.json` y `meta.json`), se puede actualizar, activar entre varios packs o borrar. La descarga y desextracción es nativa (`HttpURLConnection` + `ZipInputStream`) en `files/maps/<id>/`; los tiles se sirven a MapLibre con el protocolo `xt5pack://` vía puente nativo, y el ruteo nativo del viaje lee el grafo del pack activo.
+El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10 MB y trae solo la app. Arranca en una vista general de Argentina (o en tu ubicación) y sirve para cualquier ciudad del país usando el planificador online; para funcionar sin conexión, en **Ajustes → Mapas offline** se ve el catálogo público (`/packs/catalog.json`, solo metadatos), se descarga el pack de la ciudad que quieras (ZIP con tiles raster OSM, `graph.json`, `places.json` y `meta.json`), se puede actualizar, activar entre varios packs o borrar. La descarga y desextracción es nativa (`HttpURLConnection` + `ZipInputStream`) en `files/maps/<id>/`; los tiles se sirven a MapLibre con el protocolo `xt5pack://` vía puente nativo, y el ruteo nativo del viaje lee el grafo del pack activo.
 
 - Pack publicado de ejemplo: Tandil y alrededores (939 tiles z11–16, 9.591 calles, 6.562 nodos, 1.493 lugares; ZIP ~12,25 MB en `site/packs/tandil.zip`). Datos © OpenStreetMap contributors (ODbL).
 - Fuentes y generación: `packs/<id>/` (datos fuente) + `scripts/build-offline-tandil.mjs` (descarga OSM/Overpass/tiles a `packs/tandil/`) + `scripts/build-map-pack.mjs` (arma ZIP, copias JSON y catálogo). Para sumar otra ciudad: crear `packs/<id>/` con `pack.json`, `graph.json`, `places.json` y `tiles/`, y correr el script.
@@ -196,7 +196,7 @@ Calibración de referencia con 75 kg de conductor, 5 kg de equipaje, 20 °C, sin
 
 ### Límite legal (referencia)
 
-La app usa **Tandil** como centro del mapa y sugiere un ejemplo local (Plaza Independencia, Lago del Fuerte y Parque Independencia). En la Ciudad de Buenos Aires, la **Ley 6164** establece como máximo **25 km/h y 500 W** para monopatines eléctricos; se muestra solo como referencia. El XT5 declara 1600 W y 50 km/h. La app te deja calcular con topes de 25, 35 o 50 km/h, pero no decide por vos ni reemplaza la normativa vigente en tu municipio: revisá las reglas de Tandil. Usá casco, luces y el ritmo que corresponda.
+La app **no tiene ciudad fija ni mapas precargados**: el mapa online arranca mostrando Argentina y podés planificar en cualquier lugar usando los servicios públicos. Para usar sin internet, descargá el pack de tu ciudad desde Ajustes → Mapas offline (Tandil es solo un pack de ejemplo publicado en el catálogo). En la Ciudad de Buenos Aires, la **Ley 6164** establece como máximo **25 km/h y 500 W** para monopatines eléctricos; se muestra solo como referencia. El XT5 declara 1600 W y 50 km/h. La app te deja calcular con topes de 25, 35 o 50 km/h, pero no decide por vos ni reemplaza la normativa vigente en tu municipio: revisá las reglas locales. Usá casco, luces y el ritmo que corresponda.
 
 ## Estructura
 

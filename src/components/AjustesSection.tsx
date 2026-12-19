@@ -328,16 +328,16 @@ export function AjustesSection({
                 </ul>
                 <div className="settings-offline">
                   <p className="cc-kicker">Mapas offline</p>
-                  <h2>Tandil sin conexión</h2>
+                  <h2>Mapas por ciudad</h2>
                   {offlineActive ? (
                     <p className="offline-web-indicator" role="status">
-                      Sin conexión: mapa y ruteo offline de Tandil activos.
+                      Sin conexión: mapa y ruteo del pack de mapas activo.
                     </p>
                   ) : null}
                   <p className="cc-hint">
-                    El pack de Tandil (tiles zoom 11 a 16, calles, plazas y lugares) está incluido en la app. Si no hay
-                    internet se usa automáticamente; en el APK anda en modo avión sin SIM. El cálculo offline no tiene
-                    pendientes reales: asume terreno plano (0 m).
+                    La app base no trae mapas precargados. En el APK descargá el pack de tu ciudad desde{' '}
+                    <strong>Ajustes → Mapas offline</strong>; después funciona sin internet ni SIM. El cálculo offline
+                    no tiene pendientes reales: asume terreno plano (0 m).
                   </p>
                   {onToggleOffline ? (
                     <label className={`cc-toggle ${offlineForced ? 'is-on' : ''}`}>
@@ -349,7 +349,7 @@ export function AjustesSection({
                       />
                       <span className="cc-toggle__text">
                         <strong>Usar mapas offline siempre</strong>
-                        <small>Fuerza mapa, búsqueda y ruteo locales de Tandil aunque haya conexión.</small>
+                        <small>Fuerza mapa, búsqueda y ruteo del pack activo aunque haya conexión.</small>
                       </span>
                       <span className="cc-switch" aria-hidden="true">
                         <span className="cc-switch__knob" />

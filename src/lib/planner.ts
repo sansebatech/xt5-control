@@ -25,7 +25,7 @@ export interface PlanRequest {
   preference: PreferredPreference;
   settings: ScooterSettings;
   weather: WeatherSnapshot | null;
-  /** Fuerza el motor local de Tandil aunque haya red (botón "Calcular sin conexión"). */
+  /** Fuerza el motor offline del pack aunque haya red (botón "Calcular sin conexión"). */
   forceOffline?: boolean;
 }
 

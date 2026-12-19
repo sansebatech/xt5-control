@@ -1,24 +1,9 @@
 export const OFFLINE_STORAGE_KEY = 'xt5.offlineMaps';
 export const HOME_STORAGE_KEY = 'xt5.home';
 
-/** BBox del pack offline de Tandil (debe coincidir con scripts/build-offline-tandil.mjs). */
-export const TANDIL_BBOX = {
-  minLon: -59.25,
-  minLat: -37.4,
-  maxLon: -59.02,
-  maxLat: -37.25,
-} as const;
-
-export const TANDIL_URBAN_BBOX = {
-  minLon: -59.19,
-  minLat: -37.36,
-  maxLon: -59.075,
-  maxLat: -37.285,
-} as const;
-
-export const OFFLINE_COVERAGE_TITLE = 'Tandil';
+export const OFFLINE_COVERAGE_TITLE = 'Pack de mapas offline';
 export const OFFLINE_COVERAGE_DETAIL =
-  'Pack de mapas descargable: calles, lugares y tiles del pack activo. En el APK el pack se descarga desde Ajustes → Mapas offline y no viene embebido en la app.';
+  'Pack de mapas descargable por ciudad: calles, lugares y tiles del pack activo. El APK base no trae mapas embebidos; descargalos desde Ajustes → Mapas offline.';
 export const OFFLINE_NO_SIMS_NOTE =
   'Con un pack descargado no necesita SIM ni datos: el mapa, las calles y el cálculo de rutas viajan en el teléfono.';
 
@@ -27,12 +12,15 @@ interface ActiveCoverage {
   bbox: { minLon: number; minLat: number; maxLon: number; maxLat: number };
 }
 
-let activeCoverage: ActiveCoverage = { title: 'Tandil', bbox: TANDIL_BBOX };
+let activeCoverage: ActiveCoverage = {
+  title: '',
+  bbox: { minLon: -180, minLat: -90, maxLon: 180, maxLat: 90 },
+};
 
-/** Actualiza la cobertura del pack activo (por defecto Tandil para tests y compatibilidad). */
+/** Actualiza la cobertura del pack activo (la usa el pack descargado, nunca una ciudad fija). */
 export function setActiveCoverage(next: ActiveCoverage): void {
   activeCoverage = {
-    title: next.title.trim() || 'Tandil',
+    title: next.title.trim(),
     bbox: next.bbox,
   };
 }
@@ -109,7 +97,7 @@ export function isOfflineRequested(): boolean {
   return isOfflineForced() || isNetworkOffline() || runtimeOffline;
 }
 
-export function isWithinTandilCoverage(lon: number, lat: number, marginDeg = 0.008): boolean {
+export function isWithinActiveCoverage(lon: number, lat: number, marginDeg = 0.008): boolean {
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
   const b = activeCoverage.bbox;
   return (
@@ -122,7 +110,10 @@ export function isWithinTandilCoverage(lon: number, lat: number, marginDeg = 0.0
 
 export function offlineCoverageErrorMessage(): string {
   const title = activeCoverage.title;
-  return `Fuera de cobertura offline de ${title}. El pack descargado cubre esa zona; elegí puntos dentro de la cobertura, descargá otro pack o conectate a internet.`;
+  if (title) {
+    return `Fuera de cobertura offline de ${title}. El pack descargado cubre esa zona; elegí puntos dentro de la cobertura, descargá otro pack o conectate a internet.`;
+  }
+  return 'Fuera de cobertura del pack de mapas descargado. Elegí puntos dentro de la zona cubierta, descargá otro pack o conectate a internet.';
 }
 
 export function loadHome(): HomeLocation | null {

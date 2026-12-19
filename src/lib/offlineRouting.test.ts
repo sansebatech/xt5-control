@@ -1,9 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlanResult, PreferredPreference, Waypoint } from '../types';
 import { PlannerError } from '../types';
 import type { OfflineGraphData } from './offlineData';
 import { resetOfflineDataCache } from './offlineData';
+import { resetMapPackCacheForTests, setMapPackTestOverrides, type MapPackCatalog } from './mapPacks';
+import { setActiveCoverage } from './offlineMode';
 import {
   optimizeOfflineOrder,
   prepareOfflineGraph,
@@ -49,7 +51,33 @@ const SETTINGS = {
   useWeather: false,
 };
 
+const TEST_PACK_CATALOG: MapPackCatalog = {
+  version: 1,
+  updatedAt: '2026-12-19',
+  packs: [
+    {
+      id: 'tandil',
+      name: 'Tandil y alrededores',
+      region: 'Buenos Aires, Argentina',
+      bbox: { minLon: -59.25, minLat: -37.4, maxLon: -59.02, maxLat: -37.25 },
+      version: 1,
+      updatedAt: '2026-12-19',
+      sizeBytes: 12251539,
+      attribution: '© OpenStreetMap contributors',
+      url: 'packs/tandil.zip',
+      routingUrl: 'packs/tandil/graph.json',
+      placesUrl: 'packs/tandil/places.json',
+    },
+  ],
+};
+
+beforeEach(() => {
+  setMapPackTestOverrides({ catalog: TEST_PACK_CATALOG, activeId: 'tandil' });
+  setActiveCoverage({ title: 'Tandil', bbox: TEST_PACK_CATALOG.packs[0].bbox });
+});
+
 afterEach(() => {
+  resetMapPackCacheForTests();
   resetOfflineDataCache();
   resetOfflineSearchIndex();
   resetPreparedOfflineGraphCache();
@@ -104,7 +132,7 @@ describe('ruteo offline en Tandil', () => {
       snapToGraph(graph, -58.38, -34.6, 99);
     } catch (error) {
       expect((error as PlannerError).code).toBe('offline_coverage');
-      expect((error as Error).message).toContain('Fuera de cobertura offline de');
+      expect((error as Error).message).toContain('Fuera de cobertura');
     }
   });
 

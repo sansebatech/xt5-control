@@ -1,5 +1,5 @@
 import { PlannerError } from '../types';
-import { FALLBACK_CATALOG, cacheMapPackText, clearPackMemoryCache, getActivePackIdSync, getCachedCatalog, getPackCachedTextSync, readMapPackText, type MapPackInfo } from './mapPacks';
+import { cacheMapPackText, clearPackMemoryCache, getActivePackIdSync, getCachedCatalog, getPackCachedTextSync, listInstalledMapPacks, readMapPackText, type MapPackInfo } from './mapPacks';
 import { isNativeAndroid } from './native';
 import { resolvePublicUrl } from './site';
 import { setActiveCoverage } from './offlineMode';
@@ -41,17 +41,54 @@ let graphPromise: Promise<OfflineGraphData> | null = null;
 let placesPromise: Promise<OfflinePlacesData> | null = null;
 
 function findPack(id: string): MapPackInfo | undefined {
-  const catalog = getCachedCatalog() ?? FALLBACK_CATALOG;
-  return catalog.packs.find((pack) => pack.id === id) ?? FALLBACK_CATALOG.packs.find((pack) => pack.id === id);
+  const catalog = getCachedCatalog();
+  return catalog?.packs.find((pack) => pack.id === id);
 }
 
-function activePack(): MapPackInfo {
-  const id = getActivePackIdSync();
-  if (id) {
-    const found = findPack(id);
-    if (found) return found;
+/** Busca el pack activo o, si no hay id guardado, el primer pack instalado. Sin ciudades fijas. */
+async function resolveActivePack(): Promise<MapPackInfo> {
+  let id = getActivePackIdSync();
+  if (!id) {
+    const installed = await listInstalledMapPacks();
+    id = installed.find((p) => p.active)?.id ?? installed[0]?.id ?? '';
   }
-  return (getCachedCatalog() ?? FALLBACK_CATALOG).packs[0] ?? FALLBACK_CATALOG.packs[0];
+  if (!id) {
+    throw new PlannerError(
+      'No hay un pack de mapas descargado. Abrí Ajustes → Mapas offline y descargá el de tu ciudad para usar el modo sin conexión.',
+      'offline_no_pack',
+    );
+  }
+  const fromCatalog = findPack(id);
+  if (fromCatalog) return fromCatalog;
+  const raw = await readMapPackText(id, 'pack.json');
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<MapPackInfo>;
+      if (parsed && parsed.bbox) {
+        return {
+          id,
+          name: parsed.name || id,
+          region: parsed.region || '',
+          bbox: parsed.bbox,
+          version: Number(parsed.version) || 1,
+          updatedAt: parsed.updatedAt || '',
+          sizeBytes: Number(parsed.sizeBytes) || 0,
+          attribution: parsed.attribution || '© OpenStreetMap contributors',
+          url: parsed.url || `packs/${id}.zip`,
+          routingUrl: parsed.routingUrl || `packs/${id}/graph.json`,
+          placesUrl: parsed.placesUrl || `packs/${id}/places.json`,
+          metaUrl: parsed.metaUrl || `packs/${id}/meta.json`,
+          notes: parsed.notes,
+        };
+      }
+    } catch {
+      // metadatos inválidos
+    }
+  }
+  throw new PlannerError(
+    'No se encontró la información del pack de mapas activo. Volvé a descargarlo desde Ajustes → Mapas offline.',
+    'offline_asset',
+  );
 }
 
 async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | 'places.json', urlField: 'routingUrl' | 'placesUrl'): Promise<T> {
@@ -106,22 +143,24 @@ async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | '
 
 export function loadOfflineGraph(): Promise<OfflineGraphData> {
   if (!graphPromise) {
-    const pack = activePack();
-    graphPromise = loadPackResource<OfflineGraphData>(pack, 'graph.json', 'routingUrl').catch((error) => {
-      graphPromise = null;
-      throw error;
-    });
+    graphPromise = resolveActivePack()
+      .then((pack) => loadPackResource<OfflineGraphData>(pack, 'graph.json', 'routingUrl'))
+      .catch((error) => {
+        graphPromise = null;
+        throw error;
+      });
   }
   return graphPromise;
 }
 
 export function loadOfflinePlaces(): Promise<OfflinePlacesData> {
   if (!placesPromise) {
-    const pack = activePack();
-    placesPromise = loadPackResource<OfflinePlacesData>(pack, 'places.json', 'placesUrl').catch((error) => {
-      placesPromise = null;
-      throw error;
-    });
+    placesPromise = resolveActivePack()
+      .then((pack) => loadPackResource<OfflinePlacesData>(pack, 'places.json', 'placesUrl'))
+      .catch((error) => {
+        placesPromise = null;
+        throw error;
+      });
   }
   return placesPromise;
 }

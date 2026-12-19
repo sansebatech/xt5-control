@@ -59,15 +59,15 @@ function fmtDate(ts: number): string {
 
 const PREVIEW_TRACK: TrackPoint[] = Array.from({ length: 26 }, (_, i) => ({
   t: i * 45,
-  lat: -37.3287 - i * 0.00055 + Math.sin(i / 2) * 0.002,
-  lon: -59.1369 + i * 0.00032 + Math.cos(i / 3) * 0.0016,
+  lat: -34.6100 - i * 0.00045 + Math.sin(i / 2) * 0.0016,
+  lon: -58.3950 + i * 0.00038 + Math.cos(i / 3) * 0.0014,
   v: Math.max(0, 14 + Math.sin(i / 2.2) * 10 + (i === 9 ? -12 : 0)),
   b: Math.max(40, 87 - i * 0.55),
 }));
 
 const PREVIEW_SUMMARY: NativeTripSummary = {
   id: 1,
-  routeName: 'Plaza Independencia → Lago del Fuerte',
+  routeName: 'Recorrido de ejemplo',
   startedAt: Date.now() - 3600_000,
   endedAt: Date.now() - 2400_000,
   durationS: 1268,
@@ -94,7 +94,7 @@ const PREVIEW_LIVE: NativeTripLive = {
   active: true,
   startedAt: Date.now() - 872_000,
   elapsedS: 872,
-  routeName: 'Plaza Independencia → Lago del Fuerte',
+  routeName: 'Recorrido de ejemplo',
   plannedDistanceM: 4900,
   plannedDurationS: 1268,
   plannedEndBatteryPct: 61,
@@ -117,8 +117,8 @@ const PREVIEW_LIVE: NativeTripLive = {
   selfTest: false,
   lockedMoveAlertAt: 0,
   lockedMoveCount: 0,
-  lat: -37.331,
-  lon: -59.135,
+  lat: -34.611,
+  lon: -58.391,
   rerouteCount: 0,
   lastRerouteAt: 0,
   offRoute: false,
@@ -129,14 +129,14 @@ const PREVIEW_LIVE: NativeTripLive = {
 
 const PREVIEW_PLAN: ActivePlan = {
   planId: 'preview-plan',
-  routeName: 'Plaza Independencia → Lago del Fuerte',
+  routeName: 'Recorrido de ejemplo',
   startedAt: Date.now() - 872_000,
   plannedDistanceM: 4900,
   plannedDurationS: 1268,
   plannedEndBatteryPct: 61,
   stops: [
-    { name: 'Parque Independencia', atM: 2300, kind: 'stop' },
-    { name: 'Lago del Fuerte', atM: 4900, kind: 'end' },
+    { name: 'Parada 1', atM: 2300, kind: 'stop' },
+    { name: 'Destino', atM: 4900, kind: 'end' },
   ],
 };
 
@@ -481,7 +481,7 @@ export function ApkTrip({
             <small>
               {previewTrip ? '21 °C' : bleLost ? t('trip.scooterSignalLost') : t('trip.erobotConnected')}
             </small>
-            <small>{previewTrip ? 'Lago del Fuerte' : cur.routeName || t('trip.currentTrip')}</small>
+            <small>{previewTrip ? 'Destino' : cur.routeName || t('trip.currentTrip')}</small>
           </div>
         </div>
         <div className="apk-cells" aria-hidden="true">{cellsFromPct(liveBattery)}</div>
@@ -529,8 +529,8 @@ export function ApkTrip({
                 <b style={{ left: `${liveProgress * 100}%` }} />
               </div>
               <div className="apk-progress__labels">
-                <span>{previewTrip ? 'Plaza Independencia' : t('trip.startLabel')}</span>
-                <span>{previewTrip ? 'Lago del Fuerte' : t('trip.endLabel')}</span>
+                <span>{previewTrip ? 'Inicio' : t('trip.startLabel')}</span>
+                <span>{previewTrip ? 'Destino' : t('trip.endLabel')}</span>
               </div>
             </div>
           </>

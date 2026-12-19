@@ -1,5 +1,5 @@
 import type { PlaceSuggestion } from '../types';
-import { isOfflineRequested } from './offlineMode';
+import { getActiveCoverage, isOfflineRequested } from './offlineMode';
 import { searchPlacesOffline } from './offlineSearch';
 import { getPreparedOfflineGraph, nearestNamedStreet } from './offlineRouting';
 
@@ -129,7 +129,7 @@ export async function searchPlaces(
     return results;
   } catch (error) {
     if (signal?.aborted || (error as Error)?.name === 'AbortError') throw error;
-    // Sin red o Photon caído: buscamos en el índice local de Tandil.
+    // Sin red o Photon caído: buscamos en el índice local del pack offline activo.
     try {
       return await searchPlacesOffline(q, bias);
     } catch {
@@ -142,7 +142,9 @@ async function reverseOffline(lon: number, lat: number): Promise<string | null> 
   try {
     const graph = await getPreparedOfflineGraph();
     const street = nearestNamedStreet(graph, lon, lat, 400);
-    return street ? `${street}, Tandil` : null;
+    if (!street) return null;
+    const title = getActiveCoverage().title;
+    return title ? `${street}, ${title}` : street;
   } catch {
     return null;
   }

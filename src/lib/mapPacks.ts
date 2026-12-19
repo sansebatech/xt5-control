@@ -59,35 +59,21 @@ const INSTALLED_KEY = 'xt5.mapPacks.installed.v1';
 const ACTIVE_KEY = 'xt5.mapPacks.active.v1';
 const PACK_CACHE_PREFIX = 'xt5.packCache.';
 
-/** Catálogo embebido mínimo (solo metadatos, sin mapas) por si falla la red. */
+/** Catálogo embebido vacío: los packs se consultan online y nunca vienen con mapas precargados. */
 export const FALLBACK_CATALOG: MapPackCatalog = {
   version: 1,
-  updatedAt: '2026-12-19',
-  packs: [
-    {
-      id: 'tandil',
-      name: 'Tandil y alrededores',
-      region: 'Buenos Aires, Argentina',
-      country: 'AR',
-      bbox: { minLon: -59.25, minLat: -37.4, maxLon: -59.02, maxLat: -37.25 },
-      urbanBbox: { minLon: -59.19, minLat: -37.36, maxLon: -59.075, maxLat: -37.285 },
-      zooms: [11, 16],
-      version: 1,
-      updatedAt: '2026-12-19',
-      sizeBytes: 12_251_539,
-      tileCount: 939,
-      graphNodes: 6562,
-      graphEdges: 9591,
-      places: 1493,
-      attribution: '© OpenStreetMap contributors',
-      url: 'packs/tandil.zip',
-      routingUrl: 'packs/tandil/graph.json',
-      placesUrl: 'packs/tandil/places.json',
-      metaUrl: 'packs/tandil/meta.json',
-      notes: 'Calles, lugares y tiles z11–16. Ruteo offline y reruteo automático en viaje.',
-    },
-  ],
+  updatedAt: '',
+  packs: [],
 };
+
+// Overrides solo para tests unitarios (no afectan la app).
+let testCatalogOverride: MapPackCatalog | null = null;
+let testActiveOverride: string | null = null;
+
+export function setMapPackTestOverrides(next: { catalog: MapPackCatalog; activeId: string } | null): void {
+  testCatalogOverride = next ? next.catalog : null;
+  testActiveOverride = next ? next.activeId : null;
+}
 
 function readJson<T>(key: string): T | null {
   try {
@@ -110,10 +96,12 @@ function writeJson(key: string, value: unknown): boolean {
 }
 
 export function getCachedCatalog(): MapPackCatalog | null {
+  if (testCatalogOverride) return testCatalogOverride;
   return readJson<MapPackCatalog>(CATALOG_CACHE_KEY);
 }
 
 export async function fetchMapCatalog(options: { force?: boolean } = {}): Promise<MapPackCatalog> {
+  if (testCatalogOverride) return testCatalogOverride;
   if (!options.force) {
     const cached = getCachedCatalog();
     if (cached && Array.isArray(cached.packs) && cached.packs.length > 0) return cached;
@@ -142,6 +130,7 @@ function setLocalInstalled(data: Record<string, Omit<InstalledMapPack, 'active'>
 }
 
 export function getActivePackIdSync(): string {
+  if (testActiveOverride !== null) return testActiveOverride;
   try {
     if (typeof localStorage === 'undefined') return '';
     return localStorage.getItem(ACTIVE_KEY) ?? '';
@@ -209,6 +198,42 @@ export async function getMapPackViews(options: { refresh?: boolean } = {}): Prom
       updateAvailable: Boolean(inst && Number(inst.version) < Number(pack.version)),
     };
   });
+  // Packs instalados que ya no están en el catálogo (p.ej. sin internet): mostrarlos igual para poder borrarlos/activarlos.
+  const known = new Set(catalog.packs.map((pack) => pack.id));
+  for (const inst of installed) {
+    if (known.has(inst.id)) continue;
+    let meta: Partial<MapPackInfo> | null = null;
+    const raw = await readMapPackText(inst.id, 'pack.json');
+    if (raw) {
+      try {
+        meta = JSON.parse(raw) as Partial<MapPackInfo>;
+      } catch {
+        meta = null;
+      }
+    }
+    packs.push({
+      id: inst.id,
+      name: meta?.name || inst.id,
+      region: meta?.region || '',
+      bbox: meta?.bbox || { minLon: -180, minLat: -90, maxLon: 180, maxLat: 90 },
+      version: Number(inst.version) || 1,
+      updatedAt: meta?.updatedAt || '',
+      sizeBytes: Number(inst.sizeBytes) || 0,
+      attribution: meta?.attribution || '© OpenStreetMap contributors',
+      url: meta?.url || `packs/${inst.id}.zip`,
+      routingUrl: meta?.routingUrl,
+      placesUrl: meta?.placesUrl,
+      metaUrl: meta?.metaUrl,
+      notes: meta?.notes,
+      installed: true,
+      installedVersion: String(inst.version),
+      installedAt: inst.installedAt,
+      installedSizeBytes: inst.sizeBytes,
+      hasTiles: inst.hasTiles,
+      active: inst.active,
+      updateAvailable: false,
+    });
+  }
   const activeId = installed.find((p) => p.active)?.id ?? getActivePackIdSync();
   return { catalog, packs, activeId };
 }
@@ -387,6 +412,8 @@ export function clearPackMemoryCache(): void {
 }
 
 export function resetMapPackCacheForTests(): void {
+  testCatalogOverride = null;
+  testActiveOverride = null;
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(CATALOG_CACHE_KEY);

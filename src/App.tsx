@@ -86,31 +86,8 @@ import {
 import { speakText, vibrateNative } from './lib/voice';
 
 const MAX_WAYPOINTS = 10;
-const DEFAULT_CENTER = { lon: -59.1332, lat: -37.3217 };
-
-const EXAMPLE_WAYPOINTS: Waypoint[] = [
-  {
-    id: 'ex-start',
-    label: 'Plaza Independencia, Tandil',
-    name: 'Plaza Independencia',
-    lon: -59.1368971,
-    lat: -37.3286797,
-  },
-  {
-    id: 'ex-1',
-    label: 'Lago del Fuerte, Tandil',
-    name: 'Lago del Fuerte',
-    lon: -59.1299263,
-    lat: -37.3456714,
-  },
-  {
-    id: 'ex-2',
-    label: 'Parque Independencia, Tandil',
-    name: 'Parque Independencia',
-    lon: -59.1365627,
-    lat: -37.3411139,
-  },
-];
+/** Centro neutro de Argentina: la app no asume ninguna ciudad. */
+const DEFAULT_CENTER = { lon: -64.5, lat: -34.5 };
 
 type ModalState = null | 'saved' | 'save';
 
@@ -1056,21 +1033,6 @@ export default function App() {
     void handleCalculate({ draft: result.plan, settings: nextSettings });
   };
 
-  const handleLoadExample = () => {
-    if (loading) return;
-    const exampleDraft: PlanDraft = {
-      waypoints: EXAMPLE_WAYPOINTS.map((w) => ({ ...w })),
-      roundTrip: true,
-      optimizeOrder: true,
-      preference: 'balanced',
-    };
-    setDraft(exampleDraft);
-    setErrors({});
-    setFormError(null);
-    setPickIndex(null);
-    void handleCalculate({ draft: exampleDraft });
-  };
-
   const handleEdit = () => {
     setView('plan');
     setResult(null);
@@ -1510,7 +1472,6 @@ export default function App() {
                     onCalculate={() => void handleCalculate()}
                     onCalculateOffline={() => void handleCalculate({ forceOffline: true })}
                     offlineActive={effectiveOffline}
-                    onLoadExample={handleLoadExample}
                     liveBatteryPct={telemetry.liveBatteryPct}
                     telemetryConnected={connected}
                     onUseLiveBattery={() => {

@@ -1,5 +1,6 @@
 import type { PlaceSuggestion } from '../types';
 import { loadOfflinePlaces, type OfflinePlacesData } from './offlineData';
+import { getActiveCoverage } from './offlineMode';
 
 export interface PreparedPlace {
   name: string;
@@ -32,8 +33,10 @@ export function normalizeText(text: string): string {
 
 function displayLabel(name: string): string {
   const clean = name.trim();
-  if (/, tandil$/i.test(clean) || /^tandil$/i.test(clean)) return clean;
-  return `${clean}, Tandil`;
+  const title = getActiveCoverage().title.trim();
+  if (!title) return clean;
+  if (clean.toLowerCase().endsWith(`, ${title.toLowerCase()}`) || clean.toLowerCase() === title.toLowerCase()) return clean;
+  return `${clean}, ${title}`;
 }
 
 export function prepareOfflinePlaces(data: OfflinePlacesData | PreparedPlace[]): PreparedPlace[] {

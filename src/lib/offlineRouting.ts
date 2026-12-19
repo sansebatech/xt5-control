@@ -2,7 +2,7 @@ import type { LngLatEle, PreferredPreference, Waypoint } from '../types';
 import { PlannerError } from '../types';
 import type { RawRoute, RawSegment } from './brouter';
 import { loadOfflineGraph, type OfflineGraphData } from './offlineData';
-import { isWithinTandilCoverage, offlineCoverageErrorMessage } from './offlineMode';
+import { offlineCoverageErrorMessage } from './offlineMode';
 
 export interface PreparedEdge {
   a: number;
@@ -51,6 +51,17 @@ export interface SnapResult {
 
 const COVERAGE_MARGIN_DEG = 0.006;
 const MAX_SNAP_RESIDUAL_M = 800;
+
+function withinGraphCoverage(graph: PreparedGraph, lon: number, lat: number, marginDeg: number): boolean {
+  const bbox = graph.data.bbox;
+  if (!bbox) return true;
+  return (
+    lon >= bbox.minLon - marginDeg &&
+    lon <= bbox.maxLon + marginDeg &&
+    lat >= bbox.minLat - marginDeg &&
+    lat <= bbox.maxLat + marginDeg
+  );
+}
 
 function haversineM(lon1: number, lat1: number, lon2: number, lat2: number): number {
   const R = 6371000;
@@ -313,7 +324,7 @@ export function snapToGraph(
   virtualId: number,
   maxResidualM = MAX_SNAP_RESIDUAL_M,
 ): SnapResult {
-  if (!isWithinTandilCoverage(lon, lat, COVERAGE_MARGIN_DEG)) {
+  if (!withinGraphCoverage(graph, lon, lat, COVERAGE_MARGIN_DEG)) {
     throw new PlannerError(offlineCoverageErrorMessage(), 'offline_coverage');
   }
   let best: {

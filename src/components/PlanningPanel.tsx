@@ -30,7 +30,6 @@ interface PlanningPanelProps {
   onCalculate: () => void;
   onCalculateOffline: () => void;
   offlineActive: boolean;
-  onLoadExample: () => void;
   liveBatteryPct: number | null;
   telemetryConnected: boolean;
   onUseLiveBattery: () => void;
@@ -70,7 +69,6 @@ export function PlanningPanel({
   onCalculate,
   onCalculateOffline,
   offlineActive,
-  onLoadExample,
   liveBatteryPct,
   telemetryConnected,
   onUseLiveBattery,
@@ -120,10 +118,6 @@ export function PlanningPanel({
       <section className="panel-section" aria-labelledby="stops-title">
         <div className="section-head">
           <h2 id="stops-title">{t('plan.stopsTitle')}</h2>
-          <button type="button" className="text-btn" onClick={onLoadExample} disabled={loading}>
-            <Icon name="route" size={16} />
-            {t('plan.tryExample')}
-          </button>
         </div>
 
         <div className="waypoints" role="group" aria-label={t('plan.stopsAria')}>

@@ -223,7 +223,7 @@ export interface PlanResult {
   markers: MarkerSpec[];
   optimization: OptimizationInfo;
   finalOrderIds: string[];
-  /** Motor que calculó el recorrido: BRouter online u offline local de Tandil. */
+  /** Motor que calculó el recorrido: BRouter online u offline del pack descargado. */
   source?: 'online' | 'offline';
 }
 
