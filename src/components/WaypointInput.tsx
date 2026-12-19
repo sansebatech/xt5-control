@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
 import type { PlaceSuggestion, Waypoint } from '../types';
 import { searchPlaces } from '../lib/geocoding';
+import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 
 interface WaypointInputProps {
@@ -28,9 +29,9 @@ function badgeText(role: WaypointInputProps['role'], index: number): string {
 }
 
 function placeholderFor(role: WaypointInputProps['role'], index: number): string {
-  if (role === 'start') return '¿Dónde arrancás?';
-  if (role === 'end') return '¿A dónde vas?';
-  return `Parada ${index}`;
+  if (role === 'start') return t('wp.whereStart');
+  if (role === 'end') return t('wp.whereEnd');
+  return t('wp.stopN', { n: index });
 }
 
 export function WaypointInput({
@@ -85,7 +86,7 @@ export function WaypointInput({
         if (controller.signal.aborted) return;
         if ((err as Error).name === 'AbortError') return;
         setSuggestions([]);
-        setSearchError('No pudimos buscar. Probá de nuevo o marcalo en el mapa.');
+        setSearchError(t('wp.searchError'));
         setLoading(false);
       }
     }, 300);
@@ -166,7 +167,7 @@ export function WaypointInput({
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId : undefined}
             aria-label={
-              role === 'start' ? 'Punto de partida' : role === 'end' ? 'Destino' : `Parada ${index}`
+              role === 'start' ? t('wp.startAria') : role === 'end' ? t('wp.endAria') : t('wp.stopN', { n: index })
             }
             onChange={(event) => {
               setOpen(true);
@@ -179,7 +180,7 @@ export function WaypointInput({
           />
           <div className="wp-suffix">
             {resolved ? (
-              <span className="wp-resolved" title="Ubicación lista" aria-label="Ubicación lista">
+              <span className="wp-resolved" title={t('wp.ready')} aria-label={t('wp.ready')}>
                 <Icon name="check" size={14} strokeWidth={2.6} />
               </span>
             ) : null}
@@ -189,8 +190,8 @@ export function WaypointInput({
                 className={`wp-icon-btn ${locating ? 'is-busy' : ''}`}
                 onClick={handleLocate}
                 disabled={disabled || locating}
-                aria-label="Usar mi ubicación actual como partida"
-                title="Usar mi ubicación"
+                aria-label={t('wp.useMyLocationAria')}
+                title={t('wp.useMyLocation')}
               >
                 <Icon name="gps" size={18} />
               </button>
@@ -200,8 +201,14 @@ export function WaypointInput({
               className="wp-icon-btn"
               onClick={onPickOnMap}
               disabled={disabled}
-              aria-label={`Elegir ${role === 'start' ? 'el punto de partida' : role === 'end' ? 'el destino' : `la parada ${index}`} en el mapa`}
-              title="Elegir en el mapa"
+              aria-label={
+                role === 'start'
+                  ? t('wp.pickAriaStart')
+                  : role === 'end'
+                    ? t('wp.pickAriaEnd')
+                    : t('wp.pickAriaStop', { n: index })
+              }
+              title={t('wp.pickOnMap')}
             >
               <Icon name="pin" size={18} />
             </button>
@@ -209,11 +216,11 @@ export function WaypointInput({
         </div>
 
         {showDropdown ? (
-          <div className="suggestions" id={listboxId} role="listbox" aria-label="Resultados de búsqueda">
-            {loading ? <div className="suggestion-status">Buscando lugares...</div> : null}
+          <div className="suggestions" id={listboxId} role="listbox" aria-label={t('wp.resultsAria')}>
+            {loading ? <div className="suggestion-status">{t('wp.searching')}</div> : null}
             {!loading && searchError ? <div className="suggestion-status suggestion-status--error">{searchError}</div> : null}
             {!loading && !searchError && suggestions.length === 0 ? (
-              <div className="suggestion-status">No encontramos ese lugar. Probá con calle y localidad.</div>
+              <div className="suggestion-status">{t('wp.noResults')}</div>
             ) : null}
             {!loading && !searchError
               ? suggestions.map((suggestion, i) => (
@@ -251,8 +258,8 @@ export function WaypointInput({
                 className="wp-action-btn"
                 onClick={() => onMove(-1)}
                 disabled={disabled}
-                aria-label={`Subir ${role === 'stop' ? `parada ${index}` : 'punto'}`}
-                title="Subir"
+                aria-label={role === 'stop' ? t('wp.moveUpAriaStop', { n: index }) : t('wp.moveUpAriaPoint')}
+                title={t('wp.moveUp')}
               >
                 <Icon name="chevronUp" size={18} />
               </button>
@@ -263,8 +270,8 @@ export function WaypointInput({
                 className="wp-action-btn"
                 onClick={() => onMove(1)}
                 disabled={disabled}
-                aria-label={`Bajar ${role === 'stop' ? `parada ${index}` : 'punto'}`}
-                title="Bajar"
+                aria-label={role === 'stop' ? t('wp.moveDownAriaStop', { n: index }) : t('wp.moveDownAriaPoint')}
+                title={t('wp.moveDown')}
               >
                 <Icon name="chevronDown" size={18} />
               </button>
@@ -275,8 +282,14 @@ export function WaypointInput({
                 className="wp-action-btn wp-action-btn--remove"
                 onClick={onRemove}
                 disabled={disabled}
-                aria-label={`Quitar ${role === 'stop' ? `parada ${index}` : role === 'end' ? 'destino' : 'punto de partida'}`}
-                title="Quitar"
+                aria-label={
+                  role === 'stop'
+                    ? t('wp.removeAriaStop', { n: index })
+                    : role === 'end'
+                      ? t('wp.removeAriaEnd')
+                      : t('wp.removeAriaStart')
+                }
+                title={t('wp.remove')}
               >
                 <Icon name="close" size={17} />
               </button>

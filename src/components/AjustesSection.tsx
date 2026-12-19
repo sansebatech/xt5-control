@@ -41,6 +41,7 @@ export function AjustesSection({
   const [rider, setRider] = useState(String(settings.riderKg));
   const [cargo, setCargo] = useState(String(settings.cargoKg));
   const [health, setHealth] = useState(String(settings.batteryHealthPct));
+  const [reserve, setReserve] = useState(String(settings.reservePct ?? 15));
   const [useWeather, setUseWeather] = useState(settings.useWeather);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
@@ -73,6 +74,10 @@ export function AjustesSection({
     if (!Number.isFinite(healthPct) || healthPct < 60 || healthPct > 100) {
       nextErrors.health = 'Ingresá una salud de batería entre 60 y 100 %.';
     }
+    const reservePct = Number(reserve.replace(',', '.'));
+    if (!Number.isFinite(reservePct) || reservePct < 5 || reservePct > 40) {
+      nextErrors.reserve = 'Ingresá una reserva mínima entre 5 y 40 %.';
+    }
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
       return;
@@ -89,6 +94,7 @@ export function AjustesSection({
       riderKg: Math.round(riderKg),
       cargoKg: Math.round(cargoKg),
       batteryHealthPct: Math.round(healthPct),
+      reservePct: Math.round(reservePct),
       useWeather,
     });
   };
@@ -240,6 +246,38 @@ export function AjustesSection({
                     <p className="cc-hint" id="ajustes-salud-hint">
                       Si la autonomía real ya es menor que cuando la compraste, bajala. 100 % equivale a la
                       capacidad nominal.
+                    </p>
+                  )}
+                </div>
+
+                <div className="cc-field">
+                  <label htmlFor="ajustes-reserva">Reserva mínima de batería</label>
+                  <div className={`cc-input-wrap cc-input-wrap--short ${errors.reserve ? 'has-error' : ''}`}>
+                    <input
+                      id="ajustes-reserva"
+                      type="number"
+                      inputMode="numeric"
+                      min={5}
+                      max={40}
+                      step={5}
+                      value={reserve}
+                      aria-invalid={errors.reserve ? true : undefined}
+                      aria-describedby={errors.reserve ? 'ajustes-reserva-error' : 'ajustes-reserva-hint'}
+                      onChange={(event) => {
+                        setReserve(event.target.value);
+                        if (errors.reserve) setErrors((prev) => ({ ...prev, reserve: '' }));
+                      }}
+                    />
+                    <span>%</span>
+                  </div>
+                  {errors.reserve ? (
+                    <p className="cc-field-error" id="ajustes-reserva-error" role="alert">
+                      {errors.reserve}
+                    </p>
+                  ) : (
+                    <p className="cc-hint" id="ajustes-reserva-hint">
+                      Si el recorrido termina por debajo de esta reserva (por defecto 15 %), se avisa y se
+                      sugieren modos de ahorro.
                     </p>
                   )}
                 </div>

@@ -31,7 +31,9 @@ export type IconName =
   | 'save'
   | 'closeCircle'
   | 'controls'
-  | 'arrowRight';
+  | 'arrowRight'
+  | 'home'
+  | 'briefcase';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;
@@ -279,6 +281,22 @@ export function Icon({ name, size = 20, strokeWidth = 2, ...rest }: IconProps) {
       return (
         <svg {...common}>
           <path d="M4 12h16M14 6l6 6-6 6" />
+        </svg>
+      );
+    case 'home':
+      return (
+        <svg {...common}>
+          <path d="M4 11 12 4l8 7" />
+          <path d="M6.5 9.5V20h11V9.5" />
+          <path d="M10 20v-5h4v5" />
+        </svg>
+      );
+    case 'briefcase':
+      return (
+        <svg {...common}>
+          <rect x="3.5" y="7.5" width="17" height="12" rx="2.5" />
+          <path d="M9 7.5V5.5h6v2" />
+          <path d="M3.5 12.5h17" />
         </svg>
       );
     default:

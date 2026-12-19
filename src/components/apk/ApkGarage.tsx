@@ -6,7 +6,9 @@ import { modeLimitLabel, modeName } from '../../lib/telemetry';
 import { estimateCruiseRange } from '../../lib/range';
 import { loadTelemetryPrefs } from '../../lib/storage';
 import { XT5_SPECS } from '../../lib/scooter';
-import type { HomeLocation } from '../../lib/offlineMode';
+import { t } from '../../lib/i18n';
+import type { FavoriteKind, FavoritePlace } from '../../lib/places';
+import { Icon } from '../Icons';
 
 interface ApkGarageProps {
   telemetry: TelemetryController;
@@ -16,10 +18,11 @@ interface ApkGarageProps {
   onPlanTrip: () => void;
   onStartFreeTrip: () => void;
   onOpenSummary: () => void;
-  home: HomeLocation | null;
-  goingHome: boolean;
-  onGoHome: () => void;
-  onEditHome: () => void;
+  favorites: FavoritePlace[];
+  goingToId: string | null;
+  onGoFavorite: (favorite: FavoritePlace) => void;
+  onAddFavorite: (kind?: FavoriteKind) => void;
+  onEditFavorite: (favorite: FavoritePlace) => void;
 }
 
 const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -36,10 +39,11 @@ export function ApkGarage({
   onPlanTrip,
   onStartFreeTrip,
   onOpenSummary,
-  home,
-  goingHome,
-  onGoHome,
-  onEditHome,
+  favorites,
+  goingToId,
+  onGoFavorite,
+  onAddFavorite,
+  onEditFavorite,
 }: ApkGarageProps) {
   const { latest, diagnostics } = telemetry.store;
   const connected = telemetry.status === 'connected';
@@ -60,44 +64,55 @@ export function ApkGarage({
   const limit = latest.speedLimitKmh;
   const mode = latest.mode;
   const modeText = mode !== null ? modeName(mode) : '--';
-  const modeSub = mode !== null ? (modeLimitLabel(mode) ?? '') : 'Conectá para leer la marcha';
+  const modeSub = mode !== null ? (modeLimitLabel(mode) ?? '') : t('garage.modeConnectHint');
   const staleFrames = connected
     ? Object.values(diagnostics).filter((f) => Date.now() - f.lastAt > 12000)
     : [];
-  const stateChip = connected ? (demo ? 'Demo' : 'En vivo') : connecting ? 'Conectando…' : 'Sin conexión';
-  const updatedText = hasReading ? `Actualizado ${formatTime(latest.updatedAt!)}` : 'Sin lecturas todavía';
+  const stateChip = connected
+    ? demo
+      ? t('garage.stateDemo')
+      : t('garage.stateLive')
+    : connecting
+      ? t('garage.stateConnecting')
+      : t('garage.stateOffline');
+  const updatedText = hasReading ? t('garage.updatedAt', { time: formatTime(latest.updatedAt!) }) : t('garage.noReadings');
 
   const tellRows = [
     {
       key: 'lights',
-      label: 'Luces',
-      value: toggle(latest.lightsOn, 'Encendidas', 'Apagadas'),
+      label: t('garage.tellLights'),
+      value: toggle(latest.lightsOn, t('garage.on'), t('garage.off')),
       tone: latest.lightsOn === null ? 'off' : latest.lightsOn ? 'on' : 'off',
     },
     {
       key: 'lock',
-      label: 'Bloqueo',
-      value: toggle(latest.locked, 'Bloqueado', 'Desbloqueado'),
+      label: t('garage.tellLock'),
+      value: toggle(latest.locked, t('garage.locked'), t('garage.unlocked')),
       tone: latest.locked === null ? 'off' : latest.locked ? 'warn' : 'on',
     },
     {
       key: 'motor',
-      label: 'Tracción',
-      value: toggle(latest.frontMotorOn, 'Dual', 'Trasera'),
+      label: t('garage.tellMotor'),
+      value: toggle(latest.frontMotorOn, t('garage.dual'), t('garage.rear')),
       tone: latest.frontMotorOn === null ? 'off' : latest.frontMotorOn ? 'on' : 'off',
     },
     {
       key: 'brake',
-      label: 'Freno',
-      value: toggle(latest.brake, 'Apretado', 'Libre'),
+      label: t('garage.tellBrake'),
+      value: toggle(latest.brake, t('garage.brakeOn'), t('garage.brakeOff')),
       tone: latest.brake === null ? 'off' : latest.brake ? 'warn' : 'off',
     },
   ];
 
+  const home = favorites.find((fav) => fav.kind === 'home') ?? null;
+  const sortedFavorites = home ? [home, ...favorites.filter((fav) => fav.id !== home.id)] : favorites;
+  const busy = goingToId !== null;
+  const iconFor = (fav: FavoritePlace) => (fav.kind === 'home' ? 'home' : fav.kind === 'work' ? 'briefcase' : 'pin');
+
   return (
     <div className="apk-garage">
       <div className="apk-hero-head">
-        <span className="apk-kicker">Batería real del XT5</span>
+        <span className="apk-kicker">{t('garage.kicker')}</span>
         <span className={`apk-live-chip ${connected ? 'is-on' : ''}`}>
           <i aria-hidden="true" />
           {stateChip}
@@ -111,7 +126,7 @@ export function ApkGarage({
         </div>
         <div className="apk-batt-side">
           <b>{latest.voltageV !== null ? `${nf2.format(latest.voltageV)} V` : '--'}</b>
-          <small>pack de 48 V</small>
+          <small>{t('garage.pack48')}</small>
           <span className={`apk-signal ${connected ? 'is-on' : ''}`} aria-hidden="true">
             <i /><i /><i />
           </span>
@@ -131,17 +146,17 @@ export function ApkGarage({
 
       <div className="apk-hero-foot">
         <span>{updatedText}</span>
-        <span>{demo ? 'Datos simulados' : connected ? 'EROBOT conectado' : 'Sin conexión'}</span>
+        <span>{demo ? t('garage.simData') : connected ? t('garage.erobotConnected') : t('garage.stateOffline')}</span>
       </div>
 
       {!connected ? (
         <div className="apk-connect-box">
           <p>
             {connecting
-              ? 'Buscando el EROBOT cerca… mantené el scooter encendido.'
+              ? t('garage.connectingMsg')
               : telemetry.error
                 ? telemetry.error
-                : 'Vinculá el EROBOT para ver la batería real y el estado del scooter.'}
+                : t('garage.connectHint')}
           </p>
           <div className="apk-connect-actions">
             <button
@@ -150,29 +165,33 @@ export function ApkGarage({
               onClick={telemetry.connect}
               disabled={connecting || !telemetry.supported}
             >
-              {connecting ? 'Conectando…' : telemetry.status === 'error' ? 'Reintentar conexión' : 'Conectar EROBOT'}
+              {connecting
+                ? t('garage.connectingShort')
+                : telemetry.status === 'error'
+                  ? t('garage.reconnect')
+                  : t('garage.connect')}
             </button>
             <button type="button" className="apk-btn apk-btn--line" onClick={telemetry.startDemo} disabled={connecting}>
-              Probar demo
+              {t('garage.tryDemo')}
             </button>
           </div>
         </div>
       ) : (
         <div className="apk-connected-actions">
           <button type="button" className="apk-text-btn" onClick={telemetry.disconnect}>
-            {demo ? 'Detener demo' : 'Desconectar EROBOT'}
+            {demo ? t('garage.stopDemo') : t('garage.disconnect')}
           </button>
-          {staleFrames.length > 0 ? <span className="apk-warn-inline">Lectura demorada</span> : null}
+          {staleFrames.length > 0 ? <span className="apk-warn-inline">{t('garage.staleReading')}</span> : null}
         </div>
       )}
 
       <div className="apk-duo">
         <div>
-          <span className="apk-kicker">Autonomía estimada</span>
+          <span className="apk-kicker">{t('garage.estimatedRange')}</span>
           <strong>{nf1.format(quickRange.rangeKm)} <small>km</small></strong>
         </div>
         <div>
-          <span className="apk-kicker">Odómetro</span>
+          <span className="apk-kicker">{t('garage.odometer')}</span>
           <strong>{latest.odometerKm !== null ? `${nf1.format(latest.odometerKm)}` : '--'} <small>km</small></strong>
         </div>
       </div>
@@ -189,23 +208,32 @@ export function ApkGarage({
 
       <div className="apk-extra-grid">
         <div>
-          <span className="apk-kicker">Modo actual</span>
+          <span className="apk-kicker">{t('garage.modeNow')}</span>
           <b>{mode !== null ? `${modeText} · ${modeSub}` : '--'}</b>
         </div>
         <div>
-          <span className="apk-kicker">Límite</span>
-          <b>{limit !== null ? `${limit} km/h${limit <= 25 ? ' · limitador' : ' · sin limitador'}` : '--'}</b>
+          <span className="apk-kicker">{t('garage.limit')}</span>
+          <b>
+            {limit !== null
+              ? limit <= 25
+                ? t('garage.limitWith', { limit })
+                : t('garage.limitWithout', { limit })
+              : '--'}
+          </b>
         </div>
       </div>
 
       {lastTrip ? (
         <button type="button" className="apk-last-trip" onClick={onOpenSummary}>
           <span className="apk-last-trip__copy">
-            <span className="apk-kicker">Último viaje</span>
-            <strong>{lastTrip.routeName || 'Viaje libre'}</strong>
+            <span className="apk-kicker">{t('garage.lastTrip')}</span>
+            <strong>{lastTrip.routeName || t('garage.freeTrip')}</strong>
             <small>
-              {nf1.format(lastTrip.distanceM / 1000)} km · {Math.round(lastTrip.durationS / 60)} min ·{' '}
-              {nf1.format(lastTrip.avgSpeedKmh)} km/h prom.
+              {t('garage.lastTripMeta', {
+                km: nf1.format(lastTrip.distanceM / 1000),
+                min: Math.round(lastTrip.durationS / 60),
+                speed: nf1.format(lastTrip.avgSpeedKmh),
+              })}
             </small>
           </span>
           <span aria-hidden="true">→</span>
@@ -213,33 +241,88 @@ export function ApkGarage({
       ) : (
         <div className="apk-last-trip apk-last-trip--empty">
           <span className="apk-last-trip__copy">
-            <span className="apk-kicker">Último viaje</span>
-            <strong>Todavía no hay viajes guardados</strong>
-            <small>Cuando termines uno, aparece acá con distancia, velocidad y batería.</small>
+            <span className="apk-kicker">{t('garage.lastTrip')}</span>
+            <strong>{t('garage.noTripsTitle')}</strong>
+            <small>{t('garage.noTripsHint')}</small>
           </span>
         </div>
       )}
 
       <div className="apk-home-box">
         <div className="apk-home-box__head">
-          <span className="apk-kicker">Volver a casa sin internet</span>
-          <button type="button" className="apk-text-btn" onClick={onEditHome}>
-            {home ? 'Cambiar Casa' : 'Guardar Casa'}
-          </button>
+          <span className="apk-kicker">{favorites.length > 0 ? t('fav.headingGeneric') : t('fav.heading')}</span>
+          {home ? (
+            <button type="button" className="apk-text-btn" onClick={() => onEditFavorite(home)}>
+              {t('fav.changeHome')}
+            </button>
+          ) : (
+            <button type="button" className="apk-text-btn" onClick={() => onAddFavorite('home')} disabled={tripActive}>
+              {t('fav.saveHome')}
+            </button>
+          )}
         </div>
-        <p>
-          {home
-            ? `Casa: ${home.label}`
-            : 'Guardá tu Casa una vez (en el mapa o por dirección) y volvé con un toque desde donde estés.'}
-        </p>
-        <button
-          type="button"
-          className="apk-btn apk-btn--ink apk-btn--small"
-          onClick={onGoHome}
-          disabled={tripActive || goingHome}
-        >
-          {goingHome ? 'Buscando GPS y calculando…' : 'Volver a casa'}
-        </button>
+
+        {sortedFavorites.length > 0 ? (
+          <>
+            <div className="apk-fav-chips" role="group" aria-label={t('fav.headingGeneric')}>
+              {sortedFavorites.map((fav) => (
+                <button
+                  key={fav.id}
+                  type="button"
+                  className={`apk-fav-chip ${fav.kind === 'home' ? 'is-home' : ''} ${goingToId === fav.id ? 'is-busy' : ''}`}
+                  disabled={tripActive || busy}
+                  aria-label={
+                    fav.kind === 'home' ? t('fav.goHome') : t('fav.goTo', { label: fav.label })
+                  }
+                  onClick={() => onGoFavorite(fav)}
+                >
+                  <span className="apk-fav-chip__icon" aria-hidden="true">
+                    <Icon name={iconFor(fav)} size={18} />
+                  </span>
+                  <span className="apk-fav-chip__text">
+                    <b>{goingToId === fav.id ? t('fav.calculating') : fav.label}</b>
+                    <small>
+                      {goingToId === fav.id
+                        ? '…'
+                        : fav.kind === 'home'
+                          ? t('fav.goHome')
+                          : fav.kind === 'work'
+                            ? t('fav.work')
+                            : fav.address || t('fav.custom')}
+                    </small>
+                  </span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="apk-fav-chip apk-fav-add"
+                disabled={tripActive || busy}
+                onClick={() => onAddFavorite('custom')}
+              >
+                <span className="apk-fav-chip__icon" aria-hidden="true">
+                  <Icon name="plus" size={18} />
+                </span>
+                <span className="apk-fav-chip__text">
+                  <b>{t('fav.add')}</b>
+                  <small>{t('fav.headingGeneric')}</small>
+                </span>
+              </button>
+            </div>
+            {!home ? <p className="apk-home-box__hint">{t('fav.homeEmpty')}</p> : null}
+          </>
+        ) : (
+          <>
+            <p>{t('fav.homeEmpty')}</p>
+            <button
+              type="button"
+              className="apk-btn apk-btn--ink apk-btn--small"
+              onClick={() => onAddFavorite('home')}
+              disabled={tripActive || busy}
+            >
+              {t('fav.add')}
+            </button>
+          </>
+        )}
       </div>
 
       <div className="apk-garage-spacer" />
@@ -250,7 +333,7 @@ export function ApkGarage({
         onClick={onPlanTrip}
         disabled={tripActive}
       >
-        Planear viaje
+        {t('garage.planTrip')}
       </button>
       <button
         type="button"
@@ -258,7 +341,7 @@ export function ApkGarage({
         onClick={onStartFreeTrip}
         disabled={tripActive}
       >
-        {tripActive ? 'Ya hay un viaje en curso' : 'Viaje libre, sin recorrido'}
+        {tripActive ? t('garage.tripInProgress') : t('garage.startFree')}
       </button>
     </div>
   );

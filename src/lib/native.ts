@@ -50,6 +50,7 @@ export interface NativeTripLive {
   distanceM: number;
   remainingM: number;
   avgSpeedKmh: number;
+  recentAvgSpeedKmh: number;
   maxSpeedKmh: number;
   speedKmh: number;
   movingS: number;
@@ -63,6 +64,8 @@ export interface NativeTripLive {
   gpsAgeMs: number;
   gpsStarted: boolean;
   selfTest: boolean;
+  lockedMoveAlertAt: number;
+  lockedMoveCount: number;
   lat: number | null;
   lon: number | null;
 }
@@ -120,8 +123,14 @@ export interface Xt5NativePlugin {
     routeName?: string;
     selfTest?: boolean;
     turns?: string;
+    voiceEnabled?: boolean;
+    lang?: 'es' | 'en';
   }): Promise<{ started: boolean }>;
   stopTrip(): Promise<{ stopping: boolean }>;
+  speak(options: { text: string; lang?: 'es' | 'en' }): Promise<{ ready: boolean }>;
+  stopSpeaking(): Promise<void>;
+  saveTextFile(options: { filename: string; mime?: string; content: string }): Promise<{ saved: boolean; path?: string }>;
+  shareText(options: { text: string; subject?: string }): Promise<{ shared: boolean }>;
   getTrip(): Promise<NativeTripStatus>;
   getLastTrip(): Promise<{ trip: NativeTripSummary | null }>;
   listTrips(): Promise<{ trips: NativeTripSummary[] }>;

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { formatDuration, formatKm } from '../lib/format';
+import { t } from '../lib/i18n';
 import { Modal } from './Modal';
 
 interface SaveTripModalProps {
@@ -17,34 +18,34 @@ export function SaveTripModal({ defaultName, summary, onSave, onClose }: SaveTri
     event.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) {
-      setError('Poné un nombre para encontrarlo después.');
+      setError(t('savetrip.nameError'));
       return;
     }
     const ok = onSave(trimmed);
     if (!ok) {
-      setError('No pudimos guardarlo: el almacenamiento del navegador está lleno. Eliminá un recorrido viejo y probá de nuevo.');
+      setError(t('savetrip.storageError'));
     }
   };
 
   return (
     <Modal
-      title="Guardar recorrido"
-      subtitle="Queda en este dispositivo, listo para abrir cuando quieras."
+      title={t('savetrip.title')}
+      subtitle={t('savetrip.subtitle')}
       onClose={onClose}
       footer={
         <>
           <button type="button" className="btn btn--secondary" onClick={onClose}>
-            Cancelar
+            {t('common.cancel')}
           </button>
           <button type="submit" form="save-trip-form" className="btn btn--primary">
-            Guardar recorrido
+            {t('res.save')}
           </button>
         </>
       }
     >
       <form id="save-trip-form" className="save-form" onSubmit={handleSubmit} noValidate>
         <div className="field">
-          <label htmlFor="trip-name">Nombre</label>
+          <label htmlFor="trip-name">{t('savetrip.name')}</label>
           <input
             id="trip-name"
             className={`text-input ${error ? 'has-error' : ''}`}
@@ -71,8 +72,8 @@ export function SaveTripModal({ defaultName, summary, onSave, onClose }: SaveTri
           <span>{formatKm(summary.distanceM)}</span>
           <span>
             {summary.feasible
-              ? `Llegás con ${Math.round(Math.max(0, summary.batteryEndPct))} % de batería`
-              : 'No alcanza la batería'}
+              ? t('savetrip.arriveWith', { pct: Math.round(Math.max(0, summary.batteryEndPct)) })
+              : t('savetrip.notEnough')}
           </span>
         </div>
       </form>

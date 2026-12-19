@@ -1,5 +1,7 @@
 import type { PlaceSuggestion, PlanDraft, PreferredPreference, ScooterSettings, Waypoint } from '../types';
 import { PREFERENCE_CONFIG, PREFERENCE_ORDER } from '../lib/brouter';
+import { t } from '../lib/i18n';
+import type { FavoritePlace } from '../lib/places';
 import { Icon } from './Icons';
 import { ScooterControls } from './ScooterControls';
 import { WaypointInput } from './WaypointInput';
@@ -33,13 +35,15 @@ interface PlanningPanelProps {
   telemetryConnected: boolean;
   onUseLiveBattery: () => void;
   onOpenTelemetry: () => void;
+  favorites?: FavoritePlace[];
+  onUseFavorite?: (favorite: FavoritePlace) => void;
 }
 
 export function PlanIntro() {
   return (
     <div className="plan-intro">
-      <h1>Armá tu recorrido</h1>
-      <p>Sumá paradas, elegí cómo manejás y mirá cuánto tarda y cuánta batería te queda.</p>
+      <h1>{t('plan.title')}</h1>
+      <p>{t('plan.subtitle')}</p>
     </div>
   );
 }
@@ -71,6 +75,8 @@ export function PlanningPanel({
   telemetryConnected,
   onUseLiveBattery,
   onOpenTelemetry,
+  favorites = [],
+  onUseFavorite,
 }: PlanningPanelProps) {
   const { waypoints, roundTrip, optimizeOrder, preference } = draft;
   const count = waypoints.length;
@@ -87,13 +93,13 @@ export function PlanningPanel({
   const orderHint =
     optimizeOrder && (roundTrip || count > 3)
       ? roundTrip
-        ? 'Reordenamos las visitas para minimizar el tiempo total y volvés al punto de partida.'
-        : 'Reordenamos las paradas intermedias para minimizar el tiempo total.'
+        ? t('plan.orderHintOptimizeRound')
+        : t('plan.orderHintOptimize')
       : roundTrip
-        ? 'Al final volvés al punto de partida en el orden en que cargaste las visitas.'
+        ? t('plan.orderHintRound')
         : optimizeOrder
-          ? 'Con dos o más paradas, buscamos el orden que menos tiempo suma.'
-          : 'Respetamos el orden en que cargaste las paradas.';
+          ? t('plan.orderHintOptimizeShort')
+          : t('plan.orderHintKeep');
 
   return (
     <div className="planning">
@@ -105,25 +111,22 @@ export function PlanningPanel({
             <Icon name="info" size={18} />
           </span>
           <div>
-            <strong>Modo offline de Tandil</strong>
-            <span>
-              Sin conexión usamos el mapa y las calles guardadas en el teléfono. Podés buscar direcciones, elegir en el
-              mapa, calcular y viajar sin datos. El relieve se asume plano.
-            </span>
+            <strong>{t('plan.offlineTitle')}</strong>
+            <span>{t('plan.offlineText')}</span>
           </div>
         </div>
       ) : null}
 
       <section className="panel-section" aria-labelledby="stops-title">
         <div className="section-head">
-          <h2 id="stops-title">Paradas</h2>
+          <h2 id="stops-title">{t('plan.stopsTitle')}</h2>
           <button type="button" className="text-btn" onClick={onLoadExample} disabled={loading}>
             <Icon name="route" size={16} />
-            Probar un ejemplo
+            {t('plan.tryExample')}
           </button>
         </div>
 
-        <div className="waypoints" role="group" aria-label="Puntos del recorrido">
+        <div className="waypoints" role="group" aria-label={t('plan.stopsAria')}>
           {waypoints.map((waypoint: Waypoint, index: number) => {
             const role = roleFor(index);
             const canMoveUp = role === 'stop' && index > 1;
@@ -153,8 +156,29 @@ export function PlanningPanel({
 
         <button type="button" className="add-stop-btn" onClick={onAddStop} disabled={isMax || loading}>
           <Icon name="plus" size={18} />
-          {isMax ? 'Máximo de 10 puntos alcanzado' : 'Sumar parada'}
+          {isMax ? t('plan.maxReached') : t('plan.addStop')}
         </button>
+
+        {favorites.length > 0 && onUseFavorite ? (
+          <div className="fav-dest-row" role="group" aria-label={t('fav.useAsDestination')}>
+            <span className="fav-dest-row__label">{t('fav.useAsDestination')}</span>
+            <div className="fav-dest-chips">
+              {favorites.map((fav) => (
+                <button
+                  key={fav.id}
+                  type="button"
+                  className="fav-dest-chip"
+                  disabled={loading}
+                  title={t('fav.asDestination', { name: fav.label })}
+                  onClick={() => onUseFavorite(fav)}
+                >
+                  <Icon name={fav.kind === 'home' ? 'home' : fav.kind === 'work' ? 'briefcase' : 'pin'} size={14} />
+                  <span>{fav.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
 
         <div className="toggle-grid">
           <label className={`toggle-card ${optimizeOrder ? 'is-on' : ''}`}>
@@ -165,7 +189,7 @@ export function PlanningPanel({
               disabled={loading}
               onChange={(event) => onToggleOptimize(event.target.checked)}
             />
-            <span className="toggle-card__text">Optimizar orden</span>
+            <span className="toggle-card__text">{t('plan.optimizeOrder')}</span>
             <span className="switch" aria-hidden="true">
               <span className="switch__knob" />
             </span>
@@ -178,7 +202,7 @@ export function PlanningPanel({
               disabled={loading}
               onChange={(event) => onToggleRoundTrip(event.target.checked)}
             />
-            <span className="toggle-card__text">Volver al inicio</span>
+            <span className="toggle-card__text">{t('plan.roundTrip')}</span>
             <span className="switch" aria-hidden="true">
               <span className="switch__knob" />
             </span>
@@ -200,36 +224,33 @@ export function PlanningPanel({
 
       <section className="panel-section" aria-labelledby="preference-title">
         <div className="section-head">
-          <h2 id="preference-title">Prioridad de ruta</h2>
+          <h2 id="preference-title">{t('plan.preferenceTitle')}</h2>
         </div>
         <div className="pref-grid" role="radiogroup" aria-labelledby="preference-title">
-          {PREFERENCE_ORDER.map((key) => {
-            const config = PREFERENCE_CONFIG[key];
-            return (
-              <label key={key} className="pref-option">
-                <input
-                  type="radio"
-                  name="route-preference"
-                  value={key}
-                  className="sr-only"
-                  checked={preference === key}
-                  disabled={loading}
-                  onChange={() => onPreferenceChange(key)}
-                />
-                <span className="pref-option__body">
-                  <span className="pref-option__top">
-                    <span className="pref-option__name">{config.label}</span>
-                    <span className="pref-option__check" aria-hidden="true">
-                      <Icon name="check" size={14} strokeWidth={2.8} />
-                    </span>
+          {PREFERENCE_ORDER.map((key) => (
+            <label key={key} className="pref-option">
+              <input
+                type="radio"
+                name="route-preference"
+                value={key}
+                className="sr-only"
+                checked={preference === key}
+                disabled={loading}
+                onChange={() => onPreferenceChange(key)}
+              />
+              <span className="pref-option__body">
+                <span className="pref-option__top">
+                  <span className="pref-option__name">{t(`pref.${key}.label`)}</span>
+                  <span className="pref-option__check" aria-hidden="true">
+                    <Icon name="check" size={14} strokeWidth={2.8} />
                   </span>
-                  <span className="pref-option__hint">{config.hint}</span>
                 </span>
-              </label>
-            );
-          })}
+                <span className="pref-option__hint">{t(`pref.${key}.hint`)}</span>
+              </span>
+            </label>
+          ))}
         </div>
-        <p className="helper-text">{PREFERENCE_CONFIG[preference].longHint}</p>
+        <p className="helper-text">{t(`pref.${preference}.longHint`) || PREFERENCE_CONFIG[preference].longHint}</p>
       </section>
 
       <div className="plan-cta">
@@ -243,12 +264,12 @@ export function PlanningPanel({
           {loading ? (
             <>
               <span className="spinner spinner--dark" aria-hidden="true" />
-              Calculando tu recorrido...
+              {t('plan.calculating')}
             </>
           ) : (
             <>
               <Icon name="route" size={20} />
-              Calcular mi recorrido
+              {t('plan.calculate')}
             </>
           )}
         </button>
@@ -260,7 +281,7 @@ export function PlanningPanel({
             disabled={loading}
           >
             <Icon name="info" size={15} />
-            Calcular sin conexión (mapa de Tandil)
+            {t('plan.calculateOffline')}
           </button>
         ) : null}
         {formError ? (

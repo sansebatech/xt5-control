@@ -41,6 +41,8 @@ export interface ScooterSettings {
   cargoKg: number;
   batteryHealthPct: number;
   useWeather: boolean;
+  /** Reserva mínima de batería al llegar (5–40 %, por defecto 15 %). */
+  reservePct?: number;
 }
 
 export interface Waypoint {
@@ -88,6 +90,8 @@ export interface RouteWarning {
   severity: 'error' | 'warning' | 'info';
   title: string;
   detail: string;
+  /** Valores numéricos para reconstruir el aviso en otro idioma. */
+  data?: Record<string, number>;
 }
 
 export interface TerrainBucket {
@@ -115,6 +119,8 @@ export interface RouteSegment {
   infra: InfraClass;
   band: SpeedBand;
   label: string;
+  /** Nombre de la calle según OSM/BRouter/grafo offline, si está disponible. */
+  streetName?: string;
   geometry: LngLatEle[];
   signals: number;
   flags: string[];

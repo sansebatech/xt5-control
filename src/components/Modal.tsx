@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 
 interface ModalProps {
@@ -82,7 +83,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
             <h2 id={titleId}>{title}</h2>
             {subtitle ? <p id={subtitleId}>{subtitle}</p> : null}
           </div>
-          <button type="button" className="icon-btn modal__close" onClick={onClose} aria-label="Cerrar ventana">
+          <button type="button" className="icon-btn modal__close" onClick={onClose} aria-label={t('modal.closeAria')}>
             <Icon name="close" size={20} />
           </button>
         </header>

@@ -18,6 +18,20 @@ import type {
 } from '../types';
 import type { RawRoute, RawSegment } from './brouter';
 
+/** Reserva mínima de batería (5–40 %); por defecto MODEL.reservePct (15 %). */
+function clampReservePct(value: unknown): number {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return MODEL.reservePct;
+  return Math.min(40, Math.max(5, Math.round(n)));
+}
+
+function streetNameFromTags(tags: Record<string, string>): string | undefined {
+  const raw = (tags.name || tags['name:es'] || '').trim();
+  if (!raw) return undefined;
+  const cleaned = raw.replace(/_/g, ' ').replace(/\s+/g, ' ').trim();
+  return cleaned || undefined;
+}
+
 export const XT5_SPECS = {
   scooterMassKg: 32,
   motorPowerW: 1600,
@@ -506,6 +520,7 @@ export function buildRouteOption(input: BuildOptionInput): RouteOption {
         infra: way.infra,
         band,
         label: way.label,
+        streetName: streetNameFromTags(rawSeg.wayTags),
         geometry: geom,
         signals: effect?.signal ? 1 : 0,
         flags,
@@ -601,6 +616,7 @@ export function buildRouteOption(input: BuildOptionInput): RouteOption {
     chargeMinutes,
     totalEnergyWh: cumulativeEnergyWh,
     usableWh,
+    reservePct: clampReservePct(settings.reservePct ?? MODEL.reservePct),
     maxSlopePct: Math.max(0, maxSlopePct),
     maxSlopeLengthM,
     exposedShare: totalDistanceM > 0 ? exposedDistanceM / totalDistanceM : 0,
@@ -710,6 +726,7 @@ function buildWarnings(args: {
   chargeMinutes: number;
   totalEnergyWh: number;
   usableWh: number;
+  reservePct: number;
   maxSlopePct: number;
   maxSlopeLengthM: number;
   exposedShare: number;
@@ -732,15 +749,30 @@ function buildWarnings(args: {
       severity: 'error',
       title: 'No alcanza la batería',
       detail,
+      data: {
+        total: Math.round(args.totalEnergyWh),
+        usable: Math.round(args.usableWh),
+        wh: Math.round(args.chargeNeededWh),
+        min: args.chargeMinutes,
+      },
     });
   } else if (args.batteryEndPct < MODEL.lowBatteryPct) {
-    const reserveWh = ((MODEL.reservePct - args.batteryEndPct) / 100) * args.usableWh;
+    const reserveWh = ((args.reservePct - args.batteryEndPct) / 100) * args.usableWh;
     const reserveMin = Math.max(5, Math.ceil(((reserveWh / 100) * 60) / 5) * 5);
     warnings.push({
       id: 'battery-low',
       severity: 'warning',
       title: 'Llegás con poca batería',
-      detail: `Llegarías con ${Math.max(0, Math.round(args.batteryEndPct))} % de batería, por debajo de la reserva recomendada de ${MODEL.reservePct} %. Si podés, cargá unos ${reserveMin} min antes de salir.`,
+      detail: `Llegarías con ${Math.max(0, Math.round(args.batteryEndPct))} % de batería, por debajo de la reserva recomendada de ${args.reservePct} %. Si podés, cargá unos ${reserveMin} min antes de salir.`,
+      data: { end: Math.max(0, Math.round(args.batteryEndPct)), reserve: args.reservePct, min: reserveMin },
+    });
+  } else if (args.batteryEndPct < args.reservePct) {
+    warnings.push({
+      id: 'below-reserve',
+      severity: 'warning',
+      title: 'Por debajo de tu reserva de batería',
+      detail: `Llegarías con ${Math.round(args.batteryEndPct)} % y tu reserva mínima es ${args.reservePct} %. Alcanza para llegar, pero queda poco margen. Probá bajar la velocidad o cargar un poco antes de salir.`,
+      data: { end: Math.round(args.batteryEndPct), reserve: args.reservePct },
     });
   }
 
@@ -750,6 +782,7 @@ function buildWarnings(args: {
       severity: 'error',
       title: 'Tramo por autopista',
       detail: `El recorrido incluye ${Math.round(args.motorwayM)} m por autopista. No es apto para un monopatín: elegí otra ruta.`,
+      data: { m: Math.round(args.motorwayM) },
     });
   } else if (args.trunkM > 30) {
     warnings.push({
@@ -757,6 +790,7 @@ function buildWarnings(args: {
       severity: 'warning',
       title: 'Tramo por ruta o acceso principal',
       detail: `Hay ${Math.round(args.trunkM)} m por una vía rápida. Revisá si está permitido y si tiene banquina o senda lateral.`,
+      data: { m: Math.round(args.trunkM) },
     });
   }
 
@@ -766,6 +800,7 @@ function buildWarnings(args: {
       severity: 'warning',
       title: 'Pendiente superior al límite declarado',
       detail: `Hay un tramo de +${Math.round(args.maxSlopePct)} % (más de 20°). El XT5 declara hasta 20°: puede exigir esfuerzo, perder tracción o consumir más de lo estimado.`,
+      data: { pct: Math.round(args.maxSlopePct) },
     });
   } else if (args.maxSlopePct > 12) {
     warnings.push({
@@ -773,6 +808,7 @@ function buildWarnings(args: {
       severity: 'warning',
       title: 'Pendiente exigente',
       detail: `El tramo más empinado sube ${Math.round(args.maxSlopePct)} % en unos ${Math.round(args.maxSlopeLengthM)} m. El motor lo compensa con menos velocidad y más consumo.`,
+      data: { pct: Math.round(args.maxSlopePct), m: Math.round(args.maxSlopeLengthM) },
     });
   }
 
@@ -782,6 +818,7 @@ function buildWarnings(args: {
       severity: 'warning',
       title: 'Escaleras en el camino',
       detail: `Hay unos ${Math.round(args.stepsM)} m de escaleras: vas a tener que llevar el monopatín.`,
+      data: { m: Math.round(args.stepsM) },
     });
   }
 
@@ -791,6 +828,7 @@ function buildWarnings(args: {
       severity: 'warning',
       title: 'Superficie irregular',
       detail: `El ${Math.round(args.roughShare * 100)} % del recorrido es adoquín, tierra o ripio. Conviene bajar la velocidad y sumar margen de batería.`,
+      data: { pct: Math.round(args.roughShare * 100) },
     });
   }
 
@@ -800,6 +838,7 @@ function buildWarnings(args: {
       severity: 'warning',
       title: 'Bastante exposición al tráfico',
       detail: `El ${Math.round(args.exposedShare * 100)} % del recorrido va por avenidas sin ciclovía. Si te importa la tranquilidad, probá la prioridad Segura.`,
+      data: { pct: Math.round(args.exposedShare * 100) },
     });
   } else if (args.exposedShare > 0.12) {
     warnings.push({
@@ -807,6 +846,7 @@ function buildWarnings(args: {
       severity: 'info',
       title: 'Algunos tramos por avenida',
       detail: `El ${Math.round(args.exposedShare * 100)} % del camino comparte calzada con autos. Usá casco, luces y ropa visible.`,
+      data: { pct: Math.round(args.exposedShare * 100) },
     });
   }
 

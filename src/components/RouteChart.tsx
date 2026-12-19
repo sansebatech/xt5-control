@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import type { ProfilePoint, RouteOption } from '../types';
 import { formatKm, formatPct } from '../lib/format';
+import { t } from '../lib/i18n';
 
 interface RouteChartProps {
   option: RouteOption;
@@ -97,9 +98,7 @@ export function RouteChart({ option, profile }: RouteChartProps) {
 
   if (!chart) {
     return (
-      <div className="chart-empty">
-        No hay datos suficientes de elevación para este recorrido.
-      </div>
+      <div className="chart-empty">{t('chart.empty')}</div>
     );
   }
 
@@ -113,11 +112,11 @@ export function RouteChart({ option, profile }: RouteChartProps) {
       <div className="chart-legend" aria-hidden="true">
         <span className="chart-legend__item">
           <span className="chart-legend__swatch chart-legend__swatch--ele" />
-          Altura (m)
+          {t('chart.elevation')}
         </span>
         <span className="chart-legend__item">
           <span className="chart-legend__line" style={{ background: batteryStroke }} />
-          Batería (%)
+          {t('chart.battery')}
         </span>
       </div>
       <svg
@@ -126,7 +125,11 @@ export function RouteChart({ option, profile }: RouteChartProps) {
         width="100%"
         height={height}
         role="img"
-        aria-label={`Perfil de elevación y batería: subida de ${option.elevationGainM} metros, bajada de ${option.elevationLossM} metros, batería de llegada ${Math.round(option.batteryEndPct)} por ciento.`}
+        aria-label={t('chart.aria', {
+          gain: option.elevationGainM,
+          loss: option.elevationLossM,
+          end: Math.round(option.batteryEndPct),
+        })}
         onPointerMove={handlePointer}
         onPointerDown={handlePointer}
         onPointerLeave={(event) => {
@@ -194,7 +197,7 @@ export function RouteChart({ option, profile }: RouteChartProps) {
               strokeDasharray="4 4"
             />
             <text x={pad.left + 4} y={chart.yBat(0) - 5} className="chart-zero-label">
-              0 % de batería
+              {t('chart.zero')}
             </text>
           </g>
         ) : null}
@@ -211,9 +214,9 @@ export function RouteChart({ option, profile }: RouteChartProps) {
       {hover && hoverPoint ? (
         <div className="chart-tooltip" style={{ left: tooltipLeft, top: tooltipTop }} role="status">
           <strong>{formatKm(hoverPoint.distM)}</strong>
-          <span>Altura: {Math.round(hoverPoint.eleM)} m</span>
-          <span>Batería: {formatPct(hoverPoint.batteryPct, hoverPoint.batteryPct < 10 ? 1 : 0)}</span>
-          <span>Velocidad: {Math.round(hoverPoint.speedKmh)} km/h</span>
+          <span>{t('chart.altitude', { m: Math.round(hoverPoint.eleM) })}</span>
+          <span>{t('chart.batteryValue', { pct: formatPct(hoverPoint.batteryPct, hoverPoint.batteryPct < 10 ? 1 : 0) })}</span>
+          <span>{t('chart.speed', { speed: Math.round(hoverPoint.speedKmh) })}</span>
         </div>
       ) : null}
     </div>

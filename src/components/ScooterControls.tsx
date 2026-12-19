@@ -1,6 +1,7 @@
 import type { ScooterSettings } from '../types';
 import { XT5_SPECS } from '../lib/scooter';
 import { formatWeight } from '../lib/format';
+import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 
 interface ScooterControlsProps {
@@ -15,9 +16,9 @@ interface ScooterControlsProps {
 }
 
 const SPEED_OPTIONS = [
-  { value: 25, name: 'Legal', hint: 'Tope 25' },
-  { value: 35, name: 'Urbano', hint: 'Tope 35' },
-  { value: 50, name: 'Máximo', hint: 'Tope 50' },
+  { value: 25, nameKey: 'plan.speedLegal' },
+  { value: 35, nameKey: 'plan.speedUrban' },
+  { value: 50, nameKey: 'plan.speedMax' },
 ];
 
 export function ScooterControls({
@@ -36,17 +37,17 @@ export function ScooterControls({
   return (
     <section className="panel-section" aria-labelledby="xt5-controls-title">
       <div className="section-head">
-        <h2 id="xt5-controls-title">Tu XT5</h2>
+        <h2 id="xt5-controls-title">{t('plan.xt5Title')}</h2>
         <button type="button" className="text-btn" onClick={onOpenSettings} disabled={disabled}>
           <Icon name="settings" size={16} />
-          Ajustar
+          {t('plan.adjust')}
         </button>
       </div>
 
       <div className="control-block">
         <div className="control-label-row">
           <label htmlFor="battery-now" className="control-label">
-            Batería ahora
+            {t('plan.batteryNow')}
           </label>
           <output htmlFor="battery-now" className="control-value">
             {settings.batteryPct} %
@@ -72,13 +73,11 @@ export function ScooterControls({
         {liveBatteryPct !== null ? (
           <div className="live-battery-row" role="status" aria-live="polite">
             <span className="live-dot live-dot--on" aria-hidden="true" />
-            <span className="live-battery-row__text">
-              En vivo: <strong>{liveBatteryPct} %</strong>
-            </span>
+            <span className="live-battery-row__text">{t('plan.liveBattery', { pct: liveBatteryPct })}</span>
             {settings.batteryPct === liveBatteryPct ? (
               <span className="live-battery-row__done">
                 <Icon name="check" size={14} strokeWidth={2.6} />
-                Aplicada
+                {t('plan.liveApplied')}
               </span>
             ) : (
               <button
@@ -87,16 +86,16 @@ export function ScooterControls({
                 onClick={onUseLiveBattery}
                 disabled={disabled}
               >
-                Usar {liveBatteryPct} %
+                {t('plan.useLiveBattery', { pct: liveBatteryPct })}
               </button>
             )}
           </div>
         ) : (
           <div className="live-battery-row live-battery-row--idle">
             <span className="live-dot" aria-hidden="true" />
-            <span className="live-battery-row__text">Batería real por Bluetooth del XT5</span>
+            <span className="live-battery-row__text">{t('plan.liveBatteryHint')}</span>
             <button type="button" className="text-btn live-battery-row__btn" onClick={onOpenTelemetry} disabled={disabled}>
-              {telemetryConnected ? 'Ver' : 'Conectar'}
+              {telemetryConnected ? t('plan.liveBatteryView') : t('plan.liveBatteryConnect')}
             </button>
           </div>
         )}
@@ -105,9 +104,9 @@ export function ScooterControls({
       <div className="control-block">
         <div className="control-label-row">
           <span className="control-label" id="speed-label">
-            Ritmo de manejo
+            {t('plan.paceLabel')}
           </span>
-          <span className="control-hint">Tope usado en el cálculo</span>
+          <span className="control-hint">{t('plan.paceHint')}</span>
         </div>
         <div className="speed-options" role="radiogroup" aria-labelledby="speed-label">
           {SPEED_OPTIONS.map((option) => (
@@ -126,23 +125,22 @@ export function ScooterControls({
                   <span className="speed-option__num">{option.value}</span>
                   <span className="speed-option__unit">km/h</span>
                 </span>
-                <span className="speed-option__name">{option.name}</span>
+                <span className="speed-option__name">{t(option.nameKey)}</span>
               </span>
             </label>
           ))}
         </div>
-        <p className="legal-note">
-          Referencia: en CABA (Ley 6164) el tope es 25 km/h y 500 W. Revisá la normativa de tu ciudad. El XT5
-          declara 1600 W y 50 km/h.
-        </p>
+        <p className="legal-note">{t('plan.legalNote')}</p>
       </div>
 
       <div className="conditions-row">
         <div className="conditions-row__text">
-          <span className="conditions-row__label">Condiciones</span>
+          <span className="conditions-row__label">{t('plan.conditions')}</span>
           <span>
-            {formatWeight(totalWeight)} totales con el XT5 ·{' '}
-            {settings.useWeather ? 'clima automático al calcular' : '20 °C y sin viento'}
+            {t('plan.conditionsText', {
+              weight: formatWeight(totalWeight),
+              weather: settings.useWeather ? t('plan.weatherAuto') : t('plan.weatherOff'),
+            })}
           </span>
         </div>
       </div>

@@ -457,7 +457,7 @@ async function downloadTile(job) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 30000);
       const started = Date.now();
-      const response = await fetch(`https://tile.openstreetmap.org/${job.z}/${job.x}/${job.y}.png`, {
+      const response = await fetch(`https://tile.openstreetmap.de/${job.z}/${job.x}/${job.y}.png`, {
         headers: { 'User-Agent': USER_AGENT, Accept: 'image/png,image/*;q=0.8' },
         signal: controller.signal,
       });

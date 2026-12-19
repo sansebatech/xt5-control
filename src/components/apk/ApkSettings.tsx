@@ -1,9 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
-import { Xt5Native, isNativeAndroid, type NativeStatus } from '../../lib/native';
+import { Xt5Native, isNativeAndroid, type NativeStatus, type NativeTripSummary } from '../../lib/native';
 import type { ThemeMode } from '../../hooks/useNative';
+import type { ScooterSettings } from '../../types';
 import { loadPcSyncConfig, normalizePcUrl, savePcSyncConfig, syncTripsToPc } from '../../lib/pcSync';
-import { OFFLINE_COVERAGE_DETAIL, OFFLINE_COVERAGE_TITLE, OFFLINE_NO_SIMS_NOTE } from '../../lib/offlineMode';
+import { OFFLINE_COVERAGE_DETAIL } from '../../lib/offlineMode';
+import { t, type LangPref } from '../../lib/i18n';
+import { reservePctOf, MIN_RESERVE_PCT, MAX_RESERVE_PCT } from '../../lib/reserve';
+import type { FavoritePlace } from '../../lib/places';
+import type { SafetyEvent } from '../../lib/safety';
+import { recordAppError } from '../../lib/prefs';
+import { ApkVoiceCard, type TtsStatus } from './ApkVoiceCard';
+import { ApkFavoritesCard } from './ApkFavoritesCard';
+import { ApkBatteryCard } from './ApkBatteryCard';
+import { ApkSafetyCard } from './ApkSafetyCard';
+import { ApkBackupCard } from './ApkBackupCard';
+import { ApkDiagnosticsCard } from './ApkDiagnosticsCard';
 
 interface ApkSettingsProps {
   themeMode: ThemeMode;
@@ -12,6 +24,24 @@ interface ApkSettingsProps {
   offlineForced: boolean;
   onToggleOffline: (value: boolean) => void;
   offlineActive: boolean;
+  langPref: LangPref;
+  onChangeLang: (pref: LangPref) => void;
+  settings: ScooterSettings;
+  onSettingsChange: (patch: Partial<ScooterSettings>) => void;
+  favorites: FavoritePlace[];
+  onAddFavorite: () => void;
+  onEditFavorite: (favorite: FavoritePlace) => void;
+  onDeleteFavorite: (id: string) => void;
+  voiceEnabled: boolean;
+  onToggleVoice: (value: boolean) => void;
+  vibrateTurns: boolean;
+  onToggleVibrate: (value: boolean) => void;
+  voiceUnavailable: boolean;
+  trips: NativeTripSummary[];
+  lastTrip: NativeTripSummary | null;
+  odometerKm: number | null;
+  safetyEvents: SafetyEvent[];
+  onRestored: () => void;
 }
 
 interface TestResult {
@@ -67,6 +97,7 @@ const PREVIEW_STATUS: NativeStatus = {
     distanceM: 0,
     remainingM: -1,
     avgSpeedKmh: 0,
+    recentAvgSpeedKmh: 0,
     maxSpeedKmh: 0,
     speedKmh: 0,
     movingS: 0,
@@ -80,6 +111,8 @@ const PREVIEW_STATUS: NativeStatus = {
     gpsAgeMs: -1,
     gpsStarted: false,
     selfTest: false,
+    lockedMoveAlertAt: 0,
+    lockedMoveCount: 0,
     lat: null,
     lon: null,
   },
@@ -94,6 +127,24 @@ export function ApkSettings({
   offlineForced,
   onToggleOffline,
   offlineActive,
+  langPref,
+  onChangeLang,
+  settings,
+  onSettingsChange,
+  favorites,
+  onAddFavorite,
+  onEditFavorite,
+  onDeleteFavorite,
+  voiceEnabled,
+  onToggleVoice,
+  vibrateTurns,
+  onToggleVibrate,
+  voiceUnavailable,
+  trips,
+  lastTrip,
+  odometerKm,
+  safetyEvents,
+  onRestored,
 }: ApkSettingsProps) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativeStatus | null>(null);
@@ -108,6 +159,10 @@ export function ApkSettings({
   const [pcToken, setPcToken] = useState(savedPc?.token ?? '');
   const [syncPhase, setSyncPhase] = useState<'idle' | 'syncing'>('idle');
   const [syncMsg, setSyncMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [ttsStatus, setTtsStatus] = useState<TtsStatus>('unknown');
+  const [restoreNonce, setRestoreNonce] = useState(0);
+  const [offlinePack, setOfflinePack] = useState<{ tiles: boolean; graph: boolean; places: boolean } | null>(null);
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
 
   const refreshStatus = useCallback(async () => {
     if (!native) {
@@ -118,7 +173,7 @@ export function ApkSettings({
       const st = await Xt5Native.getStatus();
       setStatus(st);
     } catch {
-      setError('No se pudo leer el estado del teléfono.');
+      setError(t('settings.statusReadError'));
     }
   }, [native]);
 
@@ -132,6 +187,41 @@ export function ApkSettings({
   }, [refreshStatus]);
 
   useEffect(() => {
+    const onOnline = () => setOnline(true);
+    const onOffline = () => setOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
+
+  // Chequeo liviano del pack offline incluido en el APK (para el informe de soporte).
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      const check = async (url: string) => {
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          return res.ok;
+        } catch {
+          return false;
+        }
+      };
+      const [meta, graph, places] = await Promise.all([
+        check('./offline/tandil-meta.json'),
+        check('./offline/tandil-graph.json'),
+        check('./offline/tandil-places.json'),
+      ]);
+      if (!cancelled) setOfflinePack({ tiles: meta, graph, places });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     if (phase !== 'running') return undefined;
     const id = window.setInterval(() => {
       setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000));
@@ -142,9 +232,13 @@ export function ApkSettings({
   const ensurePermissions = async () => {
     if (!native) return;
     setError(null);
-    const p = await Xt5Native.ensurePermissions();
-    await refreshStatus();
-    if (!p.granted) setError('Faltan permisos de Bluetooth y ubicación. Aceptalos para poder grabar viajes.');
+    try {
+      const p = await Xt5Native.ensurePermissions();
+      await refreshStatus();
+      if (!p.granted) setError(t('settings.permsMissingError'));
+    } catch {
+      setError(t('settings.statusReadError'));
+    }
   };
 
   const openBatterySettings = async () => {
@@ -152,13 +246,13 @@ export function ApkSettings({
     try {
       await Xt5Native.openBatterySettings();
     } catch {
-      setError('No se pudieron abrir los ajustes de batería.');
+      setError(t('settings.batteryOpenError'));
     }
   };
 
   const startTest = async () => {
     if (!native) {
-      setResult({ ok: true, elapsedS: 30, gpsPoints: 6, framesDelta: 14, usedBle: true, message: 'Simulación de prueba correcta.' });
+      setResult({ ok: true, elapsedS: 30, gpsPoints: 6, framesDelta: 14, usedBle: true, message: t('settings.testSim') });
       setPhase('done');
       return;
     }
@@ -168,7 +262,7 @@ export function ApkSettings({
     try {
       const p = await Xt5Native.ensurePermissions();
       if (!p.granted) {
-        setError('Primero concedé los permisos de Bluetooth y ubicación.');
+        setError(t('settings.testNeedsPerms'));
         setPhase('idle');
         return;
       }
@@ -177,12 +271,12 @@ export function ApkSettings({
         frames: st.telemetry.framesReceived,
         bleConnected: st.ble.status === 'connected',
       };
-      await Xt5Native.startTrip({ selfTest: true, routeName: 'Prueba en segundo plano' });
+      await Xt5Native.startTrip({ selfTest: true, routeName: t('settings.testName') });
       startedAtRef.current = Date.now();
       setElapsed(0);
       setPhase('running');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'No se pudo iniciar la prueba.');
+      setError(err instanceof Error ? err.message : t('settings.testStartError'));
       setPhase('idle');
     }
   };
@@ -216,7 +310,7 @@ export function ApkSettings({
           gpsPoints,
           framesDelta,
           usedBle,
-          message: 'La prueba fue demasiado corta: bloqueá la pantalla y esperá al menos 20 segundos.',
+          message: t('settings.testShort'),
         });
       } else if (gpsOk && bleOk) {
         setResult({
@@ -225,9 +319,7 @@ export function ApkSettings({
           gpsPoints,
           framesDelta,
           usedBle,
-          message: usedBle
-            ? 'El GPS y el EROBOT siguieron respondiendo con la pantalla apagada.'
-            : 'El GPS siguió respondiendo con la pantalla apagada. El EROBOT no estaba conectado durante la prueba.',
+          message: usedBle ? t('settings.testOkBle') : t('settings.testOkNoBle'),
         });
       } else {
         setResult({
@@ -236,13 +328,12 @@ export function ApkSettings({
           gpsPoints,
           framesDelta,
           usedBle,
-          message:
-            'Algo se cortó con la pantalla apagada. Revisá la optimización de batería y la prueba de segundo plano en ColorOS.',
+          message: t('settings.testBad'),
         });
       }
       setPhase('done');
     } catch {
-      setError('No se pudo cerrar la prueba.');
+      setError(t('settings.testCloseError'));
       setPhase('idle');
     }
   };
@@ -251,7 +342,7 @@ export function ApkSettings({
     const url = normalizePcUrl(urlInput);
     const token = tokenInput.trim().toUpperCase();
     if (!url || !token) {
-      setSyncMsg({ ok: false, text: 'Completá la dirección de la PC y el código que muestra la ventana de XT5 Control.' });
+      setSyncMsg({ ok: false, text: t('settings.syncMissing') });
       return;
     }
     savePcSyncConfig({ url, token });
@@ -265,11 +356,13 @@ export function ApkSettings({
         ok: true,
         text:
           res.total === 0
-            ? 'La PC respondió bien. Todavía no hay viajes guardados en el teléfono para enviar.'
-            : `Listo: ${res.sent} viaje${res.sent === 1 ? '' : 's'} sincronizado${res.sent === 1 ? '' : 's'} con la PC.`,
+            ? t('settings.syncNoTrips')
+            : t('settings.syncDone', { count: res.sent, s: res.sent === 1 ? '' : 's' }),
       });
     } catch (err) {
-      setSyncMsg({ ok: false, text: err instanceof Error ? err.message : 'No se pudo sincronizar con la PC.' });
+      const message = err instanceof Error ? err.message : t('settings.syncError');
+      recordAppError('pcSync', message);
+      setSyncMsg({ ok: false, text: message });
     } finally {
       setSyncPhase('idle');
     }
@@ -281,7 +374,7 @@ export function ApkSettings({
 
   const handleScanQr = async () => {
     if (!native) {
-      setSyncMsg({ ok: false, text: 'El escaneo con cámara se usa desde el APK en el OPPO.' });
+      setSyncMsg({ ok: false, text: t('settings.syncQrOnlyApk') });
       return;
     }
     setSyncMsg(null);
@@ -291,10 +384,10 @@ export function ApkSettings({
         allowEditing: false,
         resultType: CameraResultType.DataUrl,
         source: CameraSource.Camera,
-        promptLabelHeader: 'Escaneá el QR de la PC',
-        promptLabelCancel: 'Cancelar',
+        promptLabelHeader: t('settings.syncQrHeader'),
+        promptLabelCancel: t('settings.syncQrCancel'),
       });
-      if (!photo.dataUrl) throw new Error('No se pudo leer la foto del QR.');
+      if (!photo.dataUrl) throw new Error(t('settings.syncQrReadError'));
       const decoded = await Xt5Native.decodeQr({ dataUrl: photo.dataUrl });
       const text = (decoded.text || '').trim();
       let url = '';
@@ -308,37 +401,47 @@ export function ApkSettings({
         url = `${parsed.protocol}//${parsed.host}`;
         token = parsed.searchParams.get('token') || parsed.searchParams.get('code') || '';
       }
-      if (!url || !token) throw new Error('Ese QR no es de emparejamiento de XT5 Control.');
+      if (!url || !token) throw new Error(t('settings.syncQrInvalid'));
       await performSync(url, token);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'No se pudo escanear el QR.';
+      const message = err instanceof Error ? err.message : t('settings.syncQrError');
       if (/cancel|user cancelled|dismiss/i.test(message)) return;
       setSyncMsg({ ok: false, text: message });
     }
   };
 
+  const applyRestored = () => {
+    onRestored();
+    setRestoreNonce((value) => value + 1);
+    void refreshStatus();
+    setOfflinePack(null);
+  };
+
   const perms = status?.permissions;
   const items = [
-    { label: 'Ubicación precisa', ok: Boolean(perms?.fineLocation) },
-    { label: 'Bluetooth', ok: Boolean(perms?.bluetooth && perms?.bluetoothEnabled) },
-    { label: 'Notificaciones', ok: Boolean(perms?.notificationsEnabled) },
-    { label: 'Batería sin restricción', ok: Boolean(perms?.batteryUnrestricted) },
+    { label: t('settings.permLocation'), ok: Boolean(perms?.fineLocation) },
+    { label: t('settings.permBluetooth'), ok: Boolean(perms?.bluetooth && perms?.bluetoothEnabled) },
+    { label: t('settings.permNotifications'), ok: Boolean(perms?.notificationsEnabled) },
+    { label: t('settings.permBattery'), ok: Boolean(perms?.batteryUnrestricted) },
+  ];
+  const reservePct = reservePctOf(settings);
+  const langOptions: Array<{ value: LangPref; label: string }> = [
+    { value: 'system', label: t('settings.langSystem') },
+    { value: 'es', label: 'Español' },
+    { value: 'en', label: 'English' },
   ];
 
   return (
     <div className="apk-settings">
-      <span className="apk-kicker">Ajustes del APK</span>
-      <h2>Para que el viaje no se corte</h2>
-      <p className="apk-settings-lead">
-        El servicio graba GPS y batería con la pantalla apagada. ColorOS suele cerrar apps en segundo plano: estos
-        chequeos aseguran que el OPPO deje trabajar a XT5 Control.
-      </p>
+      <span className="apk-kicker">{t('settings.kicker')}</span>
+      <h2>{t('settings.title')}</h2>
+      <p className="apk-settings-lead">{t('settings.lead')}</p>
 
       <section className="apk-settings-card">
         <div className="apk-settings-card__head">
-          <h3>Permisos y batería</h3>
+          <h3>{t('settings.permsTitle')}</h3>
           <button type="button" className="apk-text-btn" onClick={() => void ensurePermissions()}>
-            Revisar permisos
+            {t('settings.reviewPerms')}
           </button>
         </div>
         <ul className="apk-checklist">
@@ -346,53 +449,52 @@ export function ApkSettings({
             <li key={item.label} className={item.ok ? 'is-ok' : 'is-missing'}>
               <i aria-hidden="true">{item.ok ? '✓' : '!'}</i>
               <span>{item.label}</span>
-              <b>{item.ok ? 'Listo' : 'Falta'}</b>
+              <b>{item.ok ? t('settings.permOk') : t('settings.permMissing')}</b>
             </li>
           ))}
         </ul>
         <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => void openBatterySettings()}>
-          Abrir ajuste de batería del OPPO
+          {t('settings.openBattery')}
         </button>
-        <p className="apk-settings-hint">
-          En ColorOS: Ajustes → Batería → Uso en segundo plano → XT5 Control → Permitir, y activá Autoinicio si
-          aparece. También podés tocar la notificación fija para volver al tablero.
-        </p>
+        <p className="apk-settings-hint">{t('settings.batteryHint')}</p>
       </section>
 
       <section className="apk-settings-card">
-        <h3>Prueba de segundo plano</h3>
-        <p className="apk-settings-hint">
-          Simula lo que pasa en la riñonera: durante 30 segundos el servicio graba como en un viaje real, pero no
-          guarda nada.
-        </p>
+        <h3>{t('settings.testTitle')}</h3>
+        <p className="apk-settings-hint">{t('settings.testHint')}</p>
         {phase === 'idle' || phase === 'done' ? (
           <>
             {result ? (
               <div className={`apk-test-result ${result.ok ? 'is-ok' : 'is-bad'}`}>
-                <b>{result.ok ? '✓ Prueba aprobada' : '! Revisar'}</b>
+                <b>{result.ok ? t('settings.testPassed') : t('settings.testReview')}</b>
                 <span>
-                  {result.message} ({result.elapsedS} s · {result.gpsPoints} puntos GPS ·{' '}
-                  {result.framesDelta} lecturas del scooter)
+                  {result.message} (
+                  {t('settings.testResultMeta', {
+                    elapsed: result.elapsedS,
+                    gps: result.gpsPoints,
+                    frames: result.framesDelta,
+                  })}
+                  )
                 </span>
               </div>
             ) : null}
             <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={() => void startTest()}>
-              {result ? 'Repetir prueba (30 s)' : 'Iniciar prueba de 30 s'}
+              {result ? t('settings.testRepeat') : t('settings.testStart')}
             </button>
           </>
         ) : null}
 
-        {phase === 'starting' ? <p className="apk-settings-hint">Iniciando servicio…</p> : null}
+        {phase === 'starting' ? <p className="apk-settings-hint">{t('settings.testStarting')}</p> : null}
 
         {phase === 'running' ? (
           <div className="apk-test-running">
             <div className="apk-test-running__head">
-              <span className="apk-live-chip is-on"><i aria-hidden="true" />Grabando prueba</span>
+              <span className="apk-live-chip is-on"><i aria-hidden="true" />{t('settings.testRecording')}</span>
               <b>{Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, '0')}</b>
             </div>
             <p>
-              <b>Bloqueá la pantalla ahora</b> y esperá al menos 20–30 segundos. Después desbloqueá y tocá
-              “Terminar prueba”.
+              <b>{t('settings.testLockNow')}</b>
+              {t('settings.testLockText')}
             </p>
             <button
               type="button"
@@ -400,20 +502,18 @@ export function ApkSettings({
               onClick={() => void finishTest()}
               disabled={elapsed < 5}
             >
-              Terminar prueba
+              {t('settings.testFinish')}
             </button>
           </div>
         ) : null}
-        {phase === 'finishing' ? <p className="apk-settings-hint">Cerrando prueba y calculando resultado…</p> : null}
+        {phase === 'finishing' ? <p className="apk-settings-hint">{t('settings.testFinishing')}</p> : null}
         {error ? <p className="apk-form-error">{error}</p> : null}
       </section>
 
       <section className="apk-settings-card">
-        <h3>Apariencia</h3>
-        <p className="apk-settings-hint">
-          Elegí el tema a mano. “Sistema” sigue el modo claro u oscuro de Android.
-        </p>
-        <div className="apk-segmented" role="group" aria-label="Tema de la app">
+        <h3>{t('settings.appearanceTitle')}</h3>
+        <p className="apk-settings-hint">{t('settings.appearanceHint')}</p>
+        <div className="apk-segmented" role="group" aria-label={t('settings.themeAria')}>
           {(['system', 'light', 'dark'] as ThemeMode[]).map((option) => (
             <button
               key={option}
@@ -421,38 +521,107 @@ export function ApkSettings({
               className={themeMode === option ? 'is-active' : ''}
               onClick={() => setThemeMode(option)}
             >
-              {option === 'system' ? 'Sistema' : option === 'light' ? 'Claro' : 'Oscuro'}
+              {option === 'system' ? t('settings.themeSystem') : option === 'light' ? t('settings.themeLight') : t('settings.themeDark')}
             </button>
           ))}
         </div>
         <p className="apk-settings-hint">
-          Tema activo ahora: <b>{theme === 'dark' ? 'oscuro' : 'claro'}</b>.
+          {t('settings.themeActive', { theme: theme === 'dark' ? t('settings.themeDarkWord') : t('settings.themeLightWord') })}
         </p>
+
+        <h3 style={{ marginTop: 14 }}>{t('settings.languageTitle')}</h3>
+        <div className="apk-segmented" role="group" aria-label={t('settings.languageAria')}>
+          {langOptions.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              className={langPref === option.value ? 'is-active' : ''}
+              onClick={() => onChangeLang(option.value)}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        <p className="apk-settings-hint">{t('settings.languageHint')}</p>
       </section>
+
+      <section className="apk-settings-card" id="apk-reserve-card">
+        <h3>{t('settings.reserveTitle')}</h3>
+        <div className="apk-reserve-row">
+          <label htmlFor="apk-reserve-range">
+            <b>{t('settings.reserveLabel')}</b>
+            <small>{t('settings.reserveValue', { pct: reservePct })}</small>
+          </label>
+          <output htmlFor="apk-reserve-range">{reservePct}%</output>
+        </div>
+        <input
+          id="apk-reserve-range"
+          className="apk-reserve-range"
+          type="range"
+          min={MIN_RESERVE_PCT}
+          max={MAX_RESERVE_PCT}
+          step={5}
+          value={reservePct}
+          onChange={(event) => onSettingsChange({ reservePct: Number(event.target.value) })}
+        />
+        <p className="apk-settings-hint">{t('settings.reserveHint')}</p>
+      </section>
+
+      <ApkVoiceCard
+        voiceEnabled={voiceEnabled}
+        vibrateTurns={vibrateTurns}
+        voiceUnavailable={voiceUnavailable}
+        ttsStatus={ttsStatus}
+        onTtsStatus={setTtsStatus}
+        onToggleVoice={onToggleVoice}
+        onToggleVibrate={onToggleVibrate}
+      />
+
+      <ApkFavoritesCard
+        favorites={favorites}
+        onAdd={onAddFavorite}
+        onEdit={onEditFavorite}
+        onDelete={onDeleteFavorite}
+      />
+
+      <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} />
+
+      <ApkSafetyCard events={safetyEvents} />
+
+      <ApkBackupCard trips={trips} onRestored={applyRestored} />
+
+      <ApkDiagnosticsCard
+        status={status}
+        trips={trips}
+        lastTrip={lastTrip}
+        offlineActive={offlineActive}
+        offlineForced={offlineForced}
+        online={online}
+        voiceEnabled={voiceEnabled}
+        ttsStatus={ttsStatus}
+        offlinePack={offlinePack}
+        onRefresh={() => void refreshStatus()}
+      />
 
       <section className="apk-settings-card" id="apk-offline-card">
         <div className="apk-settings-card__head">
-          <h3>Mapas y ruteo offline</h3>
+          <h3>{t('settings.offlineTitle')}</h3>
           <span className={`apk-offline-chip ${offlineActive ? 'is-on' : ''}`}>
-            {offlineActive ? 'Offline activo' : 'Pack listo'}
+            {offlineActive ? t('settings.offlineActive') : t('settings.offlinePackReady')}
           </span>
         </div>
         <div className="apk-offline-status">
           <div>
-            <span>Pack incluido en el APK</span>
-            <b>{OFFLINE_COVERAGE_TITLE} · tiles zoom 11 a 16 (z16 en el casco urbano)</b>
+            <span>{t('settings.offlinePackLabel')}</span>
+            <b>{t('settings.offlinePackValue', { title: t('offline.coverageTitle') })}</b>
           </div>
           <div>
-            <span>Búsqueda y ruteo</span>
-            <b>Calles, plazas y lugares de Tandil guardados en el teléfono</b>
+            <span>{t('settings.offlineSearchLabel')}</span>
+            <b>{t('settings.offlineSearchValue')}</b>
           </div>
           <div>
-            <span>Estado ahora</span>
-            <b>
-              {offlineActive
-                ? 'Usando el mapa offline de Tandil'
-                : 'Con red: mapa online (podés forzar offline cuando quieras)'}
-            </b>
+            <span>{t('settings.offlineStateLabel')}</span>
+            <b>{offlineActive ? t('settings.offlineStateOn') : t('settings.offlineStateOff')}</b>
           </div>
         </div>
         <label className={`apk-offline-toggle ${offlineForced ? 'is-on' : ''}`}>
@@ -463,46 +632,34 @@ export function ApkSettings({
             onChange={(event) => onToggleOffline(event.target.checked)}
           />
           <span className="apk-offline-toggle__text">
-            <b>Usar mapas offline siempre</b>
-            <small>No depende de Wi‑Fi ni datos. En modo avión también se activa solo.</small>
+            <b>{t('settings.offlineToggleTitle')}</b>
+            <small>{t('settings.offlineToggleDesc')}</small>
           </span>
           <i className="apk-offline-switch" aria-hidden="true">
             <b />
           </i>
         </label>
-        <p className="apk-settings-hint">
-          {OFFLINE_NO_SIMS_NOTE} Podés abrir el mapa, buscar calles, calcular el recorrido, revisarlo y tocar
-          “Comenzar viaje”.
-        </p>
-        <p className="apk-settings-hint">Cobertura: {OFFLINE_COVERAGE_DETAIL}</p>
-        <p className="apk-settings-hint">
-          Si estás fuera de esa zona la app avisa “Fuera de cobertura offline de Tandil”. En modo offline no hay
-          pendientes reales: el cálculo asume terreno plano (0 m).
-        </p>
-        <p className="apk-settings-hint">
-          Tip: guardá tu <b>Casa</b> desde el Garaje (en el mapa o por dirección) para volver con un toque usando
-          “Volver a casa”.
-        </p>
+        <p className="apk-settings-hint">{t('settings.offlineHint1', { note: t('offline.noSimsNote') })}</p>
+        <p className="apk-settings-hint">{t('settings.offlineCoverage', { detail: t('offline.coverageDetail') || OFFLINE_COVERAGE_DETAIL })}</p>
+        <p className="apk-settings-hint">{t('settings.offlineHint2')}</p>
+        <p className="apk-settings-hint">{t('settings.offlineHint3')}</p>
       </section>
 
       <section className="apk-settings-card" id="apk-sync-card">
-        <h3>Sincronizar con la PC</h3>
-        <p className="apk-settings-hint">
-          En la PC abrí <b>Iniciar.bat</b> (carpeta XT5Control-Windows en Google Drive). Escaneá el QR del panel o
-          copiá la dirección y el código. Tienen que estar en la misma Wi‑Fi.
-        </p>
+        <h3>{t('settings.syncTitle')}</h3>
+        <p className="apk-settings-hint">{t('settings.syncHint')}</p>
         <button
           type="button"
           className="apk-btn apk-btn--primary apk-btn--small"
           style={{ marginTop: 9 }}
           onClick={() => void handleScanQr()}
         >
-          Escanear QR con la cámara
+          {t('settings.syncScan')}
         </button>
-        <p className="apk-settings-hint" style={{ marginTop: 8 }}>O cargá los datos a mano:</p>
+        <p className="apk-settings-hint" style={{ marginTop: 8 }}>{t('settings.syncManual')}</p>
         <div className="apk-sync-form">
           <label>
-            <span>Dirección de la PC</span>
+            <span>{t('settings.syncUrl')}</span>
             <input
               type="url"
               inputMode="url"
@@ -514,7 +671,7 @@ export function ApkSettings({
             />
           </label>
           <label>
-            <span>Código</span>
+            <span>{t('settings.syncCode')}</span>
             <input
               type="text"
               autoCapitalize="characters"
@@ -532,7 +689,7 @@ export function ApkSettings({
           onClick={() => void handleSyncPc()}
           disabled={syncPhase === 'syncing'}
         >
-          {syncPhase === 'syncing' ? 'Conectando con la PC…' : 'Sincronizar viajes'}
+          {syncPhase === 'syncing' ? t('settings.syncConnecting') : t('settings.syncButton')}
         </button>
         {syncMsg ? (
           <div className={`apk-test-result ${syncMsg.ok ? 'is-ok' : 'is-bad'}`} style={{ marginTop: 10, marginBottom: 0 }}>

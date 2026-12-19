@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SavedTrip } from '../types';
 import { formatClockTime, formatDateShort, formatDuration, formatKm } from '../lib/format';
+import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 import { Modal } from './Modal';
 
@@ -16,16 +17,16 @@ export function SavedTripsModal({ trips, onOpen, onDelete, onClose }: SavedTrips
 
   return (
     <Modal
-      title="Recorridos guardados"
+      title={t('saved.title')}
       subtitle={
         trips.length === 0
-          ? 'Se guardan en este dispositivo.'
-          : `${trips.length} ${trips.length === 1 ? 'recorrido guardado' : 'recorridos guardados'} en este dispositivo.`
+          ? t('saved.subtitleEmpty')
+          : t('saved.subtitleCount', { count: trips.length, s: trips.length === 1 ? '' : 's' })
       }
       onClose={onClose}
       footer={
         <button type="button" className="btn btn--secondary" onClick={onClose}>
-          Cerrar
+          {t('common.close')}
         </button>
       }
     >
@@ -34,11 +35,8 @@ export function SavedTripsModal({ trips, onOpen, onDelete, onClose }: SavedTrips
           <span className="empty-state__icon" aria-hidden="true">
             <Icon name="bookmark" size={28} />
           </span>
-          <h3>Todavía no guardaste ninguno</h3>
-          <p>
-            Cuando calcules un recorrido, tocá el marcador de la esquina o el botón Guardar recorrido. Vas a poder abrirlo
-            cuando quieras, sin volver a calcularlo.
-          </p>
+          <h3>{t('saved.emptyTitle')}</h3>
+          <p>{t('saved.emptyText')}</p>
         </div>
       ) : (
         <ul className="trips-list">
@@ -56,8 +54,8 @@ export function SavedTripsModal({ trips, onOpen, onDelete, onClose }: SavedTrips
             return (
               <li key={trip.id} className="trip-item">
                 {confirming ? (
-                  <div className="trip-confirm" role="group" aria-label={`Confirmar eliminación de ${trip.name}`}>
-                    <span>¿Quitar “{trip.name}”?</span>
+                  <div className="trip-confirm" role="group" aria-label={t('saved.confirmAria', { name: trip.name })}>
+                    <span>{t('saved.confirmText', { name: trip.name })}</span>
                     <div className="trip-confirm__actions">
                       <button
                         type="button"
@@ -67,10 +65,10 @@ export function SavedTripsModal({ trips, onOpen, onDelete, onClose }: SavedTrips
                           setPendingDelete(null);
                         }}
                       >
-                        Quitar
+                        {t('saved.remove')}
                       </button>
                       <button type="button" className="btn btn--secondary btn--sm" onClick={() => setPendingDelete(null)}>
-                        Cancelar
+                        {t('common.cancel')}
                       </button>
                     </div>
                   </div>
@@ -78,26 +76,29 @@ export function SavedTripsModal({ trips, onOpen, onDelete, onClose }: SavedTrips
                   <>
                     <button type="button" className="trip-main" onClick={() => onOpen(trip)}>
                       <span className="trip-date">
-                        {sameDay ? 'Hoy' : formatDateShort(trip.savedAt)} · {formatClockTime(trip.savedAt)}
+                        {sameDay ? t('saved.today') : formatDateShort(trip.savedAt)} · {formatClockTime(trip.savedAt)}
                       </span>
                       <span className="trip-name">{trip.name}</span>
                       <span className="trip-summary">
                         {formatDuration(option.timeS)} · {formatKm(option.distanceM)} ·{' '}
                         {feasible
-                          ? `llegás con ${Math.round(Math.max(0, option.batteryEndPct))} % de batería`
-                          : 'no alcanza la batería'}
+                          ? t('res.arriveWith', { pct: Math.round(Math.max(0, option.batteryEndPct)) })
+                          : t('res.noBattery')}
                       </span>
                       <span className="trip-meta">
-                        {trip.result.markers.length} puntos · tope {trip.result.settings.speedCapKmh} km/h · batería inicial{' '}
-                        {trip.result.settings.batteryPct} %
+                        {t('saved.meta', {
+                          points: trip.result.markers.length,
+                          cap: trip.result.settings.speedCapKmh,
+                          battery: trip.result.settings.batteryPct,
+                        })}
                       </span>
                     </button>
                     <button
                       type="button"
                       className="icon-btn icon-btn--bordered trip-delete"
                       onClick={() => setPendingDelete(trip.id)}
-                      aria-label={`Eliminar ${trip.name}`}
-                      title="Eliminar"
+                      aria-label={t('saved.deleteAria', { name: trip.name })}
+                      title={t('saved.deleteTitle')}
                     >
                       <Icon name="trash" size={18} />
                     </button>

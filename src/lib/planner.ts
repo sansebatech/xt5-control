@@ -15,6 +15,7 @@ import { shortPlaceName } from './format';
 import { optimizeWaypointOrder, type OptimizationResult } from './optimizer';
 import { optimizeOfflineOrder, routeOfflineLeg } from './offlineRouting';
 import { isOfflineRequested } from './offlineMode';
+import { t } from './i18n';
 import { buildRouteOption, type LegMeta } from './scooter';
 
 export interface PlanRequest {
@@ -148,9 +149,9 @@ function buildTitle(ordered: Waypoint[], roundTrip: boolean): string {
   const last = shortPlaceName(ordered[ordered.length - 1]?.label || ordered[ordered.length - 1]?.name || 'Destino');
   if (roundTrip) {
     const via = ordered.length > 1 ? shortPlaceName(ordered[1].label || ordered[1].name) : first;
-    return ordered.length > 1 ? `Vuelta por ${via}` : `Vuelta por ${first}`;
+    return ordered.length > 1 ? t('plan.titleRound', { via }) : t('plan.titleRound', { via: first });
   }
-  return `${first} a ${last}`;
+  return t('plan.titlePointToPoint', { from: first, to: last });
 }
 
 export async function planTrip(request: PlanRequest): Promise<PlanResult> {

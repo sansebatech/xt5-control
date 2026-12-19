@@ -208,6 +208,9 @@
             <p>Datos guardados en <span id="data-dir">datos/viajes</span> · carpeta portable en Google Drive</p>
           </div>
           <div class="top__actions">
+            <button class="btn" type="button" id="export-backup">Exportar respaldo</button>
+            <button class="btn" type="button" id="import-backup">Importar respaldo</button>
+            <input type="file" id="import-backup-file" accept="application/json,.json" style="display:none" />
             <button class="btn" type="button" id="refresh">Actualizar</button>
           </div>
         </div>
@@ -407,6 +410,52 @@
         }
       }
 
+      // Salud estimada del pack (misma fórmula conservadora que el APK):
+      // OCV esperado a 13 celdas según % de batería final vs voltaje mínimo bajo carga.
+      function estimatePackHealth(trips) {
+        const PACK = 13, EMPTY = 3.3, FULL = 4.2, ALLOW = 2.4, PEN = 4;
+        const ocv = (pct) => PACK * (EMPTY + (FULL - EMPTY) * (Math.max(0, Math.min(100, pct)) / 100));
+        let weight = 0, sum = 0, samples = 0;
+        for (const trip of trips || []) {
+          if (typeof trip.minVoltageV !== 'number' || !(trip.minVoltageV > 0)) continue;
+          let low = typeof trip.endBatteryPct === 'number' ? trip.endBatteryPct : null;
+          if (low === null && typeof trip.startBatteryPct === 'number' && typeof trip.batteryUsedPct === 'number') {
+            low = trip.startBatteryPct - trip.batteryUsedPct;
+          }
+          if (low === null) continue;
+          const sag = Math.max(0, ocv(low) - trip.minVoltageV);
+          const health = Math.max(50, Math.min(100, 100 - Math.max(0, sag - ALLOW) * PEN));
+          const km = Math.max(0.2, (trip.distanceM || 0) / 1000);
+          weight += km;
+          sum += health * km;
+          samples += 1;
+        }
+        return samples > 0 && weight > 0 ? { pct: Math.round(sum / weight), samples } : null;
+      }
+
+      function tripStops(trip) {
+        const candidates = [trip.stopsLog, trip.stops, trip.planStops, trip.plan && trip.plan.stops, trip.activePlan && trip.activePlan.stops];
+        for (const list of candidates) {
+          if (Array.isArray(list) && list.length && typeof list[0] === 'object') return list;
+        }
+        return null;
+      }
+
+      function stopLabelTime(stop, trip) {
+        const raw = stop.passAtMs != null ? stop.passAtMs : stop.arrivedAt != null ? stop.arrivedAt : stop.etaAt != null ? stop.etaAt : stop.time != null ? stop.time : null;
+        if (typeof raw === 'number' && raw > 1e11) {
+          try {
+            return new Date(raw).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+          } catch { return ''; }
+        }
+        if (typeof stop.passS === 'number' && trip.startedAt) {
+          try {
+            return new Date(trip.startedAt + stop.passS * 1000).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false });
+          } catch { return ''; }
+        }
+        return '';
+      }
+
       function renderDetail() {
         const trip = state.selectedTrip;
         const detail = $('detail');
@@ -415,6 +464,17 @@
         const endPct = trip.endBatteryPct;
         const battText = startPct != null && endPct != null ? `${Math.round(startPct)}→${Math.round(endPct)}%` : '--';
         const cons = typeof trip.consumptionWhKm === 'number' ? `${nf1.format(trip.consumptionWhKm)}` : '--';
+        const stops = tripStops(trip);
+        const stopsHtml = stops
+          ? `<div class="box"><div class="box__head"><h3>Paradas del viaje</h3><span>ETA / paso real</span></div>${stops
+              .map((stop, index) => {
+                const name = stop.name || stop.label || `Parada ${index + 1}`;
+                const time = stopLabelTime(stop, trip);
+                const dist = typeof stop.atM === 'number' ? ` · ${nf1.format(stop.atM / 1000)} km` : '';
+                return `<div class="kv"><span>${esc(name)}${dist}</span><b>${esc(time || '--')}</b></div>`;
+              })
+              .join('')}</div>`
+          : '';
         detail.innerHTML = `
           <div class="map-panel">
             ${mapSvg(trip.track)}
@@ -446,7 +506,8 @@
                 <a class="btn btn--small" href="/api/trips/${trip.id}/export?format=csv">Exportar CSV</a>
               </div>
             </div>
-          </div>`;
+          </div>
+          ${stopsHtml}`;
       }
 
       function renderBottom() {
@@ -479,6 +540,13 @@
             ${trendSvg || `<p style="margin:0;font-size:11.5px;line-height:1.55;color:#6a675f">Se necesitan al menos dos viajes con datos de batería real para ver la tendencia de autonomía equivalente (648 Wh útiles ÷ Wh/km de cada viaje).</p>`}
             <div class="kv"><span>Consumo real promedio</span><b class="or">${s.avgConsumptionWhKm ? nf1.format(s.avgConsumptionWhKm) + ' Wh/km' : '--'}</b></div>
             <div class="kv"><span>Autonomía equivalente estimada</span><b>${s.estimatedRangeKm ? nf1.format(s.estimatedRangeKm) + ' km' : '--'}</b></div>
+            ${(() => {
+              const health = estimatePackHealth(state.trips);
+              return health
+                ? `<div class="kv"><span>Salud estimada del pack</span><b>${health.pct}%</b></div>
+                   <p style="margin:6px 0 0;font-size:10px;line-height:1.45;color:#8a857c">Estimación conservadora por caída de voltaje bajo carga (${health.samples} viaje${health.samples === 1 ? '' : 's'}). No reemplaza una prueba de capacidad.</p>`
+                : '';
+            })()}
           </div>
           <div class="box" id="sincronizar">
             <div class="box__head"><h3>Sincronizar el OPPO</h3><span>Wi-Fi local</span></div>
@@ -524,6 +592,75 @@
       $('refresh').addEventListener('click', async () => {
         await loadAll();
         toast('Actualizado');
+      });
+      $('export-backup').addEventListener('click', async () => {
+        try {
+          const full = [];
+          for (const summary of state.trips || []) {
+            try {
+              const data = await getJson(`/api/trips/${summary.id}`);
+              if (data.trip) full.push(data.trip);
+            } catch {
+              // seguimos con los demás
+            }
+          }
+          const backup = {
+            app: 'xt5-control-pc',
+            version: 1,
+            createdAt: new Date().toISOString(),
+            trips: full,
+          };
+          const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const now = new Date();
+          const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}`;
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = `xt5control-pc-backup-${stamp}.json`;
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          toast(`Respaldo exportado con ${full.length} viaje${full.length === 1 ? '' : 's'}`);
+        } catch (err) {
+          toast(String(err.message || err));
+        }
+      });
+      $('import-backup').addEventListener('click', () => $('import-backup-file').click());
+      $('import-backup-file').addEventListener('change', async (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        ev.target.value = '';
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const raw = JSON.parse(text);
+          if (!raw || raw.app !== 'xt5-control-pc' || !Array.isArray(raw.trips)) {
+            toast('Ese archivo no es un respaldo de la PC de XT5 Control');
+            return;
+          }
+          if (!state.info || !state.info.token) {
+            toast('Falta el código de sincronización del panel');
+            return;
+          }
+          let imported = 0;
+          for (const trip of raw.trips) {
+            if (!trip || typeof trip.id !== 'number' || !Number.isFinite(trip.id)) continue;
+            try {
+              const res = await fetch('/api/trips', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Xt5-Token': state.info.token },
+                body: JSON.stringify(trip),
+              });
+              if (res.ok) imported += 1;
+            } catch {
+              // seguimos con los demás
+            }
+          }
+          await loadAll();
+          toast(`Respaldo importado: ${imported} viaje${imported === 1 ? '' : 's'}`);
+        } catch (err) {
+          toast('No se pudo leer el respaldo: ' + String(err.message || err));
+        }
       });
       $('copy-sync').addEventListener('click', async () => {
         const url = $('side-url').textContent;

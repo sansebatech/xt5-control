@@ -30,23 +30,58 @@ import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
 import { AppFooter } from './components/AppFooter';
-import { HomeModal } from './components/HomeModal';
+import { FavoriteModal } from './components/FavoriteModal';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
 import { isApkUi, isNativeAndroid, Xt5Native } from './lib/native';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
 import {
-  clearHome,
   isNetworkOffline,
   isOfflineForced,
-  loadHome,
-  saveHome,
   setOfflineForced,
   setRuntimeOffline,
-  type HomeLocation,
 } from './lib/offlineMode';
 import { SECTIONS, type SectionKey } from './navigation';
+import { applyDocumentLang, getLang, getLangPref, setLang, t, type LangPref } from './lib/i18n';
+import {
+  addFavorite,
+  getHomeFavorite,
+  loadFavorites,
+  removeFavorite,
+  saveFavorites,
+  syncLegacyHome,
+  updateFavorite,
+  type FavoriteInput,
+  type FavoriteKind,
+  type FavoritePlace,
+} from './lib/places';
+import {
+  buildActivePlan,
+  clearActivePlan,
+  loadActivePlan,
+  saveActivePlan,
+  type ActivePlan,
+} from './lib/eta';
+import {
+  loadLastOdometerKm,
+  loadVibrateTurns,
+  loadVoiceEnabled,
+  loadVoiceUnavailable,
+  recordAppError,
+  saveLastOdometerKm,
+  setVibrateTurns,
+  setVoiceEnabled,
+  setVoiceUnavailable,
+} from './lib/prefs';
+import {
+  appendSafetyEvent,
+  loadSafetyEvents,
+  lockedMoveIncreased,
+  saveSafetyEvents,
+  type SafetyEvent,
+} from './lib/safety';
+import { speakText, vibrateNative } from './lib/voice';
 
 const MAX_WAYPOINTS = 10;
 const DEFAULT_CENTER = { lon: -59.1332, lat: -37.3217 };
@@ -86,12 +121,21 @@ const NAV_ICONS: Record<SectionKey, IconName> = {
   ajustes: 'settings',
 };
 
-const APK_SECTIONS: ReadonlyArray<{ key: SectionKey; label: string }> = [
-  { key: 'estado', label: 'Garaje' },
-  { key: 'ruta', label: 'Ruta' },
-  { key: 'viaje', label: 'Viaje' },
-  { key: 'ajustes', label: 'Ajustes' },
+const APK_SECTIONS: ReadonlyArray<{ key: SectionKey; labelKey: string }> = [
+  { key: 'estado', labelKey: 'nav.garage' },
+  { key: 'ruta', labelKey: 'nav.route' },
+  { key: 'viaje', labelKey: 'nav.trip' },
+  { key: 'ajustes', labelKey: 'nav.settings' },
 ];
+
+const WEB_SECTION_LABEL_KEYS: Record<SectionKey, string> = {
+  estado: 'nav.estado',
+  ruta: 'nav.route',
+  viaje: 'nav.trip',
+  autonomia: 'nav.autonomia',
+  atajos: 'nav.atajos',
+  ajustes: 'nav.ajustes',
+};
 
 interface ToastState {
   id: number;
@@ -120,7 +164,7 @@ function metersBetween(aLon: number, aLat: number, bLon: number, bLat: number): 
 function getCurrentGps(): Promise<{ lon: number; lat: number }> {
   return new Promise((resolve, reject) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      reject(new PlannerError('Este dispositivo no permite obtener la ubicación. Elegí el punto en el mapa.', 'gps_unavailable'));
+      reject(new PlannerError(t('plan.gpsNoDevice'), 'gps_unavailable'));
       return;
     }
     navigator.geolocation.getCurrentPosition(
@@ -132,11 +176,11 @@ function getCurrentGps(): Promise<{ lon: number; lat: number }> {
       },
       (error) => {
         if (error.code === 1) {
-          reject(new PlannerError('No diste permiso de ubicación. Podés elegir el punto en el mapa.', 'gps_denied'));
+          reject(new PlannerError(t('plan.gpsDenied'), 'gps_denied'));
         } else if (error.code === 2) {
-          reject(new PlannerError('Sin señal GPS. Salí a un lugar despejado y probá de nuevo, o elegí el punto en el mapa.', 'gps_unavailable'));
+          reject(new PlannerError(t('plan.gpsNoSignal'), 'gps_unavailable'));
         } else {
-          reject(new PlannerError('El GPS tardó demasiado. Probá de nuevo o elegí el punto en el mapa.', 'gps_timeout'));
+          reject(new PlannerError(t('plan.gpsTimeout'), 'gps_timeout'));
         }
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 },
@@ -144,9 +188,41 @@ function getCurrentGps(): Promise<{ lon: number; lat: number }> {
   });
 }
 
-function buildTurnCues(geometry: Array<[number, number]>): Array<{ atM: number; dir: 'L' | 'R' }> {
+function plannerErrorText(error: unknown, fallbackKey: string): string {
+  if (error instanceof PlannerError) {
+    switch (error.code) {
+      case 'gps_unavailable':
+        return t('plan.gpsNoDevice');
+      case 'gps_denied':
+        return t('plan.gpsDenied');
+      case 'gps_timeout':
+        return t('plan.gpsTimeout');
+      case 'offline_coverage':
+        return t('offline.outOfCoverage');
+      case 'not_enough_points':
+        return t('plan.errMinPoints');
+      case 'unresolved_point':
+        return t('plan.errChooseFromList');
+      default:
+        return error.message || t(fallbackKey);
+    }
+  }
+  if (error instanceof Error && error.message) return error.message;
+  return t(fallbackKey);
+}
+
+export interface TurnCue {
+  atM: number;
+  dir: 'L' | 'R';
+  name?: string;
+}
+
+function buildTurnCues(
+  geometry: Array<[number, number]>,
+  segments?: Array<{ startM: number; endM: number; streetName?: string }>,
+): TurnCue[] {
   if (geometry.length < 3) return [];
-  const cues: Array<{ atM: number; dir: 'L' | 'R' }> = [];
+  const cues: TurnCue[] = [];
   const bearing = (a: [number, number], b: [number, number]) => {
     const latMid = (((a[1] + b[1]) / 2) * Math.PI) / 180;
     return Math.atan2(b[1] - a[1], (b[0] - a[0]) * Math.cos(latMid));
@@ -157,6 +233,12 @@ function buildTurnCues(geometry: Array<[number, number]>): Array<{ atM: number; 
     while (x < -Math.PI) x += 2 * Math.PI;
     return x;
   };
+  const streetAt = (distanceM: number): string | undefined => {
+    if (!segments || segments.length === 0) return undefined;
+    const seg = segments.find((item) => distanceM >= item.startM - 1 && distanceM <= item.endM + 1);
+    const name = seg?.streetName?.trim();
+    return name || undefined;
+  };
   let cumulative = 0;
   let lastCue = -999;
   for (let i = 1; i < geometry.length - 1; i += 1) {
@@ -166,7 +248,10 @@ function buildTurnCues(geometry: Array<[number, number]>): Array<{ atM: number; 
     cumulative += metersBetween(a[0], a[1], b[0], b[1]);
     const delta = norm(bearing(b, c) - bearing(a, b));
     if (Math.abs(delta) > 0.62 && cumulative - lastCue > 25) {
-      cues.push({ atM: Math.round(cumulative), dir: delta > 0 ? 'L' : 'R' });
+      const cue: TurnCue = { atM: Math.round(cumulative), dir: delta > 0 ? 'L' : 'R' };
+      const name = streetAt(cumulative);
+      if (name) cue.name = name;
+      cues.push(cue);
       lastCue = cumulative;
       if (cues.length >= 80) break;
     }
@@ -197,7 +282,7 @@ function buildPlanningMarkers(waypoints: Waypoint[], roundTrip: boolean): Marker
     markers.push({
       id: `plan-${waypoint.id}`,
       text,
-      name: waypoint.label || shortPlaceName(waypoint.name || 'Punto'),
+      name: waypoint.label || shortPlaceName(waypoint.name || t('plan.pointDefault')),
       lon: waypoint.lon,
       lat: waypoint.lat,
       kind,
@@ -223,11 +308,19 @@ export default function App() {
   const [offlineForced, setOfflineForcedState] = useState(() => isOfflineForced());
   const [online, setOnline] = useState(() => !isNetworkOffline());
   const [mapOffline, setMapOffline] = useState(false);
-  const [home, setHome] = useState<HomeLocation | null>(() => loadHome());
-  const [homeModalOpen, setHomeModalOpen] = useState(false);
-  const [homePick, setHomePick] = useState(false);
-  const [goingHome, setGoingHome] = useState(false);
-  const pendingGoHomeRef = useRef(false);
+  const [favorites, setFavorites] = useState<FavoritePlace[]>(() => loadFavorites());
+  const [favModal, setFavModal] = useState<{ favoriteId: string | null; defaultKind: FavoriteKind } | null>(null);
+  const [favPick, setFavPick] = useState<{ favoriteId?: string; label: string; kind: FavoriteKind; address: string } | null>(null);
+  const [goingToId, setGoingToId] = useState<string | null>(null);
+  const pendingGoToRef = useRef<string | null>(null);
+  const [langPref, setLangPref] = useState<LangPref>(() => getLangPref());
+  const [, bumpLang] = useState(0);
+  const [activePlan, setActivePlan] = useState<ActivePlan | null>(() => loadActivePlan());
+  const [safetyEvents, setSafetyEvents] = useState<SafetyEvent[]>(() => loadSafetyEvents());
+  const [voiceEnabled, setVoiceEnabledState] = useState(() => loadVoiceEnabled());
+  const [vibrateTurns, setVibrateTurnsState] = useState(() => loadVibrateTurns());
+  const [voiceUnavailable, setVoiceUnavailableState] = useState(() => loadVoiceUnavailable());
+  const prevLockedRef = useRef<{ startedAt: number; count: number } | null>(null);
   const panelScrollRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
   const telemetry = useTelemetry();
@@ -239,11 +332,24 @@ export default function App() {
     !apkMode || typeof window === 'undefined'
       ? null
       : new URLSearchParams(window.location.search).get('theme');
-  const apkTheme: 'light' | 'dark' = previewTheme === 'dark' || previewTheme === 'light' ? previewTheme : ambient.theme;
-  const navItems = apkMode ? APK_SECTIONS : SECTIONS;
 
+  const apkTheme: 'light' | 'dark' = previewTheme === 'dark' || previewTheme === 'light' ? previewTheme : ambient.theme;
+  const navItems = useMemo(
+    () =>
+      apkMode
+        ? APK_SECTIONS.map((item) => ({ key: item.key, label: t(item.labelKey) }))
+        : SECTIONS.map((item) => ({ key: item.key, label: t(WEB_SECTION_LABEL_KEYS[item.key]) || item.label })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [apkMode, langPref],
+  );
+
+  const home = useMemo(() => getHomeFavorite(favorites), [favorites]);
   const loading = phase === 'loading';
   const effectiveOffline = offlineForced || !online || mapOffline;
+
+  useEffect(() => {
+    applyDocumentLang(getLang());
+  }, [langPref]);
 
   useEffect(() => {
     saveDraft(draft);
@@ -272,6 +378,42 @@ export default function App() {
     saveSettings(settings);
   }, [settings]);
 
+  // Guarda el último odómetro leído por BLE para los recordatorios de mantenimiento.
+  const latestOdometer = telemetry.store.latest.odometerKm;
+  useEffect(() => {
+    if (latestOdometer !== null && Number.isFinite(latestOdometer)) saveLastOdometerKm(latestOdometer);
+  }, [latestOdometer]);
+  const odometerKm = latestOdometer ?? loadLastOdometerKm();
+
+  // Seguridad: movimiento detectado con bloqueo activo durante un viaje.
+  useEffect(() => {
+    const live = apkTrip.trip;
+    if (!live) return;
+    const count = live.lockedMoveCount ?? 0;
+    const current = { startedAt: live.startedAt, count };
+    if (!live.active || live.selfTest) {
+      prevLockedRef.current = current;
+      return;
+    }
+    const prev = prevLockedRef.current;
+    prevLockedRef.current = current;
+    if (!prev || prev.startedAt !== current.startedAt) return;
+    if (lockedMoveIncreased(prev.count, count)) {
+      const at = live.lockedMoveAlertAt && live.lockedMoveAlertAt > 0 ? live.lockedMoveAlertAt : Date.now();
+      const stored = loadSafetyEvents();
+      const appended = appendSafetyEvent(stored, {
+        at,
+        tripStartedAt: live.startedAt,
+        routeName: live.routeName || t('safety.freeTrip'),
+        lockedMoveCount: count,
+        lockedMoveAlertAt: at,
+      });
+      saveSafetyEvents(appended.events);
+      setSafetyEvents(appended.events);
+      void vibrateNative('alert');
+    }
+  }, [apkTrip.trip]);
+
   useEffect(() => {
     panelScrollRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [view, result?.id, section]);
@@ -289,14 +431,9 @@ export default function App() {
       if (!value) setRuntimeOffline(false);
       setOfflineForced(value);
       setOfflineForcedState(value);
-      showToast(
-        value
-          ? 'Mapas offline activados: mapa, búsqueda y ruteo de Tandil sin internet.'
-          : 'Mapas offline desactivados. Si no hay conexión se usan igual.',
-        'info',
-      );
+      showToast(value ? t('toast.offlineOn') : t('toast.offlineOff'), 'info');
     },
-    [showToast],
+    [showToast, langPref],
   );
 
   const applyLiveBattery = useCallback(
@@ -305,10 +442,30 @@ export default function App() {
       setSettings((prev) => ({ ...prev, batteryPct: rounded }));
       setFormError(null);
       setActiveModal(null);
-      showToast(`Batería actualizada a ${rounded} % con la lectura del XT5.`, 'success');
+      showToast(t('toast.batteryUpdated', { pct: rounded }), 'success');
     },
-    [showToast],
+    [showToast, langPref],
   );
+
+  const handleChangeLang = useCallback((pref: LangPref) => {
+    setLang(pref);
+    setLangPref(pref);
+    bumpLang((value) => value + 1);
+  }, []);
+
+  const handleToggleVoice = useCallback((value: boolean) => {
+    setVoiceEnabled(value);
+    setVoiceEnabledState(value);
+    if (value) {
+      setVoiceUnavailable(false);
+      setVoiceUnavailableState(false);
+    }
+  }, []);
+
+  const handleToggleVibrate = useCallback((value: boolean) => {
+    setVibrateTurns(value);
+    setVibrateTurnsState(value);
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -346,18 +503,18 @@ export default function App() {
         .join('|')}`;
 
   const pickMode = useMemo(() => {
-    if (homePick) return { index: -1, label: 'tu Casa' };
+    if (favPick) return { index: -1, label: favPick.label };
     if (pickIndex === null) return null;
     const waypoint = draft.waypoints[pickIndex];
     if (!waypoint) return null;
     const label =
       pickIndex === 0
-        ? 'el punto de partida'
+        ? t('plan.pickStart')
         : !draft.roundTrip && pickIndex === draft.waypoints.length - 1
-          ? 'el destino'
-          : `la parada ${pickIndex}`;
+          ? t('plan.pickEnd')
+          : t('plan.pickStop', { n: pickIndex });
     return { index: pickIndex, label };
-  }, [homePick, pickIndex, draft.waypoints, draft.roundTrip]);
+  }, [favPick, pickIndex, draft.waypoints, draft.roundTrip, langPref]);
 
   const clearError = (id: string) => {
     setErrors((prev) => {
@@ -450,19 +607,56 @@ export default function App() {
     setPickIndex(index);
   };
 
+  const persistFavorites = useCallback((next: FavoritePlace[]): boolean => {
+    const ok = saveFavorites(next);
+    if (ok) {
+      syncLegacyHome(next);
+      setFavorites(next);
+    }
+    return ok;
+  }, []);
+
+  const saveFavoriteFromPick = async (
+    pick: { favoriteId?: string; label: string; kind: FavoriteKind; address: string },
+    lon: number,
+    lat: number,
+  ) => {
+    let address = pick.address;
+    try {
+      const resolved = await reverseGeocode(lon, lat);
+      if (resolved) address = resolved;
+    } catch {
+      // Queda la etiqueta previa o coordenadas.
+    }
+    if (!address) address = t('fav.coordsLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
+    const input: FavoriteInput = { label: pick.label, address, lon, lat, kind: pick.kind };
+    if (pick.favoriteId) {
+      const next = updateFavorite(favorites, pick.favoriteId, input);
+      if (!persistFavorites(next)) {
+        showToast(t('fav.saveError'), 'error');
+        return;
+      }
+      const saved = next.find((fav) => fav.id === pick.favoriteId);
+      showToast(t('fav.savedToast', { name: saved?.label ?? pick.label }), 'success');
+      setFavModal(null);
+    } else {
+      const res = addFavorite(favorites, input);
+      if (!persistFavorites(res.list)) {
+        showToast(t('fav.saveError'), 'error');
+        return;
+      }
+      showToast(t('fav.savedToast', { name: res.favorite.label }), 'success');
+      setFavModal(null);
+    }
+  };
+
   const handleMapClick = async (clickedLon: number, clickedLat: number) => {
-    if (homePick) {
-      setHomePick(false);
+    if (favPick) {
+      const pick = favPick;
+      setFavPick(null);
       const lon = Number(clickedLon.toFixed(6));
       const lat = Number(clickedLat.toFixed(6));
-      let label = `Casa (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
-      try {
-        const resolved = await reverseGeocode(lon, lat);
-        if (resolved) label = `Casa · ${resolved}`;
-      } catch {
-        // Queda la etiqueta con coordenadas.
-      }
-      saveHomeLocation({ label, name: 'Casa', lon, lat });
+      await saveFavoriteFromPick(pick, lon, lat);
       return;
     }
     if (pickIndex === null) return;
@@ -472,14 +666,14 @@ export default function App() {
 
     const lon = Number(clickedLon.toFixed(6));
     const lat = Number(clickedLat.toFixed(6));
-    const fallbackLabel = `Punto en el mapa (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+    const fallbackLabel = t('plan.mapPointLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
     const targetId = waypoint.id;
     setFormError(null);
     clearError(targetId);
     setDraft((prev) => ({
       ...prev,
       waypoints: prev.waypoints.map((w) =>
-        w.id === targetId ? { ...w, label: fallbackLabel, name: 'Punto en el mapa', lon, lat } : w,
+        w.id === targetId ? { ...w, label: fallbackLabel, name: t('plan.mapPoint'), lon, lat } : w,
       ),
     }));
 
@@ -505,7 +699,7 @@ export default function App() {
     setFormError(null);
     clearError(targetId);
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setWaypointError(targetId, 'Tu navegador no permite obtener la ubicación. Elegí el punto en el mapa.');
+      setWaypointError(targetId, t('plan.locNoApi'));
       return;
     }
     await new Promise<void>((resolve) => {
@@ -513,11 +707,11 @@ export default function App() {
         async (position) => {
           const lon = Number(position.coords.longitude.toFixed(6));
           const lat = Number(position.coords.latitude.toFixed(6));
-          const fallbackLabel = `Mi ubicación (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+          const fallbackLabel = t('plan.myLocationLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
           setDraft((prev) => ({
             ...prev,
             waypoints: prev.waypoints.map((w) =>
-              w.id === targetId ? { ...w, label: fallbackLabel, name: 'Mi ubicación', lon, lat } : w,
+              w.id === targetId ? { ...w, label: fallbackLabel, name: t('plan.myLocation'), lon, lat } : w,
             ),
           }));
           try {
@@ -536,12 +730,7 @@ export default function App() {
           resolve();
         },
         (error) => {
-          setWaypointError(
-            targetId,
-            error.code === 1
-              ? 'No diste permiso de ubicación. Podés elegir el punto en el mapa.'
-              : 'No pudimos obtener tu ubicación. Probá de nuevo o elegilo en el mapa.',
-          );
+          setWaypointError(targetId, error.code === 1 ? t('plan.locDenied') : t('plan.locError'));
           resolve();
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
@@ -572,53 +761,99 @@ export default function App() {
     setDraft((prev) => ({ ...prev, preference }));
   };
 
-  const saveHomeLocation = (location: HomeLocation) => {
-    const ok = saveHome(location);
-    setHome(location);
-    setHomeModalOpen(false);
-    setHomePick(false);
-    showToast(ok ? 'Casa guardada en este teléfono.' : 'No pudimos guardar Casa en el almacenamiento.', ok ? 'success' : 'error');
-    const shouldGoHome = pendingGoHomeRef.current;
-    pendingGoHomeRef.current = false;
-    if (shouldGoHome) void handleGoHome(location);
-  };
-
-  const handleEditHome = () => {
-    pendingGoHomeRef.current = false;
-    setHomeModalOpen(true);
-  };
-
-  const handleClearHome = () => {
-    clearHome();
-    setHome(null);
-    pendingGoHomeRef.current = false;
-    showToast('Casa quitada.', 'info');
-  };
-
-  const handleGoHome = async (targetHome?: HomeLocation) => {
-    const homeLocation = targetHome ?? home;
-    if (!homeLocation) {
-      pendingGoHomeRef.current = true;
-      setHomeModalOpen(true);
-      return;
-    }
-    if (goingHome || loading) return;
+  const handleUseFavoriteAsDestination = (fav: FavoritePlace) => {
+    if (loading) return;
     setFormError(null);
     setErrors({});
     setPickIndex(null);
-    setHomePick(false);
-    setGoingHome(true);
+    const favWaypoint: Waypoint = {
+      id: newId('wp'),
+      label: fav.address || fav.label,
+      name: fav.label,
+      lon: fav.lon,
+      lat: fav.lat,
+    };
+    setDraft((prev) => {
+      const waypoints = prev.waypoints.map((w) => ({ ...w }));
+      if (waypoints.length < 2) {
+        waypoints.push(favWaypoint);
+        return { ...prev, waypoints };
+      }
+      if (prev.roundTrip) waypoints[1] = favWaypoint;
+      else waypoints[waypoints.length - 1] = favWaypoint;
+      return { ...prev, waypoints };
+    });
+  };
+
+  const handleSaveFavorite = (input: FavoriteInput, existingId?: string) => {
+    let next: FavoritePlace[];
+    let saved: FavoritePlace | undefined;
+    if (existingId) {
+      next = updateFavorite(favorites, existingId, input);
+      saved = next.find((fav) => fav.id === existingId);
+    } else {
+      const res = addFavorite(favorites, input);
+      next = res.list;
+      saved = res.favorite;
+    }
+    if (!persistFavorites(next) || !saved) {
+      showToast(t('fav.saveError'), 'error');
+      return;
+    }
+    setFavModal(null);
+    showToast(t('fav.savedToast', { name: saved.label }), 'success');
+    const pending = pendingGoToRef.current;
+    pendingGoToRef.current = null;
+    if (pending && (pending === saved.id || (pending === 'home' && saved.kind === 'home'))) {
+      void handleGoToFavorite(saved);
+    }
+  };
+
+  const handleDeleteFavorite = (id: string) => {
+    const target = favorites.find((fav) => fav.id === id);
+    const next = removeFavorite(favorites, id);
+    persistFavorites(next);
+    setFavModal(null);
+    showToast(
+      target?.kind === 'home' ? t('fav.homeRemovedToast') : t('fav.removedToast', { name: target?.label ?? '' }),
+      'info',
+    );
+  };
+
+  const openAddFavorite = (kind: FavoriteKind = 'custom') => {
+    pendingGoToRef.current = null;
+    setFavModal({ favoriteId: null, defaultKind: kind });
+  };
+
+  const openEditFavorite = (favorite: FavoritePlace) => {
+    pendingGoToRef.current = null;
+    setFavModal({ favoriteId: favorite.id, defaultKind: favorite.kind });
+  };
+
+  const handleGoToFavorite = async (targetFavorite?: FavoritePlace) => {
+    const target = targetFavorite ?? home;
+    if (!target) {
+      pendingGoToRef.current = 'home';
+      setFavModal({ favoriteId: null, defaultKind: 'home' });
+      return;
+    }
+    if (goingToId || loading) return;
+    setFormError(null);
+    setErrors({});
+    setPickIndex(null);
+    setFavPick(null);
+    setGoingToId(target.id);
     setPhase('loading');
     try {
       const coords = await getCurrentGps();
       const lon = Number(coords.lon.toFixed(6));
       const lat = Number(coords.lat.toFixed(6));
-      if (metersBetween(lon, lat, homeLocation.lon, homeLocation.lat) < 12) {
-        setGoingHome(false);
-        showToast('Ya estás en Casa. No hace falta calcular recorrido.', 'info');
+      if (metersBetween(lon, lat, target.lon, target.lat) < 12) {
+        setGoingToId(null);
+        showToast(t('fav.alreadyThere', { name: target.label }), 'info');
         return;
       }
-      let startLabel = `Mi ubicación (${lat.toFixed(4)}, ${lon.toFixed(4)})`;
+      let startLabel = t('plan.myLocationLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
       try {
         const resolved = await reverseGeocode(lon, lat);
         if (resolved) startLabel = resolved;
@@ -628,22 +863,22 @@ export default function App() {
       const startWaypoint: Waypoint = {
         id: newId('wp'),
         label: startLabel,
-        name: shortPlaceName(startLabel) || 'Mi ubicación',
+        name: shortPlaceName(startLabel) || t('plan.myLocation'),
         lon,
         lat,
       };
-      const homeWaypoint: Waypoint = {
+      const destWaypoint: Waypoint = {
         id: newId('wp'),
-        label: homeLocation.label || 'Casa',
-        name: homeLocation.name || 'Casa',
-        lon: homeLocation.lon,
-        lat: homeLocation.lat,
+        label: target.address || target.label || t('fav.homeFallbackLabel'),
+        name: target.label || t('fav.homeFallbackLabel'),
+        lon: target.lon,
+        lat: target.lat,
       };
-      const nextDraft: PlanDraft = { ...draft, waypoints: [startWaypoint, homeWaypoint], roundTrip: false, optimizeOrder: false };
+      const nextDraft: PlanDraft = { ...draft, waypoints: [startWaypoint, destWaypoint], roundTrip: false, optimizeOrder: false };
       setDraft(nextDraft);
       setSection('ruta');
       const plan = await planTrip({
-        waypoints: [startWaypoint, homeWaypoint],
+        waypoints: [startWaypoint, destWaypoint],
         roundTrip: false,
         optimizeOrder: false,
         preference: draft.preference || 'balanced',
@@ -661,20 +896,25 @@ export default function App() {
       setSelectedOptionId(plan.selectedOptionId);
       setView('result');
       setSection('ruta');
-      showToast('Recorrido a Casa calculado sin conexión. Revisalo y tocá Comenzar viaje.', 'success');
+      showToast(t('fav.routeReady', { name: target.label }), 'success');
     } catch (error) {
       const message =
         error instanceof PlannerError
-          ? error.message
-          : error instanceof Error && error.message
-            ? error.message
-            : 'No pudimos calcular el recorrido a Casa. Probá de nuevo.';
+          ? error.code === 'offline_coverage'
+            ? t('fav.outOfCoverage')
+            : plannerErrorText(error, 'fav.routeError')
+          : t('fav.routeError', { name: target.label });
       setFormError(message);
       showToast(message, 'error');
+      recordAppError('goToFavorite', message);
     } finally {
       setPhase('idle');
-      setGoingHome(false);
+      setGoingToId(null);
     }
+  };
+
+  const handleGoHome = () => {
+    void handleGoToFavorite(home ?? undefined);
   };
 
   type CalcOverrides = { draft?: PlanDraft; settings?: ScooterSettings; forceOffline?: boolean };
@@ -689,7 +929,7 @@ export default function App() {
     setPickIndex(null);
 
     if (snapshot.waypoints.length < 2) {
-      setFormError('Necesitás al menos un punto de partida y un destino.');
+      setFormError(t('plan.errMinPoints'));
       return;
     }
 
@@ -705,14 +945,14 @@ export default function App() {
           if (isResolved(waypoint)) return;
           const query = waypoint.label.trim();
           if (query.length < 2) {
-            nextErrors[waypoint.id] = 'Elegí una dirección de la lista o marcalo en el mapa.';
+            nextErrors[waypoint.id] = t('plan.errChooseFromList');
             return;
           }
           try {
             const results = await searchPlaces(query, searchBias);
             const hit = results[0];
             if (!hit) {
-              nextErrors[waypoint.id] = 'No encontramos ese lugar. Probá con calle y localidad, o marcalo en el mapa.';
+              nextErrors[waypoint.id] = t('plan.errNotFound');
               return;
             }
             working[index] = {
@@ -723,7 +963,7 @@ export default function App() {
               lat: hit.lat,
             };
           } catch {
-            nextErrors[waypoint.id] = 'No pudimos buscar ese lugar. Probá de nuevo o marcalo en el mapa.';
+            nextErrors[waypoint.id] = t('plan.errSearch');
           }
         }),
       );
@@ -737,7 +977,7 @@ export default function App() {
 
       if (Object.keys(nextErrors).length > 0) {
         setErrors(nextErrors);
-        setFormError('Revisá los puntos marcados para poder calcular el recorrido.');
+        setFormError(t('plan.errReviewPoints'));
         return;
       }
 
@@ -749,7 +989,7 @@ export default function App() {
           const b = working[j];
           if (!isResolved(b)) continue;
           if (metersBetween(a.lon, a.lat, b.lon, b.lat) < 12) {
-            setFormError('Hay dos puntos en la misma ubicación. Mové uno o quitalo para seguir.');
+            setFormError(t('plan.errSameSpot'));
             return;
           }
         }
@@ -757,7 +997,7 @@ export default function App() {
 
       const start = working[0];
       if (!isResolved(start)) {
-        setFormError('Elegí el punto de partida.');
+        setFormError(t('plan.errStart'));
         return;
       }
 
@@ -791,16 +1031,14 @@ export default function App() {
       setSelectedOptionId(plan.selectedOptionId);
       setView('result');
       if (plan.source === 'offline' && !offlineNow) {
-        showToast('No respondió el servicio online. Calculamos con el mapa offline de Tandil.', 'info');
+        showToast(t('plan.toastOfflineFallback'), 'info');
       } else if (!offlineNow && currentSettings.useWeather && !weather) {
-        showToast('No pudimos consultar el clima. Calculamos con 20 °C y sin viento.', 'info');
+        showToast(t('plan.toastNoWeather'), 'info');
       }
     } catch (error) {
-      const message =
-        error instanceof PlannerError
-          ? error.message
-          : 'No pudimos calcular el recorrido. Probá de nuevo en unos segundos.';
+      const message = plannerErrorText(error, 'plan.errGeneric');
       setFormError(message);
+      recordAppError('calculate', message);
       if (isResultView) showToast(message, 'error');
     } finally {
       setPhase('idle');
@@ -844,7 +1082,7 @@ export default function App() {
     const changed = JSON.stringify(next) !== JSON.stringify(settings);
     setSettings(next);
     if (!changed) {
-      showToast('Ajustes guardados.', 'success');
+      showToast(t('plan.toastSettingsSaved'), 'success');
       return;
     }
     if (result) {
@@ -852,9 +1090,9 @@ export default function App() {
       setResult(null);
       setSelectedOptionId(null);
       setFormError(null);
-      showToast('Ajustes guardados. Recalculá el recorrido para actualizar tiempos y batería.', 'info');
+      showToast(t('plan.toastSettingsRecalc'), 'info');
     } else {
-      showToast('Ajustes guardados.', 'success');
+      showToast(t('plan.toastSettingsSaved'), 'success');
     }
   };
 
@@ -889,9 +1127,7 @@ export default function App() {
     setTrips(stored);
     setActiveModal(null);
     showToast(
-      stored.length < combined.length
-        ? 'Recorrido guardado. Se quitó el más antiguo para mantener 20.'
-        : 'Recorrido guardado. Lo encontrás en Guardados.',
+      stored.length < combined.length ? t('plan.toastTripSavedTrim') : t('plan.toastTripSaved'),
       'success',
     );
     return true;
@@ -914,20 +1150,20 @@ export default function App() {
     const next = trips.filter((trip) => trip.id !== id);
     const ok = persistTrips(next);
     if (!ok) {
-      showToast('No pudimos actualizar Guardados. Probá de nuevo.', 'error');
+      showToast(t('plan.toastSavedError'), 'error');
       return;
     }
     setTrips(next);
-    showToast('Recorrido eliminado.', 'info');
+    showToast(t('plan.toastTripDeleted'), 'info');
   };
 
   const handleExport = () => {
     if (!result || !selectedOption) return;
     try {
       const filename = downloadGpx(selectedOption, result.markers, result.title);
-      showToast(`GPX listo: ${filename}`, 'success');
+      showToast(t('plan.toastGpxReady', { name: filename }), 'success');
     } catch {
-      showToast('No pudimos generar el archivo GPX. Probá de nuevo.', 'error');
+      showToast(t('plan.toastGpxError'), 'error');
     }
   };
 
@@ -946,30 +1182,52 @@ export default function App() {
   const handleStartFreeTrip = async () => {
     if (!apkMode) return;
     if (telemetry.demo) telemetry.disconnect();
-    const ok = await apkTrip.startTrip({ routeName: 'Viaje libre' });
+    clearActivePlan();
+    setActivePlan(null);
+    const ok = await apkTrip.startTrip({
+      routeName: t('garage.freeTrip'),
+      voiceEnabled,
+      lang: getLang(),
+    });
     if (ok) {
       setSection('viaje');
-      if (isNativeAndroid()) void Xt5Native.vibrate({ pattern: 'short' }).catch(() => undefined);
+      if (isNativeAndroid()) void vibrateNative('short');
     } else {
-      showToast('No se pudo iniciar el viaje. Revisá permisos de ubicación y Bluetooth.', 'error');
+      recordAppError('trip.start', 'free trip start failed');
+      showToast(t('toast.tripStartError'), 'error');
     }
   };
 
   const handleStartPlannedTrip = async () => {
     if (!apkMode || !result || !selectedOption) return;
     if (telemetry.demo) telemetry.disconnect();
+    const plan = buildActivePlan(result, selectedOption, Date.now());
+    const turns = buildTurnCues(selectedOption.geometry, selectedOption.segments);
     const ok = await apkTrip.startTrip({
       plannedDistanceM: selectedOption.distanceM,
       plannedDurationS: selectedOption.timeS,
       plannedEndBatteryPct: selectedOption.batteryEndPct,
-      routeName: result.title || 'Recorrido',
-      turns: JSON.stringify(buildTurnCues(selectedOption.geometry)),
+      routeName: result.title || t('plan.planReady'),
+      turns: JSON.stringify(turns),
+      voiceEnabled,
+      lang: getLang(),
     });
     if (ok) {
+      saveActivePlan(plan);
+      setActivePlan(plan);
       setSection('viaje');
-      if (isNativeAndroid()) void Xt5Native.vibrate({ pattern: 'right' }).catch(() => undefined);
+      if (isNativeAndroid()) void vibrateNative('right');
+      if (voiceEnabled && isNativeAndroid()) {
+        void speakText(t('voice.startAnnounce'), getLang()).then((res) => {
+          if (!res.ready) {
+            setVoiceUnavailable(true);
+            setVoiceUnavailableState(true);
+          }
+        });
+      }
     } else {
-      showToast('No se pudo iniciar el viaje. Revisá permisos de ubicación y Bluetooth.', 'error');
+      recordAppError('trip.start', 'planned trip start failed');
+      showToast(t('toast.tripStartError'), 'error');
     }
   };
 
@@ -978,15 +1236,17 @@ export default function App() {
     setStoppingTrip(true);
     await apkTrip.stopTrip();
     setStoppingTrip(false);
-    if (isNativeAndroid()) void Xt5Native.vibrate({ pattern: 'arrive' }).catch(() => undefined);
-    showToast('Viaje guardado en el teléfono.', 'success');
+    if (isNativeAndroid()) void vibrateNative('arrive');
+    showToast(t('toast.tripSaved'), 'success');
     const pcCfg = loadPcSyncConfig();
     if (pcCfg) {
       void syncTripsToPc(pcCfg)
         .then((res) => {
-          if (res.sent > 0) showToast(`Sincronizado con la PC (${res.sent} viaje${res.sent === 1 ? '' : 's'}).`, 'success');
+          if (res.sent > 0) showToast(t('toast.tripSyncPc', { count: res.sent, s: res.sent === 1 ? '' : 's' }), 'success');
         })
-        .catch(() => undefined);
+        .catch((err) => {
+          recordAppError('pcSync', err);
+        });
     }
   };
 
@@ -1013,14 +1273,49 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [apkMode]);
 
+  const handleAppRestored = useCallback(() => {
+    setSettings(loadSettings());
+    setDraft(loadDraft());
+    setTrips(loadTrips());
+    setFavorites(loadFavorites());
+    setSafetyEvents(loadSafetyEvents());
+    const pref = getLangPref();
+    setLang(pref);
+    setLangPref(pref);
+    bumpLang((value) => value + 1);
+    setVoiceEnabledState(loadVoiceEnabled());
+    setVibrateTurnsState(loadVibrateTurns());
+    setActivePlan(loadActivePlan());
+    void apkTrip.refresh();
+    void apkTrip.refreshTrips();
+    try {
+      const theme = window.localStorage.getItem('xt5.themeMode');
+      if (theme === 'light' || theme === 'dark' || theme === 'system' || theme === 'auto') {
+        ambient.setMode(theme === 'auto' ? 'system' : theme);
+      }
+    } catch {
+      // ignorar
+    }
+  }, [ambient, apkTrip]);
+
   const toastIcon = toast?.tone === 'success' ? 'check' : toast?.tone === 'error' ? 'warning' : 'info';
   const connected = telemetry.status === 'connected';
   const navBattery = telemetry.liveBatteryPct ?? telemetry.store.latest.battery;
   const connectionAria = connected
-    ? `Ir a Estado del XT5 (${telemetry.demo ? 'demo' : 'en vivo'}${navBattery !== null ? `, batería ${navBattery} %` : ''})`
+    ? telemetry.demo
+      ? navBattery !== null
+        ? t('conn.ariaDemo', { battery: navBattery })
+        : t('conn.ariaNoBattery', { mode: t('conn.demo') })
+      : navBattery !== null
+        ? t('conn.ariaLive', { battery: navBattery })
+        : t('conn.ariaNoBattery', { mode: t('conn.live') })
     : telemetry.status === 'connecting'
-      ? 'Ir a Estado del XT5 (conectando)'
-      : 'Ir a Estado del XT5 para conectar el EROBOT';
+      ? t('conn.ariaNoBattery', { mode: t('conn.connecting') })
+      : t('conn.ariaConnect');
+
+  const favoriteModalFavorite = favModal?.favoriteId
+    ? favorites.find((fav) => fav.id === favModal.favoriteId) ?? null
+    : null;
 
   return (
     <div className={`cc-app ${apkMode ? 'apk' : ''}`} data-theme={apkMode ? apkTheme : undefined}>
@@ -1029,16 +1324,16 @@ export default function App() {
           type="button"
           className="cc-brand"
           onClick={() => setSection('estado')}
-          aria-label="XT5 Control, ir a Estado"
+          aria-label={t('app.brandAria')}
         >
           <BrandMark size={38} />
           <span className="cc-brand__text">
             <strong>XT5 Control</strong>
-            <small>Vortex XT5 Dual Pro</small>
+            <small>{t('app.tagline')}</small>
           </span>
         </button>
 
-        <nav className="cc-nav" aria-label="Secciones principales">
+        <nav className="cc-nav" aria-label={t('app.navAria')}>
           {navItems.map((item) => {
             const active = section === item.key;
             return (
@@ -1066,11 +1361,11 @@ export default function App() {
           <span className="cc-conn__label">
             {connected
               ? telemetry.demo
-                ? 'Demo'
-                : 'En vivo'
+                ? t('conn.demo')
+                : t('conn.live')
               : telemetry.status === 'connecting'
-                ? 'Conectando…'
-                : 'Conectar XT5'}
+                ? t('conn.connecting')
+                : t('conn.connect')}
           </span>
           {connected && navBattery !== null ? <span className="cc-conn__battery">{navBattery} %</span> : null}
         </button>
@@ -1093,10 +1388,11 @@ export default function App() {
             onPlanTrip={() => setSection('ruta')}
             onStartFreeTrip={() => void handleStartFreeTrip()}
             onOpenSummary={() => setSection('viaje')}
-            home={home}
-            goingHome={goingHome}
-            onGoHome={() => void handleGoHome()}
-            onEditHome={handleEditHome}
+            favorites={favorites}
+            goingToId={goingToId}
+            onGoFavorite={(fav) => void handleGoToFavorite(fav)}
+            onAddFavorite={(kind) => openAddFavorite(kind ?? 'custom')}
+            onEditFavorite={openEditFavorite}
           />
         ) : null}
 
@@ -1109,37 +1405,38 @@ export default function App() {
             stopping={stoppingTrip}
             onStop={() => void handleStopTrip()}
             onGoRoute={() => setSection('ruta')}
-            onGoHome={() => void handleGoHome()}
-            goingHome={goingHome}
-            homeLabel={home?.name || null}
+            onGoHome={handleGoHome}
+            goingHome={goingToId !== null && goingToId === home?.id}
+            homeLabel={home?.label || null}
+            activePlan={activePlan}
           />
         ) : null}
 
         {section === 'ruta' ? (
-          <section className={`cc-route ${apkMode ? 'apk-route' : ''}`} aria-label="Planificar recorrido">
-            <div className="panel route-panel" aria-label="Planificador de recorridos">
+          <section className={`cc-route ${apkMode ? 'apk-route' : ''}`} aria-label={t('plan.routeAria')}>
+            <div className="panel route-panel" aria-label={t('plan.panelAria')}>
               <div className="route-panel__bar">
                 <span className="route-panel__title">
                   <Icon name="route" size={18} />
-                  Planificador
+                  {t('plan.routePanelTitle')}
                 </span>
                 <div className="route-panel__actions">
                   <button
                     type="button"
                     className="btn btn--ghost btn--sm"
                     onClick={() => setActiveModal('saved')}
-                    aria-label={`Abrir recorridos guardados (${trips.length})`}
+                    aria-label={t('plan.savedAria', { count: trips.length })}
                   >
                     <Icon name="bookmark" size={16} />
-                    <span>Guardados</span>
+                    <span>{t('plan.saved')}</span>
                     {trips.length > 0 ? <span className="route-panel__count">{trips.length}</span> : null}
                   </button>
                   <button
                     type="button"
                     className="icon-btn icon-btn--bordered"
                     onClick={() => setSection('ajustes')}
-                    aria-label="Abrir ajustes del XT5"
-                    title="Ajustes del XT5"
+                    aria-label={t('plan.openSettings')}
+                    title={t('plan.openSettingsTitle')}
                   >
                     <Icon name="settings" size={18} />
                   </button>
@@ -1150,7 +1447,7 @@ export default function App() {
                 id="panel-main"
                 ref={panelScrollRef}
                 role="region"
-                aria-label="Contenido del planificador"
+                aria-label={t('plan.scrollAria')}
               >
                 {isResultView && result && selectedOption ? (
                   <ResultsPanel
@@ -1195,12 +1492,14 @@ export default function App() {
                       if (telemetry.liveBatteryPct !== null) applyLiveBattery(telemetry.liveBatteryPct);
                     }}
                     onOpenTelemetry={() => setSection('estado')}
+                    favorites={favorites}
+                    onUseFavorite={handleUseFavoriteAsDestination}
                   />
                 )}
-                <AppFooter note="Datos de OpenStreetMap, BRouter y Open-Meteo" />
+                <AppFooter note={t('app.footerNote')} />
               </div>
             </div>
-            <div className="map-region" aria-label="Mapa del recorrido">
+            <div className="map-region" aria-label={t('plan.mapAria')}>
               <MapView
                 markers={markers}
                 routes={mapRoutes}
@@ -1208,9 +1507,10 @@ export default function App() {
                 pickMode={pickMode}
                 onMapClick={(lon, lat) => void handleMapClick(lon, lat)}
                 onCancelPick={() => {
-                  if (homePick) {
-                    setHomePick(false);
-                    pendingGoHomeRef.current = false;
+                  if (favPick) {
+                    const draftPick = favPick;
+                    setFavPick(null);
+                    setFavModal({ favoriteId: draftPick.favoriteId ?? null, defaultKind: draftPick.kind });
                   } else {
                     setPickIndex(null);
                   }
@@ -1223,14 +1523,17 @@ export default function App() {
             {apkMode && isResultView && result && selectedOption ? (
               <div className="apk-start-cta">
                 <div className="apk-start-cta__info">
-                  <span>Plan listo</span>
+                  <span>{t('plan.startCta')}</span>
                   <strong>
-                    {(selectedOption.distanceM / 1000).toFixed(1)} km · {Math.round(selectedOption.timeS / 60)} min ·
-                    llegás con {Math.round(selectedOption.batteryEndPct)}%
+                    {t('plan.startCtaInfo', {
+                      km: (selectedOption.distanceM / 1000).toFixed(1),
+                      min: Math.round(selectedOption.timeS / 60),
+                      pct: Math.round(selectedOption.batteryEndPct),
+                    })}
                   </strong>
                 </div>
                 <button type="button" className="apk-btn apk-btn--primary" onClick={() => void handleStartPlannedTrip()}>
-                  Comenzar viaje
+                  {t('plan.startTrip')}
                 </button>
               </div>
             ) : null}
@@ -1262,11 +1565,29 @@ export default function App() {
             offlineForced={offlineForced}
             onToggleOffline={handleToggleOffline}
             offlineActive={effectiveOffline}
+            langPref={langPref}
+            onChangeLang={handleChangeLang}
+            settings={settings}
+            onSettingsChange={handleSettingsChange}
+            favorites={favorites}
+            onAddFavorite={() => openAddFavorite('custom')}
+            onEditFavorite={openEditFavorite}
+            onDeleteFavorite={handleDeleteFavorite}
+            voiceEnabled={voiceEnabled}
+            onToggleVoice={handleToggleVoice}
+            vibrateTurns={vibrateTurns}
+            onToggleVibrate={handleToggleVibrate}
+            voiceUnavailable={voiceUnavailable}
+            trips={apkTrip.trips}
+            lastTrip={apkTrip.lastTrip}
+            odometerKm={odometerKm}
+            safetyEvents={safetyEvents}
+            onRestored={handleAppRestored}
           />
         ) : null}
       </main>
 
-      <nav className="cc-bottom-nav" aria-label="Secciones principales">
+      <nav className="cc-bottom-nav" aria-label={t('app.navAria')}>
         {navItems.map((item) => {
           const active = section === item.key;
           return (
@@ -1293,23 +1614,24 @@ export default function App() {
         />
       ) : null}
 
-      {homeModalOpen ? (
-        <HomeModal
-          home={home}
+      {favModal ? (
+        <FavoriteModal
+          favorite={favoriteModalFavorite}
+          defaultKind={favModal.defaultKind}
           bias={bias}
-          onSave={saveHomeLocation}
-          onPickOnMap={() => {
-            setHomeModalOpen(false);
-            setHomePick(true);
+          onSave={handleSaveFavorite}
+          onPickOnMap={(draftPick) => {
+            setFavModal(null);
+            setFavPick(draftPick);
             setPickIndex(null);
             setSection('ruta');
             setView('plan');
             setFormError(null);
           }}
-          onClear={handleClearHome}
+          onDelete={favModal.favoriteId ? handleDeleteFavorite : undefined}
           onClose={() => {
-            setHomeModalOpen(false);
-            pendingGoHomeRef.current = false;
+            setFavModal(null);
+            pendingGoToRef.current = null;
           }}
         />
       ) : null}
@@ -1335,7 +1657,7 @@ export default function App() {
               <Icon name={toastIcon} size={18} strokeWidth={2.3} />
             </span>
             <span className="toast__text">{toast.message}</span>
-            <button type="button" className="toast__close" onClick={() => setToast(null)} aria-label="Cerrar aviso">
+            <button type="button" className="toast__close" onClick={() => setToast(null)} aria-label={t('toast.closeAria')}>
               <Icon name="close" size={16} />
             </button>
           </div>

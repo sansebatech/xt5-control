@@ -15,6 +15,8 @@ export interface StartTripParams {
   plannedEndBatteryPct?: number;
   routeName?: string;
   turns?: string;
+  voiceEnabled?: boolean;
+  lang?: 'es' | 'en';
 }
 
 export function useNativeTrip() {
@@ -71,6 +73,8 @@ export function useNativeTrip() {
           plannedEndBatteryPct: params.plannedEndBatteryPct ?? -1,
           routeName: params.routeName ?? '',
           turns: params.turns ?? '[]',
+          voiceEnabled: params.voiceEnabled,
+          lang: params.lang,
         });
         await refresh();
         return true;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Xt5Native,
   isNativeAndroid,
@@ -6,6 +6,10 @@ import {
   type NativeTripLive,
   type NativeTripSummary,
 } from '../../lib/native';
+import { formatEtaClock, computeStopEtas, estimateStopArrivalsFromTrack, type ActivePlan, type TrackPointLike } from '../../lib/eta';
+import { getLang, t } from '../../lib/i18n';
+import { buildNativeTripCsv, buildNativeTripGpx, buildTripShareText, tripExportFilename, type NativeTripFileLike } from '../../lib/tripShare';
+import { saveTextFile, shareText as shareTextOp } from '../../lib/fileOps';
 
 interface ApkTripProps {
   trip: NativeTripLive | null;
@@ -18,6 +22,7 @@ interface ApkTripProps {
   onGoHome?: () => void;
   goingHome?: boolean;
   homeLabel?: string | null;
+  activePlan?: ActivePlan | null;
 }
 
 interface TrackPoint {
@@ -42,7 +47,7 @@ function fmtDuration(totalSeconds: number): string {
 
 function fmtDate(ts: number): string {
   if (!ts) return '';
-  return new Date(ts).toLocaleString('es-AR', {
+  return new Date(ts).toLocaleString(getLang() === 'en' ? 'en-GB' : 'es-AR', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
@@ -83,6 +88,50 @@ const PREVIEW_SUMMARY: NativeTripSummary = {
   plannedDurationS: 1268,
   plannedEndBatteryPct: 74,
   trackPoints: PREVIEW_TRACK.length,
+};
+
+const PREVIEW_LIVE: NativeTripLive = {
+  active: true,
+  startedAt: Date.now() - 872_000,
+  elapsedS: 872,
+  routeName: 'Plaza Independencia → Lago del Fuerte',
+  plannedDistanceM: 4900,
+  plannedDurationS: 1268,
+  plannedEndBatteryPct: 61,
+  distanceM: 1650,
+  remainingM: 3250,
+  avgSpeedKmh: 12.1,
+  recentAvgSpeedKmh: 12.6,
+  maxSpeedKmh: 27.3,
+  speedKmh: 9.5,
+  movingS: 700,
+  stoppedS: 172,
+  batteryPct: 74,
+  startBatteryPct: 87,
+  voltageV: 46.9,
+  stops: 1,
+  trackPoints: 20,
+  hasFix: true,
+  gpsAgeMs: 1200,
+  gpsStarted: true,
+  selfTest: false,
+  lockedMoveAlertAt: 0,
+  lockedMoveCount: 0,
+  lat: -37.331,
+  lon: -59.135,
+};
+
+const PREVIEW_PLAN: ActivePlan = {
+  planId: 'preview-plan',
+  routeName: 'Plaza Independencia → Lago del Fuerte',
+  startedAt: Date.now() - 872_000,
+  plannedDistanceM: 4900,
+  plannedDurationS: 1268,
+  plannedEndBatteryPct: 61,
+  stops: [
+    { name: 'Parque Independencia', atM: 2300, kind: 'stop' },
+    { name: 'Lago del Fuerte', atM: 4900, kind: 'end' },
+  ],
 };
 
 function cellsFromPct(pct: number | null) {
@@ -163,25 +212,45 @@ export function ApkTrip({
   onGoHome,
   goingHome = false,
   homeLabel = null,
+  activePlan = null,
 }: ApkTripProps) {
   const preview = !isNativeAndroid() && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('apk');
-  const active = Boolean(trip?.active) || (preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip'));
+  const previewTrip = preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip');
+  const liveTrip = trip ?? (previewTrip ? PREVIEW_LIVE : null);
+  const active = Boolean(liveTrip?.active) || previewTrip;
   const summary = lastTrip ?? (preview ? PREVIEW_SUMMARY : null);
+  const [now, setNow] = useState(() => Date.now());
   const [track, setTrack] = useState<TrackPoint[]>(preview ? PREVIEW_TRACK : []);
+  const [tripFile, setTripFile] = useState<NativeTripFileLike | null>(
+    preview ? { ...PREVIEW_SUMMARY, track: PREVIEW_TRACK } : null,
+  );
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [busyAction, setBusyAction] = useState<string | null>(null);
+  const prevEtasRef = useRef<Array<number | null> | null>(null);
 
   useEffect(() => {
     if (!isNativeAndroid() || !lastTrip) {
-      if (preview) setTrack(PREVIEW_TRACK);
+      if (preview) {
+        setTrack(PREVIEW_TRACK);
+        setTripFile({ ...PREVIEW_SUMMARY, track: PREVIEW_TRACK });
+      }
       return;
     }
     let cancelled = false;
     void (async () => {
       try {
         const res = await Xt5Native.getTripFile({ name: `trip-${lastTrip.id}.json` });
-        const rawTrack = (res.trip as { track?: TrackPoint[] }).track;
-        if (!cancelled) setTrack(Array.isArray(rawTrack) ? rawTrack : []);
+        const file = res.trip as unknown as NativeTripFileLike;
+        const rawTrack = file?.track;
+        if (!cancelled) {
+          setTrack(Array.isArray(rawTrack) ? rawTrack : []);
+          setTripFile(file ?? null);
+        }
       } catch {
-        if (!cancelled) setTrack([]);
+        if (!cancelled) {
+          setTrack([]);
+          setTripFile(null);
+        }
       }
     })();
     return () => {
@@ -197,83 +266,157 @@ export function ApkTrip({
     };
   }, [active]);
 
+  // Reloj de ETA: se refresca cada segundo mientras hay viaje activo.
+  useEffect(() => {
+    if (!active) return undefined;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [active]);
+
+  const planForTrip = useMemo<ActivePlan | null>(() => {
+    if (!active || !liveTrip) return null;
+    if (activePlan) return activePlan;
+    if (preview) return PREVIEW_PLAN;
+    if (liveTrip.plannedDistanceM > 0) {
+      return {
+        planId: `native-${liveTrip.startedAt}`,
+        routeName: liveTrip.routeName || 'Recorrido',
+        startedAt: liveTrip.startedAt,
+        plannedDistanceM: liveTrip.plannedDistanceM,
+        plannedDurationS: liveTrip.plannedDurationS,
+        plannedEndBatteryPct: liveTrip.plannedEndBatteryPct,
+        stops: [
+          {
+            name: liveTrip.routeName || t('trip.etaDestination'),
+            atM: liveTrip.plannedDistanceM,
+            kind: 'end',
+          },
+        ],
+      };
+    }
+    return null;
+  }, [active, liveTrip, activePlan, preview]);
+
+  useEffect(() => {
+    prevEtasRef.current = null;
+  }, [planForTrip?.planId]);
+
+  const stopLive = useMemo(() => {
+    if (!active || !liveTrip || !planForTrip) return null;
+    return computeStopEtas(
+      planForTrip,
+      liveTrip.distanceM,
+      {
+        speedKmh: liveTrip.speedKmh,
+        recentAvgSpeedKmh: liveTrip.recentAvgSpeedKmh,
+        avgSpeedKmh: liveTrip.avgSpeedKmh,
+      },
+      now,
+      prevEtasRef.current,
+    );
+  }, [active, liveTrip, planForTrip, now]);
+
+  useEffect(() => {
+    if (stopLive) prevEtasRef.current = stopLive.etaAtMs;
+  }, [stopLive]);
+
   const chart = useMemo(() => buildChartPaths(track), [track]);
   const mapShape = useMemo(() => buildTrackMapPath(track), [track]);
 
-  if (active && trip) {
-    const elapsed = preview && !trip.active ? 872 : trip.elapsedS;
-    const battery = trip.batteryPct;
-    const remainingKm = trip.remainingM > 0 ? trip.remainingM / 1000 : 0;
-    const traveledKm = trip.distanceM / 1000;
-    const hasPlan = trip.plannedDistanceM > 0;
-    const progress = hasPlan ? Math.min(1, trip.distanceM / trip.plannedDistanceM) : 0;
-    const showPreview = preview && !trip.active;
-    const shown = showPreview
-      ? {
-          ...trip,
-          active: true,
-          elapsedS: 872,
-          batteryPct: 74,
-          voltageV: 46.9,
-          distanceM: 1650,
-          remainingM: 3250,
-          plannedDistanceM: 4900,
-          plannedDurationS: 1268,
-          plannedEndBatteryPct: 61,
-          speedKmh: 0,
-          maxSpeedKmh: 27.3,
-          avgSpeedKmh: 12.1,
-          hasFix: true,
-          routeName: trip.routeName || 'Plaza Independencia → Lago del Fuerte',
-        }
-      : trip;
-    const liveElapsed = showPreview ? 872 : elapsed;
-    const liveBattery = showPreview ? 74 : battery;
-    const liveSpeed = showPreview ? 0 : trip.speedKmh;
-    const liveMax = showPreview ? 27.3 : trip.maxSpeedKmh;
-    const liveTraveled = showPreview ? 1.65 : traveledKm;
-    const liveRemaining = showPreview ? 3.25 : remainingKm;
-    const liveProgress = showPreview ? 0.34 : progress;
-    const liveArrive = shown.plannedEndBatteryPct;
-    const gpsWaiting = !showPreview && ((!trip.hasFix && liveElapsed > 8) || (trip.hasFix && trip.gpsAgeMs > 60000));
-    const bleLost = ble && ble.status !== 'connected' && !showPreview;
+  const handleShareTrip = async () => {
+    if (!summary) return;
+    setBusyAction('share');
+    setActionMsg(null);
+    try {
+      const text = buildTripShareText(summary, getLang());
+      const res = await shareTextOp(text, t('summary.share'));
+      if (res.shared) setActionMsg(res.via === 'clipboard' ? t('summary.copied') : null);
+      else setActionMsg(t('summary.shareError'));
+    } catch {
+      setActionMsg(t('summary.shareError'));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleExportTrip = async (format: 'gpx' | 'csv') => {
+    if (!summary) return;
+    setBusyAction(format);
+    setActionMsg(null);
+    try {
+      const file: NativeTripFileLike = tripFile ?? { ...summary, track };
+      const content = format === 'gpx' ? buildNativeTripGpx(file) : buildNativeTripCsv(file);
+      const filename = tripExportFilename(summary, format);
+      const mime = format === 'gpx' ? 'application/gpx+xml' : 'text/csv';
+      const res = await saveTextFile(filename, content, mime);
+      setActionMsg(res.saved ? t('summary.exported', { name: filename }) : t('summary.exportError'));
+    } catch {
+      setActionMsg(t('summary.exportError'));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  if (active && liveTrip) {
+    const cur = liveTrip;
+    const elapsed = cur.elapsedS;
+    const liveElapsed = elapsed;
+    const liveBattery = cur.batteryPct;
+    const liveSpeed = cur.speedKmh;
+    const liveMax = cur.maxSpeedKmh;
+    const liveTraveled = cur.distanceM / 1000;
+    const liveRemaining = cur.remainingM > 0 ? cur.remainingM / 1000 : 0;
+    const hasPlan = cur.plannedDistanceM > 0;
+    const liveProgress = hasPlan ? Math.min(1, cur.distanceM / cur.plannedDistanceM) : 0;
+    const liveArrive = cur.plannedEndBatteryPct;
+    const gpsWaiting = (!cur.hasFix && liveElapsed > 8) || (cur.hasFix && cur.gpsAgeMs > 60000);
+    const bleLost = ble && ble.status !== 'connected' && !previewTrip;
+    const anyKept = stopLive?.stops.some((stop) => stop.source === 'kept' && stop.remainingM > 200) ?? false;
+    const moving = cur.speedKmh > 1;
     return (
       <div className="apk-trip-live">
         <div className="apk-trip-top">
-          <span className="apk-live-chip is-on"><i aria-hidden="true" />En viaje</span>
+          <span className="apk-live-chip is-on"><i aria-hidden="true" />{t('trip.inProgress')}</span>
           <span className="apk-trip-time">{fmtDuration(liveElapsed)}</span>
         </div>
 
-        <span className="apk-kicker">Batería real ahora</span>
+        <span className="apk-kicker">{t('trip.batteryNow')}</span>
         <div className="apk-batt-row apk-batt-row--trip">
           <div className={`apk-big ${liveBattery === null ? 'is-empty' : ''}`}>
             {liveBattery !== null ? Math.round(liveBattery) : '--'}
             <span>%</span>
           </div>
           <div className="apk-batt-side">
-            <b>{shown.voltageV !== null ? `${nf1.format(shown.voltageV)} V` : '--'}</b>
-            <small>{showPreview ? '21 °C' : bleLost ? 'Sin señal del scooter' : 'EROBOT conectado'}</small>
-            <small>{showPreview ? 'Lago del Fuerte' : shown.routeName || 'Viaje en curso'}</small>
+            <b>{cur.voltageV !== null ? `${nf1.format(cur.voltageV)} V` : '--'}</b>
+            <small>
+              {previewTrip ? '21 °C' : bleLost ? t('trip.scooterSignalLost') : t('trip.erobotConnected')}
+            </small>
+            <small>{previewTrip ? 'Lago del Fuerte' : cur.routeName || t('trip.currentTrip')}</small>
           </div>
         </div>
         <div className="apk-cells" aria-hidden="true">{cellsFromPct(liveBattery)}</div>
 
-        {gpsWaiting ? <div className="apk-alert">Buscando señal GPS… el viaje sigue activo.</div> : null}
-        {bleLost ? (
-          <div className="apk-alert apk-alert--soft">Sin señal del scooter: el GPS sigue grabando el recorrido.</div>
+        {gpsWaiting ? <div className="apk-alert">{t('trip.gpsWaiting')}</div> : null}
+        {bleLost ? <div className="apk-alert apk-alert--soft">{t('trip.bleLost')}</div> : null}
+        {cur.lockedMoveCount > 0 ? (
+          <div className="apk-alert apk-alert--danger" role="alert">
+            <b>{t('trip.lockedMoveAlert')}</b>
+            <small>{t('trip.lockedMoveNote')}</small>
+          </div>
         ) : null}
 
-        {hasPlan || showPreview ? (
+        {hasPlan ? (
           <>
             <div className="apk-arrive-card">
               <div>
-                <span className="apk-kicker">Llegás con</span>
+                <span className="apk-kicker">{t('trip.arriveWith')}</span>
                 <strong>{liveArrive !== null ? Math.round(liveArrive) : '--'}<small>%</small></strong>
               </div>
               <div className="apk-arrive-info">
-                Faltan <b>{nf1.format(liveRemaining)} km</b>
-                {shown.plannedDurationS > 0
-                  ? ` · ${Math.max(0, Math.ceil((shown.plannedDurationS - liveElapsed) / 60))} min`
+                {t('trip.remaining', { km: nf1.format(liveRemaining) })}
+                {cur.plannedDurationS > 0
+                  ? ` · ${t('trip.minLeft', { min: Math.max(0, Math.ceil((cur.plannedDurationS - liveElapsed) / 60)) })}`
                   : ''}
               </div>
             </div>
@@ -284,33 +427,77 @@ export function ApkTrip({
                 <b style={{ left: `${liveProgress * 100}%` }} />
               </div>
               <div className="apk-progress__labels">
-                <span>{showPreview ? 'Plaza Independencia' : 'Salida'}</span>
-                <span>{showPreview ? 'Lago del Fuerte' : 'Destino'}</span>
+                <span>{previewTrip ? 'Plaza Independencia' : t('trip.startLabel')}</span>
+                <span>{previewTrip ? 'Lago del Fuerte' : t('trip.endLabel')}</span>
               </div>
             </div>
           </>
         ) : null}
 
+        {stopLive && stopLive.stops.length > 0 ? (
+          <section className="apk-eta-card" aria-label={t('trip.etaTitle')}>
+            <div className="apk-eta-head">
+              <span className="apk-kicker">{t('trip.etaTitle')}</span>
+              <span className="apk-eta-head__sub">{moving ? t('trip.speed') : t('trip.stopped')}</span>
+            </div>
+            <ol className="apk-eta-list">
+              {stopLive.stops.map((stop) => {
+                const arrived = stop.status === 'arrived';
+                const passed = stop.status === 'passed';
+                const remainingText =
+                  arrived || passed
+                    ? arrived
+                      ? t('trip.etaArrived')
+                      : t('trip.etaPassed')
+                    : stop.status === 'near'
+                      ? `${t('trip.etaNear')} · ${t('trip.etaRemaining', { km: nf1.format(Math.max(0, stop.remainingM) / 1000) })}`
+                      : t('trip.etaRemaining', { km: nf1.format(Math.max(0, stop.remainingM) / 1000) });
+                const etaText = stop.etaAtMs !== null ? formatEtaClock(stop.etaAtMs) : '--:--';
+                return (
+                  <li key={stop.index} className={`apk-eta-stop is-${stop.status} ${stop.kind === 'end' ? 'is-end' : ''}`}>
+                    <div className="apk-eta-stop__main">
+                      <span className="apk-eta-stop__kind">
+                        {stop.kind === 'end' ? t('trip.etaDestination') : t('trip.etaStop', { n: stop.index + 1 })}
+                      </span>
+                      <b>{stop.name}</b>
+                      <small>{remainingText}</small>
+                    </div>
+                    <div className="apk-eta-stop__time">
+                      <strong>{etaText}</strong>
+                      <span>
+                        {arrived || passed
+                          ? remainingText
+                          : stop.etaAtMs !== null
+                            ? t('trip.etaAt', { time: etaText })
+                            : t('trip.etaNoSpeed')}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            {anyKept ? <p className="apk-eta-note">{t('trip.etaStopped')}</p> : null}
+          </section>
+        ) : null}
+
         <div className="apk-trip-facts">
-          <div><span className="apk-kicker">Recorrido</span><b>{nf1.format(liveTraveled)} km</b></div>
-          <div><span className="apk-kicker">Velocidad</span><b>{nf1.format(liveSpeed)} km/h</b></div>
-          <div><span className="apk-kicker">Máxima</span><b>{nf1.format(liveMax)} km/h</b></div>
+          <div><span className="apk-kicker">{t('trip.route')}</span><b>{nf1.format(liveTraveled)} km</b></div>
+          <div><span className="apk-kicker">{t('trip.speed')}</span><b>{nf1.format(liveSpeed)} km/h</b></div>
+          <div><span className="apk-kicker">{t('trip.max')}</span><b>{nf1.format(liveMax)} km/h</b></div>
         </div>
 
         <div className="apk-trip-facts apk-trip-facts--muted">
-          <div><span className="apk-kicker">Promedio</span><b>{nf1.format(liveElapsed > 1 ? liveTraveled / (liveElapsed / 3600) : 0)} km/h</b></div>
-          <div><span className="apk-kicker">Paradas</span><b>{showPreview ? 1 : trip.stops}</b></div>
-          <div><span className="apk-kicker">GPS</span><b>{showPreview ? 'OK' : trip.hasFix ? 'OK' : 'Buscando'}</b></div>
+          <div><span className="apk-kicker">{t('trip.avg')}</span><b>{nf1.format(liveElapsed > 1 ? liveTraveled / (liveElapsed / 3600) : 0)} km/h</b></div>
+          <div><span className="apk-kicker">{t('trip.stops')}</span><b>{cur.stops}</b></div>
+          <div><span className="apk-kicker">{t('trip.gps')}</span><b>{cur.hasFix ? t('trip.gpsOk') : t('trip.gpsSearching')}</b></div>
         </div>
 
         <div className="apk-garage-spacer" />
 
         <button type="button" className="apk-btn apk-btn--ink apk-btn--tall" onClick={onStop} disabled={stopping}>
-          {stopping ? 'Guardando viaje…' : 'Terminar viaje'}
+          {stopping ? t('trip.saving') : t('trip.finish')}
         </button>
-        <p className="apk-micro">
-          Sigue activo con la pantalla apagada y el teléfono guardado. Al terminar se guarda todo el recorrido.
-        </p>
+        <p className="apk-micro">{t('trip.keepRunning')}</p>
       </div>
     );
   }
@@ -318,14 +505,11 @@ export function ApkTrip({
   if (!summary) {
     return (
       <div className="apk-empty-trip">
-        <span className="apk-kicker">Viajes</span>
-        <h2>Todavía no hay viajes guardados</h2>
-        <p>
-          Planeá un recorrido y tocá <b>Comenzar viaje</b>, o iniciá un <b>viaje libre</b> desde el Garaje. Podés
-          guardar el teléfono en la riñonera: el servicio sigue grabando GPS y batería con la pantalla apagada.
-        </p>
+        <span className="apk-kicker">{t('summary.kickerTrips')}</span>
+        <h2>{t('summary.noTripsTitle')}</h2>
+        <p>{t('summary.noTripsText')}</p>
         <button type="button" className="apk-btn apk-btn--primary apk-btn--tall" onClick={onGoRoute}>
-          Planear un viaje
+          {t('summary.planTrip')}
         </button>
         {onGoHome ? (
           <button
@@ -335,7 +519,7 @@ export function ApkTrip({
             onClick={onGoHome}
             disabled={goingHome}
           >
-            {goingHome ? 'Buscando GPS y calculando…' : 'Volver a casa'}
+            {goingHome ? t('fav.calculating') : t('fav.goHome')}
           </button>
         ) : null}
       </div>
@@ -350,21 +534,31 @@ export function ApkTrip({
     startPct !== null && endPct !== null ? `${Math.round(startPct)}→${Math.round(endPct)}` : '--';
   const consumedText =
     startPct !== null && endPct !== null ? `${Math.round(Math.max(0, startPct - endPct))}%` : '--';
+  const stopsReal =
+    activePlan && s.startedAt && Math.abs(s.startedAt - activePlan.startedAt) < 6 * 3600 * 1000
+      ? estimateStopArrivalsFromTrack((tripFile?.track as TrackPointLike[] | undefined) ?? track, activePlan.stops, s.startedAt)
+      : null;
   return (
     <div className="apk-summary">
       <span className="apk-kicker apk-kicker--orange">
-        Viaje terminado · {fmtDate(s.endedAt || s.startedAt)}
+        {t('summary.kicker', { date: fmtDate(s.endedAt || s.startedAt) })}
       </span>
       <h2 className="apk-summary-title">
-        {s.routeName || 'Viaje libre'}
+        {s.routeName || t('summary.freeTrip')}
         <small>
-          Guardado en el OPPO · {s.trackPoints} puntos GPS · {tripsCount > 0 ? `${tripsCount} viaje${tripsCount === 1 ? '' : 's'} en el archivo` : 'archivo local'}
+          {t('summary.savedMeta', {
+            points: s.trackPoints,
+            trips:
+              tripsCount > 0
+                ? t('summary.tripsCount', { count: tripsCount, s: tripsCount === 1 ? '' : 's' })
+                : t('summary.localArchive'),
+          })}
         </small>
       </h2>
 
       <div className="apk-summary-map">
         {mapShape ? (
-          <svg viewBox={`0 0 ${mapShape.width} ${mapShape.height}`} preserveAspectRatio="none" aria-label="Forma del recorrido grabado">
+          <svg viewBox={`0 0 ${mapShape.width} ${mapShape.height}`} preserveAspectRatio="none" aria-label={t('summary.mapAria')}>
             <path d={mapShape.path} fill="none" stroke="var(--ap-line-strong)" strokeWidth="1" strokeDasharray="3 4" opacity="0.7" />
             <path d={mapShape.path} fill="none" stroke="var(--ap-orange)" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round" />
             <circle cx={mapShape.start.x} cy={mapShape.start.y} r="5" fill="var(--ap-ink)" />
@@ -372,23 +566,44 @@ export function ApkTrip({
             <rect x={mapShape.end.x - 5} y={mapShape.end.y - 5} width="10" height="10" rx="2" fill="var(--ap-orange)" stroke="var(--ap-ink)" strokeWidth="1.7" />
           </svg>
         ) : (
-          <span className="apk-summary-map__empty">Sin puntos GPS de este viaje</span>
+          <span className="apk-summary-map__empty">{t('summary.noTrack')}</span>
         )}
-        <span className="apk-summary-map__tag">Recorrido grabado</span>
+        <span className="apk-summary-map__tag">{t('summary.recordedTrack')}</span>
       </div>
 
       <div className="apk-summary-stats">
-        <div><span className="apk-kicker">Distancia</span><b>{nf1.format(s.distanceM / 1000)} <small>km</small></b></div>
-        <div><span className="apk-kicker">Tiempo</span><b>{fmtDuration(s.durationS)}</b></div>
-        <div><span className="apk-kicker">Vel. promedio</span><b>{nf1.format(avg)} <small>km/h</small></b></div>
-        <div><span className="apk-kicker">Vel. máxima</span><b>{nf1.format(s.maxSpeedKmh)} <small>km/h</small></b></div>
-        <div><span className="apk-kicker">Batería</span><b>{battText}<small>%</small></b></div>
-        <div className="is-good"><span className="apk-kicker">Consumo real</span><b>{s.consumptionWhKm !== null ? `${nf1.format(s.consumptionWhKm)} ` : '-- '}<small>Wh/km</small></b></div>
+        <div><span className="apk-kicker">{t('summary.distance')}</span><b>{nf1.format(s.distanceM / 1000)} <small>km</small></b></div>
+        <div><span className="apk-kicker">{t('summary.time')}</span><b>{fmtDuration(s.durationS)}</b></div>
+        <div><span className="apk-kicker">{t('summary.avgSpeed')}</span><b>{nf1.format(avg)} <small>km/h</small></b></div>
+        <div><span className="apk-kicker">{t('summary.maxSpeed')}</span><b>{nf1.format(s.maxSpeedKmh)} <small>km/h</small></b></div>
+        <div><span className="apk-kicker">{t('summary.battery')}</span><b>{battText}<small>%</small></b></div>
+        <div className="is-good"><span className="apk-kicker">{t('summary.realConsumption')}</span><b>{s.consumptionWhKm !== null ? `${nf1.format(s.consumptionWhKm)} ` : '-- '}<small>Wh/km</small></b></div>
       </div>
+
+      {stopsReal && stopsReal.length > 0 ? (
+        <div className="apk-summary-stops">
+          <span className="apk-kicker">{t('summary.stopsTitle')}</span>
+          <ul>
+            {stopsReal.map((stop, index) => (
+              <li key={`${stop.name}-${index}`}>
+                <span>{stop.name}</span>
+                <b>
+                  {stop.passAtMs !== null
+                    ? t('summary.stopArrival', { time: formatEtaClock(stop.passAtMs) })
+                    : t('summary.stopNotRecorded')}
+                </b>
+              </li>
+            ))}
+          </ul>
+          {s.endedAt ? (
+            <small>{t('summary.finalEtaReal', { time: formatEtaClock(s.endedAt) })}</small>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="apk-summary-chart">
         <div className="apk-summary-chart__head">
-          <span className="apk-kicker">Velocidad y batería minuto a minuto</span>
+          <span className="apk-kicker">{t('summary.chartTitle')}</span>
           <span className="apk-legend"><i />km/h <i className="batt" />%</span>
         </div>
         {chart ? (
@@ -399,7 +614,7 @@ export function ApkTrip({
             {chart.battPath ? <path d={chart.battPath} stroke="var(--ap-ink)" strokeWidth="1.9" strokeLinecap="round" strokeDasharray="5 4" opacity="0.55" /> : null}
           </svg>
         ) : (
-          <span className="apk-summary-map__empty">Sin muestras suficientes para el gráfico</span>
+          <span className="apk-summary-map__empty">{t('summary.chartEmpty')}</span>
         )}
       </div>
 
@@ -407,37 +622,53 @@ export function ApkTrip({
         {s.plannedEndBatteryPct !== null && endPct !== null ? (
           <>
             <span>
-              Al salir el plan estimaba llegar con {Math.round(s.plannedEndBatteryPct)}% y llegaste con{' '}
-              {Math.round(endPct)}% · usaste {consumedText}
+              {t('summary.planCompare', {
+                planned: Math.round(s.plannedEndBatteryPct),
+                actual: Math.round(endPct),
+                used: consumedText,
+              })}
             </span>
-            <b>{Math.abs(Math.round(s.plannedEndBatteryPct - endPct)) > 3 ? 'revisar consumo' : '✓ plan cumplido'}</b>
+            <b>{Math.abs(Math.round(s.plannedEndBatteryPct - endPct)) > 3 ? t('summary.planMismatch') : t('summary.planOk')}</b>
           </>
         ) : (
           <>
-            <span>Viaje libre · {consumedText} de batería usada</span>
-            <b>{s.consumptionWhKm !== null ? `${nf1.format(s.consumptionWhKm)} Wh/km` : 'sin consumo'}</b>
+            <span>{t('summary.freeUsed', { used: consumedText })}</span>
+            <b>{s.consumptionWhKm !== null ? `${nf1.format(s.consumptionWhKm)} Wh/km` : t('summary.noConsumption')}</b>
           </>
         )}
       </div>
 
       <div className="apk-summary-facts">
         <div>
-          <span>En movimiento</span>
+          <span>{t('summary.moving')}</span>
           <b>{fmtDuration(s.movingS)}</b>
         </div>
         <div>
-          <span>Detenido</span>
+          <span>{t('summary.stopped')}</span>
           <b>{fmtDuration(s.stoppedS)}</b>
         </div>
         <div>
-          <span>Paradas</span>
+          <span>{t('summary.stops')}</span>
           <b>{s.stops}</b>
         </div>
       </div>
 
+      <div className="apk-summary-actions apk-summary-actions--share">
+        <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={() => void handleShareTrip()} disabled={busyAction !== null}>
+          {t('summary.share')}
+        </button>
+        <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => void handleExportTrip('gpx')} disabled={busyAction !== null}>
+          {busyAction === 'gpx' ? '…' : t('summary.exportGpx')}
+        </button>
+        <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => void handleExportTrip('csv')} disabled={busyAction !== null}>
+          {busyAction === 'csv' ? '…' : t('summary.exportCsv')}
+        </button>
+      </div>
+      {actionMsg ? <p className="apk-summary-msg" role="status">{actionMsg}</p> : null}
+
       <div className="apk-summary-actions">
         <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={onGoRoute}>
-          Planear otro viaje
+          {t('summary.planAnother')}
         </button>
         {onGoHome ? (
           <button
@@ -446,11 +677,11 @@ export function ApkTrip({
             onClick={onGoHome}
             disabled={goingHome}
           >
-            {goingHome ? 'Buscando GPS y calculando…' : homeLabel ? `Volver a casa (${homeLabel})` : 'Volver a casa'}
+            {goingHome ? t('fav.calculating') : homeLabel ? t('summary.goHomeLabel', { label: homeLabel }) : t('fav.goHome')}
           </button>
         ) : null}
       </div>
-      <p className="apk-micro">Guardado en el teléfono. La sincronización con la PC se agrega en la próxima etapa.</p>
+      <p className="apk-micro">{t('summary.savedMicro')}</p>
     </div>
   );
 }

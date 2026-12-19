@@ -1,4 +1,5 @@
 import { Xt5Native, isNativeAndroid } from './native';
+import { t } from './i18n';
 
 export interface PcSyncConfig {
   url: string;
@@ -45,20 +46,20 @@ export interface PcInfo {
 
 export async function checkPc(config: PcSyncConfig): Promise<PcInfo> {
   const url = normalizePcUrl(config.url);
-  if (!url) throw new Error('Escribí la dirección de la PC (por ejemplo 192.168.1.4:4174).');
+  if (!url) throw new Error(t('pc.urlMissing'));
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 6000);
   try {
     const res = await fetch(`${url}/api/info`, { signal: controller.signal });
-    if (!res.ok) throw new Error('La PC no respondió como XT5 Control.');
+    if (!res.ok) throw new Error(t('pc.notRespondingAsXt5'));
     const info = (await res.json()) as PcInfo;
-    if (!info || info.name !== 'XT5 Control · Escritorio') throw new Error('Esa dirección no es de XT5 Control.');
+    if (!info || info.name !== 'XT5 Control · Escritorio') throw new Error(t('pc.notXt5'));
     return info;
   } catch (error) {
     if (error instanceof Error && error.name === 'AbortError') {
-      throw new Error('La PC no respondió. Revisá que Iniciar.bat esté abierto y que ambos estén en la misma Wi-Fi.');
+      throw new Error(t('pc.noResponse'));
     }
-    throw error instanceof Error ? error : new Error('No se pudo conectar con la PC.');
+    throw error instanceof Error ? error : new Error(t('pc.connectError'));
   } finally {
     window.clearTimeout(timer);
   }
@@ -66,13 +67,13 @@ export async function checkPc(config: PcSyncConfig): Promise<PcInfo> {
 
 export async function syncTripsToPc(configInput?: PcSyncConfig): Promise<{ sent: number; total: number }> {
   if (!isNativeAndroid()) {
-    throw new Error('La sincronización con la PC se usa desde el APK en el OPPO.');
+    throw new Error(t('pc.apkOnly'));
   }
   const config = configInput ?? loadPcSyncConfig();
-  if (!config) throw new Error('Primero cargá la dirección y el código de la PC.');
+  if (!config) throw new Error(t('pc.configMissing'));
   const url = normalizePcUrl(config.url);
   const token = config.token.trim();
-  if (!url || !token) throw new Error('Faltan la dirección o el código de la PC.');
+  if (!url || !token) throw new Error(t('pc.configIncomplete'));
   await checkPc({ url, token });
 
   const list = await Xt5Native.listTrips();
@@ -87,7 +88,7 @@ export async function syncTripsToPc(configInput?: PcSyncConfig): Promise<{ sent:
     });
     if (!res.ok) {
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(body.error || `La PC rechazó el viaje (${res.status}). Revisá el código.`);
+      throw new Error(body.error || t('pc.rejected', { status: res.status }));
     }
     sent += 1;
   }

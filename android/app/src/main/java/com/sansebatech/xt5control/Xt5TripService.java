@@ -13,6 +13,7 @@ import android.content.pm.ServiceInfo;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -20,11 +21,15 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
 import androidx.core.app.NotificationCompat;
 import androidx.core.content.ContextCompat;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -43,6 +48,8 @@ public class Xt5TripService extends Service {
     public static final String EXTRA_ROUTE_NAME = "routeName";
     public static final String EXTRA_TURNS = "turns";
     public static final String EXTRA_SELF_TEST = "selfTest";
+    public static final String EXTRA_VOICE_ENABLED = "voiceEnabled";
+    public static final String EXTRA_LANG = "lang";
 
     private static final String CHANNEL_ID = "xt5_trip";
     private static final int NOTIFICATION_ID = 4101;
@@ -74,6 +81,9 @@ public class Xt5TripService extends Service {
     public static volatile long lastLocationAt = 0;
     public static volatile boolean gpsStarted = false;
     public static volatile boolean selfTest = false;
+    public static volatile double recentAvgSpeedKmh = 0;
+    public static volatile long lockedMoveAlertAt = 0;
+    public static volatile int lockedMoveCount = 0;
     public static final JSONArray track = new JSONArray();
     public static volatile String lastSavedSummary = null;
 
@@ -92,8 +102,27 @@ public class Xt5TripService extends Service {
     private int notificationCounter = 0;
     private JSONArray turnCues = new JSONArray();
     private boolean[] turnFired = new boolean[0];
+    private boolean[] turnFarFired = new boolean[0];
+    private boolean[] turnNearFired = new boolean[0];
     private boolean arrivedCue = false;
     private android.os.Vibrator vibrator = null;
+
+    // Ventana móvil de velocidades recientes (últimos 30 s, sin ceros) para ETA en vivo.
+    private final ArrayDeque<Long> speedWindowTimes = new ArrayDeque<>();
+    private final ArrayDeque<Double> speedWindowValues = new ArrayDeque<>();
+
+    // Detección de movimiento con scooter bloqueado (solo log/aviso para la UI).
+    private long lockedMovingStartElapsed = 0;
+    private boolean lockedMoveLatched = false;
+
+    // Voz offline dentro del servicio (funciona con pantalla apagada).
+    private TextToSpeech tts = null;
+    private boolean ttsReady = false;
+    private boolean ttsInitFailed = false;
+    private boolean voiceInitStarted = false;
+    private boolean voiceEnabled = false;
+    private String voiceLang = "es";
+    private final List<String> pendingVoice = new ArrayList<>();
 
     public static JSONObject liveSnapshot() {
         JSONObject o = new JSONObject();
@@ -125,6 +154,9 @@ public class Xt5TripService extends Service {
             o.put("gpsAgeMs", lastLocationAt > 0 ? Math.max(0, now - lastLocationAt) : -1);
             o.put("gpsStarted", gpsStarted);
             o.put("selfTest", selfTest);
+            o.put("recentAvgSpeedKmh", recentAvgSpeedKmh);
+            o.put("lockedMoveAlertAt", lockedMoveAlertAt);
+            o.put("lockedMoveCount", lockedMoveCount);
             o.put("lat", lastLocationAt > 0 ? currentLat : JSONObject.NULL);
             o.put("lon", lastLocationAt > 0 ? currentLon : JSONObject.NULL);
         } catch (Exception ignored) {}
@@ -157,6 +189,7 @@ public class Xt5TripService extends Service {
 
     private void startTripFlow(Intent intent) {
         finishing = false;
+        shutdownVoice();
         resetState();
         routeName = intent.getStringExtra(EXTRA_ROUTE_NAME) != null ? intent.getStringExtra(EXTRA_ROUTE_NAME) : "";
         plannedDistanceM = intent.getDoubleExtra(EXTRA_PLANNED_DISTANCE, 0);
@@ -167,12 +200,21 @@ public class Xt5TripService extends Service {
             String rawTurns = intent.getStringExtra(EXTRA_TURNS);
             turnCues = rawTurns != null && !rawTurns.isEmpty() ? new JSONArray(rawTurns) : new JSONArray();
             turnFired = new boolean[turnCues.length()];
+            turnFarFired = new boolean[turnCues.length()];
+            turnNearFired = new boolean[turnCues.length()];
             arrivedCue = false;
         } catch (Exception ignored) {
             turnCues = new JSONArray();
             turnFired = new boolean[0];
+            turnFarFired = new boolean[0];
+            turnNearFired = new boolean[0];
+            arrivedCue = false;
         }
         vibrator = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        String rawLang = intent.getStringExtra(EXTRA_LANG);
+        voiceLang = "en".equalsIgnoreCase(rawLang) ? "en" : "es";
+        voiceEnabled = intent.getBooleanExtra(EXTRA_VOICE_ENABLED, false);
+        if (voiceEnabled && !selfTest) initVoice();
 
         startedAt = System.currentTimeMillis();
         startedElapsed = SystemClock.elapsedRealtime();
@@ -243,6 +285,14 @@ public class Xt5TripService extends Service {
         gpsStarted = false;
         selfTest = false;
         finishedAt = 0;
+        recentAvgSpeedKmh = 0;
+        speedWindowTimes.clear();
+        speedWindowValues.clear();
+        lockedMoveAlertAt = 0;
+        lockedMoveCount = 0;
+        lockedMovingStartElapsed = 0;
+        lockedMoveLatched = false;
+        pendingVoice.clear();
         synchronized (track) {
             while (track.length() > 0) track.remove(0);
         }
@@ -411,24 +461,201 @@ public class Xt5TripService extends Service {
             updateNotification();
         }
 
-        // Avisos hápticos: un pulso por giro (2 = derecha, 1 largo = izquierda) y llegada.
-        if (vibrator != null) {
-            for (int i = 0; i < turnCues.length() && i < turnFired.length; i += 1) {
-                if (turnFired[i]) continue;
-                JSONObject cue = turnCues.optJSONObject(i);
-                if (cue == null) continue;
-                double atM = cue.optDouble("atM", -1);
-                String dir = cue.optString("dir", "R");
-                if (atM > 0 && distanceM >= atM - 55 && distanceM <= atM + 120) {
-                    turnFired[i] = true;
-                    buzz(dir);
-                }
+        // Ventana móvil de velocidades recientes (últimos 30 s, ignorando ceros).
+        if (speed > 0.05) {
+            speedWindowTimes.addLast(nowElapsed);
+            speedWindowValues.addLast(speed);
+        }
+        long speedCutoff = nowElapsed - 30000L;
+        while (!speedWindowTimes.isEmpty() && speedWindowTimes.peekFirst() < speedCutoff) {
+            speedWindowTimes.removeFirst();
+            speedWindowValues.removeFirst();
+        }
+        if (speedWindowValues.isEmpty()) {
+            recentAvgSpeedKmh = 0;
+        } else {
+            double sum = 0;
+            for (double v : speedWindowValues) sum += v;
+            recentAvgSpeedKmh = sum / speedWindowValues.size();
+        }
+
+        // Detección de movimiento con scooter bloqueado (solo detección/log para la UI).
+        // NOTA: el bit real de alarma del scooter por BLE no está confirmado; esto se basa
+        // únicamente en Xt5Telemetry.locked + la velocidad reportada, sin alarmas ni acciones.
+        boolean lockedMoving = bleFresh && Xt5Telemetry.locked && speed > 1.2;
+        if (lockedMoving) {
+            if (lockedMovingStartElapsed == 0) lockedMovingStartElapsed = nowElapsed;
+            if (!lockedMoveLatched && nowElapsed - lockedMovingStartElapsed >= 1500) {
+                lockedMoveLatched = true;
+                lockedMoveAlertAt = System.currentTimeMillis();
+                lockedMoveCount += 1;
             }
-            if (!arrivedCue && plannedDistanceM > 80 && distanceM >= plannedDistanceM - 35) {
-                arrivedCue = true;
-                buzz("arrive");
+        } else {
+            lockedMovingStartElapsed = 0;
+            lockedMoveLatched = false;
+        }
+
+        // Avisos hápticos y por voz: un pulso por giro (2 = derecha, 1 largo = izquierda) y llegada.
+        for (int i = 0; i < turnCues.length() && i < turnFired.length; i += 1) {
+            JSONObject cue = turnCues.optJSONObject(i);
+            if (cue == null) continue;
+            double atM = cue.optDouble("atM", -1);
+            if (atM <= 0) continue;
+            String dir = cue.optString("dir", "R");
+            String name = cue.optString("name", "");
+            if ("null".equals(name)) name = "";
+
+            if (i < turnNearFired.length && !turnNearFired[i]
+                && distanceM >= atM - 18 && distanceM <= atM + 80) {
+                turnNearFired[i] = true;
+                if (i < turnFarFired.length) turnFarFired[i] = true;
+                announceVoice(turnPhrase(dir, name, true));
+            } else if (i < turnFarFired.length && !turnFarFired[i]
+                && distanceM >= atM - 90 && distanceM <= atM + 100) {
+                turnFarFired[i] = true;
+                announceVoice(turnPhrase(dir, name, false));
+            }
+
+            if (vibrator != null && !turnFired[i]
+                && distanceM >= atM - 55 && distanceM <= atM + 120) {
+                turnFired[i] = true;
+                buzz(dir);
             }
         }
+        if (!arrivedCue && plannedDistanceM > 80 && distanceM >= plannedDistanceM - 35) {
+            arrivedCue = true;
+            if (vibrator != null) buzz("arrive");
+            if (voiceEnabled && !selfTest) {
+                announceVoice("en".equalsIgnoreCase(voiceLang) ? "You have arrived" : "Llegaste al destino");
+            }
+        }
+    }
+
+    private String turnPhrase(String dir, String name, boolean near) {
+        boolean right = "R".equalsIgnoreCase(dir);
+        boolean en = "en".equalsIgnoreCase(voiceLang);
+        String cleanName = name != null ? name.trim() : "";
+        if (near) {
+            if (en) return right ? "Turn right now" : "Turn left now";
+            return right ? "Girá ahora a la derecha" : "Girá ahora a la izquierda";
+        }
+        if (en) {
+            String base = right ? "Turn right" : "Turn left";
+            return cleanName.isEmpty() ? base : base + " onto " + cleanName;
+        }
+        String base = right ? "Girá a la derecha" : "Girá a la izquierda";
+        return cleanName.isEmpty() ? base : base + " en " + cleanName;
+    }
+
+    private void initVoice() {
+        if (!voiceEnabled || selfTest || voiceInitStarted) return;
+        voiceInitStarted = true;
+        ttsReady = false;
+        ttsInitFailed = false;
+        try {
+            tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+                @Override
+                public void onInit(int status) {
+                    onVoiceInit(status);
+                }
+            });
+        } catch (Exception ex) {
+            tts = null;
+            ttsReady = false;
+            ttsInitFailed = true;
+            pendingVoice.clear();
+        }
+    }
+
+    private Locale pickVoiceLocale(String lang) {
+        if (tts == null) return null;
+        Locale[] candidates;
+        if ("en".equalsIgnoreCase(lang)) {
+            candidates = new Locale[] { Locale.US, Locale.ENGLISH, Locale.UK };
+        } else {
+            candidates = new Locale[] { new Locale("es", "AR"), new Locale("es", "ES"), new Locale("es") };
+        }
+        for (Locale l : candidates) {
+            try {
+                if (tts.isLanguageAvailable(l) >= TextToSpeech.LANG_AVAILABLE) return l;
+            } catch (Exception ignored) {}
+        }
+        try {
+            Locale def = Locale.getDefault();
+            if (def != null && lang.equalsIgnoreCase(def.getLanguage()) && tts.isLanguageAvailable(def) >= TextToSpeech.LANG_AVAILABLE) {
+                return def;
+            }
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    private void onVoiceInit(int status) {
+        if (status != TextToSpeech.SUCCESS || tts == null) {
+            ttsReady = false;
+            ttsInitFailed = true;
+            pendingVoice.clear();
+            return;
+        }
+        try {
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                .build();
+            tts.setAudioAttributes(attrs);
+        } catch (Exception ignored) {}
+        Locale chosen = pickVoiceLocale(voiceLang);
+        if (chosen == null) {
+            ttsReady = false;
+            ttsInitFailed = true;
+            pendingVoice.clear();
+            return;
+        }
+        try {
+            int res = tts.setLanguage(chosen);
+            if (res < TextToSpeech.LANG_AVAILABLE) {
+                ttsReady = false;
+                ttsInitFailed = true;
+                pendingVoice.clear();
+                return;
+            }
+        } catch (Exception ex) {
+            ttsReady = false;
+            ttsInitFailed = true;
+            pendingVoice.clear();
+            return;
+        }
+        ttsReady = true;
+        List<String> queued = new ArrayList<>(pendingVoice);
+        pendingVoice.clear();
+        for (String s : queued) speakNow(s);
+    }
+
+    private void speakNow(String text) {
+        if (!voiceEnabled || selfTest || !ttsReady || tts == null || text == null || text.isEmpty()) return;
+        try {
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "xt5-trip-" + System.currentTimeMillis());
+        } catch (Exception ignored) {}
+    }
+
+    private void announceVoice(String text) {
+        if (!voiceEnabled || selfTest || text == null || text.isEmpty()) return;
+        if (!voiceInitStarted) initVoice();
+        if (ttsReady) speakNow(text);
+        else if (!ttsInitFailed) pendingVoice.add(text);
+    }
+
+    private void shutdownVoice() {
+        pendingVoice.clear();
+        ttsReady = false;
+        ttsInitFailed = false;
+        voiceInitStarted = false;
+        try {
+            if (tts != null) {
+                tts.stop();
+                tts.shutdown();
+            }
+        } catch (Exception ignored) {}
+        tts = null;
     }
 
     private void buzz(String pattern) {
@@ -602,6 +829,7 @@ public class Xt5TripService extends Service {
             } catch (Exception ignored) {}
         }
         gpsStarted = false;
+        shutdownVoice();
         releaseWakeLock();
         try {
             Xt5BleClient.get(this).setKeepAlive(false);

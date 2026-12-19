@@ -7,6 +7,7 @@ import type { LngLat, LngLatEle, MarkerSpec, SpeedBand } from '../types';
 import { ROAD_BAND_LABELS } from '../lib/scooter';
 import { isOfflineForced, isOfflineRequested, setRuntimeOffline } from '../lib/offlineMode';
 import { offlineAssetUrl } from '../lib/offlineData';
+import { t } from '../lib/i18n';
 import { Icon } from './Icons';
 
 const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
@@ -542,13 +543,9 @@ export function MapView({
       <div ref={containerRef} className="map-canvas" role="region" aria-label="Mapa interactivo del recorrido" />
 
       {offlineMap && !loadError ? (
-        <div
-          className="map-offline-badge"
-          role="status"
-          title="Mapa y calles de Tandil guardados en el teléfono. No necesita internet ni SIM."
-        >
+        <div className="map-offline-badge" role="status" title={t('map.offlineBadgeTitle')}>
           <Icon name="info" size={14} />
-          <span>Mapa offline · Tandil</span>
+          <span>{t('map.offlineBadge')}</span>
         </div>
       ) : null}
 
@@ -583,22 +580,22 @@ export function MapView({
         <div className="pick-banner" role="status">
           <Icon name="pin" size={18} />
           <span>
-            Tocá el mapa para fijar <strong>{pickMode.label}</strong>
+            {t('map.pickBanner')} <strong>{pickMode.label}</strong>
           </span>
           <button type="button" className="pick-banner__cancel" onClick={onCancelPick}>
-            Cancelar
+            {t('common.cancel')}
           </button>
         </div>
       ) : null}
 
       {legendVisible && !pickMode ? (
-        <div className="map-legend" aria-label="Velocidad estimada por tramo">
-          <span className="map-legend__title">Velocidad estimada</span>
+        <div className="map-legend" aria-label={t('map.legendAria')}>
+          <span className="map-legend__title">{t('map.legendTitle')}</span>
           {(['fast', 'mid', 'slow'] as SpeedBand[]).map((band) => (
             <span className="map-legend__row" key={band}>
               <span className="map-legend__dot" style={{ background: ROAD_BAND_LABELS[band].color }} />
-              {ROAD_BAND_LABELS[band].label}
-              <span className="map-legend__range">{ROAD_BAND_LABELS[band].range}</span>
+              {t(`band.${band}.label`) || ROAD_BAND_LABELS[band].label}
+              <span className="map-legend__range">{t(`band.${band}.range`) || ROAD_BAND_LABELS[band].range}</span>
             </span>
           ))}
         </div>
@@ -640,7 +637,7 @@ export function MapView({
       {!ready && !loadError ? (
         <div className="map-state" role="status">
           <span className="spinner" aria-hidden="true" />
-          <p>Cargando mapa...</p>
+          <p>{t('map.loading')}</p>
         </div>
       ) : null}
 
@@ -649,15 +646,11 @@ export function MapView({
           <span className="map-state__icon" aria-hidden="true">
             <Icon name="warning" size={26} />
           </span>
-          <h2>{offlineMap ? 'No pudimos cargar el mapa offline' : 'No pudimos cargar el mapa'}</h2>
-          <p>
-            {offlineMap
-              ? 'El pack de Tandil no está disponible en este dispositivo. Reinstalá el APK o probá de nuevo.'
-              : 'Podés seguir planificando con el buscador. Revisá tu conexión y probá de nuevo.'}
-          </p>
+          <h2>{offlineMap ? t('map.loadErrorOffline') : t('map.loadError')}</h2>
+          <p>{offlineMap ? t('map.loadErrorOfflineHint') : t('map.loadErrorHint')}</p>
           <button type="button" className="btn btn--secondary btn--sm" onClick={retryLoad}>
             <Icon name="refresh" size={17} />
-            Reintentar
+            {t('map.retry')}
           </button>
         </div>
       ) : null}
