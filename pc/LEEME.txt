@@ -12,6 +12,8 @@ La app de escritorio es la opción avanzada con sincronización automática por 
 
 1. Uso
    Descargá xt5-control-desktop-<versión>.exe y abrilo con doble clic.
+   Si Windows SmartScreen avisa "Windows protected your PC" (el .exe todavía no tiene
+   firma comercial de código; no es un virus), tocá "Más información" → "Ejecutar de todas formas".
    Se instala solo en tu usuario (%LOCALAPPDATA%\Programs\XT5 Control), crea un
    acceso directo en Inicio, queda con un ícono en la bandeja y abre el panel
    en http://localhost:4174. No necesita Node ni scripts.
@@ -53,6 +55,8 @@ The desktop app is the advanced option with automatic Wi-Fi sync:
 
 1. Usage
    Download xt5-control-desktop-<version>.exe and double-click it.
+   If Windows SmartScreen says "Windows protected your PC" (the .exe has no commercial
+   code signature yet; it is not a virus), click "More info" → "Run anyway".
    It installs for your user (%LOCALAPPDATA%\Programs\XT5 Control), creates a
    Start Menu shortcut, stays in the system tray and opens the panel at
    http://localhost:4174. No Node or scripts needed.
