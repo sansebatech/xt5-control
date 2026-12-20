@@ -36,7 +36,13 @@ interface TrackPoint {
   u?: number;
 }
 
-const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const nf1 = {
+  format: (value: number) =>
+    new Intl.NumberFormat(getLang() === 'en' ? 'en-US' : 'es-AR', {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    }).format(value),
+};
 
 function fmtDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds));

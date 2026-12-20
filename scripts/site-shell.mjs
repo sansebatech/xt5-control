@@ -1,10 +1,10 @@
 import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.16';
-export const VERSION_CODE = 18;
-export const APK_SIZE = 11_531_162;
-export const APK_SHA = '0d336a10e3bc486e41dc860fe7b0525d800d5bf532dddec37a51917752a22249';
+export const VERSION = '1.1.17';
+export const VERSION_CODE = 19;
+export const APK_SIZE = 10_801_042;
+export const APK_SHA = '1430fb4e6952256ec6c4be95fee90df44ce8528777e37d073a360d894c5c2916';
 // El .exe de escritorio quedó discontinuado; se conservan los valores históricos sin uso en el sitio.
 export const EXE_SIZE = 0;
 export const EXE_SHA = '';
@@ -259,9 +259,8 @@ export function renderShell({ key, lang, route, title, description, canonical, c
       </nav>
       <nav class="cc-nav-group" aria-label="${ui.navApps}">
         <span class="cc-nav-group__label">${ui.navApps}</span>
-        <a class="cc-nav-link" href="${docsHref}">${ICONS.docs}<span>${ui.nav.docs}</span></a>
+        <a class="cc-nav-link" href="${docsHref}" data-nav>${ICONS.docs}<span>${ui.nav.docs}</span></a>
         <a class="cc-nav-link" href="${appHref}" target="_blank" rel="noopener">${ICONS.phone}<span>${ui.nav.app}</span><span class="cc-nav-tag">web</span></a>
-        <a class="cc-nav-link" href="${panelHref}" target="_blank" rel="noopener" data-track="panel-web">${ICONS.panel}<span>${ui.nav.panel}</span><span class="cc-nav-tag">PWA</span></a>
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
@@ -327,9 +326,8 @@ ${content}
         <a href="${relTarget(route, 'changelog', lang)}" data-nav>${ICONS.changelog}${ui.nav.changelog}</a>
         <a href="${relTarget(route, 'faq', lang)}" data-nav>${ICONS.faq}${ui.nav.faq}</a>
         <a href="${relTarget(route, 'privacy', lang)}" data-nav>${ICONS.shield}${ui.nav.privacy}</a>
-        <a href="${docsHref}">${ICONS.docs}${ui.nav.docs}</a>
+        <a href="${docsHref}" data-nav>${ICONS.docs}${ui.nav.docs}</a>
         <a href="${appHref}" target="_blank" rel="noopener">${ICONS.phone}${ui.nav.app}</a>
-        <a href="${panelHref}" target="_blank" rel="noopener" data-track="panel-web">${ICONS.panel}${ui.nav.panel}</a>
         <a href="${donationsHref}" data-nav>${ICONS.heart}${ui.nav.donations}</a>
         <a href="${EXTERNALS.repo}" target="_blank" rel="noopener" data-track="github">${ICONS.github}GitHub</a>
         <a href="${EXTERNALS.issues}" target="_blank" rel="noopener">${ICONS.info}${ui.nav.report}</a>

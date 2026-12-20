@@ -15,7 +15,7 @@ function downloadBlock(ctx) {
             <p>El mismo APK incluye <strong>Modo PC</strong>: el teléfono crea un servidor local por Wi‑Fi para usar la app desde el navegador de la PC, en una pantalla más grande, sin instalar nada en Windows.</p>
             <div class="actions">
               <a class="btn btn--primary" href="${apkUrl}" data-track="descarga-apk">${ctx.I.download}Descargar APK v${v}</a>
-              <a class="btn" href="${ctx.rel('docs')}#modo-pc">Cómo usar el Modo PC</a>
+              <a class="btn" href="${ctx.rel('docs')}#modo-pc" data-nav>Cómo usar el Modo PC</a>
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
@@ -36,7 +36,7 @@ function downloadBlock(ctx) {
               <li><b>Sin instalar nada:</b> solo el navegador de la PC; corre en el APK con una notificación fija para seguir activo con la pantalla apagada y se detiene desde el teléfono o la notificación.</li>
             </ul>
             <div class="actions">
-              <a class="btn btn--primary" href="${ctx.rel('docs')}#modo-pc">Ver guía del Modo PC</a>
+              <a class="btn btn--primary" href="${ctx.rel('docs')}#modo-pc" data-nav>Ver guía del Modo PC</a>
               <a class="btn" href="${ctx.rel('features')}" data-nav>Ver funciones</a>
             </div>
             <p class="fine">Modo PC experimental: usa la red local y un código de acceso. No lo expongas a internet y detenelo al terminar en redes que no sean de confianza.</p>
@@ -253,7 +253,7 @@ export const ES = {
           <p class="lead">XT5 Control lee la batería y el estado de tu monopatín por Bluetooth, graba cada salida con la pantalla apagada, calcula si llegás con la carga que tenés y recalcula el camino si te desviás. Usa mapas descargados en el teléfono y no necesita cuentas ni servidores propios.</p>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK para Android</a>
-            <a class="btn" href="${ctx.rel('docs')}#modo-pc">Conocer el Modo PC</a>
+            <a class="btn" href="${ctx.rel('docs')}#modo-pc" data-nav>Conocer el Modo PC</a>
             <a class="btn btn--ghost" href="${ctx.rel('features')}" data-nav>Ver funciones</a>
           </div>
           <ul class="hero-facts">
@@ -357,7 +357,7 @@ export const ES = {
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
-              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> Modo PC incluido en el APK para ver el estado, los viajes y programar rutas desde la PC; resumen de viaje con mapa real y confirmación antes de guardar pruebas sin recorrido.</span></li>
+              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> ubicación de respaldo si el GPS no tiene lectura fresca (Mi ubicación, planificador y estacionamiento), tutorial final actualizado al Modo PC, números en inglés corregidos y sitio con la documentación integrada al menú.</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -537,7 +537,7 @@ export const ES = {
               <li>${ctx.I.check}<span>Viajes programados, «Repetir este viaje» y descargas GPX, CSV o JSON</span></li>
               <li>${ctx.I.check}<span>Sin instalación en la PC; solo la misma red Wi‑Fi y un navegador</span></li>
             </ul>
-            <div class="actions"><a class="btn btn--small" href="${ctx.rel('docs')}#modo-pc">Ver guía del Modo PC</a></div>
+            <div class="actions"><a class="btn btn--small" href="${ctx.rel('docs')}#modo-pc" data-nav>Ver guía del Modo PC</a></div>
           </div>
           <div class="split__media">
             <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/es/pc-panel.png')}" width="1280" height="800" loading="lazy" alt="Modo PC con pestañas, viajes y mapa interactivo"><figcaption>Modo PC con pestañas: estado en vivo, viajes con mapa interactivo, planificador y programados.</figcaption></figure>
@@ -576,7 +576,7 @@ export const ES = {
           </div>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
-            <a class="btn" href="${ctx.rel('docs')}">Abrir documentación</a>
+            <a class="btn" href="${ctx.rel('docs')}" data-nav>Abrir documentación</a>
           </div>
         </div>
       </section>
@@ -627,7 +627,7 @@ export const ES = {
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
             <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el mapa offline por zona elegida en el mapa, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
-            <p>La versión ${ctx.VERSION} suma el modo estacionamiento con ubicación GPS precisa y regreso planificado, la calibración de autonomía con viajes reales, el modo de bajo consumo adaptativo, la exportación conjunta de viajes y la importación de viajes desde el respaldo.</p>
+            <p>La versión ${ctx.VERSION} suma la ubicación de respaldo cuando el GPS no tiene una lectura fresca, el tutorial actualizado al Modo PC, números en inglés corregidos y una navegación más clara en el sitio y la documentación.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -751,7 +751,8 @@ export const ES = {
           <li><span>v1.1.11 · 2026-12-20</span><b>Modo PC en segundo plano, viajes programados desde la PC y tutorial guiado</b><p>Modo PC en primer plano sin QR (dirección y código), programar viajes y repetir viajes pasados desde la PC, configuración inicial de peso y equipaje, tutorial guiado que conecta el EROBOT, pantalla de carga con el emblema y aviso de nueva versión en inglés corregido.</p></li>
           <li><span>v1.1.12 · 2026-12-20</span><b>Mapa libre, mapa en Modo PC y atajos M/Freno+M</b><p>Pestaña Mapa interactiva, mapa Leaflet en Modo PC para elegir puntos A/B/C y ver recorridos, atajos M/Freno+M, estados de limitador/zero start/crucero/unidades y tutorial más claro.</p></li>
           <li><span>v1.1.13 · 2026-12-20</span><b>Mapas OSM y diseño ordenado de la página Modo PC</b><p>Tiles públicos de OpenStreetMap sin API key, planificador en una columna y menos huecos entre tarjetas.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Modo PC con búsqueda, resumen con mapa y guardado con confirmación</b><p>La búsqueda de direcciones en Modo PC vuelve a funcionar (Photon ya no acepta el idioma español), el resumen del viaje muestra el mapa real y al terminar sin recorrido o sin llegar al destino la app pregunta si guardar o descartar.</p></li>
+          <li><span>v1.1.16 · 2026-12-20</span><b>Modo PC con búsqueda, resumen con mapa y guardado con confirmación</b><p>La búsqueda de direcciones en Modo PC vuelve a funcionar (Photon ya no acepta el idioma español), el resumen del viaje muestra el mapa real y al terminar sin recorrido o sin llegar al destino la app pregunta si guardar o descartar.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Ubicación de respaldo, tutorial actualizado y documentación integrada</b><p>Si el GPS de alta precisión no responde, Mi ubicación y el planificador usan una lectura de respaldo; el tutorial y Ajustes dejan atrás las menciones al .exe y el sitio ordena la documentación y su menú.</p></li>
         </ol>
       </section>
 
@@ -775,9 +776,10 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Modo PC con búsqueda de direcciones arreglada, resumen de viaje con mapa real y confirmación antes de guardar un viaje sin recorrido o sin llegar al destino.`,
+        notes: `Ubicación de respaldo si el GPS no tiene lectura fresca, tutorial final actualizado al Modo PC, números en inglés corregidos y sitio con la documentación integrada al menú.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.16', date: '2026-12-20', notes: 'Modo PC con búsqueda de direcciones arreglada, resumen de viaje con mapa real y confirmación antes de guardar un viaje sin recorrido o sin llegar al destino.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.16/xt5-control-1.1.16.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.15', date: '2026-12-20', notes: 'Aviso de actualización más prolijo: cada oración o viñeta se muestra como un solo ítem, sin cortar en mayúsculas internas (como «Mi ubicación» o «Modo PC»), en español e inglés.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.14', date: '2026-12-20', notes: 'Mapa del Modo PC centrado en tu ubicación con botón Mi ubicación, detalle de viajes con mapa interactivo sin franja negra y capturas/sitio actualizados.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.14/xt5-control-1.1.14.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.13', date: '2026-12-20', notes: 'Página del Modo PC con mapas públicos de OpenStreetMap y diseño más ordenado (planificador en una columna, tarjetas de igual altura).', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.13/xt5-control-1.1.13.apk" data-track="descarga-apk">APK</a>' },
@@ -866,7 +868,7 @@ export const ES = {
           </div>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
-            <a class="btn" href="${ctx.rel('docs')}">Abrir documentación</a>
+            <a class="btn" href="${ctx.rel('docs')}" data-nav>Abrir documentación</a>
           </div>
         </div>
       </section>

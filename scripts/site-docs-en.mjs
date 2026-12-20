@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> PC mode adds tabs (Status, Trips, Plan and Planned), a light/dark theme and language switch on the page, fixed address search and planned trip editing. The trip summary shows a real map with recorded and planned routes (each can be shown or hidden), and when you stop a trip with no distance or before reaching the destination the app asks whether to save or discard it.</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> fallback location when high-accuracy GPS does not respond (My location, planner and parking), tutorial final step updated to PC mode, fixed English numbers in the summary and battery health, and clearer site navigation with documentation integrated into the menu.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -46,7 +46,7 @@ export function docsEn(ctx) {
           </article>
           <article class="docs-card">
             <h3>Web version (limited)</h3>
-            <p>The web app at <code>/app/</code> and the PWA panel at <code>/panel/</code> remain available to try the interface or review backups in the browser. They are web tools, not a replacement for the APK.</p>
+            <p>The web app at <code>/app/</code> remains available to try the interface or plan in the browser; the old PWA panel at <code>/panel/</code> stays as a fallback tool to review a JSON backup in the browser. Neither replaces the APK or PC mode.</p>
             <ul>
               <li>Does not record with the screen off or reroute in the background.</li>
               <li>Does not store full offline tiles.</li>

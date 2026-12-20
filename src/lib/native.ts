@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.16';
+export const APP_VERSION = '1.1.17';
 
 export interface NativePermissions {
   granted: boolean;

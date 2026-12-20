@@ -47,7 +47,10 @@
         donations: 'donations',
       }[m[1]];
     }
-    if (/\/(docs|app|panel|packs)\//.test(p)) return '';
+    if (/\/docs\//.test(p)) return 'docs';
+    if (/\/app(\/|$)/.test(p)) return 'app';
+    if (/\/panel(\/|$)/.test(p)) return 'panel';
+    if (/\/packs(\/|$)/.test(p)) return '';
     return 'home';
   }
   function currentLang() {
@@ -334,7 +337,7 @@
       var url = new URL(a.href, location.href);
       if (url.origin !== location.origin) return false;
       var p = url.pathname;
-      if (/^\/(xt5-control\/)?(app|panel|docs|packs)\//.test(p) || /\/app\/?$/.test(p)) return false;
+      if (/^\/(xt5-control\/)?(app|panel|packs)\//.test(p) || /\/app\/?$/.test(p)) return false;
       return true;
     } catch (e) {
       return false;

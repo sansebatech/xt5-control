@@ -23,6 +23,7 @@ describe('geolocation', () => {
   let errorCb: PositionErrorCallback | null;
   let clearWatch: ReturnType<typeof vi.fn>;
   let watchPosition: ReturnType<typeof vi.fn>;
+  let getCurrentPosition: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -34,11 +35,12 @@ describe('geolocation', () => {
       errorCb = error;
       return 7;
     });
+    getCurrentPosition = vi.fn();
     vi.stubGlobal('navigator', {
       geolocation: {
         watchPosition,
         clearWatch,
-        getCurrentPosition: vi.fn(),
+        getCurrentPosition,
       },
     });
   });
@@ -74,9 +76,33 @@ describe('geolocation', () => {
     await expect(promise).rejects.toMatchObject({ code: 1 });
   });
 
-  it('rechaza con código 3 si no hay ninguna lectura', async () => {
-    const promise = getBestPosition({ maxWaitMs: 3000 });
+  it('si la alta precisión no responde usa la lectura de respaldo con caché', async () => {
+    getCurrentPosition.mockImplementation((success: PositionCallback) => {
+      success(pos(-37.31, -59.15, 180));
+    });
+    const promise = getBestPosition({ targetAccuracyM: 30, maxWaitMs: 3000 });
     vi.advanceTimersByTime(3000);
+    const result = await promise;
+    expect(result.coords.accuracy).toBe(180);
+    expect(clearWatch).toHaveBeenCalledWith(7);
+    expect(getCurrentPosition).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.any(Function),
+      expect.objectContaining({ enableHighAccuracy: false, maximumAge: 600000 }),
+    );
+  });
+
+  it('rechaza con código 3 si no hay ninguna lectura ni respaldo', async () => {
+    const promise = getBestPosition({ maxWaitMs: 3000, fallbackTimeoutMs: 1500 });
+    vi.advanceTimersByTime(3000);
+    vi.advanceTimersByTime(2000);
     await expect(promise).rejects.toMatchObject({ code: 3 });
+  });
+
+  it('no usa el respaldo si se niega el permiso', async () => {
+    const promise = getBestPosition({ maxWaitMs: 4000 });
+    errorCb?.({ code: 1, message: 'denied' } as GeolocationPositionError);
+    await expect(promise).rejects.toMatchObject({ code: 1 });
+    expect(getCurrentPosition).not.toHaveBeenCalled();
   });
 });

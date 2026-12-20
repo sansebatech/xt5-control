@@ -15,7 +15,7 @@ function downloadBlock(ctx) {
             <p>The same APK includes <strong>PC mode</strong>: the phone runs a local Wi‑Fi server so you can use the app from the computer browser, on a larger screen, with nothing to install on Windows.</p>
             <div class="actions">
               <a class="btn btn--primary" href="${apkUrl}" data-track="descarga-apk">${ctx.I.download}Download APK v${v}</a>
-              <a class="btn" href="${ctx.rel('docs')}#modo-pc">How to use PC mode</a>
+              <a class="btn" href="${ctx.rel('docs')}#modo-pc" data-nav>How to use PC mode</a>
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
@@ -36,7 +36,7 @@ function downloadBlock(ctx) {
               <li><b>Nothing to install:</b> just the computer browser; it runs in the APK with a fixed notification to stay active with the screen off and stops from the phone or the notification.</li>
             </ul>
             <div class="actions">
-              <a class="btn btn--primary" href="${ctx.rel('docs')}#modo-pc">PC mode guide</a>
+              <a class="btn btn--primary" href="${ctx.rel('docs')}#modo-pc" data-nav>PC mode guide</a>
               <a class="btn" href="${ctx.rel('features')}" data-nav>View features</a>
             </div>
             <p class="fine">Experimental PC mode: it uses the local network and an access code. Do not expose it to the internet and stop it when done on untrusted networks.</p>
@@ -253,7 +253,7 @@ export const EN = {
           <p class="lead">XT5 Control reads your scooter battery and status over Bluetooth, records every ride with the screen off, estimates whether you can arrive with the charge you have, and reroutes if you go off course. It uses maps stored on the phone and needs no accounts or own servers.</p>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Download APK for Android</a>
-            <a class="btn" href="${ctx.rel('docs')}#modo-pc">Discover PC mode</a>
+            <a class="btn" href="${ctx.rel('docs')}#modo-pc" data-nav>Discover PC mode</a>
             <a class="btn btn--ghost" href="${ctx.rel('features')}" data-nav>See features</a>
           </div>
           <ul class="hero-facts">
@@ -357,7 +357,7 @@ export const EN = {
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
-              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> PC mode built into the APK to see status, trips and plan routes from the computer; trip summary with a real map and confirmation before saving test trips with no distance.</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> fallback location when GPS has no fresh fix (My location, planner and parking), tutorial final step updated to PC mode, fixed English numbers and site documentation integrated into the menu.</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
@@ -537,7 +537,7 @@ export const EN = {
               <li>${ctx.I.check}<span>Planned trips, “Repeat this trip” and GPX, CSV or JSON downloads</span></li>
               <li>${ctx.I.check}<span>No install on the PC; just the same Wi‑Fi and a browser</span></li>
             </ul>
-            <div class="actions"><a class="btn btn--small" href="${ctx.rel('docs')}#modo-pc">PC mode guide</a></div>
+            <div class="actions"><a class="btn btn--small" href="${ctx.rel('docs')}#modo-pc" data-nav>PC mode guide</a></div>
           </div>
           <div class="split__media">
             <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/en/pc-panel.png')}" width="1280" height="800" loading="lazy" alt="Tabbed PC mode with trips and interactive map"><figcaption>Tabbed PC mode: live status, trips with interactive map, planner and planned trips.</figcaption></figure>
@@ -576,7 +576,7 @@ export const EN = {
           </div>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Download APK</a>
-            <a class="btn" href="${ctx.rel('docs')}">Open documentation</a>
+            <a class="btn" href="${ctx.rel('docs')}" data-nav>Open documentation</a>
           </div>
         </div>
       </section>
@@ -627,7 +627,7 @@ export const EN = {
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version ${ctx.VERSION} adds parking mode with precise GPS location and return planning, range calibration from real trips, adaptive low power mode, all-trip export and trip import from backup.</p>
+            <p>Version ${ctx.VERSION} adds fallback location when GPS has no fresh fix, an updated tutorial for PC mode, fixed English numbers and clearer site and documentation navigation.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -751,7 +751,8 @@ export const EN = {
           <li><span>v1.1.11 · 2026-12-20</span><b>Background PC mode, trips planned from the PC and guided tutorial</b><p>Foreground PC mode without QR (address and code), plan trips and repeat past trips from the PC, initial weight and luggage setup, guided tutorial starting with EROBOT connection, emblem loading screen and fixed English new-version notice.</p></li>
           <li><span>v1.1.12 · 2026-12-20</span><b>Free map, PC mode map and M/Brake+M shortcuts</b><p>Interactive Map tab, Leaflet map in PC mode to pick A/B/C points and view trips, M/Brake+M shortcuts, limiter/zero start/cruise/units states and clearer tutorial.</p></li>
           <li><span>v1.1.13 · 2026-12-20</span><b>OSM maps and cleaner PC mode page layout</b><p>Public OpenStreetMap tiles with no API key, single-column planner and fewer empty gaps between cards.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>PC mode search, trip map and confirmation before saving</b><p>Address search in PC mode works again (Photon no longer accepts Spanish as a language), the trip summary shows a real map and stopping with no distance or before reaching the destination asks whether to save or discard.</p></li>
+          <li><span>v1.1.16 · 2026-12-20</span><b>PC mode search, trip map and confirmation before saving</b><p>Address search in PC mode works again (Photon no longer accepts Spanish as a language), the trip summary shows a real map and stopping with no distance or before reaching the destination asks whether to save or discard.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Fallback location, updated tutorial and integrated documentation</b><p>If high-accuracy GPS does not respond, My location and the planner use a fallback reading; the tutorial and Settings leave the old .exe mentions behind and the site cleans up documentation navigation.</p></li>
         </ol>
       </section>
 
@@ -775,9 +776,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `PC mode address search fixed, trip summary with a real map and confirmation before saving a trip with no distance or before reaching the destination.`,
+        notes: `Fallback location when GPS has no fresh fix, tutorial final step updated to PC mode, fixed English numbers and site documentation integrated into the menu.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.16', date: '2026-12-20', notes: 'PC mode address search fixed, trip summary with a real map and confirmation before saving a trip with no distance or before reaching the destination.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.16/xt5-control-1.1.16.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.15', date: '2026-12-20', notes: 'Cleaner update notice: each sentence or bullet is shown as a single item, without splitting on mid-sentence capitals (like “My location” or “PC mode”), in Spanish and English.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.14', date: '2026-12-20', notes: 'PC mode map centered on your location with a My location button, trip detail with interactive map and no black strip, and updated screenshots/site.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.14/xt5-control-1.1.14.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.13', date: '2026-12-20', notes: 'PC mode page with public OpenStreetMap tiles and cleaner layout (single-column planner, equal-height cards).', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.13/xt5-control-1.1.13.apk" data-track="descarga-apk">APK</a>' },
@@ -866,7 +868,7 @@ export const EN = {
           </div>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Download APK</a>
-            <a class="btn" href="${ctx.rel('docs')}">Open documentation</a>
+            <a class="btn" href="${ctx.rel('docs')}" data-nav>Open documentation</a>
           </div>
         </div>
       </section>

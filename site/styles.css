@@ -486,6 +486,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surfac
 .btn--primary:hover { background: var(--orange-strong); border-color: var(--orange-strong); color: var(--orange-ink); }
 .btn--ghost { background: transparent; }
 .btn--small { padding: 7px 11px; font-size: 13px; border-radius: 8px; }
+.split__copy .actions { margin-top: 14px; }
 .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
 
 /* Hero */

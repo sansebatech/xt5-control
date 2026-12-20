@@ -1,16 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { Xt5Native, isNativeAndroid, type NativeStatus, type NativeTripSummary } from '../../lib/native';
 import type { ThemeMode } from '../../hooks/useNative';
 import type { ScooterSettings } from '../../types';
-import { loadPcSyncConfig, normalizePcUrl, savePcSyncConfig, syncTripsToPc } from '../../lib/pcSync';
 import { t, type LangPref } from '../../lib/i18n';
 import { ApkOfflineMapCard } from './ApkOfflineMapCard';
 import { ApkUpdatesCard } from './ApkUpdatesCard';
 import { reservePctOf, MIN_RESERVE_PCT, MAX_RESERVE_PCT } from '../../lib/reserve';
 import type { FavoritePlace } from '../../lib/places';
 import type { SafetyEvent } from '../../lib/safety';
-import { recordAppError } from '../../lib/prefs';
 import { ApkVoiceCard, type TtsStatus } from './ApkVoiceCard';
 import { ApkFavoritesCard } from './ApkFavoritesCard';
 import { ApkBatteryCard } from './ApkBatteryCard';
@@ -201,11 +198,6 @@ export function ApkSettings({
   const [elapsed, setElapsed] = useState(0);
   const startedAtRef = useRef(0);
   const baselineRef = useRef({ frames: 0, bleConnected: false });
-  const savedPc = loadPcSyncConfig();
-  const [pcUrl, setPcUrl] = useState(savedPc?.url ?? '');
-  const [pcToken, setPcToken] = useState(savedPc?.token ?? '');
-  const [syncPhase, setSyncPhase] = useState<'idle' | 'syncing'>('idle');
-  const [syncMsg, setSyncMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [ttsStatus, setTtsStatus] = useState<TtsStatus>('unknown');
   const [restoreNonce, setRestoreNonce] = useState(0);
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
@@ -368,78 +360,6 @@ export function ApkSettings({
     } catch {
       setError(t('settings.testCloseError'));
       setPhase('idle');
-    }
-  };
-
-  const performSync = async (urlInput: string, tokenInput: string) => {
-    const url = normalizePcUrl(urlInput);
-    const token = tokenInput.trim().toUpperCase();
-    if (!url || !token) {
-      setSyncMsg({ ok: false, text: t('settings.syncMissing') });
-      return;
-    }
-    savePcSyncConfig({ url, token });
-    setPcUrl(url);
-    setPcToken(token);
-    setSyncPhase('syncing');
-    setSyncMsg(null);
-    try {
-      const res = await syncTripsToPc({ url, token });
-      setSyncMsg({
-        ok: true,
-        text:
-          res.total === 0
-            ? t('settings.syncNoTrips')
-            : t('settings.syncDone', { count: res.sent, s: res.sent === 1 ? '' : 's' }),
-      });
-    } catch (err) {
-      const message = err instanceof Error ? err.message : t('settings.syncError');
-      recordAppError('pcSync', message);
-      setSyncMsg({ ok: false, text: message });
-    } finally {
-      setSyncPhase('idle');
-    }
-  };
-
-  const handleSyncPc = async () => {
-    await performSync(pcUrl, pcToken);
-  };
-
-  const handleScanQr = async () => {
-    if (!native) {
-      setSyncMsg({ ok: false, text: t('settings.syncQrOnlyApk') });
-      return;
-    }
-    setSyncMsg(null);
-    try {
-      const photo = await Camera.getPhoto({
-        quality: 82,
-        allowEditing: false,
-        resultType: CameraResultType.DataUrl,
-        source: CameraSource.Camera,
-        promptLabelHeader: t('settings.syncQrHeader'),
-        promptLabelCancel: t('settings.syncQrCancel'),
-      });
-      if (!photo.dataUrl) throw new Error(t('settings.syncQrReadError'));
-      const decoded = await Xt5Native.decodeQr({ dataUrl: photo.dataUrl });
-      const text = (decoded.text || '').trim();
-      let url = '';
-      let token = '';
-      if (text.startsWith('xt5pair?')) {
-        const params = new URLSearchParams(text.slice(8));
-        url = params.get('url') || '';
-        token = params.get('token') || '';
-      } else if (/^https?:\/\//i.test(text)) {
-        const parsed = new URL(text);
-        url = `${parsed.protocol}//${parsed.host}`;
-        token = parsed.searchParams.get('token') || parsed.searchParams.get('code') || '';
-      }
-      if (!url || !token) throw new Error(t('settings.syncQrInvalid'));
-      await performSync(url, token);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : t('settings.syncQrError');
-      if (/cancel|user cancelled|dismiss/i.test(message)) return;
-      setSyncMsg({ ok: false, text: message });
     }
   };
 
@@ -745,60 +665,6 @@ export function ApkSettings({
         </section>
       ) : null}
 
-      {tab === 'data' && native ? (
-        <section className="apk-settings-card" id="apk-sync-card">
-          <h3>{t('settings.syncTitle')}</h3>
-          <p className="apk-settings-hint">{t('settings.syncHint')}</p>
-          <button
-            type="button"
-            className="apk-btn apk-btn--primary apk-btn--small"
-            style={{ marginTop: 9 }}
-            onClick={() => void handleScanQr()}
-          >
-            {t('settings.syncScan')}
-          </button>
-          <p className="apk-settings-hint" style={{ marginTop: 8 }}>{t('settings.syncManual')}</p>
-          <div className="apk-sync-form">
-            <label>
-              <span>{t('settings.syncUrl')}</span>
-              <input
-                type="url"
-                inputMode="url"
-                autoCapitalize="off"
-                autoCorrect="off"
-                placeholder="192.168.1.4:4174"
-                value={pcUrl}
-                onChange={(event) => setPcUrl(event.target.value)}
-              />
-            </label>
-            <label>
-              <span>{t('settings.syncCode')}</span>
-              <input
-                type="text"
-                autoCapitalize="characters"
-                autoCorrect="off"
-                placeholder="A1B2C3"
-                maxLength={12}
-                value={pcToken}
-                onChange={(event) => setPcToken(event.target.value.toUpperCase())}
-              />
-            </label>
-          </div>
-          <button
-            type="button"
-            className="apk-btn apk-btn--ink apk-btn--small"
-            onClick={() => void handleSyncPc()}
-            disabled={syncPhase === 'syncing'}
-          >
-            {syncPhase === 'syncing' ? t('settings.syncConnecting') : t('settings.syncButton')}
-          </button>
-          {syncMsg ? (
-            <div className={`apk-test-result ${syncMsg.ok ? 'is-ok' : 'is-bad'}`} style={{ marginTop: 10, marginBottom: 0 }}>
-              <span>{syncMsg.text}</span>
-            </div>
-          ) : null}
-        </section>
-      ) : null}
       {tab === 'data' ? (
         <ApkDiagnosticsCard
           status={status}

@@ -52,7 +52,6 @@ import {
   saveSeenVersion,
   shouldShowWhatsNew,
 } from './lib/releases';
-import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
 import { GeoError, getBestPosition } from './lib/geolocation';
 import { listInstalledMapPacks } from './lib/mapPacks';
 import { formatParkingCoords, loadParking, type ParkingState } from './lib/parking';
@@ -1502,16 +1501,6 @@ export default function App() {
     }
     if (isNativeAndroid()) void vibrateNative('arrive');
     showToast(t('toast.tripSaved'), 'success');
-    const pcCfg = loadPcSyncConfig();
-    if (pcCfg) {
-      void syncTripsToPc(pcCfg)
-        .then((res) => {
-          if (res.sent > 0) showToast(t('toast.tripSyncPc', { count: res.sent, s: res.sent === 1 ? '' : 's' }), 'success');
-        })
-        .catch((err) => {
-          recordAppError('pcSync', err);
-        });
-    }
   };
 
   const handleStopTrip = async () => {

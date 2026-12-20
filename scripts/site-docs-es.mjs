@@ -4,7 +4,7 @@ export function docsEs(ctx) {
         <span class="kicker">Documentación · v${ctx.VERSION} · Diciembre 2026</span>
         <h1>XT5 Control: app Android con Modo PC para tu Vortex XT5</h1>
         <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Código open source (MIT) y gratuito; las donaciones son opcionales.</p>
-        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> el Modo PC suma pestañas (Estado, Viajes, Planificar y Programados), tema claro/oscuro y selector de idioma en la página, búsqueda de direcciones arreglada y edición de viajes programados. El resumen de viaje muestra un mapa real con recorrido y trayecto planificado (se pueden mostrar u ocultar) y al terminar un viaje sin recorrido o sin llegar al destino la app pregunta si querés guardarlo o descartarlo.</div>
+        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> ubicación de respaldo cuando el GPS de alta precisión no responde (Mi ubicación, planificador y estacionamiento), tutorial final actualizado al Modo PC, números en inglés corregidos en el resumen y la salud de batería, y una navegación más clara del sitio con la documentación integrada al menú.</div>
         <nav class="docs-toc" aria-label="Secciones de la documentación">
           <a href="#inicio">1. Qué incluye<small>APK, Modo PC y versión web</small></a>
           <a href="#modo-pc">2. Modo PC<small>Tu teléfono como servidor para la PC</small></a>
@@ -46,7 +46,7 @@ export function docsEs(ctx) {
           </article>
           <article class="docs-card">
             <h3>Versión web (limitada)</h3>
-            <p>La app web en <code>/app/</code> y el panel PWA en <code>/panel/</code> siguen disponibles para probar la interfaz o revisar respaldos en el navegador. Son herramientas web, no reemplazan al APK.</p>
+            <p>La app web en <code>/app/</code> sigue disponible para probar la interfaz o planificar en el navegador; el antiguo panel PWA en <code>/panel/</code> queda como herramienta de respaldo para revisar un JSON en el navegador. Ninguno reemplaza al APK ni al Modo PC.</p>
             <ul>
               <li>No graba con la pantalla apagada ni rerutea en segundo plano.</li>
               <li>No guarda tiles offline completos.</li>

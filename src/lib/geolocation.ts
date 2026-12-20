@@ -20,6 +20,10 @@ export interface AccuratePositionOptions {
   maxWaitMs?: number;
   /** Timeout para el proveedor de geolocalización. */
   timeoutMs?: number;
+  /** Tiempo máximo para la lectura de respaldo (caché/red) si la alta precisión no responde. */
+  fallbackTimeoutMs?: number;
+  /** Antigüedad máxima aceptada en la lectura de respaldo. */
+  fallbackMaxAgeMs?: number;
 }
 
 export function getBestPosition(options: AccuratePositionOptions = {}): Promise<GeolocationPosition> {
@@ -30,11 +34,15 @@ export function getBestPosition(options: AccuratePositionOptions = {}): Promise<
   const target = options.targetAccuracyM ?? 35;
   const maxWait = Math.max(1000, options.maxWaitMs ?? 9000);
   const providerTimeout = Math.max(1000, options.timeoutMs ?? Math.min(maxWait, 10000));
+  const fallbackTimeout = Math.max(500, options.fallbackTimeoutMs ?? 2500);
+  const fallbackMaxAge = Math.max(0, options.fallbackMaxAgeMs ?? 600000);
 
   return new Promise((resolve, reject) => {
     let done = false;
+    let fallbackStarted = false;
     let watchId: number | null = null;
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let fallbackTimer: ReturnType<typeof setTimeout> | null = null;
     let best: GeolocationPosition | null = null;
     let lastErrorCode = 3;
 
@@ -50,6 +58,10 @@ export function getBestPosition(options: AccuratePositionOptions = {}): Promise<
       if (timer !== null) {
         clearTimeout(timer);
         timer = null;
+      }
+      if (fallbackTimer !== null) {
+        clearTimeout(fallbackTimer);
+        fallbackTimer = null;
       }
     };
     const finish = (pos: GeolocationPosition | null) => {
@@ -73,16 +85,46 @@ export function getBestPosition(options: AccuratePositionOptions = {}): Promise<
       }
       if (!Number.isFinite(accuracy) || accuracy <= target) finish(best);
     };
+    // Si la lectura GPS de alta precisión no llega (por ejemplo bajo techo),
+    // probamos con una lectura de respaldo que acepta caché reciente (red/fused).
+    const tryFallback = () => {
+      if (done || fallbackStarted) return;
+      fallbackStarted = true;
+      cleanup();
+      // Respaldo por si el proveedor ignora su propio timeout.
+      fallbackTimer = setTimeout(() => finish(null), fallbackTimeout + 250);
+      try {
+        geo.getCurrentPosition(
+          (pos) => {
+            if (!done) finish(pos);
+          },
+          (error) => {
+            if (done) return;
+            const code = error && typeof error.code === 'number' ? error.code : 3;
+            if (code === 1) lastErrorCode = 1;
+            finish(null);
+          },
+          {
+            enableHighAccuracy: false,
+            maximumAge: fallbackMaxAge,
+            timeout: fallbackTimeout,
+          },
+        );
+      } catch {
+        finish(null);
+      }
+    };
     const fail = (error: GeolocationPositionError | null) => {
-      if (done) return;
+      if (done || fallbackStarted) return;
       const code = error && typeof error.code === 'number' ? error.code : 3;
       lastErrorCode = code;
       if (code === 1) finish(null);
+      else tryFallback();
     };
 
     timer = setTimeout(() => {
       if (best) finish(best);
-      else finish(null);
+      else tryFallback();
     }, maxWait);
 
     try {

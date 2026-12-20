@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.16",
-  "latestPc": "1.1.16",
+  "latest": "1.1.17",
+  "latestPc": "1.1.17",
   "releases": [
+    {
+      "version": "1.1.17",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Ubicación: si el GPS de alta precisión no responde, la app usa una lectura de respaldo con caché reciente para Mi ubicación, el planificador y el estacionamiento. El tutorial explica el Modo PC en lugar del .exe y Ajustes deja atrás la vieja tarjeta de sincronización con la PC. Números en inglés corregidos en el resumen y la salud de batería.",
+      "notesEn": "Location: if high-accuracy GPS does not respond, the app uses a fallback reading with a recent cache for My location, the planner and parking. The tutorial explains PC mode instead of the .exe and Settings drops the old PC sync card. English number formatting fixed in the summary and battery health.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.17/xt5-control-1.1.17.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10801042
+    },
     {
       "version": "1.1.16",
       "date": "2026-12-20",

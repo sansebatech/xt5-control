@@ -4,6 +4,17 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.17] · 2026-12-20
+
+### Corregido
+- **Ubicación de respaldo:** si la lectura GPS de alta precisión no llega (por ejemplo bajo techo), la app intenta una lectura de respaldo con caché reciente; «Mi ubicación», el planificador y el modo estacionamiento funcionan igual.
+- **Tutorial guiado actualizado:** el paso final ahora explica el **Modo PC** (servidor local en el teléfono y página en la PC) en lugar de la app `.exe` y el panel anterior.
+- **Ajustes → Datos más limpio:** se quitó la tarjeta vieja «Sincronizar con la PC» (QR y `.exe`); Pruebas de campo ahora pide probar el Modo PC.
+- **Inglés:** los números del resumen de viaje y de salud de batería usan el formato del idioma elegido; textos de guardado del viaje actualizados.
+
+### Cambiado
+- **Sitio y documentación:** la documentación ya no resalta también App web y Panel PC, se quitó Panel PC del menú y «Ver guía del Modo PC» abre la documentación dentro del mismo sitio, con el botón mejor separado del texto.
+
 ## [1.1.16] · 2026-12-20
 
 ### Corregido

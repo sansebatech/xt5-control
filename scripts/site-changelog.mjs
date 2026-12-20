@@ -4,6 +4,36 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.17',
+    date: '2026-12-20',
+    es: {
+      title: 'Ubicación de respaldo, tutorial actualizado y documentación integrada',
+      summary:
+        'Si el GPS no tiene una lectura fresca, Mi ubicación y las acciones de ubicación usan una lectura de respaldo; el tutorial y Ajustes dejan atrás las menciones al .exe y el sitio ordena la navegación de la documentación.',
+      items: [
+        'Ubicación: si la lectura GPS de alta precisión no responde (por ejemplo bajo techo), la app intenta una lectura de respaldo con caché reciente; «Mi ubicación», el planificador y el estacionamiento funcionan igual.',
+        'Tutorial guiado: el paso final ahora explica el Modo PC (servidor en el teléfono y página en la PC) en lugar de la app .exe y el panel anterior.',
+        'Ajustes → Datos: se quitó la tarjeta vieja «Sincronizar con la PC» (QR y .exe); Pruebas de campo ahora pide probar el Modo PC.',
+        'Inglés: los números del resumen de viaje y de salud de batería usan el formato del idioma; textos de guardado corregidos.',
+        'Sitio: Documentación ya no resalta también App web y Panel PC; se quitó Panel PC del menú para no confundir (el Modo PC lo reemplaza); «Ver guía del Modo PC» abre dentro del sitio con un botón mejor separado del texto.',
+      ],
+    },
+    en: {
+      title: 'Fallback location, updated tutorial and integrated documentation',
+      summary:
+        'When GPS has no fresh fix, My location and location actions use a fallback reading; the tutorial and Settings no longer mention the old .exe, and the site cleans up documentation navigation.',
+      items: [
+        'Location: if the high-accuracy GPS reading does not arrive (for example indoors), the app tries a fallback reading with a recent cache; “My location”, the planner and parking mode work the same.',
+        'Guided tutorial: the final step now explains PC mode (local server on the phone and page on the PC) instead of the old .exe app and panel.',
+        'Settings → Data: the old “Sync with PC” card (QR and .exe) was removed; Field tests now asks to try PC mode.',
+        'English: trip summary and battery health numbers use the selected language format; saving texts updated.',
+        'Site: Documentation no longer highlights Web app and PC panel too; PC panel was removed from the menu to avoid confusion (PC mode replaces it); “PC mode guide” opens inside the site with better spacing above the button.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.16',
     date: '2026-12-20',
     es: {
