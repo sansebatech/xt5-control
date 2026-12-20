@@ -13,6 +13,26 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.20',
+    date: '2026-12-20',
+    es: {
+      title: 'Sirena opcional y aviso de pérdida de conexión',
+      changes: [
+        'Ajustes → Scooter → Avisos del scooter: sirena de alarma hasta silenciar (desactivada por defecto; suena y vibra hasta tocar «Silenciar» o hasta 2 minutos).',
+        'Aviso de pérdida de conexión Bluetooth con el EROBOT con vibración y notificación, activado por defecto y desactivable.',
+        'La desconexión manual con «Desconectar EROBOT» en Garaje no avisa; botón «Probar aviso de alarma» y acción «Silenciar».',
+      ],
+    },
+    en: {
+      title: 'Optional siren and connection-lost alert',
+      changes: [
+        'Settings → Scooter → Scooter alerts: alarm siren until silenced (off by default; sounds and vibrates until you tap “Silence” or up to 2 minutes).',
+        'Bluetooth connection-lost alert with vibration and notification, on by default and can be disabled.',
+        'Manual disconnect with “Disconnect EROBOT” in Garage does not alert; “Test alarm alert” button and “Silence” action.',
+      ],
+    },
+  },
+  {
     version: '1.1.19',
     date: '2026-12-20',
     es: {

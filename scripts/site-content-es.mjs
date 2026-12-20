@@ -357,7 +357,7 @@ export const ES = {
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
-              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> aviso de alarma del XT5 bloqueado: con el EROBOT conectado, si el scooter hace sonar su alarma la app vibra, notifica y muestra un aviso en pantalla (trama 0x21, byte 4).</span></li>
+              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> en Ajustes → Scooter → Avisos del scooter podés activar la sirena de alarma hasta silenciar y el aviso con vibración/notificación al perderse la conexión con el scooter (no avisa si desconectás a mano).</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -627,7 +627,7 @@ export const ES = {
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
             <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el mapa offline por zona elegida en el mapa, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
-            <p>La versión ${ctx.VERSION} suma el aviso de alarma del XT5 bloqueado: la app detecta la alarma por Bluetooth (trama <code>0x21</code>, byte 4), vibra, muestra una notificación y un aviso en pantalla mientras el EROBOT esté conectado.</p>
+            <p>La versión ${ctx.VERSION} suma la sirena opcional de alarma hasta silenciar, el aviso de pérdida de conexión con el scooter (notificación y vibración, sin avisar si desconectás a mano) y una tarjeta <strong>Avisos del scooter</strong> en Ajustes → Scooter.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -754,7 +754,8 @@ export const ES = {
           <li><span>v1.1.16 · 2026-12-20</span><b>Modo PC con búsqueda, resumen con mapa y guardado con confirmación</b><p>La búsqueda de direcciones en Modo PC vuelve a funcionar (Photon ya no acepta el idioma español), el resumen del viaje muestra el mapa real y al terminar sin recorrido o sin llegar al destino la app pregunta si guardar o descartar.</p></li>
           <li><span>v1.1.17 · 2026-12-20</span><b>Ubicación de respaldo, tutorial actualizado y documentación integrada</b><p>Si el GPS de alta precisión no responde, Mi ubicación y el planificador usan una lectura de respaldo; el tutorial y Ajustes dejan atrás las menciones al .exe y el sitio ordena la documentación y su menú.</p></li>
           <li><span>v1.1.18 · 2026-12-20</span><b>Borrar viajes guardados</b><p>Botón para borrar viajes desde el resumen, desde Salud de batería (Últimos viajes) y desde Modo PC (Viajes), con confirmación y actualización del último resumen.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Aviso de alarma del XT5 bloqueado</b><p>Con el EROBOT conectado, la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, muestra una notificación y un aviso en pantalla; también documenta el byte de alarma en la telemetría.</p></li>
+          <li><span>v1.1.19 · 2026-12-20</span><b>Aviso de alarma del XT5 bloqueado</b><p>Con el EROBOT conectado, la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, muestra una notificación y un aviso en pantalla; también documenta el byte de alarma en la telemetría.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Sirena opcional y aviso de pérdida de conexión</b><p>Ajustes → Scooter → Avisos del scooter: sirena de alarma hasta silenciar, aviso con vibración y notificación si se pierde el Bluetooth (no avisa si desconectás a mano) y prueba del aviso.</p></li>
         </ol>
       </section>
 
@@ -778,9 +779,10 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Aviso de alarma del XT5 bloqueado: la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, notifica y muestra un aviso en pantalla.`,
+        notes: `Sirena de alarma opcional hasta silenciar, aviso de pérdida de conexión con el scooter y tarjeta Avisos del scooter en Ajustes.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.19', date: '2026-12-20', notes: 'Aviso de alarma del XT5 bloqueado: la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, notifica y muestra un aviso en pantalla.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.18', date: '2026-12-20', notes: 'Ya se pueden borrar los viajes guardados desde el resumen, desde Salud de batería y desde el Modo PC, con confirmación.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.17', date: '2026-12-20', notes: 'Ubicación de respaldo si el GPS no tiene lectura fresca, tutorial final actualizado al Modo PC, números en inglés corregidos y sitio con la documentación integrada al menú.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.17/xt5-control-1.1.17.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.16', date: '2026-12-20', notes: 'Modo PC con búsqueda de direcciones arreglada, resumen de viaje con mapa real y confirmación antes de guardar un viaje sin recorrido o sin llegar al destino.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.16/xt5-control-1.1.16.apk" data-track="descarga-apk">APK</a>' },

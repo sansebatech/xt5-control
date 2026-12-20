@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.20] · 2026-12-20
+
+### Añadido
+- **Sirena de alarma opcional:** en **Ajustes → Scooter → Avisos del scooter** se puede activar que la alarma del XT5 bloqueado repita sonido y vibración hasta tocar **Silenciar** (en la notificación o en el cartel de la app) o hasta 2 minutos. Incluye botón **Probar aviso de alarma**.
+- **Aviso al perder la conexión con el scooter:** notificación y vibración si se corta el Bluetooth con el EROBOT (con opción para activarlo/desactivarlo en Ajustes → Scooter → Avisos del scooter). La desconexión manual con **Desconectar EROBOT** en Garaje no avisa.
+
 ## [1.1.19] · 2026-12-20
 
 ### Añadido

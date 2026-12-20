@@ -38,6 +38,7 @@ import { FavoriteModal } from './components/FavoriteModal';
 import { Modal } from './components/Modal';
 import { tripStopWarning } from './lib/tripCompletion';
 import { createScooterAlarmState, updateScooterAlarm } from './lib/scooterAlarm';
+import { loadAlarmAlertPrefs } from './lib/alarmPrefs';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
@@ -533,7 +534,10 @@ export default function App() {
   }, [alarmAlertAt]);
 
   useEffect(() => {
-    if (isNativeAndroid()) void Xt5Native.setAppLang({ lang: getLang() === 'en' ? 'en' : 'es' }).catch(() => undefined);
+    if (!isNativeAndroid()) return;
+    const prefs = loadAlarmAlertPrefs();
+    void Xt5Native.setAppLang({ lang: getLang() === 'en' ? 'en' : 'es' }).catch(() => undefined);
+    void Xt5Native.setAlarmAlertPrefs({ siren: prefs.siren, notifyLost: prefs.notifyLost }).catch(() => undefined);
   }, [langPref]);
 
   // Toasts emitidos por componentes hijos (por ejemplo modo estacionamiento).
@@ -2257,7 +2261,14 @@ export default function App() {
             <strong>{t('alarm.title')}</strong>
             <span>{t('alarm.body')}</span>
           </div>
-          <button type="button" className="alarm-alert__close" onClick={() => setAlarmAlertAt(null)}>
+          <button
+            type="button"
+            className="alarm-alert__close"
+            onClick={() => {
+              setAlarmAlertAt(null);
+              if (isNativeAndroid()) void Xt5Native.stopAlarmSiren().catch(() => undefined);
+            }}
+          >
             {t('alarm.dismiss')}
           </button>
         </div>

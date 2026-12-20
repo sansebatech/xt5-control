@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.19",
-  "latestPc": "1.1.19",
+  "latest": "1.1.20",
+  "latestPc": "1.1.20",
   "releases": [
+    {
+      "version": "1.1.20",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Ajustes → Scooter → Avisos del scooter: sirena de alarma hasta silenciar (opcional, suena y vibra hasta tocar Silenciar o hasta 2 minutos), aviso de pérdida de conexión con el scooter (notificación y vibración; se puede desactivar y no avisa si desconectás a mano con Desconectar EROBOT) y botón para probar el aviso.",
+      "notesEn": "Settings → Scooter → Scooter alerts: alarm siren until silenced (optional, sounds and vibrates until you tap Silence or up to 2 minutes), connection-lost alert for the scooter (notification and vibration; can be disabled and does not alert when you disconnect manually with Disconnect EROBOT) and a test alert button.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10805762
+    },
     {
       "version": "1.1.19",
       "date": "2026-12-20",

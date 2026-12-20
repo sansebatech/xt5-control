@@ -83,13 +83,13 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     private boolean lightRegistered = false;
     private long lastLightEmit = 0;
     private float lastLightValue = -1;
-    private static final String ALARM_CHANNEL_ID = "xt5_scooter_alarm";
-    private static final int ALARM_NOTIFICATION_ID = 4107;
     private static final long ALARM_HOLD_MS = 8000L;
     private static final long ALARM_COOLDOWN_MS = 30000L;
     private boolean scooterAlarmActive = false;
     private long scooterAlarmLastSignalAt = 0L;
     private long scooterAlarmLastNotifyAt = 0L;
+    private boolean bleWasConnected = false;
+    private boolean manualDisconnect = false;
 
     // TTS local (offline). Se inicializa de forma perezosa al primer speak().
     private TextToSpeech tts = null;
@@ -285,12 +285,15 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
             return;
         }
         boolean scanAll = Boolean.TRUE.equals(call.getBoolean("scanAll", false));
+        manualDisconnect = false;
         ble.connect(scanAll);
         call.resolve(bleJson());
     }
 
     @PluginMethod
     public void disconnect(PluginCall call) {
+        manualDisconnect = true;
+        bleWasConnected = false;
         ble.disconnect();
         call.resolve();
     }
@@ -673,6 +676,65 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
                 .edit()
                 .putString("lang", "en".equalsIgnoreCase(lang) ? "en" : "es")
                 .apply();
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void setAlarmAlertPrefs(PluginCall call) {
+        boolean siren = Boolean.TRUE.equals(call.getBoolean("siren", false));
+        boolean notifyLost = !Boolean.FALSE.equals(call.getBoolean("notifyLost", true));
+        try {
+            getContext().getSharedPreferences("xt5_alarm", Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean("siren", siren)
+                .putBoolean("notify_lost", notifyLost)
+                .apply();
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    private boolean alarmSirenEnabled() {
+        try {
+            return getContext().getSharedPreferences("xt5_alarm", Context.MODE_PRIVATE)
+                .getBoolean("siren", false);
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    private boolean lostAlertEnabled() {
+        try {
+            return getContext().getSharedPreferences("xt5_alarm", Context.MODE_PRIVATE)
+                .getBoolean("notify_lost", true);
+        } catch (Exception ex) {
+            return true;
+        }
+    }
+
+    @PluginMethod
+    public void stopAlarmSiren(PluginCall call) {
+        try {
+            Xt5AlarmController.stop(getContext());
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void testAlarmAlert(PluginCall call) {
+        boolean useSiren = call.getBoolean("siren", null) != null
+            ? Boolean.TRUE.equals(call.getBoolean("siren"))
+            : alarmSirenEnabled();
+        try {
+            Xt5AlarmController.showAlarm(getContext(), useSiren, "en".equals(alarmLang()));
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void testLostAlert(PluginCall call) {
+        try {
+            Xt5AlarmController.notifyConnectionLost(getContext(), "en".equals(alarmLang()));
         } catch (Exception ignored) {}
         call.resolve();
     }
@@ -1798,66 +1860,6 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         return Locale.getDefault().getLanguage().toLowerCase(Locale.US).startsWith("en") ? "en" : "es";
     }
 
-    private void ensureAlarmChannel(Context ctx) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
-        try {
-            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm == null || nm.getNotificationChannel(ALARM_CHANNEL_ID) != null) return;
-            NotificationChannel ch = new NotificationChannel(
-                ALARM_CHANNEL_ID,
-                "Alarma del XT5",
-                NotificationManager.IMPORTANCE_HIGH
-            );
-            ch.setDescription("Avisa cuando suena la alarma del scooter bloqueado.");
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build();
-            ch.setSound(Settings.System.DEFAULT_ALARM_ALERT_URI, attrs);
-            ch.enableVibration(true);
-            ch.setVibrationPattern(new long[] { 0, 700, 350, 700, 350, 700, 350, 700 });
-            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-            nm.createNotificationChannel(ch);
-        } catch (Exception ignored) {}
-    }
-
-    private void notifyScooterAlarm() {
-        Context ctx = getContext();
-        boolean en = "en".equals(alarmLang());
-        try {
-            ensureAlarmChannel(ctx);
-            Intent openIntent = new Intent(ctx, MainActivity.class);
-            openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
-            PendingIntent openPi = PendingIntent.getActivity(ctx, 41, openIntent, flags);
-            NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, ALARM_CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_alert)
-                .setContentTitle(en ? "XT5 alarm detected!" : "¡Alarma del XT5 detectada!")
-                .setContentText(en ? "The locked scooter alarm is sounding. Check it." : "El scooter bloqueado está sonando. Revisalo.")
-                .setPriority(NotificationCompat.PRIORITY_MAX)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setAutoCancel(true)
-                .setContentIntent(openPi)
-                .setOnlyAlertOnce(false)
-                .setVibrate(new long[] { 0, 700, 350, 700, 350, 700, 350, 700 });
-            NotificationManagerCompat.from(ctx).notify(ALARM_NOTIFICATION_ID, builder.build());
-        } catch (Exception ex) {
-            android.util.Log.w("XT5Alarm", "No se pudo mostrar la notificación de alarma", ex);
-        }
-        try {
-            Vibrator vibrator = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
-            if (vibrator != null && vibrator.hasVibrator()) {
-                long[] pattern = new long[] { 0, 700, 350, 700, 350, 700, 350, 700 };
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
-                } else {
-                    vibrator.vibrate(pattern, -1);
-                }
-            }
-        } catch (Exception ignored) {}
-    }
-
     /**
      * La alarma del XT5 bloqueado se ve en la trama 0x21 byte 4 (0 en reposo, 20..220 en las
      * alarmas capturadas). Se avisa una vez por episodio, con retencion y tiempo de espera.
@@ -1884,7 +1886,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
             if (!wasActive && (scooterAlarmLastNotifyAt == 0 || now - scooterAlarmLastNotifyAt >= ALARM_COOLDOWN_MS)) {
                 scooterAlarmLastNotifyAt = now;
                 android.util.Log.i("XT5Alarm", "Señal de alarma detectada (0x21 byte 4=" + signalLoad + ")");
-                notifyScooterAlarm();
+                Xt5AlarmController.showAlarm(getContext(), alarmSirenEnabled(), "en".equals(alarmLang()));
             }
         } else if (scooterAlarmActive && now - scooterAlarmLastSignalAt > ALARM_HOLD_MS) {
             scooterAlarmActive = false;
@@ -1912,6 +1914,16 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     @Override
     public void onStatus(String status, String deviceName, String error) {
         try {
+            String st = status != null ? status : "";
+            if ("connected".equals(st)) {
+                bleWasConnected = true;
+            } else if (bleWasConnected && !manualDisconnect &&
+                ("disconnected".equals(st) || "reconnecting".equals(st) || "error".equals(st) || "scanning".equals(st))) {
+                bleWasConnected = false;
+                if (lostAlertEnabled()) {
+                    Xt5AlarmController.notifyConnectionLost(getContext(), "en".equals(alarmLang()));
+                }
+            }
             JSObject data = new JSObject();
             data.put("status", status);
             data.put("deviceName", deviceName != null ? deviceName : JSONObject.NULL);

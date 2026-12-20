@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.19</b></div>
+          <div><span>Version</span><b>v1.1.20</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -168,7 +168,7 @@
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version 1.1.19 adds the locked XT5 alarm alert: the app detects the alarm over Bluetooth (frame <code>0x21</code>, byte 4), vibrates, shows a notification and an on-screen warning while the EROBOT is connected.</p>
+            <p>Version 1.1.20 adds the optional alarm siren until silenced, the connection-lost alert for the scooter (notification and vibration, no alert on manual disconnect) and a <strong>Scooter alerts</strong> card in Settings → Scooter.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -350,6 +350,7 @@
           <li><span>v1.1.17 · 2026-12-20</span><b>Fallback location, updated tutorial and integrated documentation</b><p>If high-accuracy GPS does not respond, My location and the planner use a fallback reading; the tutorial and Settings leave the old .exe mentions behind and the site cleans up documentation navigation.</p></li>
           <li><span>v1.1.18 · 2026-12-20</span><b>Delete saved trips</b><p>Delete button in the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and last-summary refresh.</p></li>
           <li><span>v1.1.19 · 2026-12-20</span><b>Locked XT5 alarm alert</b><p>With the EROBOT connected, the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, shows a notification and an on-screen warning; the alarm byte is documented in telemetry.</p></li>
+          <li><span>v1.1.20 · 2026-12-20</span><b>Optional siren and connection-lost alert</b><p>Settings → Scooter → Scooter alerts: alarm siren until silenced, vibration and notification when Bluetooth is lost (no alert on manual disconnect) and alert test.</p></li>
         </ol>
       </section>
 
@@ -378,7 +379,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control Â· v1.1.19 Â· MIT</span>
+          <span>XT5 Control Â· v1.1.20 Â· MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

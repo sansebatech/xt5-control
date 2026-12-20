@@ -12,6 +12,7 @@ import { ApkVoiceCard, type TtsStatus } from './ApkVoiceCard';
 import { ApkFavoritesCard } from './ApkFavoritesCard';
 import { ApkBatteryCard } from './ApkBatteryCard';
 import { ApkWeightCard } from './ApkWeightCard';
+import { ApkAlarmCard } from './ApkAlarmCard';
 import { ApkShortcutsCard } from './ApkShortcutsCard';
 import { ApkSafetyCard } from './ApkSafetyCard';
 import { ApkWatchCard } from './ApkWatchCard';
@@ -570,6 +571,7 @@ export function ApkSettings({
       {tab === 'scooter' ? (
         <>
           <ApkWeightCard settings={settings} onSettingsChange={onSettingsChange} />
+          <ApkAlarmCard />
           <ApkShortcutsCard />
           <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} settings={settings} batteryPct={batteryPct} onDeleteTrip={onDeleteTrip} />
           <ApkSafetyCard events={safetyEvents} />

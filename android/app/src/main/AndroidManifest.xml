@@ -48,6 +48,10 @@
                 android:value="Local HTTP server that shares XT5 status and trips with the user's PC on the same Wi-Fi network" />
         </service>
 
+        <receiver
+            android:name=".Xt5AlarmActionReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

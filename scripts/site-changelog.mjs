@@ -4,6 +4,34 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.20',
+    date: '2026-12-20',
+    es: {
+      title: 'Sirena opcional y aviso de pérdida de conexión',
+      summary:
+        'La alarma del XT5 bloqueado se puede repetir como sirena hasta silenciar, y la app avisa con vibración y notificación si se pierde la conexión Bluetooth con el scooter.',
+      items: [
+        'Ajustes → Scooter → Avisos del scooter: interruptor «Sirena de alarma hasta silenciar» (desactivado por defecto; suena y vibra hasta tocar «Silenciar» o hasta 2 minutos).',
+        'Aviso de pérdida de conexión con vibración y notificación (activado por defecto, se puede desactivar).',
+        'La desconexión manual con «Desconectar EROBOT» en Garaje no dispara el aviso, así podés apagar el scooter sin notificación.',
+        'Botón «Probar aviso de alarma» y acción «Silenciar» en la notificación y en el cartel de la app.',
+      ],
+    },
+    en: {
+      title: 'Optional siren and connection-lost alert',
+      summary:
+        'The locked XT5 alarm can repeat as a siren until silenced, and the app alerts with vibration and a notification if Bluetooth connection to the scooter is lost.',
+      items: [
+        'Settings → Scooter → Scooter alerts: “Alarm siren until silenced” switch (off by default; sounds and vibrates until you tap “Silence” or up to 2 minutes).',
+        'Connection-lost alert with vibration and notification (on by default, can be disabled).',
+        'Manual disconnect with “Disconnect EROBOT” in Garage does not trigger the alert, so you can turn off the scooter without a notification.',
+        '“Test alarm alert” button and “Silence” action in the notification and in the in-app banner.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.19',
     date: '2026-12-20',
     es: {
