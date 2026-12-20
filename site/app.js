@@ -589,6 +589,8 @@
         }
         initReveal(newView);
         initFeatureTabs(newView);
+        initCockpit(newView);
+        initErobot(newView);
         if (!reduced) {
           requestAnimationFrame(function () { stage.scrollTop = 0; });
         } else {
@@ -645,6 +647,172 @@
     navigate(fallback || '/', { push: true });
   }
 
+  /* ---------- Cockpit interactivo: mismo modelo físico que la app ---------- */
+  function fmtDec(value, lang, digits) {
+    var d = digits == null ? 1 : digits;
+    try {
+      return Number(value).toLocaleString(lang === 'en' ? 'en-US' : 'es-AR', {
+        minimumFractionDigits: d,
+        maximumFractionDigits: d,
+      });
+    } catch (e) {
+      return Number(value).toFixed(d);
+    }
+  }
+  function computeCockpitModel(input) {
+    var wetness = input.rain ? 0.75 : 0;
+    var g = 9.81;
+    var rho = 101325 / (287.05 * (273.15 + 20));
+    var crr = 0.016 * (1 + 0.22 * wetness);
+    var eff = 0.78 * (1 - 0.08 * wetness);
+    var wetSpeedFactor = 1 - 0.07 * wetness;
+    var maxMechW = 1600 * eff;
+    var targetV = (input.speedKmh / 3.6) * wetSpeedFactor;
+    var resistance = function (v) {
+      return input.weightKg * g * crr + 0.5 * rho * 0.6 * v * v;
+    };
+    var v = targetV;
+    if (resistance(v) * v > maxMechW) {
+      var lo = 0;
+      var hi = v;
+      for (var i = 0; i < 24; i += 1) {
+        var mid = (lo + hi) / 2;
+        if (resistance(mid) * mid > maxMechW) hi = mid;
+        else lo = mid;
+      }
+      v = Math.max(1.1, lo);
+    }
+    var speedEffKmh = v * 3.6;
+    var mechW = resistance(v) * v;
+    var whPerKm = (mechW / eff + 30) / speedEffKmh;
+    var usableWh = 720 * 0.9 * (input.batteryPct / 100);
+    var rangeKm = usableWh / whPerKm;
+    var usableReserveWh = 720 * 0.9 * (Math.max(0, input.batteryPct - 15) / 100);
+    var reserveKm = usableReserveWh / whPerKm;
+    return { whPerKm: whPerKm, rangeKm: rangeKm, reserveKm: reserveKm, usableWh: usableWh };
+  }
+  function initCockpit(scope) {
+    (scope || document).querySelectorAll('[data-cockpit]').forEach(function (box) {
+      if (box.dataset.ready === '1') return;
+      box.dataset.ready = '1';
+      var battery = box.querySelector('[data-cockpit-battery]');
+      var weight = box.querySelector('[data-cockpit-weight]');
+      var rain = box.querySelector('[data-cockpit-rain]');
+      if (!battery || !weight || !rain) return;
+      var speedBtns = Array.prototype.slice.call(box.querySelectorAll('[data-cockpit-speed-btn]'));
+      var state = { speed: 25, rain: false };
+      var cells = box.querySelector('[data-cockpit-cells]');
+      if (cells && !cells.children.length) {
+        for (var i = 0; i < 10; i += 1) {
+          var cell = document.createElement('span');
+          cell.innerHTML = '<i></i>';
+          cells.appendChild(cell);
+        }
+      }
+      function setText(sel, value) {
+        var el = box.querySelector(sel);
+        if (el) el.textContent = value;
+      }
+      function compute() {
+        var lang = currentLang();
+        var batteryPct = Number(battery.value);
+        var weightKg = Number(weight.value);
+        var res = computeCockpitModel({
+          batteryPct: batteryPct,
+          weightKg: weightKg,
+          speedKmh: state.speed,
+          rain: state.rain,
+        });
+        setText('[data-cockpit-batt]', String(Math.round(batteryPct)));
+        setText('[data-cockpit-batt-label]', Math.round(batteryPct) + ' %');
+        setText('[data-cockpit-weight-label]', Math.round(weightKg) + ' kg');
+        setText('[data-cockpit-speed]', String(state.speed));
+        setText('[data-cockpit-wh]', fmtDec(res.whPerKm, lang, 1));
+        setText('[data-cockpit-range]', fmtDec(res.rangeKm, lang, 1));
+        setText('[data-cockpit-reserve]', fmtDec(res.reserveKm, lang, 1));
+        setText('[data-cockpit-usable]', fmtDec(res.usableWh, lang, 0));
+        if (cells) {
+          Array.prototype.forEach.call(cells.children, function (cell, index) {
+            var fill = Math.max(0, Math.min(10, batteryPct - index * 10)) * 10;
+            var bar = cell.firstChild;
+            if (bar) bar.style.width = fill + '%';
+          });
+        }
+        var arc = box.querySelector('[data-cockpit-arc]');
+        if (arc) {
+          var frac = Math.max(0, Math.min(1, (res.whPerKm - 8) / 32));
+          arc.style.strokeDashoffset = String(320.4 * (1 - frac));
+        }
+        var badge = box.querySelector('[data-cockpit-rainbadge]');
+        if (badge) badge.hidden = !state.rain;
+        setText(
+          '[data-cockpit-note]',
+          state.rain
+            ? lang === 'en'
+              ? 'With rain: +16% rolling, −6% efficiency and −5% speed.'
+              : 'Con lluvia: +16 % de rodadura, −6 % de eficiencia y −5 % de velocidad.'
+            : lang === 'en'
+              ? 'Flat asphalt, 20 °C, no wind, no traffic lights.'
+              : 'Asfalto plano, 20 °C, sin viento ni semáforos.',
+        );
+      }
+      battery.addEventListener('input', compute);
+      weight.addEventListener('input', compute);
+      rain.addEventListener('change', function () {
+        state.rain = rain.checked;
+        compute();
+      });
+      speedBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.speed = Number(btn.getAttribute('data-cockpit-speed-btn'));
+          speedBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+          compute();
+        });
+      });
+      compute();
+    });
+  }
+
+  /* ---------- Demo interactiva del EROBOT ---------- */
+  function erobotStop(box) {
+    if (box && box._erobotTimer) {
+      window.clearInterval(box._erobotTimer);
+      box._erobotTimer = null;
+    }
+  }
+  function erobotStart(box) {
+    if (!box) return;
+    erobotStop(box);
+    var en = currentLang() === 'en';
+    var samples = [
+      { b: '87 %', v: en ? '52.96 V' : '52,96 V' },
+      { b: '86 %', v: en ? '52.74 V' : '52,74 V' },
+      { b: '87 %', v: en ? '52.88 V' : '52,88 V' },
+      { b: '86 %', v: en ? '52.80 V' : '52,80 V' },
+    ];
+    var index = 0;
+    box._erobotTimer = window.setInterval(function () {
+      if (!box.isConnected) {
+        erobotStop(box);
+        return;
+      }
+      var sample = samples[index % samples.length];
+      index += 1;
+      var batt = box.querySelector('[data-erobot-battery]');
+      var volt = box.querySelector('[data-erobot-voltage]');
+      if (batt) batt.textContent = sample.b;
+      if (volt) volt.textContent = sample.v;
+    }, 800);
+  }
+  function initErobot(scope) {
+    (scope || document).querySelectorAll('[data-erobot]').forEach(function (box) {
+      var scanBtn = box.querySelector('[data-erobot-scan]');
+      if (scanBtn && !scanBtn.dataset.label) scanBtn.dataset.label = scanBtn.textContent;
+    });
+  }
+
   /* ---------- Eventos globales ---------- */
   document.addEventListener('click', function (ev) {
     var t = ev.target;
@@ -672,6 +840,54 @@
     var ftab = t.closest('.feature-tab');
     if (ftab) {
       activateFeatureTab(ftab, false);
+      return;
+    }
+    var erScan = t.closest('[data-erobot-scan]');
+    if (erScan) {
+      var box = erScan.closest('[data-erobot]');
+      if (box) {
+        erScan.disabled = true;
+        erScan.textContent = isEnglish() ? 'Scanning…' : 'Buscando…';
+        window.setTimeout(function () {
+          if (!box.isConnected) return;
+          var scanState = box.querySelector('[data-erobot-scan-state]');
+          var found = box.querySelector('[data-erobot-found]');
+          if (scanState) scanState.hidden = true;
+          if (found) found.hidden = false;
+        }, 700);
+      }
+      return;
+    }
+    var erConnect = t.closest('[data-erobot-connect]');
+    if (erConnect) {
+      var boxC = erConnect.closest('[data-erobot]');
+      if (boxC) {
+        erobotStop(boxC);
+        var foundC = boxC.querySelector('[data-erobot-found]');
+        var panelC = boxC.querySelector('[data-erobot-panel]');
+        if (foundC) foundC.hidden = true;
+        if (panelC) panelC.hidden = false;
+        erobotStart(boxC);
+      }
+      return;
+    }
+    var erReset = t.closest('[data-erobot-reset]');
+    if (erReset) {
+      var boxR = erReset.closest('[data-erobot]');
+      if (boxR) {
+        erobotStop(boxR);
+        var panelR = boxR.querySelector('[data-erobot-panel]');
+        var foundR = boxR.querySelector('[data-erobot-found]');
+        var scanStateR = boxR.querySelector('[data-erobot-scan-state]');
+        var scanBtnR = boxR.querySelector('[data-erobot-scan]');
+        if (panelR) panelR.hidden = true;
+        if (foundR) foundR.hidden = true;
+        if (scanStateR) scanStateR.hidden = false;
+        if (scanBtnR) {
+          scanBtnR.disabled = false;
+          scanBtnR.textContent = scanBtnR.dataset.label || scanBtnR.textContent;
+        }
+      }
       return;
     }
     var moreToggle = t.closest('[data-more-toggle]');
@@ -799,6 +1015,8 @@
     renderShellLinks();
     initReveal(document);
     initFeatureTabs(document);
+    initCockpit(document);
+    initErobot(document);
   }
 
   function absolutizeCurrentHashLinks() {

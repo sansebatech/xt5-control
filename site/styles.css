@@ -904,3 +904,88 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   html.js [data-reveal] { opacity: 1; transform: none; }
   .route-mini__path { stroke-dashoffset: 0; }
 }
+
+[hidden] { display: none !important; }
+
+/* Cockpit interactivo (modelo físico) */
+.cockpit { display: flex; flex-direction: column; gap: 12px; }
+.cockpit__display {
+  position: relative;
+  overflow: hidden;
+  background: #0c0f14;
+  color: #f3efe6;
+  border: 1px solid #2a2f3a;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow-stage);
+}
+.cockpit__display::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(85% 65% at 15% 0%, rgba(127, 215, 255, 0.1), transparent 60%);
+  pointer-events: none;
+}
+.cockpit__top { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cockpit__tag { font-family: var(--font-display); font-size: 10.5px; letter-spacing: 0.12em; color: #7fd7ff; }
+.cockpit__rain { font-size: 11px; font-weight: 700; color: #ffb066; background: rgba(255, 106, 26, 0.16); border: 1px solid rgba(255, 106, 26, 0.45); border-radius: 6px; padding: 2px 7px; }
+.cockpit__grid { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cockpit__label { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: #9aa3b2; }
+.cockpit__big { font-family: var(--font-display); font-size: 38px; line-height: 1; font-weight: 700; display: flex; align-items: baseline; gap: 5px; margin-top: 2px; }
+.cockpit__big small { font-size: 13px; color: #9aa3b2; font-weight: 600; }
+.cockpit__cells { display: flex; gap: 3px; margin-top: 8px; }
+.cockpit__cells span { flex: 1; height: 6px; border-radius: 2px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.cockpit__cells span i { display: block; height: 100%; background: #ff6a1a; transition: width 0.18s ease; }
+.cockpit__dial { position: relative; margin: 8px 0 2px; }
+.cockpit__dial svg { width: 100%; height: auto; display: block; }
+.cockpit__dial-value { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; }
+.cockpit__dial-value strong { font-family: var(--font-display); font-size: 30px; line-height: 1; display: block; }
+.cockpit__dial-value span { font-size: 11px; color: #9aa3b2; letter-spacing: 0.06em; }
+.cockpit__stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; margin-top: 6px; }
+.cockpit__stats b { font-family: var(--font-display); font-size: 17px; color: #f3efe6; }
+.cockpit__note { position: relative; margin: 8px 0 0; font-size: 11.5px; color: #9aa3b2; }
+.cockpit__controls { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.cockpit__control { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-soft); }
+.cockpit__control > span { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.cockpit__control b { font-family: var(--font-display); color: var(--orange); font-size: 14px; }
+.cockpit__control input[type='range'] { width: 100%; accent-color: var(--orange); }
+.cockpit__seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.cockpit__seg button { border: 1px solid var(--line); background: var(--surface-2); color: var(--text-soft); border-radius: 8px; padding: 7px 4px; font-family: var(--font-display); font-size: 14px; font-weight: 600; cursor: pointer; }
+.cockpit__seg button:hover { border-color: var(--orange); color: var(--text); }
+.cockpit__seg button[aria-pressed='true'] { background: var(--orange); border-color: var(--orange); color: var(--orange-ink); }
+.cockpit__toggle { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-soft); cursor: pointer; }
+.cockpit__toggle input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.cockpit__switch { width: 38px; height: 22px; border-radius: 999px; background: var(--surface-3); border: 1px solid var(--line-strong); position: relative; flex: none; transition: background 0.15s ease; }
+.cockpit__switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--muted); transition: transform 0.15s ease, background 0.15s ease; }
+.cockpit__toggle input:checked + .cockpit__switch { background: var(--orange); border-color: var(--orange); }
+.cockpit__toggle input:checked + .cockpit__switch::after { transform: translateX(16px); background: var(--orange-ink); }
+.cockpit__toggle input:focus-visible + .cockpit__switch { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+/* Demo interactiva del descubrimiento EROBOT */
+.erobot-demo { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; box-shadow: var(--shadow-stage); }
+.erobot-demo__head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.erobot-demo__head strong { font-family: var(--font-display); font-size: 14px; }
+.erobot-demo__head small { margin-left: auto; font-size: 10.5px; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+.erobot-demo__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--info); flex: none; }
+.erobot-demo__scan p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+.erobot-demo__found { animation: view-in 0.25s ease; }
+.erobot-demo__device { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+.erobot-demo__devname { display: flex; flex-direction: column; line-height: 1.25; flex: 1; }
+.erobot-demo__devname b { font-family: var(--font-display); font-size: 15px; }
+.erobot-demo__devname small { color: var(--muted); font-size: 12px; }
+.erobot-demo__sig { display: inline-flex; align-items: flex-end; gap: 2px; height: 18px; }
+.erobot-demo__sig i { width: 3px; background: var(--orange); border-radius: 1px; }
+.erobot-demo__sig i:nth-child(1) { height: 7px; }
+.erobot-demo__sig i:nth-child(2) { height: 12px; }
+.erobot-demo__sig i:nth-child(3) { height: 17px; }
+.erobot-demo__panel { display: flex; flex-direction: column; gap: 10px; animation: view-in 0.25s ease; }
+.erobot-demo__readouts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.erobot-demo__readouts div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.erobot-demo__readouts span { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
+.erobot-demo__readouts b { font-family: var(--font-display); font-size: 16px; }
+.erobot-demo__frame { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 11.5px; background: #0c0f14; color: #7fd7ff; border-color: #2a2f3a; padding: 8px 10px; }
+.erobot-demo__frame span { color: #9aa3b2; font-family: var(--font-body); }
+.erobot-demo__locked { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.erobot-demo__locked button { border: 1px dashed var(--line-strong); background: transparent; color: var(--dim); border-radius: 8px; padding: 5px 9px; font-size: 12px; cursor: not-allowed; }
+.erobot-demo__locked em { flex: 1 1 100%; font-style: normal; font-size: 11.5px; color: var(--orange); font-weight: 600; }
+.erobot-demo__actions { display: flex; justify-content: flex-end; }

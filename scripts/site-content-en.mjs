@@ -1,3 +1,5 @@
+import { cockpitDemo, erobotDemo } from './site-widgets.mjs';
+
 function downloadBlock(ctx) {
   const v = ctx.VERSION;
   const apkUrl = `https://github.com/sansebatech/xt5-control/releases/download/v${v}/xt5-control-${v}.apk`;
@@ -332,15 +334,16 @@ export const EN = {
       <section data-reveal>
         <div class="split">
           <div class="split__media">
-            <div class="frame-shot"><img src="${ctx.asset('assets/scooter-parked.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Black off-road electric scooter with orange accents parked at dusk"><figcaption>Illustrative image generated for this site, inspired by the XT5 Dual Pro.</figcaption></div>
+            ${cockpitDemo('en')}
           </div>
           <div class="split__copy">
-            <span class="kicker">Latest changes · v${ctx.VERSION}</span>
-            <h2>Forecast, reconnection and consumption per leg</h2>
-            <p>Version ${ctx.VERSION} adds three things that came from using the app on the street:</p>
+            <span class="kicker">Interactive demo</span>
+            <h2>Move the controls and see how far you can go</h2>
+            <p>The cockpit uses the same physics model as the app: XT5 mass, usable battery, air drag, rolling resistance and efficiency. Try changing battery, weight, speed or turning on rain and watch consumption and range change.</p>
+            <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
-              <li>${ctx.I.cloud}<span><b>Weather at departure time:</b> choose “Leave now” or a future time and the app requests the hourly forecast. With rain, consumption rises and speed drops slightly, with a warning included.</span></li>
-              <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, the app searches for the scooter again with growing delays and shows a “Reconnecting” state.</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> hourly weather at departure time and rain penalty, with the same effect you can test here.</span></li>
+              <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
             <div class="actions"><a class="btn btn--small" href="${ctx.rel('downloads')}" data-nav>See downloads and previous versions</a></div>
@@ -566,7 +569,7 @@ export const EN = {
             <p>Since Google Maps is not a good fit for an electric scooter, the next idea was to build a custom app to plan and record trips, know whether a route fits the available battery and estimate the real condition of the scooter. Offline maps, rerouting, voice and the rest came later.</p>
           </div>
           <div class="split__media">
-            <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Person riding a black and orange off-road electric scooter at dusk"><figcaption>Illustrative image generated for this site, inspired by the XT5 Dual Pro.</figcaption></figure>
+            ${erobotDemo('en')}
           </div>
         </div>
       </section>

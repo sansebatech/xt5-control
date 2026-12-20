@@ -23,7 +23,7 @@
   <meta property="og:title" content="XT5 Control · App open source y centro de control para Vortex XT5" />
   <meta property="og:description" content="XT5 Control lee la batería real de tu Vortex XT5 Dual Pro por Bluetooth, graba viajes con la pantalla apagada, calcula autonomía con clima y lluvia, usa mapas offline y recalcula si te desviás. App Android, panel web y código abierto MIT." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/" />
-  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/scooter-parked.jpg" />
+  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/capturas/garaje-real.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XT5 Control","operatingSystem":"Android 8+, Windows","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.5","datePublished":"2026-12-19","dateModified":"2026-12-20","inLanguage":["es-AR","en"],"license":"https://opensource.org/license/mit","isAccessibleForFree":true,"downloadUrl":"https://sansebatech.github.io/xt5-control/descargas/","installUrl":"https://sansebatech.github.io/xt5-control/descargas/","description":"App Android gratuita y open source para el Vortex XT5 Dual Pro: batería real por Bluetooth, viajes con la pantalla apagada, rutas con clima, mapas offline, reruteo automático y panel web o de escritorio.","featureList":["Telemetría Bluetooth LE EROBOT de solo lectura","Pronóstico por hora a la hora de salida y penalización por lluvia","Reconexión automática del EROBOT","Grabación de viajes con pantalla apagada","Packs de mapas offline o zona propia","Reruteo automático offline","Consumo real por viaje y por tramo","Panel web PWA y app opcional para Windows"],"author":{"@type":"Organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"ARS"}}</script>
   <script src="./app.js" defer></script>
@@ -282,15 +282,74 @@
       <section data-reveal>
         <div class="split">
           <div class="split__media">
-            <div class="frame-shot"><img src="./assets/scooter-parked.jpg" width="1344" height="768" loading="lazy" decoding="async" alt="Monopatín eléctrico todoterreno negro con detalles naranjas estacionado al atardecer"><figcaption>Imagen ilustrativa generada para el sitio, inspirada en el XT5 Dual Pro.</figcaption></div>
+            
+      <div class="cockpit" data-cockpit>
+        <div class="cockpit__display">
+          <div class="cockpit__top">
+            <span class="cockpit__tag">XT5 · MODELO FÍSICO</span>
+            <span class="cockpit__rain" data-cockpit-rainbadge hidden>Lluvia activa</span>
+          </div>
+          <div class="cockpit__grid">
+            <div>
+              <span class="cockpit__label">Velocidad sostenida</span>
+              <strong class="cockpit__big"><span data-cockpit-speed>25</span><small>km/h</small></strong>
+            </div>
+            <div>
+              <span class="cockpit__label">Batería</span>
+              <strong class="cockpit__big"><span data-cockpit-batt>87</span><small>%</small></strong>
+              <div class="cockpit__cells" data-cockpit-cells aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="cockpit__dial">
+            <svg viewBox="0 0 260 142" role="img" aria-label="Consumo estimado en Wh/km">
+              <path d="M28 122 A102 102 0 0 1 232 122" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="10" stroke-linecap="round"/>
+              <path data-cockpit-arc d="M28 122 A102 102 0 0 1 232 122" fill="none" stroke="#ff6a1a" stroke-width="10" stroke-linecap="round" stroke-dasharray="320.4" stroke-dashoffset="222"/>
+              <path d="M28 122 A102 102 0 0 1 232 122" fill="none" stroke="rgba(127,215,255,.35)" stroke-width="1.5" stroke-dasharray="2 9" transform="translate(0 12)"/>
+            </svg>
+            <div class="cockpit__dial-value">
+              <strong data-cockpit-wh>13,7</strong>
+              <span>Wh/km</span>
+            </div>
+          </div>
+          <div class="cockpit__stats">
+            <div><span class="cockpit__label">Autonomía total</span><b><span data-cockpit-range>41,3</span> km</b></div>
+            <div><span class="cockpit__label">Hasta la reserva (15 %)</span><b><span data-cockpit-reserve>34,2</span> km</b></div>
+            <div><span class="cockpit__label">Batería útil</span><b><span data-cockpit-usable>564</span> Wh</b></div>
+          </div>
+          <p class="cockpit__note" data-cockpit-note>Asfalto plano, 20 °C, sin viento ni semáforos.</p>
+        </div>
+        <div class="cockpit__controls">
+          <label class="cockpit__control">
+            <span>Batería <b data-cockpit-batt-label>87 %</b></span>
+            <input type="range" min="5" max="100" step="1" value="87" data-cockpit-battery />
+          </label>
+          <label class="cockpit__control">
+            <span>Peso total (scooter + conductor + carga) <b data-cockpit-weight-label>112 kg</b></span>
+            <input type="range" min="62" max="152" step="1" value="112" data-cockpit-weight />
+          </label>
+          <div class="cockpit__control">
+            <span>Velocidad</span>
+            <div class="cockpit__seg" role="group" aria-label="Velocidad sostenida">
+              <button type="button" data-cockpit-speed-btn="15" aria-pressed="false">15</button><button type="button" data-cockpit-speed-btn="25" aria-pressed="true">25</button><button type="button" data-cockpit-speed-btn="35" aria-pressed="false">35</button><button type="button" data-cockpit-speed-btn="50" aria-pressed="false">50</button>
+            </div>
+          </div>
+          <label class="cockpit__toggle">
+            <input type="checkbox" data-cockpit-rain />
+            <span class="cockpit__switch" aria-hidden="true"></span>
+            <span>Lluvia moderada</span>
+          </label>
+        </div>
+      </div>
+  
           </div>
           <div class="split__copy">
-            <span class="kicker">Últimos cambios · v1.1.5</span>
-            <h2>Pronóstico, reconexión y consumo por tramo</h2>
-            <p>La versión 1.1.5 agrega tres cosas que salieron de usar la app en calle:</p>
+            <span class="kicker">Demo interactiva</span>
+            <h2>Mové los controles y mirá cuánto te alcanza</h2>
+            <p>El cockpit usa el mismo modelo físico que la app: peso del XT5, batería útil, resistencia del aire, rodadura y eficiencia. Probá cambiar la batería, el peso, la velocidad o activar lluvia y mirá cómo cambian el consumo y la autonomía.</p>
+            <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17.5a4 4 0 0 1-.4-8 5.4 5.4 0 0 1 10.5 1.3A3.4 3.4 0 0 1 16.8 17.5z"/><path d="M9 13.5l2 2 3.5-3.6"/></svg><span><b>Clima a la hora de salida:</b> elegís «Salir ahora» o una hora futura y la app pide el pronóstico por hora. Con lluvia sube el consumo y baja un poco la velocidad, con aviso incluido.</span></li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, la app busca el scooter de nuevo con reintentos crecientes y muestra el estado «Reconectando».</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17.5a4 4 0 0 1-.4-8 5.4 5.4 0 0 1 10.5 1.3A3.4 3.4 0 0 1 16.8 17.5z"/><path d="M9 13.5l2 2 3.5-3.6"/></svg><span><b>Novedad v1.1.5:</b> clima por hora a la hora de salida y penalización por lluvia, con el mismo efecto que probás acá.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="16" height="8" rx="1.8"/><path d="M21 10.5v3"/><path d="M6.5 10.5h6v3h-6z" fill="currentColor" stroke="none"/></svg><span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
             <div class="actions"><a class="btn btn--small" href="descargas/" data-nav>Ver descargas y versiones anteriores</a></div>

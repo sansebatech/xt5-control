@@ -23,7 +23,7 @@
   <meta property="og:title" content="Historia y por qué existe · XT5 Control" />
   <meta property="og:description" content="Por qué nació XT5 Control: un proyecto independiente creado alrededor de un Vortex XT5 Dual Pro real, probado en calle con un OPPO A53s, sin afiliación con Vortex ni MAXWHEEL." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/historia/" />
-  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/historia-ride.jpg" />
+  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/capturas/garaje-real.png" />
   <meta name="twitter:card" content="summary_large_image" />
   
   <script src="../app.js" defer></script>
@@ -101,7 +101,46 @@
             <p>Como Google Maps no se ajusta bien a un monopatín eléctrico, la idea siguiente fue hacer una app propia para programar y grabar viajes, saber si se puede hacer un recorrido con la batería disponible y estimar aproximadamente la salud real del scooter. Después se fueron agregando los mapas offline, el reruteo, la voz y todo lo demás.</p>
           </div>
           <div class="split__media">
-            <figure class="frame-shot"><img src="../assets/historia-ride.jpg" width="1344" height="768" loading="lazy" decoding="async" alt="Persona andando en un monopatín eléctrico todoterreno negro y naranja al atardecer"><figcaption>Imagen ilustrativa generada para el sitio, inspirada en el XT5 Dual Pro.</figcaption></figure>
+            
+      <div class="erobot-demo" data-erobot>
+        <div class="erobot-demo__head">
+          <span class="erobot-demo__dot" aria-hidden="true"></span>
+          <strong>Bluetooth del teléfono</strong>
+          <small>Simulación ilustrativa</small>
+        </div>
+        <div class="erobot-demo__body">
+          <div class="erobot-demo__scan" data-erobot-scan-state>
+            <p>Las apps descargadas no lo reconocían, pero el teléfono sí veía un dispositivo llamado EROBOT.</p>
+            <button class="btn btn--primary btn--small" type="button" data-erobot-scan>Buscar dispositivos</button>
+          </div>
+          <div class="erobot-demo__found" data-erobot-found hidden>
+            <div class="erobot-demo__device">
+              <span class="erobot-demo__sig" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="erobot-demo__devname"><b>EROBOT</b><small>Bluetooth LE · FF60</small></span>
+              <button class="btn btn--primary btn--small" type="button" data-erobot-connect>Conectar</button>
+            </div>
+          </div>
+          <div class="erobot-demo__panel" data-erobot-panel hidden>
+            <div class="erobot-demo__readouts">
+              <div><span>Batería</span><b data-erobot-battery>87 %</b></div>
+              <div><span>Voltaje</span><b data-erobot-voltage>52,96 V</b></div>
+              <div><span>Modo</span><b>D · 15 km/h</b></div>
+              <div><span>Estado</span><b>Desbloqueado</b></div>
+            </div>
+            <code class="erobot-demo__frame"><span>Trama de ejemplo</span> <b data-erobot-frame>0x20 · 0x21 · 0x22</b></code>
+            <div class="erobot-demo__locked">
+              <button type="button" disabled>Modo</button>
+              <button type="button" disabled>Luces</button>
+              <button type="button" disabled>Alarma</button>
+              <em>Sin respuesta: solo lectura</em>
+            </div>
+            <div class="erobot-demo__actions">
+              <button class="btn btn--ghost btn--small" type="button" data-erobot-reset>Reiniciar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+  
           </div>
         </div>
       </section>
