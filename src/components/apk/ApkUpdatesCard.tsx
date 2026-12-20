@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { APP_VERSION, Xt5Native, isNativeAndroid } from '../../lib/native';
-import { checkForUpdates, type UpdateCheck } from '../../lib/updates';
+import { checkForUpdates, localizedReleaseNotes, type UpdateCheck, type UpdateRelease } from '../../lib/updates';
 import { PUBLIC_SITE_URL } from '../../lib/site';
 import { getLang, t } from '../../lib/i18n';
 import { getReleaseChanges, getReleaseTitle } from '../../lib/releases';
@@ -40,14 +40,16 @@ export function ApkUpdatesCard() {
 
   const downloadsUrl = `${PUBLIC_SITE_URL}/descargas/`;
   const uiLang = getLang() === 'en' ? 'en' : 'es';
-  const releaseText = (release: { version: string; notes?: string } | null | undefined): string => {
+  const releaseText = (release: UpdateRelease | null | undefined): string => {
     if (!release) return '';
     const changes = getReleaseChanges(release.version, uiLang);
     if (changes.length > 0) {
       const title = getReleaseTitle(release.version, uiLang);
       return title ? `${title}. ${changes.join(' ')}` : changes.join(' ');
     }
-    return release.notes || '';
+    // Una versión más nueva que la instalada todavía no tiene ficha local:
+    // usa notesEn cuando la app está en inglés en vez de caer siempre al español.
+    return localizedReleaseNotes(release, uiLang) || '';
   };
 
   return (

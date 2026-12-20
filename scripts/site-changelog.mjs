@@ -4,6 +4,38 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.24',
+    date: '2026-12-20',
+    es: {
+      title: 'Ajustes de viaje tras la prueba real',
+      summary:
+        'Corregido lo que apareció en los viajes reales: llegada con recorrido más corto, sin aviso de incompleto al alcanzar el destino, saltos de GPS descartados, plan original en el resumen y tramos sin duplicar.',
+      items: [
+        'El aviso de llegada (3 avisos en el reloj + vibración + voz) ahora también se dispara al alcanzar la última parada aunque el recorrido real sea más corto que el planificado.',
+        'Si se llegó al destino, Terminar viaje guarda directo sin el cartel de recorrido incompleto por hacer menos del 85 % de la distancia planificada.',
+        'Los saltos imposibles de GPS se descartan por completo: no ensucian el track, la distancia ni el ruteo.',
+        'El resumen conserva el trazado del plan original aunque haya recálculos por desvío.',
+        'El remanente después de llegar se suma al último tramo en vez de duplicar un tramo con el mismo nombre y batería 0 %.',
+        'El aviso de actualización en inglés usa notesEn cuando la app instalada aún no tiene la ficha local de la versión nueva.',
+      ],
+    },
+    en: {
+      title: 'Trip fixes from the real ride test',
+      summary:
+        'Fixed what showed up on the real trips: arrival with a shorter route, no incomplete warning when the destination is reached, GPS jumps discarded, original plan in the summary and no duplicated legs.',
+      items: [
+        'The arrival cue (3 alerts on the watch + vibration + voice) now also fires when the last stop is reached even if the actual route is shorter than planned.',
+        'If the destination was reached, End trip saves directly without the incomplete-trip confirmation for covering less than 85 % of the planned distance.',
+        'Impossible GPS jumps are fully discarded: they no longer pollute the track, distance or routing.',
+        'The summary keeps the original planned route even after off-route recalculations.',
+        'The remainder after arriving is merged into the last leg instead of duplicating a leg with the same name and 0 % battery.',
+        'The English update notice uses notesEn when the installed app does not yet have the local entry for the new version.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.23',
     date: '2026-12-20',
     es: {

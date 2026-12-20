@@ -4,6 +4,19 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.24] · 2026-12-20
+
+### Corregido
+- **Llegada con recorrido más corto que el plan:** el aviso de llegada (3 avisos seguidos en el reloj, vibración y voz «Llegaste al destino») ahora se dispara también cuando se alcanza la última parada aunque el camino real haya sido más corto que el planificado. Antes solo miraba la distancia planificada (en la vuelta real de 2,59 km sobre 3,18 km planificados no llegaba a dispararse).
+- **Sin confirmación de «incompleto» al llegar:** si el servicio detecta que se alcanzó el destino final, al tocar **Terminar viaje** guarda directo sin mostrar el cartel de recorrido incompleto por haber hecho menos del 85 % de la distancia planificada.
+- **Saltos de GPS descartados:** una lectura imposible (más de 45 m en un segundo, o más rápido que el tope de velocidad con margen) se descarta por completo y ya no ensucia el track, la distancia ni el ruteo. En la vuelta real había dos saltos de 164–208 m que dibujaban picos en el recorrido.
+- **Plan original en el resumen:** el mapa del resumen conserva la **geometría planificada original** aunque haya habido recálculos por desvío; antes mostraba solo el tramo restante del último recálculo (en los viajes reales, 0,75 y 0,93 km en vez de ~2,9 y ~3,2 km).
+- **Tramos sin duplicar al llegar:** si se llega al destino y después se avanza un poco para estacionar, ese remanente se suma al último tramo en lugar de crear otro tramo con el mismo nombre y batería 0 %; la batería/consumo del tramo queda coherente con el total del viaje.
+- **Aviso de actualización en inglés:** cuando la app instalada es anterior a la versión nueva y todavía no tiene la ficha local, el texto usa `notesEn` en inglés en lugar de caer al español.
+
+### Probado
+- Pruebas automáticas: **190/190 en 36 archivos** (`tripCompletion.test.ts` con llegada por parada alcanzada), `tsc -b`, build y Gradle OK. Los dos viajes reales del Xiaomi Mi 9T quedaron inspeccionados por ADB (ida 2,845 km / 99 % del plan y vuelta 2,595 km con destino alcanzado); los arreglos aplican a los próximos viajes.
+
 ## [1.1.23] · 2026-12-20
 
 ### Añadido

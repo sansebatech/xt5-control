@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.23';
+export const APP_VERSION = '1.1.24';
 
 export interface NativePermissions {
   granted: boolean;
@@ -59,6 +59,8 @@ export interface NativeTripLive {
   avgSpeedKmh: number;
   recentAvgSpeedKmh: number;
   maxSpeedKmh: number;
+  /** true cuando ya se alcanzó la última parada/destino (aunque el recorrido real sea más corto que el plan). */
+  routeCompleted?: boolean;
   speedKmh: number;
   movingS: number;
   stoppedS: number;

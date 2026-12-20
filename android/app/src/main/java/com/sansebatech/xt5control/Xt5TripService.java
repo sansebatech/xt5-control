@@ -102,6 +102,10 @@ public class Xt5TripService extends Service {
     public static volatile double remainingDurationS = 0;
     public static volatile String liveRouteGeometryJson = "[]";
     public static volatile String liveRouteStopsJson = "[]";
+    /** true cuando ya se alcanzó la última parada de la ruta activa. */
+    public static volatile boolean routeCompleted = false;
+    /** Geometría original del plan (no se pisa con los recálculos) para el resumen del viaje. */
+    private String plannedRouteGeometryJson = "[]";
     public static final JSONArray track = new JSONArray();
     public static volatile String lastSavedSummary = null;
 
@@ -196,8 +200,11 @@ public class Xt5TripService extends Service {
             o.put("plannedDistanceM", plannedDistanceM);
             o.put("plannedDurationS", plannedDurationS);
             o.put("plannedEndBatteryPct", plannedEndBatteryPct > 0 ? plannedEndBatteryPct : JSONObject.NULL);
+            double remaining = plannedDistanceM > 0 ? Math.max(0, plannedDistanceM - distanceM) : -1;
+            if (routeCompleted) remaining = 0;
             o.put("distanceM", distanceM);
-            o.put("remainingM", plannedDistanceM > 0 ? Math.max(0, plannedDistanceM - distanceM) : -1);
+            o.put("remainingM", remaining);
+            o.put("routeCompleted", routeCompleted);
             o.put("avgSpeedKmh", avg);
             o.put("maxSpeedKmh", maxSpeedKmh);
             o.put("speedKmh", running ? currentSpeedKmh : 0);
@@ -406,7 +413,9 @@ public class Xt5TripService extends Service {
         lastRerouteError = null;
         remainingDurationS = plannedDurationS;
         liveRouteGeometryJson = "[]";
+        plannedRouteGeometryJson = "[]";
         liveRouteStopsJson = "[]";
+        routeCompleted = false;
         routeLon = new double[0];
         routeLat = new double[0];
         routeCum = new double[0];
@@ -491,6 +500,7 @@ public class Xt5TripService extends Service {
             }
             remainingStopIndex = 0;
             publishRouteState();
+            plannedRouteGeometryJson = liveRouteGeometryJson;
         } catch (Exception ignored) {}
     }
 
@@ -516,6 +526,7 @@ public class Xt5TripService extends Service {
                 stops.put(o);
             }
             liveRouteStopsJson = stops.toString();
+            routeCompleted = !routeStops.isEmpty() && remainingStopIndex >= routeStops.size();
         } catch (Exception ignored) {}
     }
 
@@ -898,8 +909,13 @@ public class Xt5TripService extends Service {
         if (!Double.isNaN(lastAcceptedLat)) {
             double d = haversine(lastAcceptedLat, lastAcceptedLon, lat, lon);
             double dtS = lastAcceptedLocationAt > 0 ? Math.max(0.2, (nowMs - lastAcceptedLocationAt) / 1000.0) : 0;
-            double maxReasonable = Math.max(90.0, dtS * 22.0 + 25.0);
-            if (d >= 1.2 && d <= maxReasonable) {
+            // Tope de velocidad realista (el XT5 llega a 50 km/h): un salto mayor es un glitch de GPS
+            // y se descarta por completo (distancia, ruta y track) para no dibujar picos ni falsos desvíos.
+            double maxReasonable = Math.max(45.0, dtS * 18.0 + 15.0);
+            if (d > maxReasonable) {
+                return;
+            }
+            if (d >= 1.2) {
                 distanceM += d;
                 if (speedGps < 0) lastGpsSpeedKmh = (d / Math.max(0.5, dtS)) * 3.6;
             }
@@ -1069,7 +1085,8 @@ public class Xt5TripService extends Service {
                 }
             }
         }
-        if (!arrivedCue && plannedDistanceM > 80 && distanceM >= plannedDistanceM - 35) {
+        final boolean reachedFinalStop = !routeStops.isEmpty() && remainingStopIndex >= routeStops.size();
+        if (!arrivedCue && (reachedFinalStop || (plannedDistanceM > 80 && distanceM >= plannedDistanceM - 35))) {
             arrivedCue = true;
             if (vibrateTurns && vibrator != null && vibrator.hasVibrator()) buzz("arrive");
             if (bandTurns && !selfTest) {
@@ -1326,9 +1343,10 @@ public class Xt5TripService extends Service {
             o.put("avgSpeedKmh", elapsedS > 1 ? (distanceM / 1000.0) / (elapsedS / 3600.0) : 0);
             o.put("maxSpeedKmh", maxSpeedKmh);
             o.put("stops", stopsCount);
+            double endBattery = currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct;
             o.put("startBatteryPct", startBatteryPct > 0 ? startBatteryPct : JSONObject.NULL);
-            o.put("endBatteryPct", currentBatteryPct > 0 ? currentBatteryPct : JSONObject.NULL);
-            double used = startBatteryPct > 0 && currentBatteryPct > 0 ? Math.max(0, startBatteryPct - currentBatteryPct) : -1;
+            o.put("endBatteryPct", endBattery > 0 ? endBattery : JSONObject.NULL);
+            double used = startBatteryPct > 0 && endBattery > 0 ? Math.max(0, startBatteryPct - endBattery) : -1;
             o.put("batteryUsedPct", used >= 0 ? used : JSONObject.NULL);
             o.put("startVoltageV", startVoltageV > 0 ? startVoltageV : JSONObject.NULL);
             o.put("endVoltageV", currentVoltageV > 0 ? currentVoltageV : JSONObject.NULL);
@@ -1347,28 +1365,63 @@ public class Xt5TripService extends Service {
             o.put("lastRerouteAt", lastRerouteAt);
             o.put("plannedDistanceMAtEnd", plannedDistanceM);
             try {
-                o.put("routeGeometry", new JSONArray(liveRouteGeometryJson != null ? liveRouteGeometryJson : "[]"));
+                String planGeom = plannedRouteGeometryJson != null && !plannedRouteGeometryJson.isEmpty()
+                    ? plannedRouteGeometryJson
+                    : liveRouteGeometryJson;
+                o.put("routeGeometry", new JSONArray(planGeom != null ? planGeom : "[]"));
             } catch (Exception ignored) {
                 o.put("routeGeometry", new JSONArray());
             }
             JSONArray legsJson = new JSONArray();
-            for (JSONObject leg : tripLegs) legsJson.put(leg);
             double tailM = Math.max(0, distanceM - legStartM);
-            if (tailM >= 30 || tripLegs.isEmpty()) {
-                String tailName = !routeStops.isEmpty()
-                    ? routeStops.get(routeStops.size() - 1).name
-                    : (routeName != null && !routeName.isEmpty() ? routeName : "");
-                legsJson.put(makeLeg(
-                    legNumber,
-                    tailName,
-                    "end",
-                    legStartM,
-                    distanceM,
-                    legStartAtMs > 0 ? legStartAtMs : startedAt,
-                    legStartBatteryPct,
-                    currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct,
-                    now
-                ));
+            boolean destinationReached = !routeStops.isEmpty() && remainingStopIndex >= routeStops.size();
+            if (destinationReached && !tripLegs.isEmpty()) {
+                // Se llegó al destino final: el recorrido posterior (acercarse/parking) se suma al último
+                // tramo en vez de crear un tramo duplicado con el mismo nombre.
+                for (int i = 0; i < tripLegs.size(); i += 1) {
+                    JSONObject leg = tripLegs.get(i);
+                    if (i == tripLegs.size() - 1) {
+                        double prevDist = leg.optDouble("distanceM", 0);
+                        double totalDist = Math.round((prevDist + tailM) * 10) / 10.0;
+                        double prevDur = leg.optDouble("durationS", 0);
+                        double tailDur = legStartAtMs > 0 ? Math.max(0, (now - legStartAtMs) / 1000.0) : 0;
+                        double startBat = leg.isNull("startBatteryPct") ? -1 : leg.optDouble("startBatteryPct", -1);
+                        leg.put("distanceM", totalDist);
+                        leg.put("durationS", Math.round((prevDur + tailDur) * 1000.0) / 1000.0);
+                        leg.put("endBatteryPct", endBattery > 0 ? endBattery : JSONObject.NULL);
+                        double legUsed = startBat > 0 && endBattery > 0 ? Math.max(0, startBat - endBattery) : -1;
+                        leg.put("batteryUsedPct", legUsed >= 0 ? legUsed : JSONObject.NULL);
+                        double whKm = -1;
+                        if (legUsed > 0 && totalDist >= 50) {
+                            whKm = ((legUsed / 100.0) * USABLE_WH) / (totalDist / 1000.0);
+                        }
+                        leg.put("consumptionWhKm", whKm > 0 ? Math.round(whKm * 100.0) / 100.0 : JSONObject.NULL);
+                        leg.put("endedAt", now);
+                    }
+                    legsJson.put(leg);
+                }
+            } else {
+                for (JSONObject leg : tripLegs) legsJson.put(leg);
+                if (tailM >= 30 || tripLegs.isEmpty()) {
+                    String tailName;
+                    if (!routeStops.isEmpty()) {
+                        int idx = Math.min(Math.max(0, remainingStopIndex), routeStops.size() - 1);
+                        tailName = routeStops.get(idx).name;
+                    } else {
+                        tailName = routeName != null && !routeName.isEmpty() ? routeName : "";
+                    }
+                    legsJson.put(makeLeg(
+                        legNumber,
+                        tailName,
+                        "end",
+                        legStartM,
+                        distanceM,
+                        legStartAtMs > 0 ? legStartAtMs : startedAt,
+                        legStartBatteryPct,
+                        endBattery > 0 ? endBattery : Xt5Telemetry.batteryPct,
+                        now
+                    ));
+                }
             }
             o.put("legs", legsJson);
         } catch (Exception ignored) {}

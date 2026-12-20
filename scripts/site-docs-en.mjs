@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> the <strong>Map</strong> tab now searches places and lets you use them as a trip destination; searches prioritize your current location (for example “lavalle 350” shows the one in your city first), turn alerts work with any smartwatch that receives notifications (1 left, 2 right, 3 arrival, almost instant and clearing themselves after 4 s) and maintenance no longer invents km without real readings; and the updates card is more compact (a “Previous versions” button to the website).</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> from the real trips, the arrival cue (3 alerts on the watch, vibration and voice) now also fires when reaching the destination even if the actual route is shorter than planned; if the destination was reached, <strong>End trip</strong> saves directly without asking for confirmation about an incomplete ride; impossible GPS jumps are discarded; the summary keeps the original plan even after recalculations and does not duplicate legs; the English update notice uses the English notes.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>

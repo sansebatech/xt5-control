@@ -13,6 +13,30 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.24',
+    date: '2026-12-20',
+    es: {
+      title: 'Ajustes de viaje tras la prueba real',
+      changes: [
+        'El aviso de llegada (reloj, vibración y voz) también se dispara al alcanzar la última parada aunque el camino real sea más corto que el plan.',
+        'Si se llegó al destino, Terminar viaje guarda directo sin pedir confirmación por recorrido incompleto.',
+        'Los saltos imposibles de GPS se descartan y ya no ensucian el track ni la distancia.',
+        'El resumen conserva el plan original aunque haya recálculos y no duplica tramos al llegar.',
+        'El aviso de actualización en inglés usa las notas en inglés (notesEn) cuando la app instalada no trae la ficha nueva.',
+      ],
+    },
+    en: {
+      title: 'Trip fixes from the real ride test',
+      changes: [
+        'The arrival cue (watch, vibration and voice) also fires when the last stop is reached even if the actual route is shorter than planned.',
+        'If the destination was reached, End trip saves directly without asking for confirmation about an incomplete ride.',
+        'Impossible GPS jumps are discarded and no longer pollute the track or distance.',
+        'The summary keeps the original plan even after recalculations and does not duplicate legs on arrival.',
+        'The English update notice uses the English notes (notesEn) when the installed app does not include the new entry.',
+      ],
+    },
+  },
+  {
     version: '1.1.23',
     date: '2026-12-20',
     es: {

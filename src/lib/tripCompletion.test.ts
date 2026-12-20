@@ -24,6 +24,15 @@ describe('tripStopWarning', () => {
     expect(tripStopWarning({ distanceM: 5100, plannedDistanceM: 5000 })).toBeNull();
   });
 
+  it('no avisa incompleto si el servicio llegó a la última parada aunque el camino real fue más corto', () => {
+    expect(
+      tripStopWarning({ distanceM: 2594, plannedDistanceM: 3179, routeCompleted: true }),
+    ).toBeNull();
+    expect(
+      tripStopWarning({ distanceM: 2594, plannedDistanceM: 3179, routeCompleted: false })?.kind,
+    ).toBe('incomplete');
+  });
+
   it('no pide confirmación en un viaje libre con recorrido real', () => {
     expect(tripStopWarning({ distanceM: 900, plannedDistanceM: 0 })).toBeNull();
     expect(tripStopWarning({ distanceM: 60, plannedDistanceM: 0 })).toBeNull();

@@ -15,13 +15,19 @@ export const TRIP_PLANNED_MIN_M = 200;
 export function tripStopWarning(input: {
   distanceM?: number | null;
   plannedDistanceM?: number | null;
+  /** El servicio llegó a la última parada; no avisar recorrido incompleto aunque el trayecto real haya sido más corto. */
+  routeCompleted?: boolean;
 }): TripStopWarning {
   const plannedM = Math.max(0, Number(input.plannedDistanceM) || 0);
   const traveledM = Math.max(0, Number(input.distanceM) || 0);
   if (traveledM < TRIP_MIN_DISTANCE_M) {
     return { kind: 'empty', traveledM, plannedM };
   }
-  if (plannedM >= TRIP_PLANNED_MIN_M && traveledM < plannedM * TRIP_PLANNED_COMPLETION_RATIO) {
+  if (
+    !input.routeCompleted &&
+    plannedM >= TRIP_PLANNED_MIN_M &&
+    traveledM < plannedM * TRIP_PLANNED_COMPLETION_RATIO
+  ) {
     return { kind: 'incomplete', traveledM, plannedM };
   }
   return null;

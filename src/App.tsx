@@ -1668,7 +1668,11 @@ export default function App() {
       }
     }
     if (live?.active) {
-      const warning = tripStopWarning({ distanceM: live.distanceM, plannedDistanceM: live.plannedDistanceM });
+      const warning = tripStopWarning({
+        distanceM: live.distanceM,
+        plannedDistanceM: live.plannedDistanceM,
+        routeCompleted: live.routeCompleted,
+      });
       if (warning) {
         setStopConfirm(warning);
         return;
