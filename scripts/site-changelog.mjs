@@ -1,0 +1,390 @@
+// Contenido bilingüe de la página de novedades / changelog del sitio.
+
+const REPO = 'https://github.com/sansebatech/xt5-control';
+
+const RELEASES = [
+  {
+    version: '1.1.8',
+    date: '2026-12-20',
+    es: {
+      title: 'Nuevo icono vectorial de la app',
+      summary:
+        'La app estrena su icono propio diseñado en código: monopatín eléctrico lateral, arco de velocímetro y pin de ubicación. También sumamos el emblema de marca y este changelog en el sitio.',
+      items: [
+        'Icono Android adaptativo nuevo (launcher, round y foreground transparente) en todas las densidades.',
+        'Iconos PWA, favicon, logo del header, marca del panel de PC y pantallas de inicio actualizados.',
+        'Emblema completo “XT5 CONTROL” como logo de marca grande en el sitio y la documentación.',
+        'Página de novedades bilingüe (ES/EN) y CHANGELOG.md en el repositorio.',
+      ],
+    },
+    en: {
+      title: 'New vector app icon',
+      summary:
+        'The app gets its own code-designed icon: side-view electric scooter, speedometer arc and location pin. We also added the brand emblem and this changelog to the site.',
+      items: [
+        'New Android adaptive icon (launcher, round and transparent foreground) in every density.',
+        'Updated PWA icons, favicon, header logo, PC panel mark and splash screens.',
+        'Full “XT5 CONTROL” emblem used as the large brand logo on the site and docs.',
+        'Bilingual changelog page (ES/EN) and CHANGELOG.md in the repository.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.7',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo estacionamiento, calibración y bajo consumo',
+      summary:
+        'Una actualización grande con funciones para el día a día: guardar dónde dejaste el scooter, calibrar la autonomía con viajes reales, ahorrar batería y exportar o importar viajes.',
+      items: [
+        'Modo estacionamiento: botón «Estacionar acá» con GPS de alta precisión, marcador P en el mapa, «Ver en mapa», «Cómo llegar» para planificar el regreso y borrado.',
+        'Aviso de batería baja al estacionar y vigilancia experimental opcional al estacionar.',
+        'Calibración de autonomía con viajes nativos y CSV de Pruebas de campo (consumo real promedio ponderado, rango corregido e incertidumbre).',
+        'Modo de bajo consumo adaptativo: GPS más lento quieto y escaneo BLE de bajo consumo sin viaje activo, con comando de medición por batterystats.',
+        'Zonas offline renombrables con fecha, tamaño, cobertura (km²) y zoom máximo; aviso suave si no hay ninguna zona guardada.',
+        'Reconexión automática del EROBOT al abrir o volver a primer plano, respetando permisos y cancelación manual.',
+        'Exportar todos los viajes juntos (CSV, GPX o ZIP) e importar viajes desde un respaldo JSON en el APK.',
+        'Recordatorios de carga al 100 % y mantenimiento según odómetro; limpieza de textos i18n y mejoras de accesibilidad.',
+      ],
+    },
+    en: {
+      title: 'Parking mode, calibration and low power',
+      summary:
+        'A big update for everyday use: save where you left the scooter, calibrate range with real trips, save battery and export or import trips.',
+      items: [
+        'Parking mode: “Park here” button with high-accuracy GPS, P marker on the map, “View on map”, “Directions” to plan the return and delete.',
+        'Low battery warning when parking and optional experimental parking watch.',
+        'Range calibration from native trips and the Field tests CSV (distance-weighted observed consumption, calibrated range and uncertainty).',
+        'Adaptive low power mode: slower GPS while stopped and low-power BLE scanning when no trip is active, with a batterystats measuring command.',
+        'Renameable offline areas with date, size, coverage (km²) and max zoom; soft warning when no offline area is saved.',
+        'Automatic EROBOT reconnection when opening or returning to the app, respecting permissions and manual cancel.',
+        'Export all trips together (CSV, GPX or ZIP) and import trips from a JSON backup on the APK.',
+        'Charge and odometer maintenance reminders; i18n cleanup and accessibility improvements.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.6',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa offline sin catálogo y tutorial que pregunta',
+      summary:
+        'Se quitó el catálogo de packs: el mapa offline se guarda eligiendo directamente una zona en el mapa. El tutorial de primer uso pregunta si querés guardar un mapa y abre el selector.',
+      items: [
+        'Mapa offline sin catálogo de packs ni descargas ZIP: solo la zona elegida en el mapa.',
+        'Tutorial de primer uso: «¿Querés guardar un mapa offline?» con acceso directo al selector de zona.',
+        'Nueva tarjeta Mapa offline con zonas guardadas para activar o borrar.',
+        'Textos del sitio, FAQ, privacidad, llms.txt y docs actualizados.',
+      ],
+    },
+    en: {
+      title: 'Offline map without catalog and a tutorial that asks',
+      summary:
+        'The pack catalog was removed: the offline map is saved by picking an area directly on the map. The first-run tutorial asks whether to save a map and opens the area picker.',
+      items: [
+        'No online pack catalog or ZIP downloads: only the area picked on the map.',
+        'First-run tutorial: “Want to save an offline map?” with direct access to the area picker.',
+        'New Offline map card listing saved areas to activate or delete.',
+        'Site, FAQ, privacy, llms.txt and docs updated.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.5',
+    date: '2026-12-20',
+    es: {
+      title: 'Clima por hora y lluvia, reconexión automática y consumo por tramo',
+      summary:
+        'El planificador usa el pronóstico a la hora de salida y penaliza la lluvia; el EROBOT se reconecta solo tras un corte y cada viaje guarda el consumo real por tramo entre paradas.',
+      items: [
+        'Pronóstico por hora a la hora de salida (hasta 7 días) con intensidad de lluvia y penalización en consumo, eficiencia y velocidad.',
+        'Reconexión automática del EROBOT con espera creciente, estado «Reconectando» y cancelación manual.',
+        'Consumo real por tramo entre paradas (distancia, batería, Wh/km) en el resumen y últimos viajes en Salud de batería.',
+        'Sitio renovado como centro de control multipágina con pestañas abiertas, navegación sin recarga y cache-busting por hash.',
+      ],
+    },
+    en: {
+      title: 'Hourly weather and rain, automatic reconnection and consumption per leg',
+      summary:
+        'The planner uses the forecast at departure time and penalizes rain; EROBOT reconnects on its own after a drop and each trip saves observed consumption per leg between stops.',
+      items: [
+        'Hourly forecast at departure time (up to 7 days) with rain intensity and penalty on consumption, efficiency and speed.',
+        'Automatic EROBOT reconnection with growing delays, “Reconnecting” state and manual cancel.',
+        'Observed consumption per leg between stops (distance, battery, Wh/km) in the summary and latest trips in Battery health.',
+        'Site rebuilt as a multi-page control center with open tabs, no-reload navigation and hash cache-busting.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.4',
+    date: '2026-12-19',
+    es: {
+      title: 'Pruebas de campo y proyecto independiente',
+      summary:
+        'Ajustes → Datos suma una checklist de pruebas reales con exportación CSV; se aclara que XT5 Control no está afiliado a Vortex ni MAXWHEEL y el panel web pasa a ser la opción recomendada.',
+      items: [
+        'Pruebas de campo: checklist de 6 validaciones reales y CSV de viajes con consumo para calibrar autonomía.',
+        'Aviso visible de proyecto independiente (sin afiliación con Vortex ni MAXWHEEL) en app, sitio, docs y README.',
+        'Descargas: panel web sin instalar como opción principal y .exe opcional con explicación de SmartScreen.',
+        'Documentación ES/EN y capturas actualizadas.',
+      ],
+    },
+    en: {
+      title: 'Field tests and independent project notice',
+      summary:
+        'Settings → Data adds a real-world field test checklist with CSV export; the docs make clear that XT5 Control is not affiliated with Vortex or MAXWHEEL and the web panel becomes the recommended option.',
+      items: [
+        'Field tests: 6-item real validation checklist and trip CSV with consumption for range calibration.',
+        'Visible independent project notice (not affiliated with Vortex or MAXWHEEL) in app, site, docs and README.',
+        'Downloads: no-install web panel as the main option and optional .exe with a SmartScreen explanation.',
+        'Updated ES/EN documentation and screenshots.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.3',
+    date: '2026-12-19',
+    es: {
+      title: 'Vigilancia experimental al estacionar y tutorial de primer uso',
+      summary:
+        'Nuevo servicio de vigilancia con pantalla apagada, tutorial de primer uso en la app y en el panel de PC, y Ajustes ordenados por pestañas.',
+      items: [
+        'Vigilancia experimental al estacionar: notificación y vibración si el scooter se desbloquea, se aleja/pierde conexión o se detecta una posible alarma por caída de tensión.',
+        'Tutorial de primer uso de 6 pasos, reabrible desde Ajustes.',
+        'Ajustes en pestañas General / Scooter / Mapas / Datos.',
+        'Tutorial del panel de PC y actualizaciones opcionales.',
+      ],
+    },
+    en: {
+      title: 'Experimental parking watch and first-run tutorial',
+      summary:
+        'A new screen-off watch service, a first-run tutorial in the app and PC panel, and Settings organized into tabs.',
+      items: [
+        'Experimental parking watch: notification and vibration if the scooter is unlocked, moves away/loses connection or a possible alarm is detected from a voltage drop.',
+        '6-step first-run tutorial, reopenable from Settings.',
+        'Settings tabs: General / Scooter / Maps / Data.',
+        'PC panel tutorial and optional updates.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.2',
+    date: '2026-12-19',
+    es: {
+      title: 'Tema claro, ubicación automática y donaciones USDT',
+      summary:
+        'Se revisó el tema claro en la app y la web, el mapa quedó más despejado y se agregaron ubicación automática, botón «Mi ubicación» y donaciones en USDT.',
+      items: [
+        'Tema claro corregido en tarjetas, modales, inputs, banners y marcadores.',
+        'Mapa con marcadores compactos, ubicación automática y botón «Mi ubicación».',
+        'Donaciones en USDT (Ethereum ERC20, Polygon MATIC y BEP20) además de Mercado Pago y AstroPay.',
+        'Textos de sincronización con la app de Windows y documentación corregida.',
+      ],
+    },
+    en: {
+      title: 'Light theme, automatic location and USDT donations',
+      summary:
+        'Light theme fixes across the app and web, a cleaner map, automatic location, a “My location” button and USDT donations.',
+      items: [
+        'Light theme fixes in cards, modals, inputs, banners and markers.',
+        'Compact map markers, automatic location and “My location” button.',
+        'USDT donations (Ethereum ERC20, Polygon MATIC and BEP20) alongside Mercado Pago and AstroPay.',
+        'Windows app sync texts and documentation fixes.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.1',
+    date: '2026-12-19',
+    es: {
+      title: 'App de escritorio nativa para Windows y mapa ampliable',
+      summary:
+        'La app de Windows se reescribió en C#/.NET Framework como un solo .exe sin Node ni scripts ocultos; el mapa sigue el tema claro/oscuro y se puede ampliar a pantalla completa.',
+      items: [
+        'App de escritorio nativa en un único .exe, con instalación por usuario, acceso directo y bandeja.',
+        'Mapa según tema claro/oscuro y botón para ampliarlo (también con Esc para achicar).',
+        'Eliminados los scripts VBS y el ZIP anterior que disparaban alertas de Chrome.',
+      ],
+    },
+    en: {
+      title: 'Native Windows desktop app and expandable map',
+      summary:
+        'The Windows app was rewritten in C#/.NET Framework as a single .exe with no Node or hidden scripts; the map follows the light/dark theme and can expand full screen.',
+      items: [
+        'Native desktop app as a single .exe with per-user install, shortcut and tray icon.',
+        'Theme-aware map (light/dark) and expand button (Esc to collapse).',
+        'Removed old VBS scripts and ZIP that triggered Chrome warnings.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-19',
+    es: {
+      title: 'Reruteo automático offline, mapas descargables y panel web PWA',
+      summary:
+        'El viaje recalcula solo con el motor A* nativo si te desviás, los mapas offline se descargan por zona y se publica el panel web PWA y el proyecto open source.',
+      items: [
+        'Reruteo automático offline en viaje con vibración, voz, notificación y ETA/giros actualizados.',
+        'Mapas offline descargables por zona sin mapas embebidos en el APK base.',
+        'Panel web PWA ligero para importar respaldos y ver viajes, mapa, KPIs y exportar GPX/CSV.',
+        'Licencia MIT, GitHub público, donaciones por alias y actualizaciones opcionales.',
+      ],
+    },
+    en: {
+      title: 'Offline automatic rerouting, downloadable maps and PWA web panel',
+      summary:
+        'Trips reroute on their own with the native A* engine if you go off course, offline maps download by area, and the PWA web panel and open source project are published.',
+      items: [
+        'Offline automatic rerouting during trips with vibration, voice, notification and updated ETA/turns.',
+        'Downloadable offline map areas without embedded maps in the base APK.',
+        'Lightweight PWA web panel to import backups and view trips, map, KPIs and export GPX/CSV.',
+        'MIT license, public GitHub, alias donations and optional updates.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
+    version: '1.0.0',
+    date: '2026-12-19',
+    es: {
+      title: 'Primera versión para Android',
+      summary:
+        'El MVP funcional para el Vortex XT5 Dual Pro: telemetría BLE del EROBOT, grabación de viajes con pantalla apagada, voz, favoritos, respaldo y mapa offline inicial.',
+      items: [
+        'Telemetría Bluetooth LE del módulo EROBOT (batería, voltaje, velocidad, odómetro, modos, luces, bloqueo).',
+        'Viajes con GPS en primer plano y pantalla apagada, resumen con mapa y exportación.',
+        'Voz offline para giros, lugares frecuentes, respaldo JSON y ajustes.',
+        'Primer mapa offline embebido de ejemplo y base del planificador físico del XT5.',
+      ],
+    },
+    en: {
+      title: 'First Android version',
+      summary:
+        'The working MVP for the Vortex XT5 Dual Pro: EROBOT BLE telemetry, screen-off trip recording, voice, favorites, backup and an initial offline map.',
+      items: [
+        'Bluetooth LE telemetry from the EROBOT module (battery, voltage, speed, odometer, modes, lights, lock).',
+        'Trips with foreground GPS and screen off, map summary and export.',
+        'Offline voice for turns, frequent places, JSON backup and settings.',
+        'First embedded example offline map and foundation of the XT5 physical planner.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+];
+
+function fmtDate(date, lang) {
+  const [y, m, d] = date.split('-');
+  return lang === 'es' ? `${d}/${m}/${y}` : `${m}/${d}/${y}`;
+}
+
+export function renderChangelogPage(ctx, lang) {
+  const es = lang === 'es';
+  const latest = ctx.VERSION;
+  const copy = es
+    ? {
+        kicker: 'Novedades',
+        h1: 'Changelog de XT5 Control',
+        lead: `Todos los cambios publicados, en orden y explicados sin tecnicismos. La versión más reciente es v${latest}; las actualizaciones son siempre opcionales.`,
+        latest: 'Actual',
+        apk: 'APK',
+        exe: 'Windows .exe',
+        release: 'Ver en GitHub',
+        full: 'Changelog completo en GitHub',
+        noteTitle: '¿Buscás una versión anterior?',
+        note:
+          'Cada versión publicada queda disponible en GitHub Releases con sus archivos y hashes. También podés ver los hashes de la versión actual en Descargas.',
+        downloads: 'Ir a descargas',
+      }
+    : {
+        kicker: 'Changelog',
+        h1: 'XT5 Control changelog',
+        lead: `Every published change, in order and explained in plain language. The latest version is v${latest}; updates are always optional.`,
+        latest: 'Latest',
+        apk: 'APK',
+        exe: 'Windows .exe',
+        release: 'View on GitHub',
+        full: 'Full changelog on GitHub',
+        noteTitle: 'Looking for an older version?',
+        note:
+          'Every published version stays available on GitHub Releases with its files and hashes. You can also see the current version hashes on Downloads.',
+        downloads: 'Go to downloads',
+      };
+
+  const items = RELEASES.map((rel) => {
+    const c = rel[lang];
+    const isLatest = rel.version === latest;
+    const version = rel.version;
+    const links = [];
+    if (rel.hasApk) {
+      links.push(
+        `<a class="btn btn--small" href="${REPO}/releases/download/v${version}/xt5-control-${version}.apk" data-track="descarga-apk">${ctx.I.download}<span>${copy.apk} v${version}</span></a>`,
+      );
+    }
+    if (rel.hasExe) {
+      links.push(
+        `<a class="btn btn--small btn--ghost" href="${REPO}/releases/download/v${version}/xt5-control-desktop-${version}.exe" data-track="descarga-pc">${ctx.I.desktop}<span>${copy.exe}</span></a>`,
+      );
+    }
+    links.push(
+      `<a class="btn btn--small btn--ghost" href="${REPO}/releases/tag/v${version}" target="_blank" rel="noopener" data-track="github"><span>${copy.release}</span></a>`,
+    );
+    return `
+        <li class="changelog-item${isLatest ? ' is-latest' : ''}">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v${version}</span>
+              ${isLatest ? `<span class="changelog-badge">${copy.latest}</span>` : ''}
+            </div>
+            <time class="changelog-date" datetime="${rel.date}">${fmtDate(rel.date, lang)}</time>
+          </div>
+          <h2>${c.title}</h2>
+          <p class="changelog-summary">${c.summary}</p>
+          <ul class="changelog-points">
+            ${c.items.map((item) => `<li>${item}</li>`).join('\n            ')}
+          </ul>
+          <div class="changelog-links">${links.join(' ')}</div>
+        </li>`;
+  }).join('');
+
+  return `
+      <div class="page-head">
+        <span class="kicker">${copy.kicker}</span>
+        <h1>${copy.h1}</h1>
+        <p class="lead">${copy.lead}</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}${copy.downloads}</a>
+          <a class="btn" href="${REPO}/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github">${ctx.I.github}${copy.full}</a>
+        </div>
+      </div>
+      <section data-reveal>
+        <ol class="changelog-list">
+${items}
+        </ol>
+      </section>
+      <section data-reveal>
+        <div class="panel changelog-note">
+          <h2>${copy.noteTitle}</h2>
+          <p>${copy.note}</p>
+        </div>
+      </section>
+    `;
+}

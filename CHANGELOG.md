@@ -1,0 +1,92 @@
+# Changelog · XT5 Control
+
+Todos los cambios relevantes del proyecto, ordenados de la versión más reciente a la más antigua. El mismo historial está disponible en la web bilingüe: [sansebatech.github.io/xt5-control/novedades/](https://sansebatech.github.io/xt5-control/novedades/) · [English changelog](https://sansebatech.github.io/xt5-control/en/changelog/).
+
+El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
+
+## [1.1.8] · 2026-12-20
+
+### Añadido
+- **Icono vectorial propio para la app**, diseñado en código: monopatín eléctrico lateral, arco de velocímetro y pin de ubicación. Se integra como launcher Android adaptativo (round y foreground transparente en todas las densidades), iconos PWA, favicon, logo del header, marca del panel de PC y pantallas de inicio (splash).
+- **Emblema de marca completo “XT5 CONTROL”** (`brand/emblema.png`) para piezas grandes: README, portada del sitio e imagen social/OG.
+- **Página de novedades/changelog bilingüe en el sitio** (`/novedades/` · `/en/changelog/`) y este `CHANGELOG.md`.
+- Documentación de marca actualizada en `brand/README.md` con los SVG fuente y derivados.
+
+## [1.1.7] · 2026-12-20
+
+### Añadido
+- **Modo estacionamiento:** botón «Estacionar acá» en Garaje con GPS de alta precisión. Guarda coordenadas, precisión, hora, dirección aproximada y batería; muestra marcador **P** en el mapa, botones «Ver en mapa», «Cómo llegar» (planifica el regreso), «Borrar» y aviso de batería baja al estacionar (≤ 20 %). La vigilancia experimental al estacionar se puede activar opcionalmente.
+- **Calibración de autonomía con viajes reales y CSV** de Pruebas de campo: consumo promedio ponderado por distancia, comparación estimado vs. real, autonomía corregida y banda de incertidumbre sin modificar el modelo físico.
+- **Modo de bajo consumo adaptativo** para GPS y BLE: frecuencia más lenta quieto (1,5 s en movimiento / 5 s detenido; normal 1 s) y escaneo BLE de bajo consumo sin viaje activo, con comando de medición mediante `batterystats`.
+- **Zonas offline renombrables** con fecha, tamaño, cobertura (km²) y zoom máximo; **aviso suave** en Ruta y Ajustes → Mapas cuando no hay ninguna zona guardada, con acceso directo a «Elegir zona en el mapa».
+- **Reconexión automática del EROBOT** al abrir la app o volver a primer plano, recordando la conexión activa y respetando permisos y cancelación manual.
+- **Exportar todos los viajes juntos** (CSV, GPX o ZIP con cada viaje y su track) desde Ajustes → Datos e **importar viajes** de un respaldo JSON en el APK con validación de id, ruta y tamaño.
+- **Recordatorios** de batería baja al estacionar, tiempo de carga al 100 % y mantenimiento por odómetro (cubiertas cada 150 km, frenos cada 300 km).
+
+### Cambiado
+- Limpieza de claves i18n viejas de packs sin uso y mejoras de accesibilidad/tamaños de texto (foco visible, textos mínimos legibles, `prefers-reduced-motion`).
+- Respaldo JSON amplía las claves incluidas (estacionamiento, bajo consumo, calibración, preferencias).
+
+## [1.1.6] · 2026-12-20
+
+### Cambiado
+- Se quitó el catálogo de packs de mapas: el mapa offline se guarda **eligiendo directamente una zona en el mapa** (tiles, calles y lugares en el teléfono), sin catálogo ni descargas ZIP.
+- El **tutorial de primer uso** pregunta «¿Querés guardar un mapa offline?» y, si aceptás, abre el selector de zona; si elegís «Ahora no», queda disponible en Ajustes → Mapas.
+- Nueva tarjeta **Mapa offline** con zonas guardadas para activar o borrar y estado vacío claro.
+- Textos ES/EN, FAQ, privacidad, `llms.txt`, docs y README actualizados. Se integró un logo/icono provisional (luego reemplazado por el icono definitivo en 1.1.8).
+
+## [1.1.5] · 2026-12-20
+
+### Añadido
+- **Pronóstico del clima a la hora de salida** (hasta 7 días) y **penalización por lluvia** en consumo, eficiencia y velocidad, con aviso de lluvia.
+- **Consumo real por tramo** entre paradas en el resumen del viaje (distancia, batería inicial/final, caída %, Wh/km) y últimos viajes en Salud de batería.
+- **Reconexión automática del EROBOT** con espera creciente, estado «Reconectando» y botón cancelar.
+- **Sitio renovado como centro de control multipágina** con pestañas abiertas, navegación sin recarga, tema claro/oscuro, widgets interactivos y cache-busting por hash.
+
+### Corregido
+- Ajustes de textos, historia real del proyecto y enlaces del sitio.
+
+## [1.1.4] · 2026-12-19
+
+### Añadido
+- **Pruebas de campo** en Ajustes → Datos: checklist de 6 validaciones reales y exportación CSV de viajes con consumo para calibrar autonomía.
+- **Aviso de proyecto independiente**: XT5 Control no está afiliado a Vortex ni MAXWHEEL (app, sitio, docs, README y FAQ).
+- Descargas: el **panel web sin instalar** pasa a ser la opción recomendada; el `.exe` queda como opcional con explicación de SmartScreen.
+- Documentación bilingüe ES/EN actualizada.
+
+## [1.1.3] · 2026-12-19
+
+### Añadido
+- **Vigilancia experimental al estacionar** (`Xt5WatchService`): mantiene BLE con pantalla apagada y avisa con notificación y vibración si el scooter se desbloquea, se aleja/pierde conexión o se detecta una posible alarma por caída de tensión.
+- **Tutorial de primer uso** de 6 pasos, reabrible desde Ajustes, y **tutorial del panel de PC**.
+- **Ajustes ordenados por pestañas**: General / Scooter / Mapas / Datos.
+
+## [1.1.2] · 2026-12-19
+
+### Añadido
+- **Donaciones en USDT** (Ethereum ERC20, Polygon MATIC y BEP20) sumadas a Mercado Pago y AstroPay.
+- **Ubicación automática** en el mapa y botón «Mi ubicación».
+
+### Corregido
+- Tema claro revisado en tarjetas, modales, inputs, banners y marcadores.
+- Marcadores del mapa más compactos y textos de sincronización con la app de Windows.
+
+## [1.1.1] · 2026-12-19
+
+### Cambiado
+- **App de escritorio para Windows reescrita en C#/.NET Framework** como un solo `.exe` (sin Node embebido ni scripts VBS ocultos), con instalación por usuario, acceso directo y bandeja.
+- El **mapa sigue el tema claro/oscuro** y se puede ampliar a pantalla completa (botón y `Esc`).
+- Se eliminaron los scripts VBS y el ZIP anterior que disparaban alertas de Chrome.
+
+## [1.1.0] · 2026-12-19
+
+### Añadido
+- **Reruteo automático offline durante el viaje** con motor A* nativo, vibración, voz, notificación y ETA/giros actualizados.
+- **Mapas offline descargables por zona** sin mapas embebidos en el APK base.
+- **Panel web PWA ligero** para importar respaldos, ver viajes, mapa, KPIs y exportar GPX/CSV.
+- Proyecto **open source (MIT)**, GitHub público, donaciones por alias y actualizaciones opcionales.
+
+## [1.0.0] · 2026-12-19
+
+### Añadido
+- Primera versión Android para el Vortex XT5 Dual Pro: **telemetría BLE del EROBOT** (batería, voltaje, velocidad, odómetro, modos, luces, bloqueo), grabación de viajes con pantalla apagada, voz offline para giros, lugares frecuentes, respaldo JSON y mapa offline inicial de ejemplo.

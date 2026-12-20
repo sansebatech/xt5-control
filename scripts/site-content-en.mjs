@@ -1,3 +1,4 @@
+import { renderChangelogPage } from './site-changelog.mjs';
 import { cockpitDemo, erobotDemo } from './site-widgets.mjs';
 
 function downloadBlock(ctx) {
@@ -249,6 +250,7 @@ export const EN = {
     return `
       <section class="hero">
         <div>
+          <img class="hero-emblem" src="${ctx.asset('assets/emblema.png')}" width="132" height="132" alt="XT5 Control" />
           <span class="kicker">Open source app for Vortex XT5 Dual Pro</span>
           <h1>Your XT5, with real battery data and routes that work without internet.</h1>
           <p class="lead">XT5 Control reads your scooter battery and status over Bluetooth, records every ride with the screen off, estimates whether you can arrive with the charge you have, and reroutes if you go off course. It uses maps stored on the phone and needs no accounts or own servers.</p>
@@ -381,6 +383,7 @@ export const EN = {
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Download APK</a>
             <a class="btn" href="${ctx.rel('features')}" data-nav>View features</a>
+            <a class="btn btn--ghost" href="${ctx.rel('changelog')}" data-nav>View changelog</a>
           </div>
         </div>
       </section>
@@ -777,6 +780,10 @@ export const EN = {
         </div>
       </section>
     `;
+  },
+
+  changelog(ctx) {
+    return renderChangelogPage(ctx, 'en');
   },
 
   privacy(ctx) {

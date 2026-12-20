@@ -989,3 +989,82 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .erobot-demo__locked button { border: 1px dashed var(--line-strong); background: transparent; color: var(--dim); border-radius: 8px; padding: 5px 9px; font-size: 12px; cursor: not-allowed; }
 .erobot-demo__locked em { flex: 1 1 100%; font-style: normal; font-size: 11.5px; color: var(--orange); font-weight: 600; }
 .erobot-demo__actions { display: flex; justify-content: flex-end; }
+
+
+/* ---------- Emblema de marca y changelog ---------- */
+.hero-emblem {
+  display: block;
+  width: 132px;
+  height: 132px;
+  margin: 0 0 16px;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+  object-fit: cover;
+}
+@media (max-width: 640px) {
+  .hero-emblem { width: 104px; height: 104px; border-radius: 21px; margin-bottom: 12px; }
+}
+.changelog-list {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.changelog-item {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 20px 22px;
+}
+.changelog-item.is-latest {
+  border-color: rgba(255, 106, 26, 0.55);
+  box-shadow: 0 12px 32px rgba(255, 106, 26, 0.08);
+}
+.changelog-item__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.changelog-version-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.changelog-version {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--orange);
+}
+.changelog-badge {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--orange-ink);
+  background: var(--orange);
+  border-radius: 999px;
+  padding: 3px 8px;
+}
+.changelog-date { font-family: var(--font-mono); font-size: 12px; color: var(--dim); }
+.changelog-item h2 { font-size: clamp(19px, 2vw, 24px); margin: 0 0 8px; }
+.changelog-summary { color: var(--muted); font-size: 15px; line-height: 1.55; margin: 0 0 10px; }
+.changelog-points {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  color: var(--text-soft);
+  font-size: 14px;
+  line-height: 1.55;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.changelog-points li::marker { color: var(--orange); }
+.changelog-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.changelog-note { margin-top: 4px; }
+.changelog-note h2 { font-size: 20px; margin: 0 0 6px; }
+.changelog-note p { color: var(--muted); margin: 0; }

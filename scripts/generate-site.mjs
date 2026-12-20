@@ -60,6 +60,10 @@ const META = {
       title: 'Descargas · XT5 Control APK y panel web',
       description: `Descargá XT5 Control v${VERSION} para Android y mirá tus viajes en el panel web o en la app opcional para Windows. Versiones anteriores, hashes y donaciones voluntarias.`,
     },
+    changelog: {
+      title: 'Novedades y changelog · XT5 Control',
+      description: 'Historial de versiones de XT5 Control: nuevos iconos, modo estacionamiento, calibración de autonomía, bajo consumo, mapas offline, consumo por tramo y todas las mejoras publicadas.',
+    },
     faq: {
       title: 'Preguntas frecuentes · XT5 Control',
       description: 'Respuestas sobre el APK, mapas offline, clima y lluvia, reconexión automática del EROBOT, consumo por tramo, privacidad, panel web y SmartScreen.',
@@ -86,6 +90,10 @@ const META = {
       title: 'Downloads · XT5 Control APK and web panel',
       description: `Download XT5 Control v${VERSION} for Android and view your trips in the web panel or the optional Windows app. Previous versions, hashes and voluntary donations.`,
     },
+    changelog: {
+      title: 'Changelog · XT5 Control',
+      description: 'XT5 Control release history: new icons, parking mode, range calibration, low power, offline maps, consumption per leg and every published improvement.',
+    },
     faq: {
       title: 'FAQ · XT5 Control',
       description: 'Answers about the APK, offline maps, weather and rain, automatic EROBOT reconnection, consumption per leg, privacy, web panel and SmartScreen.',
@@ -98,8 +106,8 @@ const META = {
 };
 
 const CRUMBS = {
-  es: { home: 'Inicio', features: 'Funciones', story: 'Historia', downloads: 'Descargas', faq: 'Preguntas', privacy: 'Privacidad' },
-  en: { home: 'Home', features: 'Features', story: 'Story', downloads: 'Downloads', faq: 'FAQ', privacy: 'Privacy' },
+  es: { home: 'Inicio', features: 'Funciones', story: 'Historia', downloads: 'Descargas', changelog: 'Novedades', faq: 'Preguntas', privacy: 'Privacidad' },
+  en: { home: 'Home', features: 'Features', story: 'Story', downloads: 'Downloads', changelog: 'Changelog', faq: 'FAQ', privacy: 'Privacy' },
 };
 
 function stripHtml(html) {
@@ -191,7 +199,7 @@ function buildPage(lang, key) {
     content,
     jsonLd,
     assetHashes: ASSET_HASHES,
-    metaImage: 'capturas/garaje-real.png',
+    metaImage: 'assets/og-xt5.png',
     activeNav: key,
     crumbsLabel: CRUMBS[lang][key],
   });

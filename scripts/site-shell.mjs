@@ -13,6 +13,7 @@ export const ROUTES = {
   features: { es: 'funciones/', en: 'en/funciones/' },
   story: { es: 'historia/', en: 'en/historia/' },
   downloads: { es: 'descargas/', en: 'en/descargas/' },
+  changelog: { es: 'novedades/', en: 'en/changelog/' },
   faq: { es: 'preguntas/', en: 'en/preguntas/' },
   privacy: { es: 'privacidad/', en: 'en/privacidad/' },
 };
@@ -29,6 +30,7 @@ export const ICONS = {
   gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg>',
   route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg>',
   story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8.5h5M9 12h5"/></svg>',
+  changelog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2.1"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>',
   faq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg>',
   shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6.1z"/><path d="M9 12l2.1 2.1L15.2 10"/></svg>',
@@ -62,6 +64,7 @@ export const UI = {
       features: 'Funciones',
       story: 'Historia',
       downloads: 'Descargas',
+      changelog: 'Novedades',
       faq: 'Preguntas',
       privacy: 'Privacidad',
       docs: 'Documentación',
@@ -98,6 +101,7 @@ export const UI = {
       features: 'Features',
       story: 'Story',
       downloads: 'Downloads',
+      changelog: 'Changelog',
       faq: 'FAQ',
       privacy: 'Privacy',
       docs: 'Documentation',
@@ -142,7 +146,7 @@ export function relHref(fromRoute, targetRoute) {
 }
 
 export function relTarget(fromRoute, target, lang) {
-  if (target === 'home' || target === 'features' || target === 'story' || target === 'downloads' || target === 'faq' || target === 'privacy') {
+  if (target === 'home' || target === 'features' || target === 'story' || target === 'downloads' || target === 'changelog' || target === 'faq' || target === 'privacy') {
     return relHref(fromRoute, ROUTES[target][lang]);
   }
   if (target === 'docs' || target === 'app' || target === 'panel') {
@@ -191,7 +195,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   const asset = (p) => `${prefix}${p}`;
   const canonicalUrl = `${SITE}/${route}`;
   const ogImage = metaImage ? `${SITE}/${metaImage}` : `${SITE}/capturas/garaje-real.png`;
-  const navItems = ['home', 'features', 'story', 'downloads', 'faq', 'privacy'];
+  const navItems = ['home', 'features', 'story', 'downloads', 'changelog', 'faq', 'privacy'];
   const docsHref = relTarget(route, 'docs', lang);
   const appHref = relTarget(route, 'app', lang);
   const panelHref = relTarget(route, 'panel', lang);
@@ -243,7 +247,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
       </a>
       <nav class="cc-nav-group" aria-label="${ui.navPrimary}">
         <span class="cc-nav-group__label">${ui.navPrimary}</span>
-        ${navItems.map((item) => navLink(route, item, lang, ui, { current: activeNav, icon: item === 'privacy' ? 'shield' : item === 'faq' ? 'faq' : item === 'story' ? 'story' : item === 'downloads' ? 'download' : item === 'features' ? 'route' : 'gauge' })).join('\n        ')}
+        ${navItems.map((item) => navLink(route, item, lang, ui, { current: activeNav, icon: item === 'privacy' ? 'shield' : item === 'faq' ? 'faq' : item === 'story' ? 'story' : item === 'downloads' ? 'download' : item === 'changelog' ? 'changelog' : item === 'features' ? 'route' : 'gauge' })).join('\n        ')}
       </nav>
       <nav class="cc-nav-group" aria-label="${ui.navApps}">
         <span class="cc-nav-group__label">${ui.navApps}</span>
@@ -276,7 +280,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
         </div>
       </header>
       <div class="cc-tabstrip" role="tablist" aria-label="${ui.tabsAria}" data-tabstrip>
-        <div class="cc-tab is-active"><a href="./" data-nav aria-current="page">${ICONS[activeNav === 'privacy' ? 'shield' : activeNav === 'faq' ? 'faq' : activeNav === 'story' ? 'story' : activeNav === 'downloads' ? 'download' : activeNav === 'features' ? 'route' : 'gauge']}<span>${ui.nav[key]}</span></a></div>
+        <div class="cc-tab is-active"><a href="./" data-nav aria-current="page">${ICONS[activeNav === 'privacy' ? 'shield' : activeNav === 'faq' ? 'faq' : activeNav === 'story' ? 'story' : activeNav === 'downloads' ? 'download' : activeNav === 'changelog' ? 'changelog' : activeNav === 'features' ? 'route' : 'gauge']}<span>${ui.nav[key]}</span></a></div>
       </div>
       <div class="cc-loadbar" data-loadbar aria-hidden="true"></div>
       <main class="cc-stage" id="contenido" tabindex="-1" data-stage>
@@ -312,6 +316,7 @@ ${content}
         <button class="cc-icon-btn" type="button" data-more-close aria-label="${ui.close}">${ICONS.close}</button>
       </div>
       <div class="cc-more-sheet__grid">
+        <a href="${relTarget(route, 'changelog', lang)}" data-nav>${ICONS.changelog}${ui.nav.changelog}</a>
         <a href="${relTarget(route, 'faq', lang)}" data-nav>${ICONS.faq}${ui.nav.faq}</a>
         <a href="${relTarget(route, 'privacy', lang)}" data-nav>${ICONS.shield}${ui.nav.privacy}</a>
         <a href="${docsHref}">${ICONS.docs}${ui.nav.docs}</a>

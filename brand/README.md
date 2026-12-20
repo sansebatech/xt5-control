@@ -17,6 +17,7 @@ Un monopatín eléctrico lateral simple y reconocible a 24–32 px, acompañado 
 | `logo-mark.svg` | Solo el monopatín + velocímetro + pin, transparente, para fondos oscuros. |
 | `logo-foreground.svg` | Capa frontal para icono adaptativo de Android (glifo centrado al 80 % para la zona segura). |
 | `logo-round.svg` | Variante circular para lanzadores antiguos o avatares. |
+| `emblema.png` | Emblema completo de marca con wordmark “XT5 CONTROL” (ilustración, 1254×1254), para sitio, README, redes y piezas grandes. No usar como ícono chico de lanzador. |
 
 Los PNG derivados viven en `site/assets/` (favicon y PWA), `public/` (app web), `site/assets/icon-*.png`, `android/app/src/main/res/mipmap-*` (lanzador Android) y las pantallas de inicio `drawable*/splash.png`.
 

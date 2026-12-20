@@ -1,6 +1,9 @@
 # XT5 Control
 
-[Leer en español](README.md) · [English documentation](docs/en/app.html)
+<p align="center"><img src="brand/emblema.png" alt="XT5 Control" width="360"></p>
+
+
+[Leer en español](README.md) · [English documentation](docs/en/app.html) · [Changelog](CHANGELOG.md) · [Web changelog](https://sansebatech.github.io/xt5-control/en/changelog/)
 
 Control center and route planner for a **Vortex XT5 Dual Pro** electric scooter (formerly ScooterMaps). It shows live status over Bluetooth LE, estimates range and plans routes with time and battery tailored to the scooter.
 
