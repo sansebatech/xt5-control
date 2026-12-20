@@ -150,6 +150,31 @@ export async function deleteMapPack(id: string): Promise<void> {
   notifyPackChange();
 }
 
+export async function renameMapPack(id: string, name: string): Promise<string> {
+  const clean = String(name || '').trim().replace(/\s+/g, ' ').slice(0, 70);
+  if (!clean) throw new Error('empty_name');
+  if (isNativeAndroid()) {
+    const res = await Xt5Native.renameMapPack({ id, name: clean });
+    notifyPackChange();
+    return res.name || clean;
+  }
+  // En el navegador solo actualizamos la caché local del pack si existe.
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const raw = localStorage.getItem(`${PACK_CACHE_PREFIX}${id}.pack.json`);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, unknown>;
+        parsed.name = clean;
+        localStorage.setItem(`${PACK_CACHE_PREFIX}${id}.pack.json`, JSON.stringify(parsed));
+      }
+    }
+  } catch {
+    // ignorar
+  }
+  notifyPackChange();
+  return clean;
+}
+
 export async function setActiveMapPack(id: string): Promise<void> {
   if (isNativeAndroid()) {
     await Xt5Native.setActiveMapPack({ id });

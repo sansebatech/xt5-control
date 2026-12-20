@@ -4,7 +4,7 @@
 
 ## Key facts
 - Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and optional native Windows desktop app (single .exe, C#/.NET Framework).
-- Version: 1.1.6 (2026-12-20).
+- Version: 1.1.7 (2026-12-20).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Pages (ES/EN): https://sansebatech.github.io/xt5-control/ · https://sansebatech.github.io/xt5-control/funciones/ · https://sansebatech.github.io/xt5-control/historia/ · https://sansebatech.github.io/xt5-control/descargas/ · https://sansebatech.github.io/xt5-control/preguntas/ · https://sansebatech.github.io/xt5-control/privacidad/ · https://sansebatech.github.io/xt5-control/en/ · https://sansebatech.github.io/xt5-control/en/funciones/ · https://sansebatech.github.io/xt5-control/en/historia/ · https://sansebatech.github.io/xt5-control/en/descargas/ · https://sansebatech.github.io/xt5-control/en/preguntas/ · https://sansebatech.github.io/xt5-control/en/privacidad/
@@ -19,6 +19,8 @@
 - Route planner with a physical XT5 model, multiple stops, route priorities and hourly weather forecast at the departure time (up to 7 days ahead). Rain increases rolling resistance and lowers efficiency and speed, with a warning.
 - Offline map: choose an area on the map (tiles + street graph + places); base APK does not embed maps or catalogs. On first launch the tutorial offers to save the offline map and opens the area picker.
 - Automatic rerouting during a trip: deviation detection (>28 m for 3 s while moving), vibration, voice prompt and native A* router over remaining stops respecting one-way streets; updates map, ETA, turn cues and notification.
+- Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
+- Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.

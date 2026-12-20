@@ -57,6 +57,7 @@ public class Xt5TripService extends Service {
     public static final String EXTRA_STOPS = "stops";
     public static final String EXTRA_PREFERENCE = "preference";
     public static final String EXTRA_PLANNED_SPEED = "plannedAvgSpeedKmh";
+    public static final String EXTRA_LOW_POWER = "lowPower";
 
     private static final String CHANNEL_ID = "xt5_trip";
     private static final int NOTIFICATION_ID = 4101;
@@ -259,6 +260,14 @@ public class Xt5TripService extends Service {
         plannedEndBatteryPct = intent.getDoubleExtra(EXTRA_PLANNED_END_BATTERY, -1);
         remainingDurationS = plannedDurationS;
         selfTest = intent.getBooleanExtra(EXTRA_SELF_TEST, false);
+        boolean storedLowPower = getSharedPreferences("xt5_low_power", MODE_PRIVATE).getBoolean("enabled", false);
+        lowPower = intent.hasExtra(EXTRA_LOW_POWER)
+            ? intent.getBooleanExtra(EXTRA_LOW_POWER, storedLowPower)
+            : storedLowPower;
+        appliedGpsIntervalMs = -1;
+        appliedGpsDistanceM = -1f;
+        appliedNetworkIntervalMs = -1;
+        appliedNetworkDistanceM = -1f;
         try {
             String rawTurns = intent.getStringExtra(EXTRA_TURNS);
             turnCues = rawTurns != null && !rawTurns.isEmpty() ? new JSONArray(rawTurns) : new JSONArray();
@@ -327,6 +336,7 @@ public class Xt5TripService extends Service {
             if (startBatteryPct > 0) legStartBatteryPct = startBatteryPct;
         }
         try {
+            Xt5BleClient.get(this).setTripActive(true);
             Xt5BleClient.get(this).setKeepAlive(true);
         } catch (Exception ignored) {}
         startLocationUpdates();
@@ -796,6 +806,43 @@ public class Xt5TripService extends Service {
         return ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
     }
 
+    private boolean lowPower = false;
+    private long appliedGpsIntervalMs = -1;
+    private float appliedGpsDistanceM = -1f;
+    private long appliedNetworkIntervalMs = -1;
+    private float appliedNetworkDistanceM = -1f;
+
+    @SuppressWarnings("MissingPermission")
+    private void applyLocationPolicy(boolean moving, boolean force) {
+        if (locationManager == null || !hasFineLocation()) return;
+        long gpsInt = Xt5LowPower.gpsIntervalMs(lowPower, moving);
+        float gpsDist = Xt5LowPower.gpsDistanceM(lowPower, moving);
+        long netInt = Xt5LowPower.networkIntervalMs(lowPower, moving);
+        float netDist = Xt5LowPower.networkDistanceM(lowPower, moving);
+        if (!force && gpsInt == appliedGpsIntervalMs && gpsDist == appliedGpsDistanceM
+                && netInt == appliedNetworkIntervalMs && netDist == appliedNetworkDistanceM) {
+            return;
+        }
+        try {
+            locationManager.removeUpdates(locationListener);
+        } catch (Exception ignored) {}
+        gpsStarted = false;
+        try {
+            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, gpsInt, gpsDist, locationListener, Looper.getMainLooper());
+                gpsStarted = true;
+            }
+            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, netInt, netDist, locationListener, Looper.getMainLooper());
+                gpsStarted = true;
+            }
+        } catch (Exception ignored) {}
+        appliedGpsIntervalMs = gpsInt;
+        appliedGpsDistanceM = gpsDist;
+        appliedNetworkIntervalMs = netInt;
+        appliedNetworkDistanceM = netDist;
+    }
+
     @SuppressWarnings("MissingPermission")
     private void startLocationUpdates() {
         if (locationManager == null || !hasFineLocation()) return;
@@ -808,16 +855,8 @@ public class Xt5TripService extends Service {
             }
         } catch (Exception ignored) {}
 
-        try {
-            if (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 1.5f, locationListener, Looper.getMainLooper());
-                gpsStarted = true;
-            }
-            if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-                locationManager.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 4000L, 8f, locationListener, Looper.getMainLooper());
-                gpsStarted = true;
-            }
-        } catch (Exception ignored) {}
+        // Arranca con la política de movimiento para no demorar el primer fix.
+        applyLocationPolicy(true, true);
     }
 
     private final LocationListener locationListener = new LocationListener() {
@@ -912,6 +951,7 @@ public class Xt5TripService extends Service {
                 stopsCount += 1;
             }
         }
+        if (lowPower) applyLocationPolicy(!isStopped, false);
 
         // Muestra compacta para el análisis posterior.
         long elapsedS = Math.max(0, (SystemClock.elapsedRealtime() - startedElapsed) / 1000);
@@ -1411,6 +1451,7 @@ public class Xt5TripService extends Service {
         shutdownVoice();
         releaseWakeLock();
         try {
+            Xt5BleClient.get(this).setTripActive(false);
             Xt5BleClient.get(this).setKeepAlive(false);
         } catch (Exception ignored) {}
     }

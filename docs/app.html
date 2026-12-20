@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentación · XT5 Control 1.1.6</title>
-  <meta name="description" content="Documentación de XT5 Control 1.1.6: APK Android, telemetría BLE, pronóstico por hora y lluvia, reconexión automática del EROBOT, consumo por tramo, reruteo automático offline, mapa offline por zona elegida en el mapa, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, pruebas de campo, actualizaciones opcionales y proyecto open source independiente." />
+  <title>Documentación · XT5 Control 1.1.7</title>
+  <meta name="description" content="Documentación de XT5 Control 1.1.7: APK Android, telemetría BLE, pronóstico por hora y lluvia, reconexión automática del EROBOT, consumo por tramo, reruteo automático offline, modo estacionamiento, calibración de autonomía, bajo consumo adaptativo, mapa offline por zona elegida en el mapa, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, pruebas de campo, actualizaciones opcionales y proyecto open source independiente." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentación · v1.1.6 · Diciembre 2026</p>
+      <p class="kicker">Documentación · v1.1.7 · Diciembre 2026</p>
       <h1>XT5 Control: app Android + panel web para tu Vortex XT5</h1>
       <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Todo el código es open source (MIT) y gratuito; las donaciones (Mercado Pago, AstroPay o USDT) son opcionales.</p>
-      <div class="note"><strong>Novedades 1.1.6:</strong> nuevo logo e icono de la app; se quitó el catálogo de packs de mapas y el mapa offline ahora se guarda solo eligiendo una zona en el mapa; el tutorial de primer uso pregunta “¿Querés guardar un mapa offline?” y, si aceptás, abre el selector de zona; la tarjeta Mapa offline lista las zonas guardadas y permite activarlas o borrarlas. Se mantienen las mejoras de 1.1.5 (clima por hora y lluvia, reconexión automática del EROBOT, consumo por tramo) y 1.1.4.</div>
+      <div class="note"><strong>Novedades 1.1.7:</strong> modo estacionamiento con GPS de alta precisión, marcador en el mapa, “Cómo llegar” y aviso de batería baja; calibración de autonomía con viajes reales y CSV; modo de bajo consumo adaptativo (GPS/BLE); renombrar zonas offline y ver su fecha y cobertura; aviso si no hay zona offline; exportar todos los viajes (CSV/GPX/ZIP) e importar viajes desde el respaldo; recordatorios de carga y mantenimiento. Se mantienen las mejoras 1.1.6 y anteriores.</div>
     </section>
 
     <section>
@@ -108,6 +108,9 @@
             <li>Viaje en curso con GPS 1 Hz en primer plano, batería real, ETA por parada, voz y vibración para giros y llegada.</li>
             <li>Resumen con mapa del track, stats, gráfico, comparación con el plan, consumo real por tramo entre paradas, compartir y export GPX/CSV.</li>
             <li>Idioma español/inglés, tema sistema/claro/oscuro, favoritos, salud de batería, mantenimiento, seguridad, respaldo JSON y diagnóstico.</li>
+            <li><strong>Modo estacionamiento</strong>: guardá la ubicación exacta donde dejaste el scooter (lat, lon, precisión, hora y batería), mostrala en el mapa, planificá el regreso con “Cómo llegar” y borrala cuando la muevas. Opcionalmente arma la vigilancia experimental al estacionar.</li>
+            <li><strong>Calibración de autonomía</strong> con viajes reales y CSV de Pruebas de campo, con autonomía corregida, banda de incertidumbre y comparación estimado vs. real.</li>
+            <li><strong>Bajo consumo adaptativo</strong>: GPS más lento quieto (1,5 s en movimiento / 5 s detenido) y escaneo BLE de bajo consumo sin viaje activo. Exportación conjunta de viajes (CSV/GPX/ZIP) e importación de viajes desde el respaldo JSON.</li>
             <li><strong>Vigilancia experimental al estacionar</strong> (Ajustes → Vigilancia al estacionar): mantiene el Bluetooth activo con la pantalla apagada y avisa al teléfono si el scooter se desbloquea, se aleja/pierde conexión o si detecta una posible alarma por caída brusca de tensión. El XT5 no manda un evento oficial de alarma; es una función experimental.</li>
           </ul>
         </article>
@@ -221,6 +224,14 @@ Resultado:  plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeomet
     </section>
 
     <section>
+      <h2>Modo estacionamiento, bajo consumo y calibración</h2>
+      <ul>
+        <li><strong>Modo estacionamiento</strong> (Garaje): el botón <strong>«Estacionar acá»</strong> pide GPS de alta precisión, guarda lat/lon, precisión, hora y batería en el teléfono y muestra un marcador <strong>P</strong> en el mapa con botones <strong>Ver en mapa</strong>, <strong>Cómo llegar</strong> (planifica el regreso como destino) y <strong>Borrar</strong>. Si la batería está en 20 % o menos avisa al estacionar.</li>
+        <li><strong>Bajo consumo</strong> (Ajustes → Scooter): activa GPS adaptativo (1,5 s en movimiento, 5 s detenido; normal 1 s) y escaneo BLE de bajo consumo cuando no hay viaje. Para medirlo con teléfono: <code>adb shell dumpsys batterystats --reset</code>, usá la app un rato y luego <code>adb shell dumpsys batterystats &gt; batterystats.txt</code>; compará el consumo con y sin el modo.</li>
+        <li><strong>Calibración</strong> (Ajustes → Scooter → Salud de batería): promedio ponderado por distancia de Wh/km observado vs. modelo físico, autonomía equivalente y banda de incertidumbre; podés importar el CSV exportado desde Pruebas de campo.</li>
+        <li><strong>Exportar todos los viajes</strong> (Ajustes → Datos): CSV, GPX o ZIP con cada viaje y su track. Al restaurar un respaldo JSON en el APK se importan los viajes nativos que falten.</li>
+      </ul>
+
       <h2>Mapa offline: elegí una zona en el mapa</h2>
       <p class="lead">El APK base no embebe mapas ni catálogo de ciudades: arranca en una vista general de Argentina. Desde Ajustes → Mapas elegís un área en el mapa y la app descarga tiles OSM, grafo vial y lugares en <code>files/maps/zona-&lt;id&gt;/</code>.</p>
       <div class="grid">

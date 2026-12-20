@@ -18,7 +18,7 @@ function downloadBlock(ctx) {
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
-              <span>versionCode 7</span>
+              <span>versionCode 9</span>
               <span>Android 8+</span>
             </div>
             <p class="download-count" data-download-count="apk" hidden></p>
@@ -343,7 +343,7 @@ export const EN = {
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
-              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> hourly weather at departure time and rain penalty, with the same effect you can test here.</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> parking mode to save where you left the scooter, range calibration from real trips and a low power mode.</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
@@ -596,7 +596,7 @@ export const EN = {
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version ${ctx.VERSION} adds the weather forecast at departure time with a rain penalty, automatic EROBOT reconnection and observed consumption per leg between stops.</p>
+            <p>Version ${ctx.VERSION} adds parking mode with precise GPS location and return planning, range calibration from real trips, adaptive low power mode, all-trip export and trip import from backup.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -672,7 +672,7 @@ export const EN = {
           <li><span>v1.1.3 · 2026-12-19</span><b>Experimental watch and tutorial</b><p>Parking watch service, first-run tutorial, tabbed Settings and PC panel tutorial.</p></li>
           <li><span>v1.1.4 · 2026-12-19</span><b>Field tests and independent project notice</b><p>Field checklist with CSV export, visible independence notice and web panel as the recommended option.</p></li>
           <li><span>v1.1.5 · 2026-12-20</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>New icon, offline map without catalog and a tutorial that asks</b><p>New logo and icon, pack catalog removed (only an area picked on the map), first-run tutorial offers to save an offline map and opens the area picker, and the offline map card lists saved areas.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Parking mode, calibration and low power</b><p>Save where you left the scooter with high-accuracy GPS and plan the return; rename offline areas and see their date and coverage; range calibration from real trips; low power mode; export all trips and import trips from backup; battery and maintenance reminders.</p></li>
         </ol>
       </section>
 
@@ -696,10 +696,11 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'New app logo and icon; offline map only for an area picked on the map (pack catalog removed); first-run tutorial asks whether to save a map and opens the area picker; offline map card lists saved areas.',
+        notes: 'Parking mode with high-accuracy GPS, map marker and return planning; range calibration from real trips and CSV; adaptive GPS/BLE low power; rename offline areas with date and coverage; warning when no offline area is saved; export all trips and import trips from backup; battery and maintenance reminders.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
-      { v: '1.1.5', date: '2026-12-20', notes: 'Hourly weather forecast at departure time with rain penalty; automatic EROBOT reconnection; observed consumption per leg between stops in the summary and recent trips in Battery health.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
+      { v: '1.1.6', date: '2026-12-20', notes: 'New logo and icon; offline map only for an area picked on the map (no catalog); tutorial asks and opens the area picker.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-desktop-1.1.6.exe" data-track="descarga-pc">Windows .exe</a>` },
+  { v: '1.1.5', date: '2026-12-20', notes: 'Hourly weather forecast at departure time with rain penalty; automatic EROBOT reconnection; observed consumption per leg between stops in the summary and recent trips in Battery health.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
       { v: '1.1.4', date: '2026-12-19', notes: 'Field tests in Settings → Data with checklist and CSV; independent project notice; recommended web panel and optional .exe.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
       { v: '1.1.3', date: '2026-12-19', notes: 'Experimental parking watch, first-run tutorial and tabbed Settings.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Windows .exe</a>' },
       { v: '1.1.2', date: '2026-12-19', notes: 'Light theme fixes, compact map markers, automatic location and USDT donations.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-desktop-1.1.2.exe">Windows .exe</a>' },

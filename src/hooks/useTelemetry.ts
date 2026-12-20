@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EROBOT_NAME_PREFIX, NOTIFY_UUID, SERVICE_UUID, extractFrames } from '../lib/telemetry';
 import { Xt5Native, isNativeAndroid, type NativeBleStatus } from '../lib/native';
+import { loadAutoReconnectPrefs, saveAutoReconnectPrefs, shouldAutoReconnect } from '../lib/autoConnect';
 import { t } from '../lib/i18n';
 import {
   applyTelemetryFrames,
@@ -87,6 +88,10 @@ export function useTelemetry(): TelemetryController {
   const nativeRetryTimerRef = useRef<number | null>(null);
   const nativeRetryAttemptRef = useRef(0);
   const handleNotificationRef = useRef<(event: Event) => void>(() => undefined);
+  const statusRef = useRef<TelemetryStatus>(status);
+  statusRef.current = status;
+  /** true si el usuario desconectó a mano: no se reconecta solo hasta que vuelva a conectar. */
+  const manuallyStoppedRef = useRef(false);
 
   const ingestFrames = useCallback((frames: number[][]) => {
     if (frames.length === 0) return;
@@ -221,6 +226,7 @@ export function useTelemetry(): TelemetryController {
           characteristic.addEventListener('characteristicvaluechanged', handleNotificationRef.current);
           await characteristic.startNotifications();
           webReconnectAttemptRef.current = 0;
+          saveAutoReconnectPrefs(true);
           setDeviceName(current.name || EROBOT_NAME_PREFIX);
           setError(null);
           setStatus('connected');
@@ -234,6 +240,87 @@ export function useTelemetry(): TelemetryController {
     }, delay);
   }, [clearWebReconnectTimer, detachCharacteristic]);
 
+  const attachWebDevice = useCallback(
+    async (selected: BluetoothDevice) => {
+      deviceRef.current = selected;
+      wantRef.current = true;
+
+      const handleGattDisconnected = () => {
+        if (deviceRef.current !== selected) return;
+        // Se cayó la conexión: olvidamos la característica pero seguimos intentando solos.
+        detachCharacteristic();
+        if (!wantRef.current || demoRef.current) {
+          setDeviceName(null);
+          setStatus('disconnected');
+          return;
+        }
+        setDeviceName(selected.name || EROBOT_NAME_PREFIX);
+        webReconnectAttemptRef.current = 0;
+        scheduleWebReconnect();
+      };
+      disconnectHandlerRef.current = handleGattDisconnected;
+      selected.addEventListener('gattserverdisconnected', handleGattDisconnected);
+
+      if (!selected.gatt) throw new Error(t('ble.errorGatt'));
+      const server = await selected.gatt.connect();
+      const service = await server.getPrimaryService(SERVICE_UUID);
+      const characteristic = await service.getCharacteristic(NOTIFY_UUID);
+      characteristicRef.current = characteristic;
+      rxBufferRef.current = [];
+      notifyHandlerRef.current = handleNotification;
+      characteristic.addEventListener('characteristicvaluechanged', handleNotification);
+      await characteristic.startNotifications();
+
+      saveAutoReconnectPrefs(true);
+      setDeviceName(selected.name || EROBOT_NAME_PREFIX);
+      demoRef.current = false;
+      setDemo(false);
+      setError(null);
+      setStatus('connected');
+    },
+    [detachCharacteristic, handleNotification, scheduleWebReconnect],
+  );
+
+  /** Reintenta con un dispositivo ya autorizado (Web Bluetooth getDevices) sin pedir gesto. */
+  const tryWebAutoConnect = useCallback(async () => {
+    const bluetooth = (typeof navigator !== 'undefined' ? navigator.bluetooth : undefined) as
+      | (Bluetooth & { getDevices?: () => Promise<BluetoothDevice[]> })
+      | undefined;
+    if (!bluetooth || typeof bluetooth.getDevices !== 'function') return;
+    try {
+      const devices = await bluetooth.getDevices();
+      const prefix = EROBOT_NAME_PREFIX.toUpperCase();
+      const selected = devices.find((device) => (device.name || '').toUpperCase().startsWith(prefix));
+      if (!selected) return;
+      stopDemoTimer();
+      demoRef.current = false;
+      setDemo(false);
+      setError(null);
+      setDeviceName(selected.name || null);
+      setStatus('connecting');
+      webReconnectAttemptRef.current = 0;
+      try {
+        await attachWebDevice(selected);
+      } catch (err) {
+        wantRef.current = false;
+        detachCharacteristic();
+        detachDevice();
+        if (selected.gatt?.connected) {
+          try {
+            selected.gatt.disconnect();
+          } catch {
+            // Ignorar.
+          }
+        }
+        setDeviceName(null);
+        setError(errorMessage(err));
+        setStatus('error');
+      }
+    } catch {
+      // Sin permiso persistente: seguimos esperando una conexión manual.
+    }
+  }, [attachWebDevice, detachCharacteristic, detachDevice, stopDemoTimer]);
+
   const connectInternal = useCallback(
     async (showAll: boolean) => {
       if (isNativeAndroid()) {
@@ -243,6 +330,7 @@ export function useTelemetry(): TelemetryController {
         setDemo(false);
         setError(null);
         setStatus('connecting');
+        manuallyStoppedRef.current = false;
         wantRef.current = true;
         try {
           const perm = await Xt5Native.ensurePermissions();
@@ -295,6 +383,7 @@ export function useTelemetry(): TelemetryController {
       setError(null);
       setDeviceName(null);
       setStatus('connecting');
+      manuallyStoppedRef.current = false;
       webReconnectAttemptRef.current = 0;
 
       try {
@@ -302,40 +391,7 @@ export function useTelemetry(): TelemetryController {
           ? { acceptAllDevices: true, optionalServices: [SERVICE_UUID] }
           : { filters: [{ namePrefix: EROBOT_NAME_PREFIX }], optionalServices: [SERVICE_UUID] };
         const selected = await bluetooth.requestDevice(options);
-        deviceRef.current = selected;
-        wantRef.current = true;
-
-        const handleGattDisconnected = () => {
-          if (deviceRef.current !== selected) return;
-          // Se cayó la conexión: olvidamos la característica pero seguimos intentando solos.
-          detachCharacteristic();
-          if (!wantRef.current || demoRef.current) {
-            setDeviceName(null);
-            setStatus('disconnected');
-            return;
-          }
-          setDeviceName(selected.name || EROBOT_NAME_PREFIX);
-          webReconnectAttemptRef.current = 0;
-          scheduleWebReconnect();
-        };
-        disconnectHandlerRef.current = handleGattDisconnected;
-        selected.addEventListener('gattserverdisconnected', handleGattDisconnected);
-
-        if (!selected.gatt) throw new Error(t('ble.errorGatt'));
-        const server = await selected.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_UUID);
-        const characteristic = await service.getCharacteristic(NOTIFY_UUID);
-        characteristicRef.current = characteristic;
-        rxBufferRef.current = [];
-        notifyHandlerRef.current = handleNotification;
-        characteristic.addEventListener('characteristicvaluechanged', handleNotification);
-        await characteristic.startNotifications();
-
-        setDeviceName(selected.name || EROBOT_NAME_PREFIX);
-        demoRef.current = false;
-        setDemo(false);
-        setError(null);
-        setStatus('connected');
+        await attachWebDevice(selected);
       } catch (err) {
         wantRef.current = false;
         clearWebReconnectTimer();
@@ -363,11 +419,11 @@ export function useTelemetry(): TelemetryController {
       }
     },
     [
+      attachWebDevice,
       clearNativeRetryTimer,
       clearWebReconnectTimer,
       detachCharacteristic,
       detachDevice,
-      handleNotification,
       scheduleNativeRetry,
       scheduleWebReconnect,
       stopDemoTimer,
@@ -387,6 +443,10 @@ export function useTelemetry(): TelemetryController {
     wantRef.current = false;
     clearWebReconnectTimer();
     clearNativeRetryTimer();
+    if (!demoRef.current) {
+      manuallyStoppedRef.current = true;
+      saveAutoReconnectPrefs(false);
+    }
     if (isNativeAndroid()) {
       if (!demo) {
         void Xt5Native.disconnect().catch(() => undefined);
@@ -484,6 +544,39 @@ export function useTelemetry(): TelemetryController {
     return () => window.clearInterval(timer);
   }, [status]);
 
+  // Reconexión automática al abrir o volver a primer plano si el usuario dejó
+  // la conexión activa (no aplica tras desconectar a mano ni en modo demo).
+  const autoReconnect = useCallback(() => {
+    if (demoRef.current || wantRef.current) return;
+    const prefs = loadAutoReconnectPrefs();
+    const statusNow = statusRef.current;
+    if (
+      !shouldAutoReconnect({
+        prefs,
+        status: statusNow,
+        demo: demoRef.current,
+        manuallyStopped: manuallyStoppedRef.current,
+        native: isNativeAndroid(),
+      })
+    ) {
+      return;
+    }
+    if (isNativeAndroid()) {
+      void connectInternal(false);
+    } else {
+      void tryWebAutoConnect();
+    }
+  }, [connectInternal, tryWebAutoConnect]);
+
+  useEffect(() => {
+    autoReconnect();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') autoReconnect();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [autoReconnect]);
+
   // Conexión nativa Android (servicio BLE propio) mediante el plugin Xt5Native.
   useEffect(() => {
     if (!isNativeAndroid()) return undefined;
@@ -509,6 +602,7 @@ export function useTelemetry(): TelemetryController {
             demoRef.current = false;
             setDemo(false);
             setError(null);
+            saveAutoReconnectPrefs(true);
             setStatus('connected');
           } else if (data.status === 'reconnecting' || data.status === 'connecting' || data.status === 'scanning') {
             setDeviceName(data.deviceName || null);
@@ -538,6 +632,7 @@ export function useTelemetry(): TelemetryController {
         if (disposed) return;
         if (st.ble.status === 'connected') {
           setDeviceName(st.ble.deviceName || 'EROBOT');
+          saveAutoReconnectPrefs(true);
           setStatus('connected');
         } else if (st.ble.status === 'reconnecting') {
           setDeviceName(st.ble.deviceName || null);

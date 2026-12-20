@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export const APP_VERSION = '1.1.6';
+export const APP_VERSION = '1.1.7';
 
 export interface NativePermissions {
   granted: boolean;
@@ -222,11 +222,13 @@ export interface Xt5NativePlugin {
     stops?: NativeStartStop[];
     preference?: string;
     plannedAvgSpeedKmh?: number;
+    lowPower?: boolean;
   }): Promise<{ started: boolean }>;
   stopTrip(): Promise<{ stopping: boolean }>;
   speak(options: { text: string; lang?: 'es' | 'en' }): Promise<{ ready: boolean }>;
   stopSpeaking(): Promise<void>;
   saveTextFile(options: { filename: string; mime?: string; content: string }): Promise<{ saved: boolean; path?: string }>;
+  saveBinaryFile(options: { filename: string; mime?: string; base64: string }): Promise<{ saved: boolean; path?: string }>;
   shareText(options: { text: string; subject?: string }): Promise<{ shared: boolean }>;
   getTrip(): Promise<NativeTripStatus>;
   getLastTrip(): Promise<{ trip: NativeTripSummary | null }>;
@@ -252,7 +254,10 @@ export interface Xt5NativePlugin {
   listMapPacks(): Promise<{ packs: NativeMapPackInstalled[]; activeId: string }>;
   deleteMapPack(options: { id: string }): Promise<{ deleted: boolean }>;
   setActiveMapPack(options: { id: string }): Promise<{ activeId: string }>;
+  renameMapPack(options: { id: string; name: string }): Promise<{ id: string; name: string }>;
   readMapPackFile(options: { id: string; name: 'graph.json' | 'places.json' | 'meta.json' | 'pack.json' }): Promise<{ content: string }>;
+  importTrip(options: { filename: string; content: string }): Promise<{ imported: boolean; filename: string; reason?: string }>;
+  setLowPower(options: { enabled: boolean }): Promise<{ enabled: boolean }>;
   getMapPackTile(options: { id: string; z: number; x: number; y: number }): Promise<{ base64: string; mime: string }>;
   saveCustomMapPack(options: {
     id: string;

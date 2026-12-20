@@ -19,6 +19,8 @@ import { ApkWatchCard } from './ApkWatchCard';
 import { ApkBackupCard } from './ApkBackupCard';
 import { ApkDiagnosticsCard } from './ApkDiagnosticsCard';
 import { ApkFieldTestsCard } from './ApkFieldTestsCard';
+import { ApkLowPowerCard } from './ApkLowPowerCard';
+import { ApkExportTripsCard } from './ApkExportTripsCard';
 
 interface ApkSettingsProps {
   themeMode: ThemeMode;
@@ -46,6 +48,9 @@ interface ApkSettingsProps {
   safetyEvents: SafetyEvent[];
   onRestored: () => void;
   onOpenTutorial: () => void;
+  offlineZonesCount: number | null;
+  onOpenOfflineZone: () => void;
+  batteryPct: number | null;
 }
 
 interface TestResult {
@@ -168,6 +173,9 @@ export function ApkSettings({
   safetyEvents,
   onRestored,
   onOpenTutorial,
+  offlineZonesCount,
+  onOpenOfflineZone,
+  batteryPct,
 }: ApkSettingsProps) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativeStatus | null>(null);
@@ -630,14 +638,16 @@ export function ApkSettings({
 
       {tab === 'scooter' ? (
         <>
-          <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} />
+          <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} settings={settings} batteryPct={batteryPct} />
           <ApkSafetyCard events={safetyEvents} />
           <ApkWatchCard />
+          <ApkLowPowerCard />
         </>
       ) : null}
 
       {tab === 'data' ? (
         <>
+          <ApkExportTripsCard trips={trips} />
           <ApkFieldTestsCard trips={trips} />
           <ApkBackupCard trips={trips} onRestored={applyRestored} />
         </>
@@ -718,6 +728,14 @@ export function ApkSettings({
         <p className="apk-settings-hint">{t('offline.coverageDetail')}</p>
         <p className="apk-settings-hint">{t('settings.offlineHint2')}</p>
         <p className="apk-settings-hint">{t('settings.offlineHint3')}</p>
+        {offlineZonesCount === 0 ? (
+          <div className="offline-soft-warning" role="status">
+            <span>{t('offline.noZoneAjustes')}</span>
+            <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={onOpenOfflineZone}>
+              {t('offline.chooseZoneCta')}
+            </button>
+          </div>
+        ) : null}
         </section>
       ) : null}
 

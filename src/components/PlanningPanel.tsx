@@ -36,6 +36,8 @@ interface PlanningPanelProps {
   onOpenTelemetry: () => void;
   favorites?: FavoritePlace[];
   onUseFavorite?: (favorite: FavoritePlace) => void;
+  offlineZonesCount?: number | null;
+  onOpenOfflineZone?: () => void;
 }
 
 export function PlanIntro() {
@@ -75,6 +77,8 @@ export function PlanningPanel({
   onOpenTelemetry,
   favorites = [],
   onUseFavorite,
+  offlineZonesCount = null,
+  onOpenOfflineZone,
 }: PlanningPanelProps) {
   const { waypoints, roundTrip, optimizeOrder, preference } = draft;
   const count = waypoints.length;
@@ -111,6 +115,22 @@ export function PlanningPanel({
           <div>
             <strong>{t('plan.offlineTitle')}</strong>
             <span>{t('plan.offlineText')}</span>
+          </div>
+        </div>
+      ) : null}
+
+      {!offlineActive && offlineZonesCount === 0 ? (
+        <div className="offline-soft-warning" role="status">
+          <span className="offline-soft-warning__icon" aria-hidden="true">
+            <Icon name="info" size={17} />
+          </span>
+          <div>
+            <span>{t('offline.noZoneWarning')}</span>
+            {onOpenOfflineZone ? (
+              <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={onOpenOfflineZone}>
+                {t('offline.chooseZoneCta')}
+              </button>
+            ) : null}
           </div>
         </div>
       ) : null}

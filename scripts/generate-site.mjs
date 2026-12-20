@@ -281,16 +281,28 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
+      notes: 'Modo estacionamiento con GPS de alta precisión, marcador en el mapa y regreso planificado; calibración de autonomía con viajes reales y CSV; modo de bajo consumo adaptativo GPS/BLE; renombrar zonas offline con fecha y cobertura; aviso si no hay zona offline; exportar todos los viajes (CSV/GPX/ZIP) e importar viajes del respaldo; recordatorios de batería y mantenimiento.',
+      url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: APK_SIZE,
+    },
+    {
+      version: '1.1.6',
+      date: '2026-12-20',
+      channel: 'android',
       notes: 'Nuevo logo e icono de la app; mapa offline solo por zona elegida en el mapa (se quitó el catálogo de packs); el tutorial de primer uso pregunta si querés guardar un mapa y abre el selector de zona; tarjeta de mapa offline simplificada con zonas guardadas y ajustes varios.',
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk',
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: 10381088,
     },
     {
       version: '1.1.5',
       date: '2026-12-20',
       channel: 'android',
       notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.',
-      url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk',
       pageUrl: `${SITE}/descargas/`,
-      sizeBytes: APK_SIZE,
+      sizeBytes: 10357960,
     },
     {
       version: '1.1.4',
@@ -371,6 +383,8 @@ const llms = `# XT5 Control
 - Route planner with a physical XT5 model, multiple stops, route priorities and hourly weather forecast at the departure time (up to 7 days ahead). Rain increases rolling resistance and lowers efficiency and speed, with a warning.
 - Offline map: choose an area on the map (tiles + street graph + places); base APK does not embed maps or catalogs. On first launch the tutorial offers to save the offline map and opens the area picker.
 - Automatic rerouting during a trip: deviation detection (>28 m for 3 s while moving), vibration, voice prompt and native A* router over remaining stops respecting one-way streets; updates map, ETA, turn cues and notification.
+- Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
+- Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.

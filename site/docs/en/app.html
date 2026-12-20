@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.6</title>
-  <meta name="description" content="XT5 Control 1.1.6 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, offline map for an area picked on the map, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
+  <title>Documentation · XT5 Control 1.1.7</title>
+  <meta name="description" content="XT5 Control 1.1.7 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, parking mode, range calibration, adaptive low power, offline map for an area picked on the map, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.6 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.7 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
       <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
-      <div class="note"><strong>What's new in 1.1.6:</strong> new app logo and icon; the map pack catalog was removed and offline maps are now saved only by picking an area on the map; the first-run tutorial asks “Want to save an offline map?” and opens the area picker if you accept; the Offline map card lists saved areas and lets you activate or delete them. The 1.1.5 improvements remain (hourly weather and rain, automatic EROBOT reconnection, consumption per leg) as well as 1.1.4.</div>
+      <div class="note"><strong>What's new in 1.1.7:</strong> parking mode with high-accuracy GPS, map marker, “Directions” and low battery warning; range calibration from real trips and CSV; adaptive low power mode (GPS/BLE); rename offline areas and see their date and coverage; warning when no offline area is saved; export all trips (CSV/GPX/ZIP) and import trips from backup; charge and maintenance reminders. The 1.1.6 improvements remain.</div>
     </section>
 
     <section>
@@ -108,6 +108,9 @@
             <li>Live trip with 1 Hz GPS in a foreground service, real battery, ETA per stop, voice and vibration for turns and arrival.</li>
             <li>Trip summary with track map, stats, chart, plan comparison, observed consumption per leg between stops, sharing and GPX/CSV export.</li>
             <li>Spanish/English language, system/light/dark theme, favorites, battery health, maintenance, safety log, JSON backup and diagnostics.</li>
+            <li><strong>Parking mode</strong>: save the exact location where you left the scooter (lat, lon, accuracy, time and battery), show it on the map, plan the return with “Directions” and delete it when you move. Optionally arm the experimental parking watch.</li>
+            <li><strong>Range calibration</strong> with real trips and the Field tests CSV, showing calibrated range, uncertainty band and estimated vs. real consumption.</li>
+            <li><strong>Adaptive low power</strong>: slower GPS while still (1.5 s moving / 5 s stopped) and low-power BLE scanning when no trip is active. Export all trips (CSV/GPX/ZIP) and import trips from the JSON backup.</li>
             <li><strong>Experimental parking watch</strong> (Settings → Parking watch): keeps Bluetooth active with the screen off and alerts the phone if the scooter is unlocked, moved away or loses connection, or if a possible alarm is detected from a sudden voltage drop. The XT5 has no official alarm event; this is an experimental feature.</li>
           </ul>
         </article>
@@ -221,6 +224,14 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
     </section>
 
     <section>
+      <h2>Parking mode, low power and calibration</h2>
+      <ul>
+        <li><strong>Parking mode</strong> (Garage): <strong>“Park here”</strong> requests high-accuracy GPS, saves lat/lon, accuracy, time and battery on the phone and shows a <strong>P</strong> marker on the map with <strong>View on map</strong>, <strong>Directions</strong> (plans the return as destination) and <strong>Delete</strong>. Warns when parking with 20 % battery or less.</li>
+        <li><strong>Low power</strong> (Settings → Scooter): adaptive GPS (1.5 s moving, 5 s stopped; normal 1 s) and low-power BLE scanning when no trip is active. To measure on a phone: <code>adb shell dumpsys batterystats --reset</code>, use the app for a while and then <code>adb shell dumpsys batterystats &gt; batterystats.txt</code>; compare with and without the mode.</li>
+        <li><strong>Calibration</strong> (Settings → Scooter → Battery health): distance-weighted observed Wh/km vs. physical model, equivalent range and uncertainty band; import the CSV exported from Field tests.</li>
+        <li><strong>Export all trips</strong> (Settings → Data): CSV, GPX or ZIP with every trip and its track. Restoring a JSON backup on the APK imports missing native trips.</li>
+      </ul>
+
       <h2>Offline map: pick an area on the map</h2>
       <p class="lead">The base APK embeds no maps and no city catalog: it starts on a general view of Argentina. In Settings → Maps you pick an area on the map and the app downloads OSM tiles, street graph and places into <code>files/maps/zona-&lt;id&gt;/</code>.</p>
       <div class="grid">

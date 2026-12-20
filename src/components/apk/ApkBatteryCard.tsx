@@ -1,7 +1,20 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import type { NativeTripSummary } from '../../lib/native';
+import type { ScooterSettings } from '../../types';
 import { analyzeBatteryHealth } from '../../lib/batteryHealth';
 import { getLang, t } from '../../lib/i18n';
+import { XT5_SPECS } from '../../lib/scooter';
+import { estimateCruiseRange } from '../../lib/range';
+import {
+  analyzeRangeCalibration,
+  clearImportedCalibrationRows,
+  loadImportedCalibrationRows,
+  parseCalibrationCsv,
+  saveImportedCalibrationRows,
+  type CalibrationRow,
+} from '../../lib/rangeCalibration';
+import { estimateChargeMinutes, formatChargeDuration } from '../../lib/reminders';
+import { readFileAsText } from '../../lib/fileOps';
 import {
   MAINTENANCE_REMINDERS,
   addMaintenanceEntry,
@@ -16,6 +29,8 @@ import {
 interface ApkBatteryCardProps {
   trips: NativeTripSummary[];
   odometerKm: number | null;
+  settings?: ScooterSettings;
+  batteryPct?: number | null;
 }
 
 const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -34,8 +49,35 @@ function fmtDate(iso: string): string {
   return getLang() === 'en' ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
 }
 
-export function ApkBatteryCard({ trips, odometerKm }: ApkBatteryCardProps) {
+export function ApkBatteryCard({ trips, odometerKm, settings, batteryPct = null }: ApkBatteryCardProps) {
   const report = useMemo(() => analyzeBatteryHealth(trips), [trips]);
+  const [importedRows, setImportedRows] = useState<CalibrationRow[]>(() => loadImportedCalibrationRows());
+  const [calMsg, setCalMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const csvInputRef = useRef<HTMLInputElement>(null);
+  const model = useMemo(() => {
+    if (!settings) return null;
+    const base = estimateCruiseRange({
+      speedKmh: Math.min(25, settings.speedCapKmh || 25),
+      motors: 2,
+      totalMassKg: XT5_SPECS.scooterMassKg + settings.riderKg + settings.cargoKg,
+      batteryPct: 100,
+      batteryHealthPct: settings.batteryHealthPct,
+      temperatureC: 20,
+    });
+    return { whKm: base.consumptionWhPerKm, rangeKm: base.rangeKm };
+  }, [settings]);
+  const calibration = useMemo(
+    () =>
+      analyzeRangeCalibration(trips, importedRows, {
+        modelWhKm: model?.whKm ?? null,
+        modelRangeKm: model?.rangeKm ?? null,
+      }),
+    [trips, importedRows, model],
+  );
+  const chargeMinutes = useMemo(
+    () => estimateChargeMinutes(batteryPct, 100, settings?.batteryHealthPct ?? 100),
+    [batteryPct, settings?.batteryHealthPct],
+  );
   const [entries, setEntries] = useState<MaintenanceEntry[]>(() => loadMaintenanceEntries());
   const [title, setTitle] = useState('');
   const [type, setType] = useState<MaintenanceType>('general');
@@ -77,6 +119,31 @@ export function ApkBatteryCard({ trips, odometerKm }: ApkBatteryCardProps) {
     const next = removeMaintenanceEntry(entries, id);
     saveMaintenanceEntries(next);
     setEntries(next);
+  };
+
+  const handleCalibrationFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await readFileAsText(file);
+      const rows = parseCalibrationCsv(text);
+      if (rows.length === 0) {
+        setCalMsg({ ok: false, text: t('cal.importError') });
+        return;
+      }
+      saveImportedCalibrationRows(rows);
+      setImportedRows(rows);
+      setCalMsg({ ok: true, text: t('cal.imported', { count: rows.length }) });
+    } catch {
+      setCalMsg({ ok: false, text: t('cal.importError') });
+    }
+  };
+
+  const handleClearImported = () => {
+    clearImportedCalibrationRows();
+    setImportedRows([]);
+    setCalMsg(null);
   };
 
   const reminderText = (remainingKm: number, status: 'ok' | 'soon' | 'overdue'): string => {
@@ -184,6 +251,101 @@ export function ApkBatteryCard({ trips, odometerKm }: ApkBatteryCardProps) {
 
         <p className="apk-settings-hint">{t('health.packHealthHint')}</p>
         <p className="apk-settings-hint apk-settings-hint--warn">{t('health.disclaimer')}</p>
+
+        {chargeMinutes !== null && batteryPct !== null && batteryPct < 100 && chargeMinutes > 0 ? (
+          <p className="apk-soft-info" role="status">
+            {t('reminders.chargeNeeded', {
+              pct: Math.round(batteryPct),
+              time: formatChargeDuration(chargeMinutes, getLang() === 'en' ? 'en' : 'es'),
+            })}
+          </p>
+        ) : null}
+
+        <div className="apk-cal-block" id="apk-calibration-block">
+          <h4>{t('cal.title')}</h4>
+          <p className="apk-settings-hint">{t('cal.lead')}</p>
+          {calibration.samples > 0 ? (
+            <>
+              <p className="apk-settings-hint">
+                {t('cal.samples', { count: calibration.samples, km: nf1.format(calibration.totalKm) })}
+              </p>
+              <div className="apk-health-grid">
+                <div>
+                  <span className="apk-kicker">{t('cal.observed')}</span>
+                  <b>
+                    {calibration.observedWhKm !== null ? `${nf1.format(calibration.observedWhKm)} ` : '-- '}
+                    <small>Wh/km</small>
+                  </b>
+                </div>
+                <div>
+                  <span className="apk-kicker">{t('cal.estimated')}</span>
+                  <b>
+                    {calibration.modelWhKm !== null ? `${nf1.format(calibration.modelWhKm)} ` : '-- '}
+                    <small>Wh/km</small>
+                  </b>
+                </div>
+                <div>
+                  <span className="apk-kicker">{t('cal.calibratedRange')}</span>
+                  <b>
+                    {calibration.calibratedRangeKm !== null ? `${nf1.format(calibration.calibratedRangeKm)} ` : '-- '}
+                    <small>km</small>
+                  </b>
+                </div>
+              </div>
+              {calibration.calibratedRangeKm !== null &&
+              calibration.rangeLowKm !== null &&
+              calibration.rangeHighKm !== null ? (
+                <p className="apk-settings-hint">
+                  {t('cal.band', {
+                    low: nf1.format(calibration.rangeLowKm),
+                    high: nf1.format(calibration.rangeHighKm),
+                    pct: calibration.uncertaintyPct !== null ? Math.max(5, Math.round(calibration.uncertaintyPct)) : 5,
+                  })}{' '}
+                  · {t('cal.equivalent')}: {calibration.equivalentRangeKm !== null ? `${nf1.format(calibration.equivalentRangeKm)} km` : '--'}
+                </p>
+              ) : null}
+              {calibration.uncertaintyPct !== null ? (
+                <p className="apk-settings-hint">
+                  {t('cal.uncertainty', { pct: Math.max(5, Math.round(calibration.uncertaintyPct)) })}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="apk-settings-hint">{t('cal.noData')}</p>
+          )}
+          <div className="apk-watch-actions">
+            <button
+              type="button"
+              className="apk-btn apk-btn--line apk-btn--small"
+              onClick={() => csvInputRef.current?.click()}
+            >
+              {t('cal.importCsv')}
+            </button>
+            {importedRows.length > 0 ? (
+              <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={handleClearImported}>
+                {t('cal.clearImported')}
+              </button>
+            ) : null}
+            <input
+              ref={csvInputRef}
+              type="file"
+              accept="text/csv,.csv"
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={(event) => void handleCalibrationFile(event)}
+            />
+          </div>
+          {importedRows.length > 0 ? (
+            <p className="apk-settings-hint">{t('cal.importedCount', { count: importedRows.length })}</p>
+          ) : null}
+          {calMsg ? (
+            <p className={`apk-settings-hint ${calMsg.ok ? '' : 'apk-settings-hint--warn'}`} role="status">
+              {calMsg.text}
+            </p>
+          ) : null}
+          <p className="apk-settings-hint">{t('cal.note')}</p>
+        </div>
       </section>
 
       <section className="apk-settings-card" id="apk-maint-card">

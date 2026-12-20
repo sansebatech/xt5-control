@@ -21,6 +21,12 @@ export const BACKUP_STORAGE_KEYS = [
   'xt5.activePlan.v1',
   'xt5.lastOdometer',
   'xt5.safety.v1',
+  'xt5.parking.v1',
+  'xt5.parkingPrefs.v1',
+  'xt5.lowPower.v1',
+  'xt5.watchPrefs.v1',
+  'xt5.calibrationImport.v1',
+  'xt5.bleAutoReconnect.v1',
 ] as const;
 
 export interface StorageLike {

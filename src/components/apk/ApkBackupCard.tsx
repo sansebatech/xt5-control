@@ -10,6 +10,7 @@ import {
 } from '../../lib/backup';
 import { getLang, t } from '../../lib/i18n';
 import { readFileAsText, saveTextFile } from '../../lib/fileOps';
+import { prepareTripImports } from '../../lib/exportTrips';
 
 interface ApkBackupCardProps {
   trips: NativeTripSummary[];
@@ -84,17 +85,43 @@ export function ApkBackupCard({ trips, onRestored }: ApkBackupCardProps) {
         return;
       }
       const restored = restoreLocalStorage(backup);
+      let importedTrips = 0;
+      let skippedTrips = 0;
+      let importFailed = false;
+      if (isNativeAndroid() && backup.data.trips.length > 0) {
+        const prepared = prepareTripImports(backup.data.trips);
+        skippedTrips += prepared.skipped.length;
+        for (const trip of prepared.ready) {
+          try {
+            const res = await Xt5Native.importTrip({ filename: trip.filename, content: trip.content });
+            if (res.imported) importedTrips += 1;
+            else skippedTrips += 1;
+          } catch {
+            importFailed = true;
+          }
+        }
+      }
       onRestored();
       const first = t('backup.restored', {
         settings: restored.restoredKeys,
         favs: restored.favorites,
         trips: restored.trips,
       });
-      const second =
-        restored.trips > 0
-          ? t('backup.nativeTripsNote', { count: restored.trips })
-          : t('backup.noNativeTrips');
-      setMsg({ ok: true, text: `${first} ${second}` });
+      let second = '';
+      if (restored.trips > 0) {
+        if (isNativeAndroid()) {
+          if (importFailed && importedTrips === 0) second = t('backup.importError');
+          else {
+            second = t('backup.importedTrips', { count: importedTrips });
+            if (skippedTrips > 0) second += ` ${t('backup.importedSkipped', { count: skippedTrips })}`;
+          }
+        } else {
+          second = t('backup.nativeTripsNote', { count: restored.trips });
+        }
+      } else {
+        second = t('backup.noNativeTrips');
+      }
+      setMsg({ ok: !importFailed, text: `${first} ${second}` });
     } catch {
       setMsg({ ok: false, text: t('backup.readError') });
     } finally {

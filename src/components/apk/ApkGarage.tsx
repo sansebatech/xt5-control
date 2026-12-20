@@ -8,7 +8,15 @@ import { loadTelemetryPrefs } from '../../lib/storage';
 import { XT5_SPECS } from '../../lib/scooter';
 import { t } from '../../lib/i18n';
 import type { FavoriteKind, FavoritePlace } from '../../lib/places';
+import type { ParkingState } from '../../lib/parking';
+import type { ReminderSummary } from '../../lib/reminders';
+import {
+  analyzeRangeCalibration,
+  calibrateModelRange,
+  loadImportedCalibrationRows,
+} from '../../lib/rangeCalibration';
 import { Icon } from '../Icons';
+import { ApkParkingCard } from './ApkParkingCard';
 
 interface ApkGarageProps {
   telemetry: TelemetryController;
@@ -23,6 +31,13 @@ interface ApkGarageProps {
   onGoFavorite: (favorite: FavoritePlace) => void;
   onAddFavorite: (kind?: FavoriteKind) => void;
   onEditFavorite: (favorite: FavoritePlace) => void;
+  parking: ParkingState | null;
+  onParkingChange: (parking: ParkingState | null) => void;
+  onViewParking: () => void;
+  onGoParking: () => void;
+  onOpenWatch: () => void;
+  trips: NativeTripSummary[];
+  reminders: ReminderSummary[];
 }
 
 const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -44,6 +59,13 @@ export function ApkGarage({
   onGoFavorite,
   onAddFavorite,
   onEditFavorite,
+  parking,
+  onParkingChange,
+  onViewParking,
+  onGoParking,
+  onOpenWatch,
+  trips,
+  reminders,
 }: ApkGarageProps) {
   const { latest, diagnostics } = telemetry.store;
   const connected = telemetry.status === 'connected';
@@ -63,6 +85,19 @@ export function ApkGarage({
     batteryHealthPct: settings.batteryHealthPct,
     temperatureC: 20,
   });
+  const importedCalibration = useMemo(() => loadImportedCalibrationRows(), []);
+  const calibration = useMemo(
+    () =>
+      analyzeRangeCalibration(trips, importedCalibration, {
+        modelWhKm: quickRange.consumptionWhPerKm,
+        modelRangeKm: quickRange.rangeKm,
+      }),
+    [trips, importedCalibration, quickRange.consumptionWhPerKm, quickRange.rangeKm],
+  );
+  const calibratedRange = useMemo(
+    () => calibrateModelRange(quickRange.rangeKm, calibration),
+    [quickRange.rangeKm, calibration],
+  );
   const limit = latest.speedLimitKmh;
   const mode = latest.mode;
   const modeText = mode !== null ? modeName(mode) : '--';
@@ -203,7 +238,16 @@ export function ApkGarage({
       <div className="apk-duo">
         <div>
           <span className="apk-kicker">{t('garage.estimatedRange')}</span>
-          <strong>{nf1.format(quickRange.rangeKm)} <small>km</small></strong>
+          <strong>{nf1.format(calibratedRange.rangeKm)} <small>km</small></strong>
+          {calibratedRange.calibrated ? (
+            <small className="apk-range-band">
+              {t('cal.band', {
+                low: nf1.format(calibratedRange.lowKm),
+                high: nf1.format(calibratedRange.highKm),
+                pct: calibration.uncertaintyPct !== null ? Math.round(calibration.uncertaintyPct) : 5,
+              })}
+            </small>
+          ) : null}
         </div>
         <div>
           <span className="apk-kicker">{t('garage.odometer')}</span>
@@ -237,6 +281,29 @@ export function ApkGarage({
           </b>
         </div>
       </div>
+
+      {reminders.filter((reminder) => reminder.kind !== 'battery-low').length > 0 ? (
+        <div className="apk-reminders" role="status" aria-label={t('reminders.title')}>
+          {reminders
+            .filter((reminder) => reminder.kind !== 'battery-low')
+            .slice(0, 3)
+            .map((reminder, index) => (
+              <p key={`${reminder.key}-${index}`} className={`apk-reminder is-${reminder.tone}`}>
+                <Icon name={reminder.tone === 'warn' ? 'warning' : 'info'} size={15} />
+                <span>{t(reminder.key, reminder.vars)}</span>
+              </p>
+            ))}
+        </div>
+      ) : null}
+
+      <ApkParkingCard
+        parking={parking}
+        batteryPct={telemetry.liveBatteryPct ?? latest.battery}
+        onParkingChange={onParkingChange}
+        onViewMap={onViewParking}
+        onDirections={onGoParking}
+        onOpenWatch={onOpenWatch}
+      />
 
       {lastTrip ? (
         <button type="button" className="apk-last-trip" onClick={onOpenSummary}>

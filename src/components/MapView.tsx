@@ -601,12 +601,18 @@ export function MapView({
         markerRefs.current.set(marker.id, entry);
       }
       entry.el.classList.add('map-marker');
-      entry.el.classList.remove('map-marker--start', 'map-marker--stop', 'map-marker--end');
+      entry.el.classList.remove('map-marker--start', 'map-marker--stop', 'map-marker--end', 'map-marker--parking');
       entry.el.classList.add(`map-marker--${marker.kind}`);
       entry.el.title = marker.name;
       entry.el.setAttribute('role', 'img');
       const kindLabel =
-        marker.kind === 'start' ? t('map.markerStart') : marker.kind === 'end' ? t('map.markerEnd') : t('map.markerStop');
+        marker.kind === 'start'
+          ? t('map.markerStart')
+          : marker.kind === 'end'
+            ? t('map.markerEnd')
+            : marker.kind === 'parking'
+              ? t('map.markerParking')
+              : t('map.markerStop');
       entry.el.setAttribute('aria-label', `${kindLabel} ${marker.text}: ${marker.name}`);
       entry.textEl.textContent = marker.text;
       entry.marker.setLngLat([marker.lon, marker.lat]);

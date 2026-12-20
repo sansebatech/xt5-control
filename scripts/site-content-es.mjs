@@ -18,7 +18,7 @@ function downloadBlock(ctx) {
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
-              <span>versionCode 7</span>
+              <span>versionCode 9</span>
               <span>Android 8+</span>
             </div>
             <p class="download-count" data-download-count="apk" hidden></p>
@@ -343,7 +343,7 @@ export const ES = {
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
-              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> clima por hora a la hora de salida y penalización por lluvia, con el mismo efecto que probás acá.</span></li>
+              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> modo estacionamiento para guardar dónde dejaste el scooter, calibración de autonomía con viajes reales y modo de bajo consumo.</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -596,7 +596,7 @@ export const ES = {
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
             <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el mapa offline por zona elegida en el mapa, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
-            <p>La versión ${ctx.VERSION} suma el pronóstico del clima a la hora de salida con penalización por lluvia, la reconexión automática del EROBOT y el registro de consumo real por tramo entre paradas.</p>
+            <p>La versión ${ctx.VERSION} suma el modo estacionamiento con ubicación GPS precisa y regreso planificado, la calibración de autonomía con viajes reales, el modo de bajo consumo adaptativo, la exportación conjunta de viajes y la importación de viajes desde el respaldo.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -672,7 +672,7 @@ export const ES = {
           <li><span>v1.1.3 · 2026-12-19</span><b>Vigilancia experimental y tutorial</b><p>Servicio de vigilancia al estacionar, tutorial de primer uso, Ajustes por pestañas y tutorial del panel de PC.</p></li>
           <li><span>v1.1.4 · 2026-12-19</span><b>Pruebas de campo y proyecto independiente</b><p>Checklist de campo con exportación CSV, aviso de independencia visible y panel web como opción recomendada.</p></li>
           <li><span>v1.1.5 · 2026-12-20</span><b>Clima por hora, reconexión y consumo por tramo</b><p>Pronóstico a la hora de salida con penalización por lluvia, reconexión automática del EROBOT y Wh/km por tramo en el resumen.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Nuevo icono, mapa offline sin catálogo y tutorial que pregunta</b><p>Logo e icono nuevos, se quitó el catálogo de packs (solo zona elegida en el mapa), el tutorial de primer uso ofrece guardar un mapa offline y abre el selector de zona, y la tarjeta de mapa offline muestra las zonas guardadas.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Modo estacionamiento, calibración y bajo consumo</b><p>Guardá dónde dejaste el scooter con GPS de alta precisión y planificá el regreso; renombrá zonas offline y mirá su fecha y cobertura; calibración de autonomía con viajes reales; modo de bajo consumo; exportar todos los viajes e importar viajes del respaldo; recordatorios de batería y mantenimiento.</p></li>
         </ol>
       </section>
 
@@ -696,10 +696,11 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Nuevo logo e icono de la app; mapa offline solo por zona elegida en el mapa (sin catálogo de packs); el tutorial de primer uso pregunta si querés guardar un mapa y abre el selector de zona; tarjeta de mapa offline con zonas guardadas.',
+        notes: 'Modo estacionamiento con GPS de alta precisión, marcador en el mapa y regreso planificado; calibración de autonomía con viajes reales y CSV; bajo consumo adaptativo GPS/BLE; renombrar zonas offline con fecha y cobertura; aviso sin zona offline; exportar todos los viajes e importar viajes del respaldo; recordatorios de batería y mantenimiento.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
-      { v: '1.1.5', date: '2026-12-20', notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
+      { v: '1.1.6', date: '2026-12-20', notes: 'Nuevo logo e icono; mapa offline solo por zona elegida en el mapa (sin catálogo); tutorial que pregunta y abre el selector de zona.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-desktop-1.1.6.exe" data-track="descarga-pc">Windows .exe</a>` },
+  { v: '1.1.5', date: '2026-12-20', notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
       { v: '1.1.4', date: '2026-12-19', notes: 'Pruebas de campo en Ajustes → Datos con checklist y CSV; aviso de proyecto independiente; panel web recomendado y .exe opcional.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
       { v: '1.1.3', date: '2026-12-19', notes: 'Vigilancia experimental al estacionar, tutorial de primer uso y Ajustes por pestañas.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Windows .exe</a>' },
       { v: '1.1.2', date: '2026-12-19', notes: 'Tema claro corregido, mapa con marcadores compactos, ubicación automática y donaciones USDT.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-desktop-1.1.2.exe">Windows .exe</a>' },

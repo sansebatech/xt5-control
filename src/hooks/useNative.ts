@@ -24,6 +24,7 @@ export interface StartTripParams {
   stops?: NativeStartStop[];
   preference?: string;
   plannedAvgSpeedKmh?: number;
+  lowPower?: boolean;
 }
 
 export function useNativeTrip() {
@@ -86,6 +87,7 @@ export function useNativeTrip() {
           stops: params.stops,
           preference: params.preference,
           plannedAvgSpeedKmh: params.plannedAvgSpeedKmh,
+          lowPower: params.lowPower,
         });
         await refresh();
         return true;

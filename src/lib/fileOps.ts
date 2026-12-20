@@ -33,6 +33,46 @@ export async function saveTextFile(filename: string, content: string, mime = 'te
   }
 }
 
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+/** Guarda un archivo binario (por ejemplo ZIP): en APK usa saveBinaryFile; en web descarga un blob. */
+export async function saveBinaryFile(
+  filename: string,
+  bytes: Uint8Array,
+  mime = 'application/octet-stream',
+): Promise<SaveFileResult> {
+  const safeName = String(filename || 'archivo.bin').replace(/[\\/:*?"<>|]+/g, '-').replace(/^\.+/, '') || 'archivo.bin';
+  if (isNativeAndroid()) {
+    try {
+      const res = await Xt5Native.saveBinaryFile({ filename: safeName, mime, base64: bytesToBase64(bytes) });
+      return { saved: Boolean(res && res.saved), path: res?.path, via: 'native' };
+    } catch {
+      return { saved: false, via: 'native' };
+    }
+  }
+  try {
+    const blob = new Blob([bytes as BlobPart], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = safeName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return { saved: true, via: 'web' };
+  } catch {
+    return { saved: false, via: 'web' };
+  }
+}
+
 export interface ShareResult {
   shared: boolean;
   via: 'native' | 'web' | 'clipboard' | 'none';

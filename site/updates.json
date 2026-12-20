@@ -1,21 +1,33 @@
 {
-  "latest": "1.1.6",
-  "latestPc": "1.1.6",
+  "latest": "1.1.7",
+  "latestPc": "1.1.7",
   "releases": [
+    {
+      "version": "1.1.7",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Modo estacionamiento con GPS de alta precisión, marcador en el mapa y regreso planificado; calibración de autonomía con viajes reales y CSV; modo de bajo consumo adaptativo GPS/BLE; renombrar zonas offline con fecha y cobertura; aviso si no hay zona offline; exportar todos los viajes (CSV/GPX/ZIP) e importar viajes del respaldo; recordatorios de batería y mantenimiento.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10396208
+    },
     {
       "version": "1.1.6",
       "date": "2026-12-20",
       "channel": "android",
-      "notes": "Nuevo logo e icono de la app; mapa offline solo por zona elegida en el mapa (se quitó el catálogo de packs); el tutorial de primer uso pregunta si querés guardar un mapa y abre el selector de zona; tarjeta de mapa offline simplificada con zonas guardadas y ajustes varios."
+      "notes": "Nuevo logo e icono de la app; mapa offline solo por zona elegida en el mapa (se quitó el catálogo de packs); el tutorial de primer uso pregunta si querés guardar un mapa y abre el selector de zona; tarjeta de mapa offline simplificada con zonas guardadas y ajustes varios.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10381088
     },
     {
       "version": "1.1.5",
       "date": "2026-12-20",
       "channel": "android",
       "notes": "Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 10381088
+      "sizeBytes": 10357960
     },
     {
       "version": "1.1.4",

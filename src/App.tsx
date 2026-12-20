@@ -37,6 +37,11 @@ import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
 import { APP_VERSION, isNativeAndroid, Xt5Native } from './lib/native';
 import { checkForUpdates } from './lib/updates';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
+import { listInstalledMapPacks } from './lib/mapPacks';
+import { formatParkingCoords, loadParking, type ParkingState } from './lib/parking';
+import { loadLowPowerPrefs } from './lib/lowPower';
+import { buildReminders } from './lib/reminders';
+import { loadMaintenanceEntries } from './lib/maintenance';
 import {
   isNetworkOffline,
   isOfflineForced,
@@ -294,6 +299,8 @@ export default function App() {
   const [activeModal, setActiveModal] = useState<ModalState>(null);
   const [tutorialOpen, setTutorialOpen] = useState(() => !loadTutorialDone());
   const [offlineZoneOpen, setOfflineZoneOpen] = useState(false);
+  const [offlineZonesCount, setOfflineZonesCount] = useState<number | null>(null);
+  const [parking, setParking] = useState<ParkingState | null>(() => loadParking());
   const [section, setSection] = useState<SectionKey>('estado');
   const [toast, setToast] = useState<ToastState | null>(null);
   const [offlineForced, setOfflineForcedState] = useState(() => isOfflineForced());
@@ -417,6 +424,47 @@ export default function App() {
     setToast({ id: Date.now() + Math.random(), message, tone });
   }, []);
 
+  // Toasts emitidos por componentes hijos (por ejemplo modo estacionamiento).
+  useEffect(() => {
+    const onToast = (event: Event) => {
+      const detail = (event as CustomEvent<{ message?: string; tone?: ToastState['tone'] }>).detail;
+      if (detail?.message) showToast(detail.message, detail.tone ?? 'info');
+    };
+    window.addEventListener('xt5-toast', onToast);
+    return () => window.removeEventListener('xt5-toast', onToast);
+  }, [showToast]);
+
+  const refreshOfflineZones = useCallback(async () => {
+    try {
+      const list = await listInstalledMapPacks();
+      setOfflineZonesCount(list.length);
+    } catch {
+      setOfflineZonesCount(0);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshOfflineZones();
+    const onChange = () => void refreshOfflineZones();
+    window.addEventListener('xt5-pack-change', onChange);
+    return () => window.removeEventListener('xt5-pack-change', onChange);
+  }, [refreshOfflineZones]);
+
+  // Sincroniza el modo de bajo consumo guardado con el cliente BLE nativo.
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    void Xt5Native.setLowPower({ enabled: loadLowPowerPrefs().enabled }).catch(() => undefined);
+  }, []);
+
+  const openOfflineZonePicker = useCallback(() => {
+    if (isNativeAndroid()) {
+      setOfflineZoneOpen(true);
+      return;
+    }
+    showToast(t('packs.zoneNativeOnly'), 'info');
+    setSection('ajustes');
+  }, [showToast]);
+
   const handleToggleOffline = useCallback(
     (value: boolean) => {
       if (!value) setRuntimeOffline(false);
@@ -477,7 +525,23 @@ export default function App() {
   }, [result, selectedOptionId]);
 
   const isResultView = view === 'result' && result !== null && selectedOption !== null;
-  const markers = isResultView && result ? result.markers : planningMarkers;
+  const baseMarkers = isResultView && result ? result.markers : planningMarkers;
+  const markers: MarkerSpec[] = useMemo(() => {
+    if (!parking) return baseMarkers;
+    if (baseMarkers.some((marker) => marker.id === 'parking-scooter')) return baseMarkers;
+    return [
+      ...baseMarkers,
+      {
+        id: 'parking-scooter',
+        text: 'P',
+        name: parking.name || parking.address || t('parking.markerName'),
+        lon: parking.lon,
+        lat: parking.lat,
+        kind: 'parking',
+      },
+    ];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseMarkers, parking, langPref]);
   const mapRoutes = useMemo<MapRoute[]>(() => {
     if (!isResultView || !result) return [];
     return result.options.map((option) => ({
@@ -487,11 +551,12 @@ export default function App() {
     }));
   }, [isResultView, result]);
 
+  const parkingKey = parking ? `:park:${parking.lat.toFixed(5)},${parking.lon.toFixed(5)}` : '';
   const fitKey = isResultView && result && selectedOption
     ? `result:${result.id}:${selectedOption.id}`
     : `plan:${draft.roundTrip ? 'rt' : 'ow'}:${planningMarkers
         .map((marker) => `${marker.id}:${marker.lon.toFixed(5)},${marker.lat.toFixed(5)}:${marker.text}`)
-        .join('|')}`;
+        .join('|')}${parkingKey}`;
 
   const pickMode = useMemo(() => {
     if (favPick) return { index: -1, label: favPick.label };
@@ -821,7 +886,10 @@ export default function App() {
     setFavModal({ favoriteId: favorite.id, defaultKind: favorite.kind });
   };
 
-  const handleGoToFavorite = async (targetFavorite?: FavoritePlace) => {
+  const handleGoToFavorite = async (
+    targetFavorite?: FavoritePlace,
+    options?: { forceOffline?: boolean },
+  ) => {
     const target = targetFavorite ?? home;
     if (!target) {
       pendingGoToRef.current = 'home';
@@ -875,7 +943,7 @@ export default function App() {
         preference: draft.preference || 'balanced',
         settings,
         weather: null,
-        forceOffline: true,
+        forceOffline: options?.forceOffline ?? true,
       });
       setDraft((prev) => ({
         ...prev,
@@ -907,6 +975,38 @@ export default function App() {
   const handleGoHome = () => {
     void handleGoToFavorite(home ?? undefined);
   };
+
+  const handleViewParking = () => {
+    if (!parking) return;
+    setPickIndex(null);
+    setFavPick(null);
+    setActiveModal(null);
+    setView('plan');
+    setSection('ruta');
+  };
+
+  const handleGoParking = () => {
+    if (!parking) return;
+    if (goingToId || loading) return;
+    const target: FavoritePlace = {
+      id: 'parking',
+      label: parking.name || parking.address || t('parking.markerName'),
+      address: parking.address || formatParkingCoords(parking.lat, parking.lon),
+      lon: parking.lon,
+      lat: parking.lat,
+      kind: 'custom',
+      createdAt: Date.now(),
+    };
+    void handleGoToFavorite(target, { forceOffline: effectiveOffline });
+  };
+
+  const reminders = buildReminders({
+    parking,
+    batteryPct: telemetry.liveBatteryPct ?? telemetry.store.latest.battery,
+    odometerKm,
+    maintenance: loadMaintenanceEntries(),
+    batteryHealthPct: settings.batteryHealthPct,
+  });
 
   type CalcOverrides = { draft?: PlanDraft; settings?: ScooterSettings; forceOffline?: boolean };
 
@@ -1167,6 +1267,7 @@ export default function App() {
       routeName: t('garage.freeTrip'),
       voiceEnabled,
       lang: getLang(),
+      lowPower: loadLowPowerPrefs().enabled,
     });
     if (ok) {
       setSection('viaje');
@@ -1200,6 +1301,7 @@ export default function App() {
       stops: nativeStops.map((stop) => ({ name: stop.name, kind: stop.kind, lat: stop.lat, lon: stop.lon, atM: stop.atM })),
       preference: selectedOption.preference,
       plannedAvgSpeedKmh: selectedOption.avgSpeedKmh,
+      lowPower: loadLowPowerPrefs().enabled,
     });
     if (ok) {
       saveActivePlan(plan);
@@ -1275,6 +1377,8 @@ export default function App() {
     setVoiceEnabledState(loadVoiceEnabled());
     setVibrateTurnsState(loadVibrateTurns());
     setActivePlan(loadActivePlan());
+    setParking(loadParking());
+    void refreshOfflineZones();
     void apkTrip.refresh();
     void apkTrip.refreshTrips();
     try {
@@ -1382,6 +1486,20 @@ export default function App() {
             onGoFavorite={(fav) => void handleGoToFavorite(fav)}
             onAddFavorite={(kind) => openAddFavorite(kind ?? 'custom')}
             onEditFavorite={openEditFavorite}
+            parking={parking}
+            onParkingChange={setParking}
+            onViewParking={handleViewParking}
+            onGoParking={handleGoParking}
+            onOpenWatch={() => {
+              try {
+                localStorage.setItem('xt5.settingsTab', 'scooter');
+              } catch {
+                // ignorar
+              }
+              setSection('ajustes');
+            }}
+            trips={apkTrip.trips}
+            reminders={reminders}
           />
         ) : null}
 
@@ -1482,6 +1600,8 @@ export default function App() {
                     onOpenTelemetry={() => setSection('estado')}
                     favorites={favorites}
                     onUseFavorite={handleUseFavoriteAsDestination}
+                    offlineZonesCount={offlineZonesCount}
+                    onOpenOfflineZone={openOfflineZonePicker}
                   />
                 )}
                 <AppFooter note={t('app.footerNote')} />
@@ -1555,6 +1675,9 @@ export default function App() {
             safetyEvents={safetyEvents}
             onRestored={handleAppRestored}
             onOpenTutorial={() => setTutorialOpen(true)}
+            offlineZonesCount={offlineZonesCount}
+            onOpenOfflineZone={openOfflineZonePicker}
+            batteryPct={telemetry.liveBatteryPct ?? telemetry.store.latest.battery}
           />
         ) : null}
       </main>
@@ -1643,10 +1766,8 @@ export default function App() {
               onCreated={(res) => {
                 setOfflineZoneOpen(false);
                 const size = formatBytesShort(res.sizeBytes);
-                showToast(
-                  size ? t('packs.zoneCreated', { name: res.name, size }) : t('packs.downloaded', { name: res.name, size: size || '—' }),
-                  'success',
-                );
+                showToast(t('packs.zoneCreated', { name: res.name, size: size || '—' }), 'success');
+                void refreshOfflineZones();
               }}
             />,
             document.querySelector('.cc-app') ?? document.body,

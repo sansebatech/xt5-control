@@ -73,6 +73,8 @@ public final class Xt5BleClient {
     private Runnable scanTimeout;
     private Runnable reconnectRunnable;
     private long reconnectDelayMs = RECONNECT_BASE_MS;
+    private boolean lowPower = false;
+    private boolean tripActive = false;
 
     private Xt5BleClient(Context context) {
         this.appContext = context;
@@ -170,6 +172,26 @@ public final class Xt5BleClient {
     }
 
     /** El servicio de viaje pide que la conexión se mantenga y reconecte sola. */
+    /** Activa el escaneo BLE de bajo consumo cuando no hay viaje en curso. */
+    public void setLowPower(boolean enabled) {
+        if (lowPower == enabled) return;
+        lowPower = enabled;
+        if (scanning) {
+            cancelScan();
+            startScan();
+        }
+    }
+
+    /** El servicio de viaje marca viaje activo para escanear a maxima frecuencia. */
+    public void setTripActive(boolean active) {
+        if (tripActive == active) return;
+        tripActive = active;
+        if (scanning) {
+            cancelScan();
+            startScan();
+        }
+    }
+
     public void setKeepAlive(boolean keep) {
         keepAlive = keep;
         if (keep) {
@@ -217,8 +239,11 @@ public final class Xt5BleClient {
         deviceName = null;
         setStatus("scanning", null);
         try {
+            int scanMode = Xt5LowPower.useLowPowerBleScan(lowPower, tripActive)
+                ? ScanSettings.SCAN_MODE_LOW_POWER
+                : ScanSettings.SCAN_MODE_LOW_LATENCY;
             ScanSettings settings = new ScanSettings.Builder()
-                .setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY)
+                .setScanMode(scanMode)
                 .build();
             scanner.startScan(null, settings, scanCallback);
         } catch (Exception ex) {

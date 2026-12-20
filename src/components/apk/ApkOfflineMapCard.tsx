@@ -7,15 +7,48 @@ import {
   deleteMapPack,
   listInstalledMapPacks,
   readMapPackText,
+  renameMapPack,
   setActiveMapPack,
 } from '../../lib/mapPacks';
-import { t } from '../../lib/i18n';
+import { getLang, t } from '../../lib/i18n';
 import { ApkCustomZoneModal } from './ApkCustomZoneModal';
 
 function formatBytes(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '—';
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   return `${Math.round(bytes / 1024)} KB`;
+}
+
+interface OfflineBboxLike {
+  minLon: number;
+  minLat: number;
+  maxLon: number;
+  maxLat: number;
+}
+
+function zoneAreaKm2(bbox: OfflineBboxLike | null): number | null {
+  if (!bbox) return null;
+  const widthDeg = bbox.maxLon - bbox.minLon;
+  const heightDeg = bbox.maxLat - bbox.minLat;
+  if (!(widthDeg > 0) || !(heightDeg > 0)) return null;
+  const midLat = ((bbox.minLat + bbox.maxLat) / 2) * (Math.PI / 180);
+  const widthM = widthDeg * 111_320 * Math.cos(midLat);
+  const heightM = heightDeg * 110_574;
+  const area = (Math.abs(widthM) * Math.abs(heightM)) / 1_000_000;
+  return Number.isFinite(area) && area > 0 ? area : null;
+}
+
+function formatZoneDate(ts: number): string {
+  if (!Number.isFinite(ts) || ts <= 0) return t('packs.zoneMetaUnknown');
+  try {
+    return new Date(ts).toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'es-AR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    });
+  } catch {
+    return new Date(ts).toISOString().slice(0, 10);
+  }
 }
 
 interface SavedZone {
@@ -25,6 +58,8 @@ interface SavedZone {
   sizeBytes: number;
   installedAt: number;
   active: boolean;
+  areaKm2: number | null;
+  maxZoom: number | null;
 }
 
 interface ApkOfflineMapCardProps {
@@ -40,6 +75,8 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
   const [error, setError] = useState<string | null>(null);
   const [copiedAlias, setCopiedAlias] = useState<string | null>(null);
   const [zoneOpen, setZoneOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
 
   const copyAlias = async (id: string, alias: string) => {
     const ok = await copyToClipboard(alias);
@@ -57,22 +94,59 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
       const installed = await listInstalledMapPacks();
       const enriched = await Promise.all(
         installed.map(async (pack) => {
-          let meta: { name?: string; region?: string } | null = null;
-          const raw = await readMapPackText(pack.id, 'pack.json');
-          if (raw) {
+          let name = t('packs.zoneFallbackName');
+          let region = '';
+          let bbox: OfflineBboxLike | null = null;
+          let installedAt = pack.installedAt || 0;
+          let maxZoom: number | null = null;
+          const rawPack = await readMapPackText(pack.id, 'pack.json');
+          if (rawPack) {
             try {
-              meta = JSON.parse(raw) as { name?: string; region?: string };
+              const meta = JSON.parse(rawPack) as {
+                name?: string;
+                region?: string;
+                bbox?: OfflineBboxLike;
+                installedAt?: number;
+              };
+              if (meta.name) name = meta.name;
+              if (meta.region) region = meta.region;
+              if (meta.bbox) bbox = meta.bbox;
+              if (typeof meta.installedAt === 'number' && meta.installedAt > 0) installedAt = meta.installedAt;
             } catch {
-              meta = null;
+              // metadatos inválidos: seguimos con valores por defecto
+            }
+          }
+          const rawMeta = await readMapPackText(pack.id, 'meta.json');
+          if (rawMeta) {
+            try {
+              const meta = JSON.parse(rawMeta) as {
+                bbox?: OfflineBboxLike;
+                zooms?: { full?: number[]; urban?: number[] };
+                generatedAt?: string;
+              };
+              if (!bbox && meta.bbox) bbox = meta.bbox;
+              const zooms = [
+                ...(Array.isArray(meta.zooms?.full) ? meta.zooms!.full! : []),
+                ...(Array.isArray(meta.zooms?.urban) ? meta.zooms!.urban! : []),
+              ].filter((z) => typeof z === 'number' && Number.isFinite(z));
+              if (zooms.length > 0) maxZoom = Math.max(...zooms);
+              if (!installedAt && meta.generatedAt) {
+                const parsed = Date.parse(meta.generatedAt);
+                if (Number.isFinite(parsed)) installedAt = parsed;
+              }
+            } catch {
+              // metadatos inválidos
             }
           }
           return {
             id: pack.id,
-            name: meta?.name || t('packs.zoneFallbackName'),
-            region: meta?.region || '',
+            name,
+            region,
             sizeBytes: pack.sizeBytes || 0,
-            installedAt: pack.installedAt || 0,
+            installedAt,
             active: Boolean(pack.active),
+            areaKm2: zoneAreaKm2(bbox),
+            maxZoom,
           };
         }),
       );
@@ -98,6 +172,7 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
     setError(null);
     try {
       await deleteMapPack(zone.id);
+      if (editingId === zone.id) setEditingId(null);
       setMessage(t('packs.deleted', { name: zone.name }));
       await refresh();
       onPacksChanged();
@@ -119,6 +194,31 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
       onPacksChanged();
     } catch {
       setError(t('packs.activateError'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const startRename = (zone: SavedZone) => {
+    setEditingId(zone.id);
+    setEditName(zone.name);
+    setError(null);
+    setMessage(null);
+  };
+
+  const handleRename = async (zone: SavedZone) => {
+    const clean = editName.trim();
+    if (!clean) return;
+    setBusyId(zone.id);
+    setError(null);
+    try {
+      const savedName = await renameMapPack(zone.id, clean);
+      setMessage(t('packs.renamed', { name: savedName }));
+      setEditingId(null);
+      await refresh();
+      onPacksChanged();
+    } catch {
+      setError(t('packs.renameError'));
     } finally {
       setBusyId(null);
     }
@@ -156,12 +256,25 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
       </div>
       {!native ? <p className="apk-settings-hint">{t('packs.zoneNativeOnly')}</p> : null}
       {loading ? <p className="apk-settings-hint">{t('packs.loading')}</p> : null}
-      {!loading && zones.length === 0 ? <p className="apk-settings-hint">{t('packs.empty')}</p> : null}
+      {!loading && zones.length === 0 ? (
+        <p className="apk-soft-warning" role="status">
+          {t('offline.noZoneAjustes')}
+        </p>
+      ) : null}
       {zones.length > 0 ? (
         <ul className="apk-pack-list">
           {zones.map((zone) => {
             const busy = busyId === zone.id;
-            const meta = [zone.region, formatBytes(zone.sizeBytes)].filter(Boolean).join(' · ');
+            const date = formatZoneDate(zone.installedAt);
+            const size = formatBytes(zone.sizeBytes);
+            const km = zone.areaKm2 !== null ? Math.max(1, Math.round(zone.areaKm2)) : null;
+            const metaLine =
+              km !== null
+                ? zone.maxZoom !== null
+                  ? t('packs.zoneMeta', { date, size, km, zoom: zone.maxZoom })
+                  : t('packs.zoneMetaNoZoom', { date, size, km })
+                : [date, zone.region, size].filter(Boolean).join(' · ');
+            const editing = editingId === zone.id;
             return (
               <li key={zone.id} className={`apk-pack ${zone.active ? 'is-active' : ''}`}>
                 <div className="apk-pack__head">
@@ -170,7 +283,41 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
                     {zone.active ? t('packs.active') : t('packs.installed')}
                   </span>
                 </div>
-                {meta ? <small>{meta}</small> : null}
+                <small>{metaLine}</small>
+                {editing ? (
+                  <div className="apk-pack__rename">
+                    <label>
+                      <span className="sr-only">{t('packs.renameLabel')}</span>
+                      <input
+                        type="text"
+                        value={editName}
+                        maxLength={70}
+                        aria-label={t('packs.renameLabel')}
+                        onChange={(event) => setEditName(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === 'Enter') void handleRename(zone);
+                          if (event.key === 'Escape') setEditingId(null);
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className="apk-btn apk-btn--primary apk-btn--small"
+                      disabled={busy || !editName.trim()}
+                      onClick={() => void handleRename(zone)}
+                    >
+                      {t('packs.renameSave')}
+                    </button>
+                    <button
+                      type="button"
+                      className="apk-btn apk-btn--line apk-btn--small"
+                      disabled={busy}
+                      onClick={() => setEditingId(null)}
+                    >
+                      {t('packs.renameCancel')}
+                    </button>
+                  </div>
+                ) : null}
                 <div className="apk-pack__actions">
                   {!zone.active ? (
                     <button
@@ -180,6 +327,16 @@ export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
                       onClick={() => void handleActivate(zone)}
                     >
                       {t('packs.activate')}
+                    </button>
+                  ) : null}
+                  {!editing ? (
+                    <button
+                      type="button"
+                      className="apk-btn apk-btn--line apk-btn--small"
+                      disabled={busy}
+                      onClick={() => startRename(zone)}
+                    >
+                      {t('packs.rename')}
                     </button>
                   ) : null}
                   <button

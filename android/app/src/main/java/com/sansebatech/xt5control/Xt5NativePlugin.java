@@ -128,6 +128,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         Context ctx = getContext();
         ble = Xt5BleClient.get(ctx);
         ble.addListener(this);
+        ble.setLowPower(ctx.getSharedPreferences("xt5_low_power", Context.MODE_PRIVATE).getBoolean("enabled", false));
         sensorManager = (SensorManager) ctx.getSystemService(Context.SENSOR_SERVICE);
         if (sensorManager != null) {
             lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT);
@@ -315,6 +316,11 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         String preference = call.getString("preference", "balanced");
         intent.putExtra(Xt5TripService.EXTRA_PREFERENCE, preference != null ? preference : "balanced");
         intent.putExtra(Xt5TripService.EXTRA_PLANNED_SPEED, call.getDouble("plannedAvgSpeedKmh", 0.0));
+        boolean lowPowerStored = getContext().getSharedPreferences("xt5_low_power", Context.MODE_PRIVATE).getBoolean("enabled", false);
+        boolean lowPower = call.getBoolean("lowPower", null) != null
+            ? Boolean.TRUE.equals(call.getBoolean("lowPower"))
+            : lowPowerStored;
+        intent.putExtra(Xt5TripService.EXTRA_LOW_POWER, lowPower);
         try {
             ContextCompat.startForegroundService(getContext(), intent);
             call.resolve(new JSObject().put("started", true));
@@ -413,6 +419,99 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     public void clearWatchEvents(PluginCall call) {
         Xt5WatchService.clearEvents(getContext());
         call.resolve(watchSnapshot());
+    }
+
+    @PluginMethod
+    public void setLowPower(PluginCall call) {
+        boolean enabled = Boolean.TRUE.equals(call.getBoolean("enabled", false));
+        getContext().getSharedPreferences("xt5_low_power", Context.MODE_PRIVATE)
+            .edit().putBoolean("enabled", enabled).apply();
+        if (ble != null) ble.setLowPower(enabled);
+        JSObject res = new JSObject();
+        res.put("enabled", enabled);
+        call.resolve(res);
+    }
+
+    @PluginMethod
+    public void importTrip(PluginCall call) {
+        String filename = call.getString("filename", "");
+        String content = call.getString("content", "");
+        if (filename == null || !filename.matches("trip-\\d+\\.json")) {
+            call.reject("Nombre de viaje inválido", "BAD_NAME");
+            return;
+        }
+        if (content == null || content.isEmpty() || content.length() > 4 * 1024 * 1024) {
+            call.reject("Viaje vacío o demasiado grande", "BAD_CONTENT");
+            return;
+        }
+        try {
+            JSONObject trip = new JSONObject(content);
+            long startedAt = trip.optLong("startedAt", -1L);
+            if (startedAt <= 0 || !filename.equals("trip-" + startedAt + ".json")) {
+                call.reject("Id de viaje inválido", "BAD_ID");
+                return;
+            }
+            JSONArray track = trip.optJSONArray("track");
+            if (track == null || track.length() > 200000) {
+                call.reject("Track de viaje inválido", "BAD_TRACK");
+                return;
+            }
+            String routeName = trip.optString("routeName", "");
+            if (routeName.length() > 120) {
+                call.reject("Nombre de viaje demasiado largo", "BAD_NAME_LENGTH");
+                return;
+            }
+            File dir = new File(getContext().getFilesDir(), "trips");
+            if (!dir.exists()) dir.mkdirs();
+            File f = new File(dir, filename);
+            if (f.exists()) {
+                JSObject res = new JSObject();
+                res.put("imported", false);
+                res.put("filename", filename);
+                res.put("reason", "exists");
+                call.resolve(res);
+                return;
+            }
+            writeTextFile(f, trip.toString());
+            JSObject res = new JSObject();
+            res.put("imported", true);
+            res.put("filename", filename);
+            call.resolve(res);
+        } catch (Exception ex) {
+            call.reject("Viaje inválido: " + ex.getMessage(), "BAD_TRIP", ex);
+        }
+    }
+
+    @PluginMethod
+    public void renameMapPack(PluginCall call) {
+        String id = call.getString("id", "");
+        String rawName = call.getString("name", "");
+        File dir = Xt5MapPackStore.packDir(getContext(), id);
+        if (dir == null || !dir.isDirectory()) {
+            call.reject("Zona no encontrada", "NOT_FOUND");
+            return;
+        }
+        String clean = rawName == null ? "" : rawName.trim().replaceAll("\\s+", " ");
+        if (clean.isEmpty() || clean.length() > 70) {
+            call.reject("Nombre inválido", "BAD_NAME");
+            return;
+        }
+        File packFile = new File(dir, "pack.json");
+        if (!packFile.exists()) {
+            call.reject("Metadatos no encontrados", "NOT_FOUND");
+            return;
+        }
+        try {
+            JSONObject pack = new JSONObject(readFile(packFile));
+            pack.put("name", clean);
+            writeTextFile(packFile, pack.toString());
+            JSObject res = new JSObject();
+            res.put("id", id);
+            res.put("name", clean);
+            call.resolve(res);
+        } catch (Exception ex) {
+            call.reject("No se pudo renombrar la zona", "RENAME_FAILED", ex);
+        }
     }
 
     @PluginMethod
@@ -1388,6 +1487,33 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         if (content == null) content = "";
         String mime = mimeForFilename(name, call.getString("mime", null));
         byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+        saveBytesToDownloads(call, name, mime, bytes);
+    }
+
+    @PluginMethod
+    public void saveBinaryFile(PluginCall call) {
+        String name = sanitizeFilename(call.getString("filename", null));
+        if (name == null) {
+            call.reject("Nombre de archivo inválido", "BAD_FILENAME");
+            return;
+        }
+        String base64 = call.getString("base64", "");
+        if (base64 == null || base64.isEmpty() || base64.length() > 40 * 1024 * 1024) {
+            call.reject("Contenido binario inválido", "BAD_CONTENT");
+            return;
+        }
+        byte[] bytes;
+        try {
+            bytes = android.util.Base64.decode(base64, android.util.Base64.DEFAULT);
+        } catch (Exception ex) {
+            call.reject("Base64 inválido", "BAD_CONTENT", ex);
+            return;
+        }
+        String mime = mimeForFilename(name, call.getString("mime", null));
+        saveBytesToDownloads(call, name, mime, bytes);
+    }
+
+    private void saveBytesToDownloads(PluginCall call, String name, String mime, byte[] bytes) {
         Context ctx = getContext();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
