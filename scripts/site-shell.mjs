@@ -50,7 +50,7 @@ export const ICONS = {
 };
 
 export const BRAND_SVG =
-  '<svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5"/><path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round"/><circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6"/><circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4"/></svg>';
+  '<svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="#2B303A" stroke-width="10"/><g stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="338" r="58" stroke="#F4EFE6" stroke-width="32"/><circle cx="362" cy="338" r="58" stroke="#F4EFE6" stroke-width="32"/><path d="M186 330H310" stroke="#FF6A1A" stroke-width="32"/><path d="M300 326L356 142" stroke="#F4EFE6" stroke-width="32"/><path d="M322 136H408" stroke="#F4EFE6" stroke-width="32"/></g><circle cx="150" cy="338" r="10" fill="#F4EFE6"/><circle cx="362" cy="338" r="10" fill="#F4EFE6"/><circle cx="408" cy="136" r="17" fill="#FF6A1A"/></svg>';
 
 export const UI = {
   es: {
@@ -215,6 +215,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   <link rel="alternate" hreflang="${altLang === 'es' ? 'es-AR' : 'en'}" href="${SITE}/${altRoute}" />
   <link rel="alternate" hreflang="x-default" href="${SITE}/${ROUTES[key].es}" />
   <link rel="icon" href="${asset('assets/favicon.svg')}" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="${asset('assets/apple-touch-icon.png')}" />
   <link rel="preload" href="${asset('assets/fonts/oxanium-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="${asset('assets/fonts/dm-sans-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
