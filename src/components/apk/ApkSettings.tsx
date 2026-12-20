@@ -54,6 +54,7 @@ interface ApkSettingsProps {
   batteryPct: number | null;
   pcModeEnabled: boolean;
   onTogglePcMode: (enabled: boolean) => void;
+  onDeleteTrip?: (id: number) => Promise<boolean | void> | boolean | void;
 }
 
 interface TestResult {
@@ -189,6 +190,7 @@ export function ApkSettings({
   batteryPct,
   pcModeEnabled,
   onTogglePcMode,
+  onDeleteTrip,
 }: ApkSettingsProps) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativeStatus | null>(null);
@@ -569,7 +571,7 @@ export function ApkSettings({
         <>
           <ApkWeightCard settings={settings} onSettingsChange={onSettingsChange} />
           <ApkShortcutsCard />
-          <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} settings={settings} batteryPct={batteryPct} />
+          <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} settings={settings} batteryPct={batteryPct} onDeleteTrip={onDeleteTrip} />
           <ApkSafetyCard events={safetyEvents} />
           <ApkLowPowerCard />
         </>

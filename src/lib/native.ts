@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.17';
+export const APP_VERSION = '1.1.18';
 
 export interface NativePermissions {
   granted: boolean;
@@ -246,6 +246,7 @@ export interface Xt5NativePlugin {
   getTrip(): Promise<NativeTripStatus>;
   getLastTrip(): Promise<{ trip: NativeTripSummary | null }>;
   listTrips(): Promise<{ trips: NativeTripSummary[] }>;
+  deleteTrip(options: { id: string }): Promise<{ deleted: boolean }>;
   getTripFile(options: { name: string }): Promise<{ trip: Record<string, unknown> }>;
   openBatterySettings(): Promise<{ opened: boolean }>;
   setKeepAwake(options: { enabled: boolean }): Promise<void>;

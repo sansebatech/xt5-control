@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.18] · 2026-12-20
+
+### Añadido
+- **Borrar viajes guardados:** desde el resumen del viaje (pestaña Viaje → «Borrar viaje»), desde **Ajustes → Scooter → Salud de batería → Últimos viajes** («Eliminar») y desde **Modo PC → Viajes → Quitar viaje**, siempre con confirmación. Nueva API nativa `deleteTrip` y `DELETE /api/trips/<id>` en el servidor del Modo PC.
+- Al borrar el viaje que se muestra como último resumen, la app pasa automáticamente al viaje guardado más reciente que quede (o al estado vacío si no queda ninguno).
+
 ## [1.1.17] · 2026-12-20
 
 ### Corregido

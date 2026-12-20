@@ -13,6 +13,28 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.18',
+    date: '2026-12-20',
+    es: {
+      title: 'Borrar viajes guardados',
+      changes: [
+        'Resumen del viaje (pestaña Viaje): botón «Borrar viaje» con confirmación.',
+        'Ajustes → Scooter → Salud de batería → Últimos viajes: botón «Eliminar» por viaje con confirmación.',
+        'Modo PC → Viajes: botón «Quitar viaje» en el detalle con confirmación y nueva API DELETE /api/trips/<id>.',
+        'Al borrar el último viaje mostrado, el resumen se actualiza con el viaje guardado más reciente que quede.',
+      ],
+    },
+    en: {
+      title: 'Delete saved trips',
+      changes: [
+        'Trip summary (Trip tab): “Delete trip” button with confirmation.',
+        'Settings → Scooter → Battery health → Latest trips: “Delete” button per trip with confirmation.',
+        'PC mode → Trips: “Delete trip” button in the detail with confirmation and a new DELETE /api/trips/<id> endpoint.',
+        'Deleting the last shown trip updates the summary to the newest remaining saved trip.',
+      ],
+    },
+  },
+  {
     version: '1.1.17',
     date: '2026-12-20',
     es: {

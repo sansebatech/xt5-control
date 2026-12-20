@@ -4,6 +4,34 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.18',
+    date: '2026-12-20',
+    es: {
+      title: 'Borrar viajes guardados',
+      summary:
+        'Ahora se pueden borrar los viajes guardados desde el teléfono y desde el Modo PC, con confirmación; si borrás el último que se muestra, la app pasa al viaje anterior o al estado vacío.',
+      items: [
+        'Resumen del viaje (pestaña Viaje): botón «Borrar viaje» con confirmación.',
+        'Ajustes → Scooter → Salud de batería → Últimos viajes: botón «Eliminar» por viaje con confirmación.',
+        'Modo PC → Viajes: botón «Quitar viaje» en el detalle con confirmación y nueva API DELETE /api/trips/<id>.',
+        'Al borrar el último viaje mostrado, el resumen se actualiza con el viaje guardado más reciente que quede.',
+      ],
+    },
+    en: {
+      title: 'Delete saved trips',
+      summary:
+        'Saved trips can now be deleted from the phone and from PC mode with confirmation; deleting the last shown trip switches to the previous saved trip or the empty state.',
+      items: [
+        'Trip summary (Trip tab): “Delete trip” button with confirmation.',
+        'Settings → Scooter → Battery health → Latest trips: “Delete” button per trip with confirmation.',
+        'PC mode → Trips: “Delete trip” button in the detail with confirmation and a new DELETE /api/trips/<id> endpoint.',
+        'Deleting the last shown trip updates the summary to the newest remaining saved trip.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.17',
     date: '2026-12-20',
     es: {

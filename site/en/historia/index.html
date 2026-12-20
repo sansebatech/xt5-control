@@ -27,7 +27,7 @@
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
   
-  <script src="../../app.js?v=ba7b233e" defer></script>
+  <script src="../../app.js?v=fdf3a3ff" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.17</b></div>
+          <div><span>Version</span><b>v1.1.18</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -168,7 +168,7 @@
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version 1.1.17 adds fallback location when GPS has no fresh fix, an updated tutorial for PC mode, fixed English numbers and clearer site and documentation navigation.</p>
+            <p>Version 1.1.18 lets you delete saved trips from the trip summary, Battery health and PC mode, with confirmation and updating the last summary.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -348,6 +348,7 @@
           <li><span>v1.1.13 · 2026-12-20</span><b>OSM maps and cleaner PC mode page layout</b><p>Public OpenStreetMap tiles with no API key, single-column planner and fewer empty gaps between cards.</p></li>
           <li><span>v1.1.16 · 2026-12-20</span><b>PC mode search, trip map and confirmation before saving</b><p>Address search in PC mode works again (Photon no longer accepts Spanish as a language), the trip summary shows a real map and stopping with no distance or before reaching the destination asks whether to save or discard.</p></li>
           <li><span>v1.1.17 · 2026-12-20</span><b>Fallback location, updated tutorial and integrated documentation</b><p>If high-accuracy GPS does not respond, My location and the planner use a fallback reading; the tutorial and Settings leave the old .exe mentions behind and the site cleans up documentation navigation.</p></li>
+          <li><span>v1.1.18 · 2026-12-20</span><b>Delete saved trips</b><p>Delete button in the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and last-summary refresh.</p></li>
         </ol>
       </section>
 
@@ -376,7 +377,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.17 · MIT</span>
+          <span>XT5 Control · v1.1.18 · MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

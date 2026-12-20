@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentation · XT5 Control</title>
-  <meta name="description" content="XT5 Control v1.1.17 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
+  <meta name="description" content="XT5 Control v1.1.18 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#0b0c0f" />
@@ -22,12 +22,12 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Documentation · XT5 Control" />
-  <meta property="og:description" content="XT5 Control v1.1.17 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
+  <meta property="og:description" content="XT5 Control v1.1.18 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
   
-  <script src="../../app.js?v=ba7b233e" defer></script>
+  <script src="../../app.js?v=fdf3a3ff" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.17</b></div>
+          <div><span>Version</span><b>v1.1.18</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -88,10 +88,10 @@
           <div class="cc-view" data-view="docs">
 
       <div class="page-head">
-        <span class="kicker">Documentation · v1.1.17 · December 2026</span>
+        <span class="kicker">Documentation · v1.1.18 · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v1.1.17:</strong> fallback location when high-accuracy GPS does not respond (My location, planner and parking), tutorial final step updated to PC mode, fixed English numbers in the summary and battery health, and clearer site navigation with documentation integrated into the menu.</div>
+        <div class="note"><strong>New in v1.1.18:</strong> saved trips can now be deleted from the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and updating the last summary.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -172,7 +172,7 @@
             <h3>What you can do from the PC</h3>
             <ul>
               <li><strong>Live status:</strong> battery, voltage, speed, odometer, lock, lights and highlighted chips for limiter, zero start, cruise and units when active.</li>
-              <li><strong>Recorded trips:</strong> searchable list, Leaflet map detail with the track, metrics, “Repeat this trip” button and GPX, CSV or JSON downloads.</li>
+              <li><strong>Recorded trips:</strong> searchable list, Leaflet map detail with the track, metrics, "Repeat this trip" and "Delete trip" buttons with confirmation, and GPX, CSV or JSON downloads.</li>
               <li><strong>Plan a trip:</strong> name, priority, round trip, origin, destination and optional A, B, C… stops (up to 6 points). Pick points by clicking the map, dragging markers, searching addresses or pasting <code>lat, lon</code> coordinates.</li>
               <li><strong>From phone to planner:</strong> planned trips appear in the phone PC tab with a counter; tap <strong>Open and calculate</strong> to load them into the real planner and start the trip.</li>
               <li><strong>More complete:</strong> light/dark theme, Spanish/English switch, trip search and total distance, and an <strong>Edit</strong> button on planned trips to change stops, name, priority or round trip.</li>
@@ -282,7 +282,7 @@
           <article class="docs-card">
             <h3>When you finish</h3>
             <ul>
-              <li>The summary shows the track on a <strong>real map</strong> and, when there was a planned route, also the saved planned route; the “Recorded” and “Plan” buttons show or hide each one. It includes stats, speed and battery chart, plan vs. actual comparison, consumption per leg between stops, moving/stopped time and a “Repeat this trip” button.</li>
+              <li>The summary shows the track on a <strong>real map</strong> and, when there was a planned route, also the saved planned route; the “Recorded” and “Plan” buttons show or hide each one. It includes stats, speed and battery chart, plan vs. actual comparison, consumption per leg between stops, moving/stopped time, a "Repeat this trip" button and a "Delete trip" button with confirmation.</li>
               <li>Share the trip as text and export GPX or CSV.</li>
               <li><strong>Confirmation before saving:</strong> if the trip covered less than 50 m or a planned route was not completed to the destination, the app asks whether to save it, discard it or keep riding. If discarded, it is not saved on the phone.</li>
             </ul>
@@ -290,7 +290,7 @@
           <article class="docs-card">
             <h3>Observed consumption and battery health</h3>
             <ul>
-              <li>Every trip with real battery calculates its observed consumption in Wh/km; Battery health shows the weighted average, equivalent range from 648 usable Wh and latest trips.</li>
+              <li>Every trip with real battery calculates its observed consumption in Wh/km; Battery health shows the weighted average, equivalent range from 648 usable Wh and latest trips, where trips can be deleted with confirmation.</li>
               <li>Pack health is a conservative estimate from voltage sag under load, not a capacity measurement.</li>
               <li>Calibration: import the Field tests CSV to adjust range with an uncertainty band without changing the physical model.</li>
             </ul>
@@ -468,7 +468,7 @@ gradlew.bat testDebugUnitTest assembleDebug
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.17 · MIT</span>
+          <span>XT5 Control · v1.1.18 · MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

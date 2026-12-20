@@ -31,6 +31,7 @@ interface ApkBatteryCardProps {
   odometerKm: number | null;
   settings?: ScooterSettings;
   batteryPct?: number | null;
+  onDeleteTrip?: (id: number) => Promise<boolean | void> | boolean | void;
 }
 
 const nf1 = {
@@ -55,8 +56,9 @@ function fmtDate(iso: string): string {
   return getLang() === 'en' ? `${m}/${d}/${y}` : `${d}/${m}/${y}`;
 }
 
-export function ApkBatteryCard({ trips, odometerKm, settings, batteryPct = null }: ApkBatteryCardProps) {
+export function ApkBatteryCard({ trips, odometerKm, settings, batteryPct = null, onDeleteTrip }: ApkBatteryCardProps) {
   const report = useMemo(() => analyzeBatteryHealth(trips), [trips]);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [importedRows, setImportedRows] = useState<CalibrationRow[]>(() => loadImportedCalibrationRows());
   const [calMsg, setCalMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const csvInputRef = useRef<HTMLInputElement>(null);
@@ -248,6 +250,36 @@ export function ApkBatteryCard({ trips, odometerKm, settings, batteryPct = null 
                             : t('health.lastTripsMetaNoWh', { km: nf1.format(km), used: nf1.format(used) })}
                         </small>
                       </span>
+                      {onDeleteTrip ? (
+                        <span className="apk-health-trip-actions">
+                          {confirmDeleteId === trip.id ? (
+                            <>
+                              <button type="button" className="apk-text-btn" onClick={() => setConfirmDeleteId(null)}>
+                                {t('summary.deleteCancel')}
+                              </button>
+                              <button
+                                type="button"
+                                className="apk-text-btn apk-text-btn--danger"
+                                onClick={() => {
+                                  setConfirmDeleteId(null);
+                                  void onDeleteTrip(trip.id);
+                                }}
+                              >
+                                {t('summary.deleteConfirm')}
+                              </button>
+                            </>
+                          ) : (
+                            <button
+                              type="button"
+                              className="apk-text-btn apk-text-btn--danger"
+                              aria-label={t('saved.deleteAria', { name: trip.routeName || t('garage.freeTrip') })}
+                              onClick={() => setConfirmDeleteId(trip.id)}
+                            >
+                              {t('common.delete')}
+                            </button>
+                          )}
+                        </span>
+                      ) : null}
                     </li>
                   );
                 })}

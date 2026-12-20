@@ -549,6 +549,64 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         call.resolve(new JSObject().put("trips", list));
     }
 
+    /**
+     * Borra un viaje nativo del teléfono. Si era el último resumen guardado, lo reemplaza
+     * por el viaje más reciente que quede (sin track) o quita el resumen si no queda ninguno.
+     */
+    static boolean deleteNativeTrip(Context ctx, long id) {
+        File dir = new File(ctx.getFilesDir(), "trips");
+        File target = new File(dir, "trip-" + id + ".json");
+        if (!target.exists()) return false;
+        if (!target.delete()) return false;
+        File lastFile = new File(ctx.getFilesDir(), "last_trip_summary.json");
+        if (lastFile.exists()) {
+            String content = readFile(lastFile);
+            boolean wasLast = false;
+            if (content != null) {
+                try {
+                    wasLast = new JSONObject(content).optLong("id", -1L) == id;
+                } catch (Exception ignored) {}
+            }
+            if (wasLast) {
+                String replacement = null;
+                File[] remaining = dir.listFiles((d, name) -> name.startsWith("trip-") && name.endsWith(".json"));
+                if (remaining != null && remaining.length > 0) {
+                    java.util.Arrays.sort(remaining, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                    String newest = readFile(remaining[0]);
+                    if (newest != null) {
+                        try {
+                            JSONObject o = new JSONObject(newest);
+                            o.remove("track");
+                            replacement = o.toString();
+                        } catch (Exception ignored) {}
+                    }
+                }
+                try {
+                    if (replacement != null) writeTextFile(lastFile, replacement);
+                    else lastFile.delete();
+                } catch (Exception ignored) {}
+            }
+        }
+        return true;
+    }
+
+    @PluginMethod
+    public void deleteTrip(PluginCall call) {
+        String raw = call.getString("id");
+        long id;
+        try {
+            id = Long.parseLong(raw != null ? raw.trim() : "");
+        } catch (Exception ex) {
+            call.reject("Id inválido", "BAD_ID");
+            return;
+        }
+        if (!deleteNativeTrip(getContext(), id)) {
+            call.reject("Viaje no encontrado", "NOT_FOUND");
+            return;
+        }
+        call.resolve(new JSObject().put("deleted", true));
+    }
+
     @PluginMethod
     public void getTripFile(PluginCall call) {
         String name = call.getString("name");

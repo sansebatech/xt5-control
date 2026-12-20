@@ -27,7 +27,7 @@
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
   
-  <script src="../../app.js?v=ba7b233e" defer></script>
+  <script src="../../app.js?v=fdf3a3ff" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.17</b></div>
+          <div><span>Version</span><b>v1.1.18</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -90,7 +90,7 @@
       <div class="page-head">
         <span class="kicker">Changelog</span>
         <h1>XT5 Control changelog</h1>
-        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.1.17; updates are always optional.</p>
+        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.1.18; updates are always optional.</p>
         <div class="actions">
           <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Go to downloads</a>
           <a class="btn" href="https://github.com/sansebatech/xt5-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>Full changelog on GitHub</a>
@@ -102,8 +102,26 @@
         <li class="changelog-item is-latest">
           <div class="changelog-item__head">
             <div class="changelog-version-row">
-              <span class="changelog-version">v1.1.17</span>
+              <span class="changelog-version">v1.1.18</span>
               <span class="changelog-badge">Latest</span>
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Delete saved trips</h2>
+          <p class="changelog-summary">Saved trips can now be deleted from the phone and from PC mode with confirmation; deleting the last shown trip switches to the previous saved trip or the empty state.</p>
+          <ul class="changelog-points">
+            <li>Trip summary (Trip tab): “Delete trip” button with confirmation.</li>
+            <li>Settings → Scooter → Battery health → Latest trips: “Delete” button per trip with confirmation.</li>
+            <li>PC mode → Trips: “Delete trip” button in the detail with confirmation and a new DELETE /api/trips/<id> endpoint.</li>
+            <li>Deleting the last shown trip updates the summary to the newest remaining saved trip.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.18</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.18" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.17</span>
+              
             </div>
             <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
           </div>
@@ -480,7 +498,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.17 · MIT</span>
+          <span>XT5 Control · v1.1.18 · MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> fallback location when high-accuracy GPS does not respond (My location, planner and parking), tutorial final step updated to PC mode, fixed English numbers in the summary and battery health, and clearer site navigation with documentation integrated into the menu.</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> saved trips can now be deleted from the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and updating the last summary.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -85,7 +85,7 @@ export function docsEn(ctx) {
             <h3>What you can do from the PC</h3>
             <ul>
               <li><strong>Live status:</strong> battery, voltage, speed, odometer, lock, lights and highlighted chips for limiter, zero start, cruise and units when active.</li>
-              <li><strong>Recorded trips:</strong> searchable list, Leaflet map detail with the track, metrics, “Repeat this trip” button and GPX, CSV or JSON downloads.</li>
+              <li><strong>Recorded trips:</strong> searchable list, Leaflet map detail with the track, metrics, "Repeat this trip" and "Delete trip" buttons with confirmation, and GPX, CSV or JSON downloads.</li>
               <li><strong>Plan a trip:</strong> name, priority, round trip, origin, destination and optional A, B, C… stops (up to 6 points). Pick points by clicking the map, dragging markers, searching addresses or pasting <code>lat, lon</code> coordinates.</li>
               <li><strong>From phone to planner:</strong> planned trips appear in the phone PC tab with a counter; tap <strong>Open and calculate</strong> to load them into the real planner and start the trip.</li>
               <li><strong>More complete:</strong> light/dark theme, Spanish/English switch, trip search and total distance, and an <strong>Edit</strong> button on planned trips to change stops, name, priority or round trip.</li>
@@ -195,7 +195,7 @@ export function docsEn(ctx) {
           <article class="docs-card">
             <h3>When you finish</h3>
             <ul>
-              <li>The summary shows the track on a <strong>real map</strong> and, when there was a planned route, also the saved planned route; the “Recorded” and “Plan” buttons show or hide each one. It includes stats, speed and battery chart, plan vs. actual comparison, consumption per leg between stops, moving/stopped time and a “Repeat this trip” button.</li>
+              <li>The summary shows the track on a <strong>real map</strong> and, when there was a planned route, also the saved planned route; the “Recorded” and “Plan” buttons show or hide each one. It includes stats, speed and battery chart, plan vs. actual comparison, consumption per leg between stops, moving/stopped time, a "Repeat this trip" button and a "Delete trip" button with confirmation.</li>
               <li>Share the trip as text and export GPX or CSV.</li>
               <li><strong>Confirmation before saving:</strong> if the trip covered less than 50 m or a planned route was not completed to the destination, the app asks whether to save it, discard it or keep riding. If discarded, it is not saved on the phone.</li>
             </ul>
@@ -203,7 +203,7 @@ export function docsEn(ctx) {
           <article class="docs-card">
             <h3>Observed consumption and battery health</h3>
             <ul>
-              <li>Every trip with real battery calculates its observed consumption in Wh/km; Battery health shows the weighted average, equivalent range from 648 usable Wh and latest trips.</li>
+              <li>Every trip with real battery calculates its observed consumption in Wh/km; Battery health shows the weighted average, equivalent range from 648 usable Wh and latest trips, where trips can be deleted with confirmation.</li>
               <li>Pack health is a conservative estimate from voltage sag under load, not a capacity measurement.</li>
               <li>Calibration: import the Field tests CSV to adjust range with an uncertainty band without changing the physical model.</li>
             </ul>

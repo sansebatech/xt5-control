@@ -264,7 +264,7 @@
             }
           });
         },
-        { threshold: 0.08, rootMargin: '0px 0px -4% 0px' },
+        { threshold: 0, rootMargin: '0px 0px -4% 0px' },
       );
     }
     items.forEach(function (el) { state.revealObserver.observe(el); });

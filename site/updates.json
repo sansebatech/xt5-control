@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.17",
-  "latestPc": "1.1.17",
+  "latest": "1.1.18",
+  "latestPc": "1.1.18",
   "releases": [
+    {
+      "version": "1.1.18",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Ahora se pueden borrar los viajes guardados desde el resumen del viaje, desde Salud de batería (Últimos viajes) y desde Modo PC (Viajes), siempre con confirmación. Si borrás el viaje que se muestra como último resumen, la app pasa al viaje guardado más reciente que quede.",
+      "notesEn": "Saved trips can now be deleted from the trip summary, Battery health (Latest trips) and PC mode (Trips), always with confirmation. Deleting the trip shown as the last summary switches to the newest remaining saved trip.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10802570
+    },
     {
       "version": "1.1.17",
       "date": "2026-12-20",

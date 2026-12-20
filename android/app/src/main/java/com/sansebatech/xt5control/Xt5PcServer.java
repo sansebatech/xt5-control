@@ -374,6 +374,18 @@ public final class Xt5PcServer {
                 send(socket, 400, "application/json", "{\"error\":\"bad id\"}".getBytes(StandardCharsets.UTF_8));
                 return;
             }
+            if ("DELETE".equals(method)) {
+                boolean deleted = false;
+                try {
+                    deleted = Xt5NativePlugin.deleteNativeTrip(ctx, Long.parseLong(rest));
+                } catch (Exception ignored) {}
+                if (!deleted) {
+                    send(socket, 404, "application/json", "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                send(socket, 200, "application/json; charset=utf-8", "{\"deleted\":true}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
             File f = new File(new File(ctx.getFilesDir(), "trips"), "trip-" + rest + ".json");
             if (!f.exists()) {
                 send(socket, 404, "application/json", "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8));

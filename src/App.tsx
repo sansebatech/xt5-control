@@ -1285,6 +1285,13 @@ export default function App() {
     }
   };
 
+  const handleDeleteNativeTrip = async (id: number) => {
+    const ok = await apkTrip.deleteTrip(id);
+    if (ok) showToast(t('summary.deleted'), 'info');
+    else showToast(t('summary.deleteError'), 'error');
+    return ok;
+  };
+
   const handleRepeatNativeTrip = (file: Parameters<typeof plannedTripFromTripLike>[0]) => {
     const planned = plannedTripFromTripLike(file, {
       start: t('trip.repeatStart'),
@@ -1820,6 +1827,7 @@ export default function App() {
             ble={apkTrip.ble}
             tripsCount={apkTrip.trips.length}
             onRepeatTrip={(file) => handleRepeatNativeTrip(file as Parameters<typeof plannedTripFromTripLike>[0])}
+            onDeleteTrip={handleDeleteNativeTrip}
             stopping={stoppingTrip}
             onStop={() => void handleStopTrip()}
             onGoRoute={() => setSection('ruta')}
@@ -2017,6 +2025,7 @@ export default function App() {
             batteryPct={telemetry.liveBatteryPct ?? telemetry.store.latest.battery}
             pcModeEnabled={experimental.pcMode}
             onTogglePcMode={handleTogglePcMode}
+            onDeleteTrip={handleDeleteNativeTrip}
           />
         ) : null}
       </main>

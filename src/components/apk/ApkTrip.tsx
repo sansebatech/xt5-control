@@ -25,6 +25,7 @@ interface ApkTripProps {
   homeLabel?: string | null;
   activePlan?: ActivePlan | null;
   onRepeatTrip?: (file: NativeTripFileLike) => void;
+  onDeleteTrip?: (id: number) => Promise<boolean | void> | boolean | void;
 }
 
 interface TrackPoint {
@@ -314,6 +315,7 @@ export function ApkTrip({
   homeLabel = null,
   activePlan = null,
   onRepeatTrip,
+  onDeleteTrip,
 }: ApkTripProps) {
   const preview = !isNativeAndroid() && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('apk');
   const previewTrip = preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip');
@@ -343,7 +345,13 @@ export function ApkTrip({
   );
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deletingTrip, setDeletingTrip] = useState(false);
   const prevEtasRef = useRef<Array<number | null> | null>(null);
+
+  useEffect(() => {
+    setConfirmDelete(false);
+  }, [lastTrip?.id]);
 
   useEffect(() => {
     if (!isNativeAndroid() || !lastTrip) {
@@ -731,6 +739,21 @@ export function ApkTrip({
 
   const s = summary;
   const avg = s.avgSpeedKmh;
+
+  const handleDeleteTrip = async () => {
+    if (!onDeleteTrip || deletingTrip) return;
+    setDeletingTrip(true);
+    try {
+      const ok = await onDeleteTrip(s.id);
+      if (ok === false) setActionMsg(t('summary.deleteError'));
+      else {
+        setConfirmDelete(false);
+        setActionMsg(null);
+      }
+    } finally {
+      setDeletingTrip(false);
+    }
+  };
   const startPct = s.startBatteryPct;
   const endPct = s.endBatteryPct;
   const battText =
@@ -921,6 +944,30 @@ export function ApkTrip({
           </button>
         ) : null}
       </div>
+      {onDeleteTrip && isNativeAndroid() ? (
+        confirmDelete ? (
+          <div className="apk-summary-delete" role="group" aria-label={t('summary.deleteConfirmTitle')}>
+            <p className="apk-summary-delete__text">
+              <b>{t('summary.deleteConfirmTitle')}</b>
+              <span>{t('summary.deleteConfirmBody')}</span>
+            </p>
+            <div className="apk-summary-actions">
+              <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => setConfirmDelete(false)} disabled={deletingTrip}>
+                {t('summary.deleteCancel')}
+              </button>
+              <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={() => void handleDeleteTrip()} disabled={deletingTrip}>
+                {deletingTrip ? t('summary.deleting') : t('summary.deleteConfirm')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="apk-summary-actions apk-summary-actions--danger">
+            <button type="button" className="apk-text-btn apk-text-btn--danger" onClick={() => setConfirmDelete(true)}>
+              {t('summary.deleteTrip')}
+            </button>
+          </div>
+        )
+      ) : null}
       <p className="apk-micro">{t('summary.savedMicro')}</p>
     </div>
   );

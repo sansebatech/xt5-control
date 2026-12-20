@@ -118,7 +118,22 @@ export function useNativeTrip() {
     }
   }, [refresh, refreshTrips]);
 
-  return { native, trip, lastTrip, trips, ble, refresh, refreshTrips, startTrip, stopTrip };
+  const deleteTrip = useCallback(
+    async (id: number) => {
+      if (!isNativeAndroid()) return false;
+      try {
+        await Xt5Native.deleteTrip({ id: String(id) });
+        await refreshTrips();
+        await refresh();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [refresh, refreshTrips],
+  );
+
+  return { native, trip, lastTrip, trips, ble, refresh, refreshTrips, startTrip, stopTrip, deleteTrip };
 }
 
 export type ThemeMode = 'system' | 'light' | 'dark';
