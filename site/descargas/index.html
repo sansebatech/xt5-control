@@ -62,17 +62,31 @@
           </article>
           <article class="card" id="pc">
             <span class="num">PC · DOS OPCIONES</span>
-            <h3>Panel web (versión ligera) o app de escritorio para Windows (versión completa)</h3>
-            <p><strong>Panel web (rápido):</strong> abrila en cualquier navegador sin instalar nada y arrastrá el respaldo que exporta la app. Ves el mapa, las estadísticas y la batería de cada viaje, y podés exportarlos.</p>
-            <p><strong>App para Windows (completa):</strong> un solo <code>.exe</code> que se instala solo, abre el panel y sincroniza los viajes automáticamente por Wi‑Fi desde el teléfono. Los guarda en tu PC, sin ventanas negras.</p>
+            <h3>Panel web (recomendado, sin instalar) o app de escritorio opcional</h3>
+            <p><strong>Panel web (recomendado):</strong> abrilo en cualquier navegador sin instalar nada, arrastrá o elegí el respaldo que exporta la app y mirá mapa, estadísticas y batería de cada viaje. También podés exportar GPX, CSV o un respaldo. Cero descargas y cero avisos de Windows.</p>
             <div class="actions">
-              <a class="btn btn--primary" href="../panel/">Abrir panel web</a>
-              <a class="btn" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Descargar app para Windows v1.1.3</a>
-              <a class="btn" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Código fuente</a>
+              <a class="btn btn--primary" href="../panel/">Abrir panel web (sin instalar)</a>
             </div>
-            <p class="download-count" data-download-count="pc" hidden></p>
+            <div class="win-option">
+              <h4>App de escritorio opcional para Windows (.exe)</h4>
+              <p>Un solo <code>.exe</code> que se instala solo, abre el panel y sincroniza los viajes automáticamente por Wi‑Fi desde el teléfono. Los guarda en tu PC, sin ventanas negras. Es opcional: solo hace falta si querés sincronización automática.</p>
+              <div class="actions">
+                <a class="btn" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Descargar app para Windows v1.1.3</a>
+                <a class="btn" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Código fuente</a>
+              </div>
+              <p class="download-count" data-download-count="pc" hidden></p>
+            </div>
+            <div class="smart-note">
+              <h4>¿Windows muestra “Windows protected your PC”?</h4>
+              <p>Es el aviso normal de SmartScreen para una app nueva que todavía no tiene firma comercial de código. <strong>No es un virus:</strong> el archivo fue escaneado con Defender sin amenazas y podés verificar su SHA-256 antes de abrirlo.</p>
+              <ol>
+                <li>Tocá <strong>Más información</strong>.</li>
+                <li>Tocá <strong>Ejecutar de todas formas</strong>.</li>
+                <li>Opcional: en PowerShell comprobá <code>Get-FileHash .\xt5-control-desktop-1.1.3.exe -Algorithm SHA256</code>; tiene que dar <code class="smart-hash">21f7f0083df68e915a12ac677e00db129fc31a6f8c46b7035b4689af4cd8f5e0</code>.</li>
+              </ol>
+              <p style="margin:0">Si preferís evitar el aviso, usá el <a href="../panel/"><strong>panel web</strong></a> sin instalar nada.</p>
+            </div>
             <p class="fine" style="margin-top:12px">El panel web solo necesita un navegador actualizado. La app para Windows corre en Windows 10/11 de 64 bits (usa .NET Framework, ya incluido en Windows) y necesita la misma red Wi‑Fi que el teléfono para sincronizar. Guía paso a paso en la <a href="../docs/app.html">documentación</a>.</p>
-            <p class="fine" style="margin-top:8px"><strong>¿Windows SmartScreen muestra “Windows protected your PC”?</strong> Es el aviso normal de Windows para un <code>.exe</code> nuevo sin firma comercial de código (no es un virus). Tocá <strong>Más información → Ejecutar de todas formas</strong>. Podés comparar el SHA-256 del archivo con el publicado en la <a href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.3" target="_blank" rel="noopener">release de GitHub</a>.</p>
           </article>
         </div>
 

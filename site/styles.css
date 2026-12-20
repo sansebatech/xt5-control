@@ -164,3 +164,25 @@ details p { color: var(--muted); margin: 8px 0 0; font-size: 14.5px; }
 .download-count { display: inline-flex; align-items: center; gap: 7px; margin: 12px 0 0; padding: 4px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel-2); color: var(--muted); font-size: 12.5px; font-weight: 650; }
 .download-count::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); flex: none; }
 .download-count[hidden] { display: none; }
+
+/* Descarga opcional de Windows y aviso de SmartScreen */
+.win-option { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.win-option h4 { margin: 0 0 5px; font-size: 15px; }
+.win-option p { margin: 0; font-size: 14px; color: var(--muted); }
+.win-option .actions { margin-top: 10px; }
+.smart-note {
+  margin-top: 14px;
+  padding: 14px 15px;
+  border: 1px solid color-mix(in srgb, var(--orange) 45%, var(--line));
+  border-radius: 14px;
+  background: var(--orange-soft);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.smart-note h4 { margin: 0 0 5px; font-size: 14.5px; }
+.smart-note p { margin: 0 0 6px; }
+.smart-note ol { margin: 4px 0 6px; padding-left: 20px; }
+.smart-note li { margin: 3px 0; }
+.smart-note code { overflow-wrap: anywhere; word-break: break-all; }
+.smart-note .smart-hash { font-size: 11px; }
