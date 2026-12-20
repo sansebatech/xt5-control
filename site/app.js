@@ -19,7 +19,7 @@
     lightbox: null,
   };
 
-  var NAV_ORDER = ['home', 'features', 'story', 'downloads', 'faq', 'privacy'];
+  var NAV_ORDER = ['home', 'features', 'story', 'downloads', 'changelog', 'donations', 'faq', 'privacy'];
 
   function isLight() {
     return root.getAttribute('data-theme') === 'light';
@@ -34,7 +34,7 @@
   }
   function routeKeyFromPath(pathname) {
     var p = normalizeRoute(pathname);
-    var m = p.match(/\/(funciones|historia|descargas|preguntas|privacidad)\/?$/);
+    var m = p.match(/\/(funciones|historia|descargas|preguntas|privacidad|novedades|changelog|donaciones|donations)\/?$/);
     if (m) {
       return {
         funciones: 'features',
@@ -42,6 +42,10 @@
         descargas: 'downloads',
         preguntas: 'faq',
         privacidad: 'privacy',
+        novedades: 'changelog',
+        changelog: 'changelog',
+        donaciones: 'donations',
+        donations: 'donations',
       }[m[1]];
     }
     if (/\/(docs|app|panel|packs)\//.test(p)) return '';

@@ -197,7 +197,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   const asset = (p) => `${prefix}${p}`;
   const canonicalUrl = `${SITE}/${route}`;
   const ogImage = metaImage ? `${SITE}/${metaImage}` : `${SITE}/capturas/garaje-real.png`;
-  const navItems = ['home', 'features', 'story', 'downloads', 'changelog', 'faq', 'privacy'];
+  const navItems = ['home', 'features', 'story', 'downloads', 'changelog', 'donations', 'faq', 'privacy'];
   const docsHref = relTarget(route, 'docs', lang);
   const appHref = relTarget(route, 'app', lang);
   const panelHref = relTarget(route, 'panel', lang);
@@ -249,7 +249,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
       </a>
       <nav class="cc-nav-group" aria-label="${ui.navPrimary}">
         <span class="cc-nav-group__label">${ui.navPrimary}</span>
-        ${navItems.map((item) => navLink(route, item, lang, ui, { current: activeNav, icon: item === 'privacy' ? 'shield' : item === 'faq' ? 'faq' : item === 'story' ? 'story' : item === 'downloads' ? 'download' : item === 'changelog' ? 'changelog' : item === 'features' ? 'route' : 'gauge' })).join('\n        ')}
+        ${navItems.map((item) => navLink(route, item, lang, ui, { current: activeNav, icon: item === 'privacy' ? 'shield' : item === 'faq' ? 'faq' : item === 'story' ? 'story' : item === 'downloads' ? 'download' : item === 'changelog' ? 'changelog' : item === 'donations' ? 'heart' : item === 'features' ? 'route' : 'gauge' })).join('\n        ')}
       </nav>
       <nav class="cc-nav-group" aria-label="${ui.navApps}">
         <span class="cc-nav-group__label">${ui.navApps}</span>
@@ -264,7 +264,6 @@ export function renderShell({ key, lang, route, title, description, canonical, c
         </div>
         <div class="cc-rail-links">
           <a href="${EXTERNALS.repo}" target="_blank" rel="noopener" data-track="github">GitHub</a>
-          <a href="${donationsHref}" data-nav>${ui.nav.donations}</a>
           <a href="${EXTERNALS.issues}" target="_blank" rel="noopener">${ui.nav.report}</a>
         </div>
       </div>
@@ -277,12 +276,13 @@ export function renderShell({ key, lang, route, title, description, canonical, c
         <div class="cc-topbar__actions">
           <a class="cc-lang-btn" href="${altHref}" hreflang="${altLang === 'es' ? 'es-AR' : 'en'}" lang="${altLang === 'es' ? 'es-AR' : 'en'}" data-nav aria-label="${ui.langSwitch}" title="${ui.langSwitch}">${lang === 'es' ? 'EN' : 'ES'}</a>
           <button class="cc-icon-btn cc-theme-btn" type="button" data-theme-toggle aria-label="${ui.themeToLight}" data-label-light="${ui.themeLabelLight}" data-label-dark="${ui.themeLabelDark}">${ICONS.moon}<span>${ui.themeLabelLight}</span></button>
+          <a class="cc-icon-btn cc-topbar__donate" href="${donationsHref}" data-nav aria-label="${ui.nav.donations}" title="${ui.nav.donations}">${ICONS.heart}</a>
           <a class="cc-icon-btn cc-topbar__gh" href="${EXTERNALS.repo}" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub" data-track="github">${ICONS.github}</a>
           <a class="cc-cta-btn" href="${downloadHref}" data-nav>${ui.ctaApk}</a>
         </div>
       </header>
       <div class="cc-tabstrip" role="tablist" aria-label="${ui.tabsAria}" data-tabstrip>
-        <div class="cc-tab is-active"><a href="./" data-nav aria-current="page">${ICONS[activeNav === 'privacy' ? 'shield' : activeNav === 'faq' ? 'faq' : activeNav === 'story' ? 'story' : activeNav === 'downloads' ? 'download' : activeNav === 'changelog' ? 'changelog' : activeNav === 'features' ? 'route' : 'gauge']}<span>${ui.nav[key]}</span></a></div>
+        <div class="cc-tab is-active"><a href="./" data-nav aria-current="page">${ICONS[activeNav === 'privacy' ? 'shield' : activeNav === 'faq' ? 'faq' : activeNav === 'story' ? 'story' : activeNav === 'downloads' ? 'download' : activeNav === 'changelog' ? 'changelog' : activeNav === 'donations' ? 'heart' : activeNav === 'features' ? 'route' : 'gauge']}<span>${ui.nav[key]}</span></a></div>
       </div>
       <div class="cc-loadbar" data-loadbar aria-hidden="true"></div>
       <main class="cc-stage" id="contenido" tabindex="-1" data-stage>

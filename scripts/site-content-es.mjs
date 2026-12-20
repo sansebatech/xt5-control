@@ -397,6 +397,7 @@ export const ES = {
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
             <a class="btn" href="${ctx.rel('features')}" data-nav>Ver funciones</a>
             <a class="btn btn--ghost" href="${ctx.rel('changelog')}" data-nav>Ver novedades</a>
+            <a class="btn" href="${ctx.rel('donations')}" data-nav>${ctx.I.heart}Apoyar el proyecto</a>
           </div>
         </div>
       </section>
