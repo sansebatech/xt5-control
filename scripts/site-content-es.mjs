@@ -289,15 +289,15 @@ export const ES = {
         <div class="section-head">
           <div>
             <span class="kicker">Por qué existe</span>
-            <h2>El display del XT5 te dice lo justo. La app cubre el resto.</h2>
+            <h2>Empezó con un XT5 que ninguna app reconocía.</h2>
           </div>
           <a class="btn btn--small btn--ghost" href="${ctx.rel('story')}" data-nav>Leer la historia completa</a>
         </div>
         <div class="split">
           <div class="split__copy">
-            <p>El tablero del XT5 muestra batería, modo y velocidad mientras lo tenés a la vista. No guarda los recorridos, no te dice si la carga alcanza para el camino que armaste y no te navega cuando te quedás sin datos.</p>
-            <p>Los vendedores del scooter no mencionan que tenga Bluetooth en la ficha ni en las publicaciones de venta. El módulo EROBOT está presente igual y transmite telemetría en modo solo lectura: ese hallazgo dio origen a XT5 Control, una herramienta para un Vortex XT5 Dual Pro real que lee el estado del scooter, estima el consumo según el peso, el terreno y el clima, y sigue una ruta con el teléfono guardado en la riñonera.</p>
-            <p>Es un proyecto independiente, con licencia MIT y sin cuentas ni backend. Se prueba en calle con un OPPO A53s y el scooter real, y cada limitación queda escrita en la documentación.</p>
+            <p>El XT5 Dual Pro encantó desde el primer día. La idea era conectarlo al teléfono con alguna app para ver batería y estado, pero se descargaron varias y ninguna lo reconocía. En el teléfono aparecía un dispositivo Bluetooth llamado EROBOT.</p>
+            <p>Ahí empezó la investigación: los vendedores no mencionan que el scooter tenga Bluetooth, y el módulo solo enviaba datos, sin recibir comandos para cambiar modo, luces ni nada. Después vino leer esas tramas, interpretar cada caso y armar una app propia.</p>
+            <p>Como Google Maps no se adapta bien a un monopatín eléctrico, XT5 Control creció para planificar y grabar viajes, estimar si alcanza la batería, usar mapas offline y conocer aproximadamente la salud del scooter. Es un proyecto independiente, con licencia MIT y sin cuentas ni backend.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -553,16 +553,17 @@ export const ES = {
       <div class="page-head">
         <span class="kicker">Historia</span>
         <h1>Por qué existe XT5 Control</h1>
-        <p class="lead">Nació de usar todos los días un Vortex XT5 Dual Pro y querer saber lo que el display no dice. No es una app oficial ni un producto de Vortex: es una herramienta independiente, abierta, hecha alrededor de un scooter concreto.</p>
+        <p class="lead">La historia empezó con un Vortex XT5 Dual Pro que encantó, y con la decepción de descargar varias apps para conectarlo y que ninguna lo reconociera. No es una app oficial ni un producto de Vortex: es una herramienta independiente, abierta, hecha alrededor de un scooter concreto.</p>
       </div>
 
       <section data-reveal>
         <div class="split">
           <div class="split__copy">
-            <span class="kicker">El problema</span>
-            <h2>El tablero muestra el presente, no el viaje</h2>
-            <p>El XT5 te da batería, modo y velocidad cuando lo mirás. Pero cuando salís con el teléfono guardado y sin datos, aparecen las preguntas: ¿alcanza la carga para ir y volver?, ¿cuánto gasté en el último recorrido?, ¿cómo vuelvo si me equivoco de calle?, ¿era 15 % de batería lo que dejó el viaje o se perdió algo con el frío?</p>
-            <p>Las apps de mapas genéricas no conocen el consumo de este monopatín, no leen su batería real y dependen de internet. El display tampoco guarda un historial. XT5 Control junta esas piezas en una sola app para Android, con panel web para la computadora.</p>
+            <span class="kicker">El comienzo</span>
+            <h2>Ninguna app reconocía el XT5</h2>
+            <p>El scooter gustó desde el primer momento. La idea era simple: conectarlo al teléfono con alguna app para ver la batería y el estado. Se descargaron varias y ninguna lo reconocía.</p>
+            <p>En el teléfono aparecía un dispositivo Bluetooth llamado EROBOT. Ahí empezó la investigación. El XT5 solo enviaba señales y no recibía ninguna para hacer cambios en el scooter: ni modo, ni luces, ni nada. Con el tiempo se confirmó que el canal es de solo lectura.</p>
+            <p>Como Google Maps no se ajusta bien a un monopatín eléctrico, la idea siguiente fue hacer una app propia para programar y grabar viajes, saber si se puede hacer un recorrido con la batería disponible y estimar aproximadamente la salud real del scooter. Después se fueron agregando los mapas offline, el reruteo, la voz y todo lo demás.</p>
           </div>
           <div class="split__media">
             <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Persona andando en monopatín eléctrico al atardecer en la ciudad"><figcaption>Imagen ilustrativa generada para el sitio.</figcaption></figure>
@@ -575,7 +576,7 @@ export const ES = {
           <div class="split__copy">
             <span class="kicker">El hallazgo</span>
             <h2>El Bluetooth que los vendedores no mencionan</h2>
-            <p>En la ficha comercial y en las publicaciones de venta del XT5 Dual Pro se hablan de motores, batería, velocidad y autonomía, pero no se menciona Bluetooth ni telemetría. Al revisar el scooter con el teléfono apareció un módulo EROBOT que transmite tramas por Bluetooth LE.</p>
+            <p>En la ficha comercial y en las publicaciones de venta del XT5 Dual Pro se habla de motores, batería, velocidad y autonomía, pero no se menciona Bluetooth ni telemetría. Aun así, el teléfono lo detectaba con el nombre EROBOT y el módulo transmitía tramas por Bluetooth LE.</p>
             <p>De ahí salió todo: capturar las tramas, entender cada byte y confirmar que el canal es de solo lectura. XT5 Control no modifica el scooter, solo lee lo que el XT5 ya está emitiendo.</p>
           </div>
           <div class="split__media">
@@ -589,8 +590,8 @@ export const ES = {
           <div class="split__copy">
             <span class="kicker">Lo que construimos</span>
             <h2>De las tramas Bluetooth al viaje completo</h2>
-            <p>Primero estuvo la telemetría: capturar las tramas que manda el módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se descubrió que el scooter ignora los comandos de escritura: la app solo puede leer.</p>
-            <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador, el ruteo offline con packs descargables, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, la vigilancia experimental al estacionar y el panel para PC.</p>
+            <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
+            <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el ruteo offline con packs descargables, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
             <p>La versión ${ctx.VERSION} suma el pronóstico del clima a la hora de salida con penalización por lluvia, la reconexión automática del EROBOT y el registro de consumo real por tramo entre paradas.</p>
           </div>
           <div class="split__media">
