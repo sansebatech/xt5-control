@@ -203,6 +203,7 @@ export function ApkGarage({
             <button
               type="button"
               className="apk-btn apk-btn--primary"
+              data-tour="connect"
               onClick={telemetry.connect}
               disabled={busy || !telemetry.supported}
             >
@@ -219,7 +220,7 @@ export function ApkGarage({
                 {t('garage.cancelReconnect')}
               </button>
             ) : (
-              <button type="button" className="apk-btn apk-btn--line" onClick={telemetry.startDemo} disabled={busy}>
+              <button type="button" className="apk-btn apk-btn--line" data-tour="demo" onClick={telemetry.startDemo} disabled={busy}>
                 {t('garage.tryDemo')}
               </button>
             )}

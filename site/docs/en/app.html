@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.10</title>
-  <meta name="description" content="XT5 Control 1.1.10 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, parking mode, range calibration, adaptive low power, offline map for an area picked on the map, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
+  <title>Documentation · XT5 Control 1.1.11</title>
+  <meta name="description" content="XT5 Control 1.1.11 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, parking mode, range calibration, adaptive low power, offline map for an area picked on the map, foreground PC mode, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -90,10 +90,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.10 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.11 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
       <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
-      <div class="note"><strong>What's new in 1.1.10:</strong> Experimental section in Settings with PC mode (the phone serves a local web panel over Wi-Fi to open from the PC without installing an .exe); more accurate location; Android Back button closes modals and shrinks the enlarged map before minimizing the app; swipe the planner down to enlarge the map; highlighted Free trip in the Garage and website; faster offline map download; clear connection status chip and localized previous-version descriptions in English.</div>
+      <div class="note"><strong>What's new in 1.1.11:</strong> Foreground PC mode: the phone’s local server runs with a fixed notification and stays active with the screen off or the app in the background; it stops from the app or from the notification. PC mode without QR (address + code), plan trips from the PC and repeat past trips, initial weight and luggage setup (editable in Settings → Scooter), guided tutorial starting with EROBOT connection, launch and loading screen with the emblem and no stretching, and fixed English new-version notice. In-app what’s-new cards for v1.1.11 and v1.1.10; everything from v1.1.10 is kept (Experimental section, Android Back button, more accurate location, swipe the planner to enlarge the map and highlighted Free trip).</div>
     </section>
 
     <section>
@@ -113,6 +113,7 @@
             <li><strong>Range calibration</strong> with real trips and the Field tests CSV, showing calibrated range, uncertainty band and estimated vs. real consumption.</li>
             <li><strong>Adaptive low power</strong>: slower GPS while still (1.5 s moving / 5 s stopped) and low-power BLE scanning when no trip is active. Export all trips (CSV/GPX/ZIP) and import trips from the JSON backup.</li>
             <li><strong>Experimental parking watch</strong> (Settings → Parking watch): keeps Bluetooth active with the screen off and alerts the phone if the scooter is unlocked, moved away or loses connection, or if a possible alarm is detected from a sudden voltage drop. The XT5 has no official alarm event; this is an experimental feature.</li>
+            <li><strong>PC mode (experimental)</strong> (Settings → Experimental): the phone serves a local web panel over Wi‑Fi with live status and trips to open from Chrome/Edge/Firefox on the PC without installing an .exe. It runs in the foreground with a fixed notification, stays active with the screen off or the app in the background and stops from the app or the notification.</li>
           </ul>
         </article>
         <article class="card">
@@ -162,6 +163,7 @@
           <ul>
             <li>Download the APK from <a href="../../descargas/" style="color:var(--orange)">Downloads</a> and allow “install unknown apps” in the browser or file manager. The <strong>XT5 Control</strong> icon appears in the app drawer (long-press it to drag it to the home screen).</li>
             <li>Open it and grant location, notifications and nearby devices (Bluetooth) when asked.</li>
+            <li>First comes the <strong>initial setup</strong>: enter your weight and usual luggage weight (change it later in <strong>Settings → Scooter → Weight and luggage</strong>). Then the <strong>guided tutorial</strong> walks through the real screens: it first shows how to connect EROBOT (or try the demo) and continues with Garage, Route, Trip, offline map, Settings and PC mode.</li>
             <li>In <strong>Settings → Permissions and battery</strong>, check that all items are green and, if your brand requires it, allow background usage / unrestricted battery and auto-start. You can test the service with “Start 30 s test”.</li>
             <li>Optional: in <strong>Settings → Language</strong> choose Español or English; in <strong>Voice and vibration</strong> test the voice engine.</li>
           </ul>
@@ -231,6 +233,15 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
         <li><strong>Low power</strong> (Settings → Scooter): adaptive GPS (1.5 s moving, 5 s stopped; normal 1 s) and low-power BLE scanning when no trip is active. To measure on a phone: <code>adb shell dumpsys batterystats --reset</code>, use the app for a while and then <code>adb shell dumpsys batterystats &gt; batterystats.txt</code>; compare with and without the mode.</li>
         <li><strong>Calibration</strong> (Settings → Scooter → Battery health): distance-weighted observed Wh/km vs. physical model, equivalent range and uncertainty band; import the CSV exported from Field tests.</li>
         <li><strong>Export all trips</strong> (Settings → Data): CSV, GPX or ZIP with every trip and its track. Restoring a JSON backup on the APK imports missing native trips.</li>
+      </ul>
+
+      <h2>PC mode (experimental)</h2>
+      <ul>
+        <li><strong>What it does:</strong> in Settings → Experimental enable <strong>PC mode</strong> and a <strong>PC</strong> icon appears in the bottom bar. Tap <strong>Start PC mode</strong> and the phone starts a local HTTP server (ports 4175–4184) and shows the <code>http://phone-IP:port/?token=…</code> address ready to copy plus the verification code, to open from Chrome, Edge or Firefox on the PC on the same Wi‑Fi, with no <code>.exe</code> installed. If you open just the IP, the PC page asks for the code.</li>
+        <li><strong>What you see on the PC:</strong> live XT5 status (battery, voltage, speed, odometer, lock, lights), saved trips on the phone, trip detail with SVG track map and GPX/CSV/JSON download (JSON API <code>/api/info</code>, <code>/api/status</code>, <code>/api/trips</code> and <code>/api/trips/&lt;id&gt;</code> protected by the token).</li>
+        <li><strong>Plan trips and repeat past trips:</strong> from the PC panel you build a trip with name, origin, destination and optional stops (address search or <code>lat, lon</code> coordinates), priority and round trip; it is saved on the phone and appears in the app’s <strong>PC</strong> tab (with a badge on the icon) ready to open in the planner, calculate and start. In a recorded trip’s detail, <strong>“Repeat this trip”</strong> creates a planned trip from its start and end; the phone summary also has a <strong>“Repeat this trip”</strong> button. API: <code>GET/POST /api/planned</code> and <code>DELETE /api/planned/&lt;id&gt;</code>.</li>
+        <li><strong>Background:</strong> the server runs as a foreground service with a fixed notification and stays active with the screen off or the app in the background. Stop it from the app, from the <strong>Stop PC mode</strong> button in the notification or by force-stopping the app.</li>
+        <li><strong>Security and limits:</strong> it uses the local network and an access code; do not expose it to the internet and stop it when done on untrusted networks. PC and phone must be on the same Wi‑Fi (or the phone hotspot). Experimental feature.</li>
       </ul>
 
       <h2>Offline map: pick an area on the map</h2>

@@ -1,12 +1,23 @@
 {
-  "latest": "1.1.10",
-  "latestPc": "1.1.10",
+  "latest": "1.1.11",
+  "latestPc": "1.1.11",
   "releases": [
+    {
+      "version": "1.1.11",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Modo PC en primer plano (sigue activo con la pantalla apagada o la app en segundo plano), sin QR y con dirección + código; programar viajes desde la PC y repetir viajes pasados; configuración inicial de peso y equipaje; tutorial guiado por la app que empieza conectando el EROBOT; pantalla de carga con el emblema sin estiramientos y aviso de nueva versión en inglés corregido.",
+      "notesEn": "Foreground PC mode (stays active with the screen off or the app in the background), no QR with address + code; plan trips from the PC and repeat past trips; initial weight and luggage setup; guided tutorial through the app starting with EROBOT connection; emblem loading screen with no stretching and fixed English new-version notice.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.11/xt5-control-1.1.11.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 12040880
+    },
     {
       "version": "1.1.10",
       "date": "2026-12-20",
       "channel": "android",
-      "notes": "Sección Experimental con Modo PC (el teléfono sirve un panel web local para la PC sin instalar .exe), ubicación más precisa, botón Atrás de Android que cierra modales/mapa agrandado antes de minimizar, deslizar el planificador para agrandar el mapa, Viaje libre destacado, descarga offline más rápida y chip de conexión como indicador.",
+      "notes": "Sección Experimental en Ajustes con Modo PC (el teléfono sirve un panel web local para la PC sin instalar .exe), ubicación más precisa, botón Atrás de Android que cierra modales/mapa agrandado antes de minimizar, deslizar el planificador para agrandar el mapa, Viaje libre destacado, descarga offline más rápida y chip de conexión como indicador.",
+      "notesEn": "Experimental section in Settings with PC mode (the phone serves a local web panel for the PC without installing an .exe), more accurate location, Android Back button that closes modals/shrinks the enlarged map before minimizing, swipe the planner down to enlarge the map, highlighted Free trip, faster offline map download and connection status chip.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
       "sizeBytes": 10684182

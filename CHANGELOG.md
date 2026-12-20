@@ -4,6 +4,25 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.11] · 2026-12-20
+
+### Añadido
+- **Modo PC en primer plano:** al iniciar el Modo PC el servidor local del teléfono corre como servicio en primer plano con una notificación fija. Sigue activo con la pantalla apagada o la app en segundo plano (con bloqueo de CPU/Wi‑Fi) y se detiene desde la app, desde el botón **Detener modo PC** de la notificación o si se fuerza la app.
+- Aviso en Ajustes → Experimental y en el panel de PC actualizado: ya no hace falta mantener la app abierta mientras el Modo PC está activo.
+- **Modo PC más intuitivo:** se quitó el QR del teléfono (no tiene sentido escanear la pantalla del teléfono con la PC). Ahora muestra la dirección/URL lista para copiar y el código de verificación grande; la página de la PC permite abrir solo la IP y escribir el código.
+- **Programar viajes desde la PC y repetir viajes pasados:** el panel de la PC permite armar un viaje (nombre, origen, destino, paradas opcionales con búsqueda o coordenadas, prioridad e ida y vuelta) y guardarlo en el teléfono. Aparece en la pestaña **PC** de la app con contador en el ícono, listo para abrir en el planificador, calcular y comenzar. En el detalle de un viaje grabado (PC) y en el resumen del teléfono hay **«Repetir este viaje»**. API nueva: `GET/POST /api/planned`, `DELETE /api/planned/<id>` (archivo `planned-trips.json`).
+- **Configuración inicial:** al abrir la app por primera vez (o tras actualizar si faltaba) se pide **peso del conductor y peso del equipaje habitual** antes de usar la app. Después se cambia siempre en **Ajustes → Scooter → Peso y equipaje** (nueva tarjeta con validación y carga máxima del XT5).
+- **Tutorial guiado:** reemplaza las fichas por un recorrido interactivo sobre las pantallas reales, con recuadro resaltado y tarjeta de ayuda. Empieza en Garaje mostrando **Conectar EROBOT** (o probar demo), espera la conexión para seguir y luego navega por Garaje, Ruta (planificador), Viaje, Ajustes → Mapas (pregunta si querés guardar mapa offline), Ajustes → Scooter (peso y equipaje) y Ajustes → Experimental (Modo PC), abriendo las pestañas correspondientes.
+
+### Cambiado
+- El permiso de notificaciones se usa para la notificación persistente del Modo PC (canal de baja prioridad, sin sonido ni vibración).
+- Nuevas fichas de novedades en la app para v1.1.11 y v1.1.10.
+
+- **Pantalla de inicio renovada:** splash nativo con el emblema de marca centrado sobre fondo oscuro con degradado sutil (imágenes WebP por densidad, esquinas redondeadas, sin estiramiento) y pantalla de carga web con el emblema y el texto «Cargando app… / Loading app…» según el idioma, animación sutil y fade al montar React; el WebView usa fondo oscuro para evitar destellos claros.
+
+### Corregido
+- **Aviso de nueva versión en inglés:** cuando la app está en inglés y la versión publicada todavía no tiene ficha local, el modal usa las notas en inglés del manifiesto (`notesEn`) en lugar de mostrar las notas en español.
+
 ## [1.1.10] · 2026-12-20
 
 ### Añadido

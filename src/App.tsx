@@ -27,17 +27,19 @@ import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
 import { ApkTutorialModal } from './components/apk/ApkTutorialModal';
+import { ApkSetupModal } from './components/apk/ApkSetupModal';
 import { ApkWhatsNewModal } from './components/apk/ApkWhatsNewModal';
 import { ApkCustomZoneModal } from './components/apk/ApkCustomZoneModal';
 import { ApkPcSection } from './components/apk/ApkPcSection';
 import { loadTutorialDone, markTutorialDone } from './lib/tutorial';
+import { loadSetupDone, markSetupDone } from './lib/onboarding';
 import { AppFooter } from './components/AppFooter';
 import { FavoriteModal } from './components/FavoriteModal';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
 import { APP_VERSION, isNativeAndroid, Xt5Native } from './lib/native';
-import { checkForUpdates, type UpdateCheck } from './lib/updates';
+import { checkForUpdates, localizedReleaseNotes, type UpdateCheck } from './lib/updates';
 import { PUBLIC_SITE_URL } from './lib/site';
 import {
   getAppRelease,
@@ -53,6 +55,12 @@ import { GeoError, getBestPosition } from './lib/geolocation';
 import { listInstalledMapPacks } from './lib/mapPacks';
 import { formatParkingCoords, loadParking, type ParkingState } from './lib/parking';
 import { loadExperimentalPrefs, saveExperimentalPrefs } from './lib/experimental';
+import {
+  normalizePlannedTrip,
+  plannedTripDraft,
+  plannedTripFromTripLike,
+  type PlannedTrip,
+} from './lib/plannedTrips';
 import { loadLowPowerPrefs } from './lib/lowPower';
 import { buildReminders } from './lib/reminders';
 import { loadMaintenanceEntries } from './lib/maintenance';
@@ -295,6 +303,8 @@ export default function App() {
   const [draft, setDraft] = useState<PlanDraft>(() => loadDraft());
   const [settings, setSettings] = useState<ScooterSettings>(() => loadSettings());
   const [trips, setTrips] = useState<SavedTrip[]>(() => loadTrips());
+  const [plannedTrips, setPlannedTrips] = useState<PlannedTrip[]>([]);
+  const plannedKnownRef = useRef<Set<string> | null>(null);
   const [result, setResult] = useState<PlanResult | null>(null);
   const [selectedOptionId, setSelectedOptionId] = useState<string | null>(null);
   const [view, setView] = useState<'plan' | 'result'>('plan');
@@ -303,6 +313,8 @@ export default function App() {
   const [formError, setFormError] = useState<string | null>(null);
   const [pickIndex, setPickIndex] = useState<number | null>(null);
   const [activeModal, setActiveModal] = useState<ModalState>(null);
+  const [setupDone, setSetupDone] = useState(() => loadSetupDone());
+  const setupOpen = !setupDone;
   const [tutorialOpen, setTutorialOpen] = useState(() => !loadTutorialDone());
   const [seenVersion, setSeenVersion] = useState<string | null>(() => loadSeenVersion());
   const [whatsNewOpen, setWhatsNewOpen] = useState(false);
@@ -435,6 +447,26 @@ export default function App() {
     setTutorialOpen(false);
   }, []);
 
+  const handleSetupSave = useCallback(
+    (values: { riderKg: number; cargoKg: number }) => {
+      setSettings((prev) => ({ ...prev, riderKg: values.riderKg, cargoKg: values.cargoKg }));
+      markSetupDone();
+      setSetupDone(true);
+    },
+    [],
+  );
+
+  const handleTutorialNavigate = useCallback((nextSection: SectionKey, settingsTab?: string) => {
+    if (settingsTab) {
+      try {
+        localStorage.setItem('xt5.settingsTab', settingsTab);
+      } catch {
+        // ignorar
+      }
+    }
+    setSection(nextSection);
+  }, []);
+
   const closeWhatsNew = useCallback(() => {
     saveSeenVersion(APP_VERSION);
     setSeenVersion(APP_VERSION);
@@ -447,12 +479,12 @@ export default function App() {
     else window.open(url, '_blank', 'noopener');
   }, []);
 
-  // Al instalar/actualizar, mostrar las novedades de la versión después del tutorial.
+  // Al instalar/actualizar, mostrar las novedades de la versión después de la configuración y el tutorial.
   useEffect(() => {
-    if (tutorialOpen || whatsNewOpen) return;
+    if (setupOpen || tutorialOpen || whatsNewOpen) return;
     if (!shouldShowWhatsNew(seenVersion, APP_VERSION)) return;
     setWhatsNewOpen(true);
-  }, [tutorialOpen, whatsNewOpen, seenVersion]);
+  }, [setupOpen, tutorialOpen, whatsNewOpen, seenVersion]);
 
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ id: Date.now() + Math.random(), message, tone });
@@ -467,6 +499,47 @@ export default function App() {
     window.addEventListener('xt5-toast', onToast);
     return () => window.removeEventListener('xt5-toast', onToast);
   }, [showToast]);
+
+  // Viajes programados desde la PC: se consultan al abrir/volver y cada pocos segundos.
+  useEffect(() => {
+    if (!apkMode || !isNativeAndroid() || !experimental.pcMode) {
+      setPlannedTrips([]);
+      plannedKnownRef.current = null;
+      return undefined;
+    }
+    let cancelled = false;
+    const load = async (announce: boolean) => {
+      try {
+        const res = await Xt5Native.listPlannedTrips();
+        if (cancelled) return;
+        const raw = Array.isArray(res?.trips) ? res.trips : [];
+        const list = raw
+          .map((item) => normalizePlannedTrip(item))
+          .filter((item): item is PlannedTrip => Boolean(item));
+        if (announce && plannedKnownRef.current) {
+          const fresh = list.find((trip) => !plannedKnownRef.current?.has(trip.id));
+          if (fresh) showToast(t('pc.plannedToast', { name: fresh.name }), 'success');
+        }
+        plannedKnownRef.current = new Set(list.map((trip) => trip.id));
+        setPlannedTrips(list);
+      } catch {
+        // Plugin no disponible.
+      }
+    };
+    void load(false);
+    const id = window.setInterval(() => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') void load(true);
+    }, 6000);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void load(true);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [apkMode, experimental.pcMode, showToast]);
 
   const refreshOfflineZones = useCallback(async () => {
     try {
@@ -1164,6 +1237,51 @@ export default function App() {
     }
   };
 
+  const handleOpenPlannedTrip = (planned: PlannedTrip) => {
+    const nextDraft: PlanDraft = plannedTripDraft(planned, newId('wp'));
+    setDraft(nextDraft);
+    setSection('ruta');
+    setView('plan');
+    setResult(null);
+    setSelectedOptionId(null);
+    setErrors({});
+    setFormError(null);
+    setPickIndex(null);
+    let nextSettings = settings;
+    if (planned.departureAt) {
+      nextSettings = { ...settings, departureAt: planned.departureAt };
+      setSettings(nextSettings);
+    }
+    void handleCalculate({ draft: nextDraft, settings: nextSettings });
+  };
+
+  const handleDeletePlannedTrip = async (id: string) => {
+    if (!isNativeAndroid()) return;
+    try {
+      const res = await Xt5Native.deletePlannedTrip({ id });
+      const raw = Array.isArray(res?.trips) ? res.trips : [];
+      const list = raw
+        .map((item) => normalizePlannedTrip(item))
+        .filter((item): item is PlannedTrip => Boolean(item));
+      plannedKnownRef.current = new Set(list.map((trip) => trip.id));
+      setPlannedTrips(list);
+    } catch {
+      showToast(t('pc.plannedError'), 'error');
+    }
+  };
+
+  const handleRepeatNativeTrip = (file: Parameters<typeof plannedTripFromTripLike>[0]) => {
+    const planned = plannedTripFromTripLike(file, {
+      start: t('trip.repeatStart'),
+      end: t('trip.repeatEnd'),
+    });
+    if (!planned) {
+      showToast(t('trip.repeatError'), 'error');
+      return;
+    }
+    handleOpenPlannedTrip(planned);
+  };
+
   const handleRecalculateWithLive = () => {
     const pct = telemetry.liveBatteryPct;
     if (pct === null || loading || !result) return;
@@ -1445,6 +1563,10 @@ export default function App() {
     let handle: { remove: () => Promise<void> } | null = null;
     void Xt5Native.enableBackButton().catch(() => undefined);
     const onBack = () => {
+      if (setupOpen) {
+        void Xt5Native.exitApp().catch(() => undefined);
+        return;
+      }
       if (offlineZoneOpen) {
         setOfflineZoneOpen(false);
         return;
@@ -1507,7 +1629,7 @@ export default function App() {
       if (handle) void handle.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offlineZoneOpen, favPick, pickIndex, whatsNewOpen, tutorialOpen, activeModal, favModal, updateNotice, mapExpanded, section, view]);
+  }, [setupOpen, offlineZoneOpen, favPick, pickIndex, whatsNewOpen, tutorialOpen, activeModal, favModal, updateNotice, mapExpanded, section, view]);
 
   const handleRouteBarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
@@ -1647,6 +1769,7 @@ export default function App() {
             lastTrip={apkTrip.lastTrip}
             ble={apkTrip.ble}
             tripsCount={apkTrip.trips.length}
+            onRepeatTrip={(file) => handleRepeatNativeTrip(file as Parameters<typeof plannedTripFromTripLike>[0])}
             stopping={stoppingTrip}
             onStop={() => void handleStopTrip()}
             onGoRoute={() => setSection('ruta')}
@@ -1659,7 +1782,7 @@ export default function App() {
 
         {section === 'ruta' ? (
           <section className={`cc-route apk-route ${routeMapLarge ? 'is-map-large' : ''}`} aria-label={t('plan.routeAria')}>
-            <div className="panel route-panel" aria-label={t('plan.panelAria')}>
+            <div className="panel route-panel" data-tour="route-panel" aria-label={t('plan.panelAria')}>
               <div
                 className="route-panel__bar"
                 onPointerDown={handleRouteBarPointerDown}
@@ -1804,7 +1927,13 @@ export default function App() {
           </section>
         ) : null}
 
-        {section === 'pc' ? <ApkPcSection /> : null}
+        {section === 'pc' ? (
+          <ApkPcSection
+            plannedTrips={plannedTrips}
+            onOpenPlannedTrip={handleOpenPlannedTrip}
+            onDeletePlannedTrip={(id) => void handleDeletePlannedTrip(id)}
+          />
+        ) : null}
 
         {section === 'ajustes' ? (
           <ApkSettings
@@ -1858,6 +1987,11 @@ export default function App() {
               onClick={() => setSection(item.key)}
             >
               <Icon name={NAV_ICONS[item.key]} size={20} />
+              {item.key === 'pc' && plannedTrips.length > 0 ? (
+                <span className="cc-nav-count" aria-label={t('pc.plannedCount', { count: plannedTrips.length })}>
+                  {plannedTrips.length}
+                </span>
+              ) : null}
               <span>{item.label}</span>
             </button>
           );
@@ -1909,9 +2043,15 @@ export default function App() {
         />
       ) : null}
 
-      {tutorialOpen ? (
+      {setupOpen ? <ApkSetupModal onSave={handleSetupSave} /> : null}
+
+      {tutorialOpen && !setupOpen ? (
         <ApkTutorialModal
           onClose={closeTutorial}
+          onNavigate={handleTutorialNavigate}
+          connected={telemetry.status === 'connected'}
+          demo={telemetry.demo}
+          onTryDemo={() => telemetry.startDemo()}
           onOpenOfflineZone={
             isNativeAndroid()
               ? () => {
@@ -1935,7 +2075,7 @@ export default function App() {
         />
       ) : null}
 
-      {updateNotice && !tutorialOpen && !whatsNewOpen ? (
+      {updateNotice && !setupOpen && !tutorialOpen && !whatsNewOpen ? (
         <ApkWhatsNewModal
           version={updateNotice.latestVersion}
           title={
@@ -1945,7 +2085,12 @@ export default function App() {
           changes={
             getReleaseChanges(updateNotice.latestVersion, getLang() === 'en' ? 'en' : 'es').length > 0
               ? getReleaseChanges(updateNotice.latestVersion, getLang() === 'en' ? 'en' : 'es')
-              : releaseChangesFromNotes(updateNotice.latestRelease?.notes)
+              : releaseChangesFromNotes(
+                  localizedReleaseNotes(
+                    updateNotice.latestRelease,
+                    getLang() === 'en' ? 'en' : 'es',
+                  ),
+                )
           }
           date={updateNotice.latestRelease?.date}
           mode="update"

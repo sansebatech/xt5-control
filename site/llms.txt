@@ -4,7 +4,7 @@
 
 ## Key facts
 - Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and optional native Windows desktop app (single .exe, C#/.NET Framework).
-- Version: 1.1.10 (2026-12-20).
+- Version: 1.1.11 (2026-12-20).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Pages (ES/EN): https://sansebatech.github.io/xt5-control/ · https://sansebatech.github.io/xt5-control/funciones/ · https://sansebatech.github.io/xt5-control/historia/ · https://sansebatech.github.io/xt5-control/descargas/ · https://sansebatech.github.io/xt5-control/preguntas/ · https://sansebatech.github.io/xt5-control/privacidad/ · https://sansebatech.github.io/xt5-control/en/ · https://sansebatech.github.io/xt5-control/en/funciones/ · https://sansebatech.github.io/xt5-control/en/historia/ · https://sansebatech.github.io/xt5-control/en/descargas/ · https://sansebatech.github.io/xt5-control/en/preguntas/ · https://sansebatech.github.io/xt5-control/en/privacidad/
@@ -21,6 +21,8 @@
 - Automatic rerouting during a trip: deviation detection (>28 m for 3 s while moving), vibration, voice prompt and native A* router over remaining stops respecting one-way streets; updates map, ETA, turn cues and notification.
 - Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
 - Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
+- PC mode (experimental, APK): the phone serves a local web panel over Wi-Fi with live XT5 status and saved trips (GPX/CSV/JSON downloads), opened from Chrome, Edge or Firefox on the PC with no .exe; it runs in a foreground service with a fixed notification and stays active with the screen off or the app in the background. The PC panel also plans trips (saved on the phone ready to open in the planner) and repeats past trips.
+- First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT (or try the demo).
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.

@@ -58,7 +58,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.10</b></div>
+          <div><span>Version</span><b>v1.1.11</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -91,7 +91,7 @@
       <div class="page-head">
         <span class="kicker">Changelog</span>
         <h1>XT5 Control changelog</h1>
-        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.1.10; updates are always optional.</p>
+        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.1.11; updates are always optional.</p>
         <div class="actions">
           <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Go to downloads</a>
           <a class="btn" href="https://github.com/sansebatech/xt5-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>Full changelog on GitHub</a>
@@ -103,8 +103,33 @@
         <li class="changelog-item is-latest">
           <div class="changelog-item__head">
             <div class="changelog-version-row">
-              <span class="changelog-version">v1.1.10</span>
+              <span class="changelog-version">v1.1.11</span>
               <span class="changelog-badge">Latest</span>
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>PC mode stays active in the background</h2>
+          <p class="changelog-summary">Phone PC mode now runs in the foreground with a fixed notification: the local server keeps responding with the screen off or the app in the background, with nothing installed on the PC.</p>
+          <ul class="changelog-points">
+            <li>Foreground PC mode: the local server stays active even if you turn off the screen or leave the app in the background.</li>
+            <li>Fixed notification with the PC address and a “Stop PC mode” button; it can also be stopped from the app or by force-stopping the app.</li>
+            <li>Updated notice in Settings → Experimental and in the PC panel: keeping the app open is no longer required.</li>
+            <li>More intuitive PC mode: no QR on the phone; it shows the address to copy and the verification code, and the PC page lets you open just the IP and enter the code.</li>
+            <li>Plan trips from the PC (origin, destination, stops, priority and round trip) and repeat past trips: they appear in the phone’s PC tab ready to open in the planner and start.</li>
+            <li>Initial setup for rider weight and usual luggage; always editable in Settings → Scooter → Weight and luggage.</li>
+            <li>Guided tutorial through the real app: highlights buttons and screens, starts by connecting EROBOT (or trying the demo) and continues through Garage, Route, Trip, Maps, Settings and PC mode.</li>
+            <li>Launch/loading screen with the centered emblem and “Loading app…” (no stretching).</li>
+            <li>Fixed the English new-version notice: it uses the English manifest notes instead of showing Spanish notes.</li>
+            <li>Redesigned launch screen: brand emblem centered on a dark gradient background, no stretching and density-aware WebP images.</li>
+            <li>ES/EN what’s-new cards in the app for v1.1.11 and v1.1.10.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.11/xt5-control-1.1.11.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.11</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.11/xt5-control-desktop-1.1.11.exe" data-track="descarga-pc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="11" rx="1.5"/><path d="M8 19.5h8M10 19.5l.6-4M14 19.5l-.6-4"/></svg><span>Windows .exe</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.11" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.10</span>
+              
             </div>
             <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
           </div>
@@ -346,7 +371,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.10 · MIT</span>
+          <span>XT5 Control · v1.1.11 · MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

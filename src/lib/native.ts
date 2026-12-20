@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
+import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.10';
+export const APP_VERSION = '1.1.11';
 
 export interface NativePermissions {
   granted: boolean;
@@ -201,6 +202,7 @@ export interface NativeWatchStartOptions {
 
 export interface NativePcModeStatus {
   running: boolean;
+  foreground?: boolean;
   port: number;
   token: string;
   addresses: string[];
@@ -255,9 +257,11 @@ export interface Xt5NativePlugin {
   openUrl(options: { url: string }): Promise<{ opened: boolean }>;
   enableBackButton(): Promise<void>;
   exitApp(): Promise<void>;
-  startPcMode(): Promise<NativePcModeStatus>;
+  startPcMode(options?: { lang?: string }): Promise<NativePcModeStatus>;
   stopPcMode(): Promise<NativePcModeStatus>;
   getPcMode(): Promise<NativePcModeStatus>;
+  listPlannedTrips(): Promise<{ trips: PlannedTrip[] }>;
+  deletePlannedTrip(options: { id: string }): Promise<{ deleted: boolean; trips: PlannedTrip[] }>;
   downloadMapPack(options: { id: string; url: string; version?: string; activate?: boolean }): Promise<{
     installed: boolean;
     id: string;

@@ -13,6 +13,62 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.11',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo PC activo en segundo plano',
+      changes: [
+        'El Modo PC corre en primer plano con una notificación fija: el servidor sigue activo con la pantalla apagada o la app en segundo plano.',
+        'La notificación muestra la dirección para la PC y un botón «Detener modo PC»; también se detiene desde la app.',
+        'Avisos de Ajustes → Experimental y del panel de PC actualizados.',
+        'Aviso de nueva versión en inglés corregido: usa las notas en inglés del manifiesto.',
+        'Pantalla de inicio renovada con el emblema de marca centrado sobre fondo oscuro, sin estiramientos.',
+        'Modo PC más intuitivo: sin QR en el teléfono; muestra la dirección y el código de verificación, y la PC puede abrir la IP e ingresar el código.',
+        'Programar viajes desde la PC y repetir viajes pasados: quedan en la pestaña PC listos para abrir en el planificador y comenzar.',
+        'Configuración inicial de peso y equipaje habitual, siempre editable en Ajustes → Scooter → Peso y equipaje.',
+        'Tutorial guiado por las pantallas reales: empieza mostrando cómo conectar el EROBOT (o probar demo) y sigue por Garaje, Ruta, Viaje, Mapas, Ajustes y Modo PC.',
+        'Pantalla de carga con el emblema y «Cargando app…» sin estiramientos.',
+      ],
+    },
+    en: {
+      title: 'PC mode stays active in the background',
+      changes: [
+        'PC mode runs in the foreground with a fixed notification: the server stays active with the screen off or the app in the background.',
+        'The notification shows the PC address and a “Stop PC mode” button; it can also be stopped from the app.',
+        'Updated notice in Settings → Experimental and in the PC panel.',
+        'Fixed the English new-version notice: it uses the English manifest notes.',
+        'Redesigned launch screen with the brand emblem centered on a dark background, with no stretching.',
+        'More intuitive PC mode: no QR on the phone; it shows the address and verification code, and the PC can open the IP and enter the code.',
+        'Plan trips from the PC and repeat past trips: they appear in the PC tab ready to open in the planner and start.',
+        'Initial setup for rider weight and usual luggage, always editable in Settings → Scooter → Weight and luggage.',
+        'Guided tutorial through the real screens: starts by showing how to connect EROBOT (or try the demo) and continues through Garage, Route, Trip, Maps, Settings and PC mode.',
+        'Launch/loading screen with the emblem and “Loading app…” with no stretching.',
+      ],
+    },
+  },
+  {
+    version: '1.1.10',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo PC, atrás de Android y Viaje libre destacado',
+      changes: [
+        'Sección Experimental en Ajustes con Modo PC: el teléfono sirve un panel web local por Wi‑Fi para abrirlo desde la PC sin instalar .exe.',
+        'Botón Atrás de Android: cierra modales, achica el mapa agrandado y vuelve sin cerrar la app.',
+        'Ubicación más precisa, deslizar el planificador para agrandar el mapa y Viaje libre destacado en Garaje y web.',
+        'Mapa offline más rápido con porcentaje, gestos de dos dedos más estables, chip de conexión como indicador y novedades anteriores en inglés.',
+      ],
+    },
+    en: {
+      title: 'PC mode, Android Back and highlighted Free trip',
+      changes: [
+        'Experimental section in Settings with PC mode: the phone serves a local web panel over Wi‑Fi to open from the PC without installing an .exe.',
+        'Android Back button: closes modals, shrinks the enlarged map and goes back without closing the app.',
+        'More accurate location, swipe the planner down to enlarge the map and highlighted Free trip in the Garage and website.',
+        'Faster offline map download with percentage, steadier two-finger gestures, connection chip as a status indicator and localized previous release notes.',
+      ],
+    },
+  },
+  {
     version: '1.1.9',
     date: '2026-12-20',
     es: {

@@ -5,6 +5,8 @@ export interface UpdateRelease {
   version: string;
   date?: string;
   notes?: string;
+  /** Notas en inglés para el aviso de actualización cuando la app todavía no trae la ficha local. */
+  notesEn?: string;
   /** URL directa del APK/instalador de esta versión (si existe). */
   url?: string;
   pageUrl?: string;
@@ -64,6 +66,16 @@ export function evaluateUpdates(manifest: UpdatesManifest, currentVersion = APP_
     latestRelease,
     releases,
   };
+}
+
+/** Elige las notas del manifiesto según el idioma de la app (con respaldo en español). */
+export function localizedReleaseNotes(
+  release: UpdateRelease | null | undefined,
+  lang: 'es' | 'en',
+): string | undefined {
+  if (!release) return undefined;
+  if (lang === 'en') return release.notesEn || release.notes;
+  return release.notes;
 }
 
 export async function fetchUpdatesManifest(fetcher: typeof fetch = fetch): Promise<UpdatesManifest | null> {

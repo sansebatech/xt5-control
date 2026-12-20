@@ -28,7 +28,8 @@ import org.json.JSONObject;
 /**
  * Modo PC experimental: servidor HTTP local en el teléfono para abrir el panel
  * desde el navegador de la PC en la misma red Wi-Fi, sin instalar nada en Windows.
- * Corre mientras la app está abierta; requiere token para /api/*.
+ * Lo mantiene activo {@link Xt5PcService} en primer plano; requiere token para /api/*.
+ * API: /api/info, /api/status, /api/trips, /api/trips/&lt;id&gt; y /api/planned (GET/POST/DELETE).
  */
 public final class Xt5PcServer {
     private static final String PREFS = "xt5_pc_mode";
@@ -103,6 +104,7 @@ public final class Xt5PcServer {
             }
             o.put("addresses", addresses);
             o.put("urls", urls);
+            o.put("foreground", Xt5PcService.running);
             o.put("error", lastError != null ? lastError : JSONObject.NULL);
         } catch (Exception ignored) {}
         return o;
@@ -172,24 +174,63 @@ public final class Xt5PcServer {
     private static void handleClient(Context ctx, Socket socket) {
         try {
             socket.setSoTimeout(8000);
-            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-            String requestLine = reader.readLine();
-            if (requestLine == null || requestLine.isEmpty()) return;
+            InputStream in = socket.getInputStream();
+            ByteArrayOutputStream headBuf = new ByteArrayOutputStream();
+            int matched = 0;
+            int b;
+            while ((b = in.read()) != -1) {
+                headBuf.write(b);
+                if ((matched == 0 && b == '\r') || (matched == 1 && b == '\n') || (matched == 2 && b == '\r') || (matched == 3 && b == '\n')) {
+                    matched += 1;
+                } else {
+                    matched = b == '\r' ? 1 : 0;
+                }
+                if (matched == 4) break;
+                if (headBuf.size() > 16384) {
+                    send(socket, 400, "application/json", "{\"error\":\"headers too large\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+            }
+            if (headBuf.size() == 0) return;
+            String head = new String(headBuf.toByteArray(), StandardCharsets.UTF_8);
+            String[] lines = head.split("\r\n");
+            if (lines.length == 0 || lines[0].isEmpty()) return;
+            String requestLine = lines[0];
             String headerToken = "";
-            String line;
-            while ((line = reader.readLine()) != null && !line.isEmpty()) {
+            int contentLength = 0;
+            for (int i = 1; i < lines.length; i += 1) {
+                String line = lines[i];
                 int idx = line.indexOf(':');
-                if (idx > 0 && line.substring(0, idx).trim().equalsIgnoreCase("X-Xt5-Token")) {
-                    headerToken = line.substring(idx + 1).trim();
+                if (idx <= 0) continue;
+                String key = line.substring(0, idx).trim();
+                String value = line.substring(idx + 1).trim();
+                if (key.equalsIgnoreCase("X-Xt5-Token")) headerToken = value;
+                else if (key.equalsIgnoreCase("Content-Length")) {
+                    try { contentLength = Integer.parseInt(value); } catch (Exception ignored) {}
                 }
             }
             String[] tokens = requestLine.split(" ");
             if (tokens.length < 2) { send(socket, 400, "application/json", "{\"error\":\"bad request\"}".getBytes(StandardCharsets.UTF_8)); return; }
             String method = tokens[0].toUpperCase(Locale.US);
             String target = tokens[1];
-            if (!"GET".equals(method) && !"HEAD".equals(method)) {
+            if (!"GET".equals(method) && !"HEAD".equals(method) && !"POST".equals(method) && !"DELETE".equals(method)) {
                 send(socket, 405, "application/json", "{\"error\":\"method not allowed\"}".getBytes(StandardCharsets.UTF_8));
                 return;
+            }
+            if (contentLength < 0 || contentLength > 65536) {
+                send(socket, 400, "application/json", "{\"error\":\"body too large\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String body = "";
+            if (contentLength > 0) {
+                byte[] bodyBytes = new byte[contentLength];
+                int off = 0;
+                while (off < contentLength) {
+                    int n = in.read(bodyBytes, off, contentLength - off);
+                    if (n < 0) break;
+                    off += n;
+                }
+                body = new String(bodyBytes, 0, off, StandardCharsets.UTF_8);
             }
             String path = target;
             String query = "";
@@ -215,7 +256,7 @@ public final class Xt5PcServer {
                     send(socket, 401, "application/json", "{\"error\":\"unauthorized\"}".getBytes(StandardCharsets.UTF_8));
                     return;
                 }
-                handleApi(ctx, socket, path);
+                handleApi(ctx, socket, method, path, body);
                 return;
             }
             send(socket, 404, "text/plain; charset=utf-8", "Not found".getBytes(StandardCharsets.UTF_8));
@@ -225,7 +266,57 @@ public final class Xt5PcServer {
         }
     }
 
-    private static void handleApi(Context ctx, Socket socket, String path) throws Exception {
+    private static void handleApi(Context ctx, Socket socket, String method, String path, String body) throws Exception {
+        if ("HEAD".equals(method)) method = "GET";
+        if (path.equals("/api/planned")) {
+            if ("GET".equals(method)) {
+                JSONObject o = new JSONObject();
+                o.put("trips", Xt5PlannedTrips.load(ctx));
+                send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            if ("POST".equals(method)) {
+                JSONObject parsed;
+                try {
+                    parsed = new JSONObject(body != null && !body.isEmpty() ? body : "{}");
+                } catch (Exception ex) {
+                    send(socket, 400, "application/json", "{\"error\":\"invalid json\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                JSONObject trip = Xt5PlannedTrips.add(ctx, parsed);
+                if (trip == null) {
+                    send(socket, 400, "application/json", "{\"error\":\"invalid trip\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                JSONObject o = new JSONObject();
+                o.put("trip", trip);
+                send(socket, 201, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            send(socket, 405, "application/json", "{\"error\":\"method not allowed\"}".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        if (path.startsWith("/api/planned/")) {
+            if (!"DELETE".equals(method)) {
+                send(socket, 405, "application/json", "{\"error\":\"method not allowed\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String id = path.substring("/api/planned/".length());
+            if (!id.matches("[A-Za-z0-9_-]{1,64}")) {
+                send(socket, 400, "application/json", "{\"error\":\"bad id\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            boolean deleted = Xt5PlannedTrips.delete(ctx, id);
+            if (!deleted) {
+                send(socket, 404, "application/json", "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            JSONObject o = new JSONObject();
+            o.put("deleted", true);
+            o.put("trips", Xt5PlannedTrips.load(ctx));
+            send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         if (path.equals("/api/info")) {
             JSONObject o = new JSONObject();
             String version = "";
@@ -337,6 +428,7 @@ public final class Xt5PcServer {
             String reason;
             switch (status) {
                 case 200: reason = "OK"; break;
+                case 201: reason = "Created"; break;
                 case 204: reason = "No Content"; break;
                 case 400: reason = "Bad Request"; break;
                 case 401: reason = "Unauthorized"; break;
@@ -352,7 +444,8 @@ public final class Xt5PcServer {
             head.append("Cache-Control: no-store\r\n");
             head.append("X-Content-Type-Options: nosniff\r\n");
             head.append("Access-Control-Allow-Origin: *\r\n");
-            head.append("Access-Control-Allow-Headers: X-Xt5-Token\r\n");
+            head.append("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\n");
+            head.append("Access-Control-Allow-Headers: Content-Type, X-Xt5-Token\r\n");
             head.append("Connection: close\r\n\r\n");
             out.write(head.toString().getBytes(StandardCharsets.UTF_8));
             if (body != null && body.length > 0) out.write(body);

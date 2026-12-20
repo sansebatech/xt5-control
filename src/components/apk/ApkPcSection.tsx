@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import qrcode from 'qrcode-generator';
 import { Xt5Native, isNativeAndroid, type NativePcModeStatus } from '../../lib/native';
 import { copyToClipboard } from '../../lib/fileOps';
-import { t } from '../../lib/i18n';
+import { getLang, t } from '../../lib/i18n';
+import { plannedTripSummary, type PlannedTrip } from '../../lib/plannedTrips';
 import { Icon } from '../Icons';
 
 const EMPTY_STATUS: NativePcModeStatus = {
@@ -14,18 +14,13 @@ const EMPTY_STATUS: NativePcModeStatus = {
   error: null,
 };
 
-function makeQrSvg(url: string): string {
-  try {
-    const qr = qrcode(0, 'M');
-    qr.addData(url);
-    qr.make();
-    return qr.createSvgTag({ cellSize: 4, margin: 1, scalable: true });
-  } catch {
-    return '';
-  }
+interface ApkPcSectionProps {
+  plannedTrips?: PlannedTrip[];
+  onOpenPlannedTrip?: (trip: PlannedTrip) => void;
+  onDeletePlannedTrip?: (id: string) => void;
 }
 
-export function ApkPcSection() {
+export function ApkPcSection({ plannedTrips = [], onOpenPlannedTrip, onDeletePlannedTrip }: ApkPcSectionProps = {}) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativePcModeStatus>(EMPTY_STATUS);
   const [busy, setBusy] = useState(false);
@@ -64,7 +59,7 @@ export function ApkPcSection() {
     setBusy(true);
     setError(null);
     try {
-      const res = await Xt5Native.startPcMode();
+      const res = await Xt5Native.startPcMode({ lang: getLang() });
       setStatus(res);
       if (res.error) setError(res.error);
     } catch (err) {
@@ -99,7 +94,7 @@ export function ApkPcSection() {
   };
 
   const primaryUrl = status.urls[0] || '';
-  const qrSvg = primaryUrl ? makeQrSvg(primaryUrl) : '';
+  const extraUrls = status.urls.slice(1);
   const noAddresses = status.running && status.addresses.length === 0;
 
   return (
@@ -122,6 +117,11 @@ export function ApkPcSection() {
               </span>
             </div>
             <p className="apk-settings-hint">{t('pc.statusHint')}</p>
+            {status.running ? (
+              <div className="apk-soft-info" role="status">
+                <Icon name="info" size={16} /> {t('pc.bgHint')}
+              </div>
+            ) : null}
             <div className="apk-watch-actions">
               {status.running ? (
                 <button
@@ -142,22 +142,52 @@ export function ApkPcSection() {
                   {busy ? t('pc.starting') : t('pc.start')}
                 </button>
               )}
-              {status.running ? (
-                <button
-                  type="button"
-                  className="apk-btn apk-btn--ink apk-btn--small"
-                  onClick={() => void copyLink()}
-                  disabled={!primaryUrl}
-                >
-                  {copied ? t('pc.copied') : t('pc.copyLink')}
-                </button>
-              ) : null}
             </div>
             {error ? (
               <p className="apk-form-error" role="alert">
                 {error}
               </p>
             ) : null}
+          </section>
+
+          <section className="apk-settings-card">
+            <div className="apk-settings-card__head">
+              <h3>{t('pc.plannedTitle')}</h3>
+              <span className="apk-field-progress">
+                {t('pc.plannedCount', { count: plannedTrips.length })}
+              </span>
+            </div>
+            <p className="apk-settings-hint">{t('pc.plannedHint')}</p>
+            {plannedTrips.length === 0 ? (
+              <p className="apk-settings-hint">{t('pc.plannedEmpty')}</p>
+            ) : (
+              <ul className="apk-planned-list">
+                {plannedTrips.map((trip) => (
+                  <li key={trip.id} className="apk-planned-item">
+                    <div className="apk-planned-item__body">
+                      <b>{trip.name}</b>
+                      <small>{plannedTripSummary(trip)}</small>
+                    </div>
+                    <div className="apk-planned-item__actions">
+                      <button
+                        type="button"
+                        className="apk-btn apk-btn--primary apk-btn--small"
+                        onClick={() => onOpenPlannedTrip?.(trip)}
+                      >
+                        {t('pc.plannedOpen')}
+                      </button>
+                      <button
+                        type="button"
+                        className="apk-btn apk-btn--line apk-btn--small"
+                        onClick={() => onDeletePlannedTrip?.(trip.id)}
+                      >
+                        {t('pc.plannedDelete')}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           {status.running ? (
@@ -169,30 +199,41 @@ export function ApkPcSection() {
                   {t('pc.noWifi')}
                 </p>
               ) : null}
-              <div className="apk-pc-qr-wrap">
-                {qrSvg ? (
-                  <div
-                    className="apk-pc-qr"
-                    role="img"
-                    aria-label={t('pc.qrAria')}
-                    dangerouslySetInnerHTML={{ __html: qrSvg }}
-                  />
-                ) : null}
-                <div className="apk-pc-info">
+              {primaryUrl ? (
+                <div className="apk-pc-primary">
+                  <span className="apk-kicker">{t('pc.addressLabel')}</span>
+                  <div className="apk-pc-url-row">
+                    <code className="apk-pc-url">{primaryUrl}</code>
+                    <button
+                      type="button"
+                      className="apk-btn apk-btn--ink apk-btn--small"
+                      onClick={() => void copyLink()}
+                      disabled={!primaryUrl}
+                    >
+                      {copied ? t('pc.copied') : t('pc.copyLink')}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <small className="apk-settings-hint">{t('pc.noAddress')}</small>
+              )}
+              <div className="apk-pc-code-block">
+                <div>
                   <span className="apk-kicker">{t('pc.codeLabel')}</span>
                   <b className="apk-pc-code">{status.token}</b>
-                  <span className="apk-kicker" style={{ marginTop: 10 }}>{t('pc.addressLabel')}</span>
-                  {status.urls.length > 0 ? (
-                    status.urls.map((url) => (
-                      <code className="apk-pc-url" key={url}>
-                        {url}
-                      </code>
-                    ))
-                  ) : (
-                    <small className="apk-settings-hint">{t('pc.noAddress')}</small>
-                  )}
                 </div>
+                <p className="apk-settings-hint apk-pc-code-hint">{t('pc.codeHint')}</p>
               </div>
+              {extraUrls.length > 0 ? (
+                <details className="apk-pc-more">
+                  <summary>{t('pc.moreAddresses')}</summary>
+                  {extraUrls.map((url) => (
+                    <code className="apk-pc-url" key={url}>
+                      {url}
+                    </code>
+                  ))}
+                </details>
+              ) : null}
               <ol className="apk-pc-steps">
                 <li>{t('pc.step1')}</li>
                 <li>{t('pc.step2')}</li>

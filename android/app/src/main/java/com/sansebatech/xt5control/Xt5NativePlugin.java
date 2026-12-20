@@ -921,7 +921,10 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     @Override
     protected void handleOnDestroy() {
         if (instance == this) instance = null;
-        try { Xt5PcServer.stop(getContext()); } catch (Exception ignored) {}
+        // Si el Modo PC esta en primer plano, el servidor sigue activo al cerrar la actividad.
+        if (!Xt5PcService.running) {
+            try { Xt5PcServer.stop(getContext()); } catch (Exception ignored) {}
+        }
         failPendingSpeak("destroyed");
         try {
             if (tts != null) {
@@ -972,7 +975,21 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     @PluginMethod
     public void startPcMode(PluginCall call) {
         try {
-            call.resolve(new JSObject(Xt5PcServer.start(getContext()).toString()));
+            Context ctx = getContext();
+            String lang = call.getString("lang", "es");
+            JSONObject st = Xt5PcServer.start(ctx);
+            if (st.optBoolean("running", false)) {
+                Intent intent = new Intent(ctx, Xt5PcService.class);
+                intent.setAction(Xt5PcService.ACTION_START);
+                intent.putExtra(Xt5PcService.EXTRA_LANG, "en".equalsIgnoreCase(lang) ? "en" : "es");
+                try {
+                    ContextCompat.startForegroundService(ctx, intent);
+                } catch (Exception ex) {
+                    Xt5PcServer.stop(ctx);
+                    st = Xt5PcServer.status(ctx);
+                }
+            }
+            call.resolve(new JSObject(st.toString()));
         } catch (Exception ex) {
             call.reject("No se pudo iniciar el modo PC", "PC_START_FAILED", ex);
         }
@@ -981,7 +998,10 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     @PluginMethod
     public void stopPcMode(PluginCall call) {
         try {
-            call.resolve(new JSObject(Xt5PcServer.stop(getContext()).toString()));
+            Context ctx = getContext();
+            JSONObject st = Xt5PcServer.stop(ctx);
+            try { ctx.stopService(new Intent(ctx, Xt5PcService.class)); } catch (Exception ignored) {}
+            call.resolve(new JSObject(st.toString()));
         } catch (Exception ex) {
             call.reject("No se pudo detener el modo PC", "PC_STOP_FAILED", ex);
         }
@@ -993,6 +1013,31 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
             call.resolve(new JSObject(Xt5PcServer.status(getContext()).toString()));
         } catch (Exception ex) {
             call.reject("No se pudo leer el modo PC", "PC_STATUS_FAILED", ex);
+        }
+    }
+
+    @PluginMethod
+    public void listPlannedTrips(PluginCall call) {
+        try {
+            JSObject res = new JSObject();
+            res.put("trips", Xt5PlannedTrips.load(getContext()));
+            call.resolve(res);
+        } catch (Exception ex) {
+            call.reject("No se pudieron leer los viajes programados", "PLANNED_LIST_FAILED", ex);
+        }
+    }
+
+    @PluginMethod
+    public void deletePlannedTrip(PluginCall call) {
+        try {
+            String id = call.getString("id", "");
+            boolean deleted = Xt5PlannedTrips.delete(getContext(), id);
+            JSObject res = new JSObject();
+            res.put("deleted", deleted);
+            res.put("trips", Xt5PlannedTrips.load(getContext()));
+            call.resolve(res);
+        } catch (Exception ex) {
+            call.reject("No se pudo eliminar el viaje programado", "PLANNED_DELETE_FAILED", ex);
         }
     }
 

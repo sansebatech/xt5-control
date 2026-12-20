@@ -297,10 +297,21 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
-      notes: 'Sección Experimental con Modo PC (el teléfono sirve un panel web local para la PC sin instalar .exe), ubicación más precisa, botón Atrás de Android que cierra modales/mapa agrandado antes de minimizar, deslizar el planificador para agrandar el mapa, Viaje libre destacado, descarga offline más rápida y chip de conexión como indicador.',
+      notes: 'Modo PC en primer plano (sigue activo con la pantalla apagada o la app en segundo plano), sin QR y con dirección + código; programar viajes desde la PC y repetir viajes pasados; configuración inicial de peso y equipaje; tutorial guiado por la app que empieza conectando el EROBOT; pantalla de carga con el emblema sin estiramientos y aviso de nueva versión en inglés corregido.',
+      notesEn: 'Foreground PC mode (stays active with the screen off or the app in the background), no QR with address + code; plan trips from the PC and repeat past trips; initial weight and luggage setup; guided tutorial through the app starting with EROBOT connection; emblem loading screen with no stretching and fixed English new-version notice.',
       url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
       pageUrl: `${SITE}/descargas/`,
       sizeBytes: APK_SIZE,
+    },
+    {
+      version: '1.1.10',
+      date: '2026-12-20',
+      channel: 'android',
+      notes: 'Sección Experimental en Ajustes con Modo PC (el teléfono sirve un panel web local para la PC sin instalar .exe), ubicación más precisa, botón Atrás de Android que cierra modales/mapa agrandado antes de minimizar, deslizar el planificador para agrandar el mapa, Viaje libre destacado, descarga offline más rápida y chip de conexión como indicador.',
+      notesEn: 'Experimental section in Settings with PC mode (the phone serves a local web panel for the PC without installing an .exe), more accurate location, Android Back button that closes modals/shrinks the enlarged map before minimizing, swipe the planner down to enlarge the map, highlighted Free trip, faster offline map download and connection status chip.',
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk',
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: 10684182,
     },
     {
       version: '1.1.9',
@@ -428,6 +439,8 @@ const llms = `# XT5 Control
 - Automatic rerouting during a trip: deviation detection (>28 m for 3 s while moving), vibration, voice prompt and native A* router over remaining stops respecting one-way streets; updates map, ETA, turn cues and notification.
 - Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
 - Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
+- PC mode (experimental, APK): the phone serves a local web panel over Wi-Fi with live XT5 status and saved trips (GPX/CSV/JSON downloads), opened from Chrome, Edge or Firefox on the PC with no .exe; it runs in a foreground service with a fixed notification and stays active with the screen off or the app in the background. The PC panel also plans trips (saved on the phone ready to open in the planner) and repeats past trips.
+- First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT (or try the demo).
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.

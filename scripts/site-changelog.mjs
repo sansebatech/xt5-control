@@ -4,6 +4,48 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.11',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo PC activo en segundo plano',
+      summary:
+        'El Modo PC del teléfono ahora corre en primer plano con una notificación fija: el servidor local sigue respondiendo con la pantalla apagada o la app en segundo plano, sin instalar nada en la PC.',
+      items: [
+        'Modo PC en primer plano: el servidor local sigue activo aunque apagues la pantalla o dejes la app en segundo plano.',
+        'Notificación fija con la dirección para la PC y un botón «Detener modo PC»; también se detiene desde la app o si forzás la app.',
+        'Avisos de Ajustes → Experimental y del panel de PC actualizados: ya no hace falta mantener la app abierta.',
+        'Modo PC más intuitivo: sin QR en el teléfono; muestra la dirección para copiar y el código de verificación, y la página de la PC permite ingresar solo la IP y el código.',
+        'Programar viajes desde la PC (origen, destino, paradas, prioridad e ida y vuelta) y repetir viajes pasados: quedan en la pestaña PC del teléfono listos para abrir en el planificador y comenzar.',
+        'Configuración inicial de peso del conductor y equipaje habitual; siempre editable en Ajustes → Scooter → Peso y equipaje.',
+        'Tutorial guiado por la app real: resalta botones y pantallas, empieza conectando el EROBOT (o probando la demo) y sigue por Garaje, Ruta, Viaje, Mapas, Ajustes y Modo PC.',
+        'Pantalla de carga con el emblema centrado y «Cargando app…» (sin estiramientos).',
+        'Corregido el aviso de nueva versión en inglés: usa las notas en inglés del manifiesto en lugar de mostrar las notas en español.',
+        'Pantalla de inicio renovada: emblema de marca centrado sobre fondo oscuro con degradado sutil, sin estiramientos y con imágenes WebP por densidad.',
+        'Fichas de novedades ES/EN en la app para v1.1.11 y v1.1.10.',
+      ],
+    },
+    en: {
+      title: 'PC mode stays active in the background',
+      summary:
+        'Phone PC mode now runs in the foreground with a fixed notification: the local server keeps responding with the screen off or the app in the background, with nothing installed on the PC.',
+      items: [
+        'Foreground PC mode: the local server stays active even if you turn off the screen or leave the app in the background.',
+        'Fixed notification with the PC address and a “Stop PC mode” button; it can also be stopped from the app or by force-stopping the app.',
+        'Updated notice in Settings → Experimental and in the PC panel: keeping the app open is no longer required.',
+        'More intuitive PC mode: no QR on the phone; it shows the address to copy and the verification code, and the PC page lets you open just the IP and enter the code.',
+        'Plan trips from the PC (origin, destination, stops, priority and round trip) and repeat past trips: they appear in the phone’s PC tab ready to open in the planner and start.',
+        'Initial setup for rider weight and usual luggage; always editable in Settings → Scooter → Weight and luggage.',
+        'Guided tutorial through the real app: highlights buttons and screens, starts by connecting EROBOT (or trying the demo) and continues through Garage, Route, Trip, Maps, Settings and PC mode.',
+        'Launch/loading screen with the centered emblem and “Loading app…” (no stretching).',
+        'Fixed the English new-version notice: it uses the English manifest notes instead of showing Spanish notes.',
+        'Redesigned launch screen: brand emblem centered on a dark gradient background, no stretching and density-aware WebP images.',
+        'ES/EN what’s-new cards in the app for v1.1.11 and v1.1.10.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.10',
     date: '2026-12-20',
     es: {

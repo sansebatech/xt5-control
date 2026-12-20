@@ -14,6 +14,7 @@ import { recordAppError } from '../../lib/prefs';
 import { ApkVoiceCard, type TtsStatus } from './ApkVoiceCard';
 import { ApkFavoritesCard } from './ApkFavoritesCard';
 import { ApkBatteryCard } from './ApkBatteryCard';
+import { ApkWeightCard } from './ApkWeightCard';
 import { ApkSafetyCard } from './ApkSafetyCard';
 import { ApkWatchCard } from './ApkWatchCard';
 import { ApkBackupCard } from './ApkBackupCard';
@@ -474,6 +475,7 @@ export function ApkSettings({
             type="button"
             role="tab"
             aria-selected={tab === key}
+            data-tour={`settings-tab-${key}`}
             className={`apk-settings-tab ${tab === key ? 'is-active' : ''}`}
             onClick={() => setTab(key)}
           >
@@ -644,6 +646,7 @@ export function ApkSettings({
 
       {tab === 'scooter' ? (
         <>
+          <ApkWeightCard settings={settings} onSettingsChange={onSettingsChange} />
           <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} settings={settings} batteryPct={batteryPct} />
           <ApkSafetyCard events={safetyEvents} />
           <ApkLowPowerCard />

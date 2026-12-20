@@ -1,6 +1,7 @@
 package com.sansebatech.xt5control;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
@@ -14,6 +15,10 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(Xt5NativePlugin.class);
         super.onCreate(savedInstanceState);
+        try {
+            // Evita un destello claro entre la pantalla de inicio y el primer render de la app.
+            getBridge().getWebView().setBackgroundColor(Color.parseColor("#0B0C0E"));
+        } catch (Exception ignored) {}
         EdgeToEdge.enable(this);
         applyImmersive();
     }

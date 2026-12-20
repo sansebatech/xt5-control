@@ -23,6 +23,7 @@ interface ApkTripProps {
   goingHome?: boolean;
   homeLabel?: string | null;
   activePlan?: ActivePlan | null;
+  onRepeatTrip?: (file: NativeTripFileLike) => void;
 }
 
 interface TrackPoint {
@@ -299,6 +300,7 @@ export function ApkTrip({
   goingHome = false,
   homeLabel = null,
   activePlan = null,
+  onRepeatTrip,
 }: ApkTripProps) {
   const preview = !isNativeAndroid() && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('apk');
   const previewTrip = preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip');
@@ -839,6 +841,11 @@ export function ApkTrip({
       {actionMsg ? <p className="apk-summary-msg" role="status">{actionMsg}</p> : null}
 
       <div className="apk-summary-actions">
+        {onRepeatTrip && tripFile ? (
+          <button type="button" className="apk-btn apk-btn--ink apk-btn--small" onClick={() => onRepeatTrip(tripFile)}>
+            {t('trip.repeat')}
+          </button>
+        ) : null}
         <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={onGoRoute}>
           {t('summary.planAnother')}
         </button>

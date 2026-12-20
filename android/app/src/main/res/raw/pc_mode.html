@@ -21,6 +21,12 @@
   .lead { margin:0 0 18px; color:var(--muted); max-width: 76ch; font-size:14.5px; }
   .banner { display:none; border:1px solid rgba(255,106,26,.5); background:rgba(255,106,26,.1); border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:13px; }
   .banner.is-on { display:block; }
+  .gate { display:none; align-items:center; gap:12px; flex-wrap:wrap; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 14px; margin-bottom:14px; }
+  .gate.is-on { display:flex; }
+  .gate label { flex:1 1 220px; font-size:13.5px; color:var(--muted); }
+  .gate__row { display:flex; gap:8px; flex:0 1 auto; }
+  .gate input { font:inherit; text-transform:uppercase; letter-spacing:.12em; width:150px; padding:8px 10px; border-radius:9px; border:1px solid var(--line); background:var(--surface2); color:var(--ink); }
+  .gate input:focus { outline:2px solid var(--orange); outline-offset:1px; }
   .grid { display:grid; gap:12px; }
   .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom:16px; }
   .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 14px; }
@@ -50,7 +56,28 @@
   .detail-stats b { font-size:14px; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; }
   .fine { color:var(--dim); font-size:12px; margin:12px 0 0; }
-  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .planner { display:grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap:14px; align-items:start; margin-top:14px; }
+  .field { display:flex; flex-direction:column; gap:4px; margin-top:8px; font-size:12px; color:var(--muted); }
+  .field input, .field select, .stop-row input, .gate input { font:inherit; color:var(--ink); background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:8px 10px; font-size:13px; }
+  .field input:focus, .field select:focus, .stop-row input:focus { outline:2px solid var(--orange); outline-offset:1px; }
+  .plan-opts { display:flex; gap:12px; flex-wrap:wrap; align-items:flex-end; }
+  .plan-opts .field { flex:1 1 160px; }
+  .check { display:flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); padding-bottom:8px; cursor:pointer; }
+  .stop-row { margin-top:8px; }
+  .stop-row__head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px; }
+  .stop-row__head span { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .stop-row__head button { padding:2px 8px; font-size:11px; }
+  .stop-row__status { font-size:11.5px; color:var(--dim); margin:4px 0 0; }
+  .stop-row__status.is-ok { color:var(--ok); }
+  .suggest { display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+  .suggest button { text-align:left; font-weight:500; font-size:12px; padding:6px 8px; }
+  .plan-msg { font-size:12.5px; margin:8px 0 0; color:var(--muted); }
+  .plan-msg.is-error { color:#ff8a65; }
+  .planned-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:520px; overflow:auto; }
+  .planned-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border-radius:11px; border:1px solid var(--line); background:var(--surface2); }
+  .planned-item b { display:block; font-size:13.5px; }
+  .planned-item small { display:block; color:var(--muted); font-size:11.5px; margin-top:2px; }
+  @media (max-width: 860px) { .layout, .planner { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
@@ -67,6 +94,13 @@
   <h1 data-i18n="title">Tu teléfono como servidor local</h1>
   <p class="lead" data-i18n="lead">Esta página la sirve la app XT5 Control desde el teléfono en la misma red Wi-Fi. No hace falta instalar nada en la PC.</p>
   <div class="banner" id="banner"></div>
+  <div class="gate" id="gate">
+    <label for="gate-code" data-i18n="codePrompt">Escribí el código que muestra el Modo PC en el teléfono</label>
+    <div class="gate__row">
+      <input id="gate-code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" data-i18n-placeholder="codePlaceholder" placeholder="Código">
+      <button type="button" class="primary" id="gate-enter" data-i18n="enter">Entrar</button>
+    </div>
+  </div>
 
   <section class="grid stats" aria-live="polite">
     <div class="card stat is-accent"><span data-i18n="battery">Batería</span><b id="st-battery">--</b></div>
@@ -96,14 +130,57 @@
         <svg class="detail-map" id="detail-map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
         <div class="detail-stats" id="detail-stats"></div>
         <div class="actions">
-          <button type="button" class="primary" id="dl-gpx">GPX</button>
+          <button type="button" class="primary" id="repeat-trip" data-i18n="repeatTrip">Repetir este viaje</button>
+          <button type="button" id="dl-gpx">GPX</button>
           <button type="button" id="dl-csv">CSV</button>
           <button type="button" id="dl-json">JSON</button>
         </div>
       </div>
     </section>
   </div>
-  <p class="fine" data-i18n="fine">Modo PC experimental: mantené la app abierta y el teléfono en la misma Wi-Fi. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.</p>
+
+  <section class="planner" id="planner">
+    <div class="box">
+      <div class="box__head">
+        <h2 data-i18n="planTitle">Programar un viaje</h2>
+      </div>
+      <p class="empty" data-i18n="planLead">Elegí origen, destino y paradas opcionales. El viaje queda guardado en el teléfono listo para abrirlo en el planificador.</p>
+      <label class="field">
+        <span data-i18n="planName">Nombre del viaje</span>
+        <input id="plan-name" type="text" maxlength="80" data-i18n-placeholder="planNamePh" placeholder="Ej: Ida al trabajo">
+      </label>
+      <div id="plan-stops"></div>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" id="plan-add-stop" data-i18n="planAddStop">＋ Agregar parada</button>
+      </div>
+      <div class="plan-opts">
+        <label class="field">
+          <span data-i18n="planPref">Prioridad</span>
+          <select id="plan-pref">
+            <option value="balanced" data-i18n="prefBalanced">Equilibrada</option>
+            <option value="fast" data-i18n="prefFast">Rápida</option>
+            <option value="safe" data-i18n="prefSafe">Segura</option>
+            <option value="eco" data-i18n="prefEco">Autonomía</option>
+          </select>
+        </label>
+        <label class="check"><input type="checkbox" id="plan-round"> <span data-i18n="planRound">Ida y vuelta</span></label>
+      </div>
+      <div class="actions" style="margin-top:10px">
+        <button type="button" class="primary" id="plan-submit" data-i18n="planSave">Programar en el teléfono</button>
+      </div>
+      <p class="fine" data-i18n="planHint">Buscá una dirección o pegá coordenadas (lat, lon). El teléfono calcula el recorrido al abrirlo.</p>
+      <p class="plan-msg" id="plan-msg" role="status"></p>
+    </div>
+    <div class="box">
+      <div class="box__head">
+        <h2 data-i18n="plannedTitle">Programados en el teléfono</h2>
+        <button type="button" id="refresh-planned" data-i18n="refresh">Actualizar</button>
+      </div>
+      <ul class="planned-list" id="planned-list"></ul>
+      <p class="empty" id="planned-empty" data-i18n="plannedEmpty">Todavía no hay viajes programados.</p>
+    </div>
+  </section>
+  <p class="fine" data-i18n="fine">Modo PC experimental: el teléfono y la PC tienen que estar en la misma Wi-Fi. Podés apagar la pantalla o dejar la app en segundo plano mientras la notificación fija del Modo PC siga activa. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.</p>
 </div>
 
 <script>
@@ -113,25 +190,47 @@
       sub: 'Modo PC experimental · desde el teléfono',
       title: 'Tu teléfono como servidor local',
       lead: 'Esta página la sirve la app XT5 Control desde el teléfono en la misma red Wi-Fi. No hace falta instalar nada en la PC.',
-      checking: 'Conectando…', online: 'Teléfono conectado', offline: 'Sin respuesta del teléfono', noToken: 'Abrí esta página con el enlace o QR que muestra la app (incluye el código de acceso).',
+      checking: 'Conectando…', online: 'Teléfono conectado', offline: 'Sin respuesta del teléfono', noToken: 'Abrí esta página con el enlace que muestra la app o escribí el código de acceso.', codePrompt: 'Escribí el código que muestra el Modo PC en el teléfono', codePlaceholder: 'Código', enter: 'Entrar', badCode: 'Código incorrecto. Revisá el código de verificación en el teléfono.',
       battery: 'Batería', voltage: 'Voltaje', speed: 'Velocidad', odometer: 'Odómetro', lock: 'Bloqueo', lights: 'Luces', locked: 'Bloqueado', unlocked: 'Desbloqueado', on: 'Encendidas', off: 'Apagadas',
       trips: 'Viajes en el teléfono', refresh: 'Actualizar', noTrips: 'Todavía no hay viajes grabados en el teléfono.',
       detail: 'Detalle del viaje', pickTrip: 'Elegí un viaje de la lista para ver el recorrido y descargarlo.',
       noMap: 'Sin puntos GPS', saved: 'Guardado', km: 'km', min: 'min', wh: 'Wh/km', batt: 'Batería', avg: 'Vel. prom.', max: 'Vel. máx.', used: 'Consumo', points: 'Puntos',
-      fine: 'Modo PC experimental: mantené la app abierta y el teléfono en la misma Wi-Fi. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.',
-      requestError: 'No se pudo leer el teléfono'
+      fine: 'Modo PC experimental: el teléfono y la PC tienen que estar en la misma Wi-Fi. Podés apagar la pantalla o dejar la app en segundo plano mientras la notificación fija del Modo PC siga activa. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.',
+      requestError: 'No se pudo leer el teléfono',
+      planTitle: 'Programar un viaje', planLead: 'Elegí origen, destino y paradas opcionales. El viaje queda guardado en el teléfono listo para abrirlo en el planificador.',
+      planName: 'Nombre del viaje', planNamePh: 'Ej: Ida al trabajo', planAddStop: '＋ Agregar parada', planPref: 'Prioridad',
+      prefBalanced: 'Equilibrada', prefFast: 'Rápida', prefSafe: 'Segura', prefEco: 'Autonomía', planRound: 'Ida y vuelta',
+      planSave: 'Programar en el teléfono', planHint: 'Buscá una dirección o pegá coordenadas (lat, lon). El teléfono calcula el recorrido al abrirlo.',
+      plannedTitle: 'Programados en el teléfono', plannedEmpty: 'Todavía no hay viajes programados.', planRemove: 'Quitar',
+      planStopOrigin: 'Origen', planStopDest: 'Destino', planStopN: 'Parada {n}',
+      planStopPh: 'Dirección o lat, lon', planSearching: 'Buscando…', planNoResults: 'Sin resultados: probá con más detalle o pegá lat, lon.',
+      planCoordsReady: 'Coordenadas listas', planStopSet: 'Ubicación elegida', planChooseStop: 'Elegí una ubicación de la lista para cada parada.',
+      planSaved: 'Viaje programado en el teléfono. Ya aparece en la pestaña PC de la app.', planError: 'No se pudo programar el viaje. Revisá la conexión con el teléfono.',
+      planSearchError: 'No se pudo buscar (sin internet en la PC). Podés pegar lat, lon.', planMaxStops: 'Máximo 6 paradas por viaje.',
+      repeatTrip: 'Repetir este viaje', repeatSaved: 'Viaje repetido programado en el teléfono.', repeatNoTrack: 'Este viaje no tiene un recorrido con inicio y fin para repetir.'
     },
     en: {
       sub: 'Experimental PC mode · from your phone',
       title: 'Your phone as a local server',
       lead: 'This page is served by the XT5 Control app from your phone on the same Wi-Fi network. Nothing needs to be installed on the PC.',
-      checking: 'Connecting…', online: 'Phone connected', offline: 'No response from phone', noToken: 'Open this page with the link or QR shown in the app (it includes the access code).',
+      checking: 'Connecting…', online: 'Phone connected', offline: 'No response from phone', noToken: 'Open this page with the link shown in the app or enter the access code.', codePrompt: 'Enter the code shown by PC mode on the phone', codePlaceholder: 'Code', enter: 'Enter', badCode: 'Wrong code. Check the verification code on the phone.',
       battery: 'Battery', voltage: 'Voltage', speed: 'Speed', odometer: 'Odometer', lock: 'Lock', lights: 'Lights', locked: 'Locked', unlocked: 'Unlocked', on: 'On', off: 'Off',
       trips: 'Trips on your phone', refresh: 'Refresh', noTrips: 'No recorded trips on the phone yet.',
       detail: 'Trip detail', pickTrip: 'Pick a trip from the list to see its track and download it.',
       noMap: 'No GPS points', saved: 'Saved', km: 'km', min: 'min', wh: 'Wh/km', batt: 'Battery', avg: 'Avg speed', max: 'Max speed', used: 'Consumption', points: 'Points',
-      fine: 'Experimental PC mode: keep the app open and the phone on the same Wi-Fi. Data is read from the phone and access is protected by the app code.',
-      requestError: 'Could not read the phone'
+      fine: 'Experimental PC mode: the phone and PC must be on the same Wi-Fi. You can turn off the screen or leave the app in the background while the fixed PC mode notification stays active. Data is read from the phone and access is protected by the app code.',
+      requestError: 'Could not read the phone',
+      planTitle: 'Plan a trip', planLead: 'Pick an origin, destination and optional stops. The trip is saved on the phone ready to open in the planner.',
+      planName: 'Trip name', planNamePh: 'e.g. Ride to work', planAddStop: '＋ Add stop', planPref: 'Priority',
+      prefBalanced: 'Balanced', prefFast: 'Fast', prefSafe: 'Safe', prefEco: 'Range', planRound: 'Round trip',
+      planSave: 'Save to phone', planHint: 'Search an address or paste coordinates (lat, lon). The phone calculates the route when you open it.',
+      plannedTitle: 'Planned on the phone', plannedEmpty: 'No planned trips yet.', planRemove: 'Remove',
+      planStopOrigin: 'Origin', planStopDest: 'Destination', planStopN: 'Stop {n}',
+      planStopPh: 'Address or lat, lon', planSearching: 'Searching…', planNoResults: 'No results: add more detail or paste lat, lon.',
+      planCoordsReady: 'Coordinates ready', planStopSet: 'Location selected', planChooseStop: 'Pick a location from the list for every stop.',
+      planSaved: 'Trip saved on the phone. It now appears in the PC tab of the app.', planError: 'Could not save the trip. Check the connection to the phone.',
+      planSearchError: 'Could not search (no internet on the PC). You can paste lat, lon.', planMaxStops: 'Maximum 6 stops per trip.',
+      repeatTrip: 'Repeat this trip', repeatSaved: 'Repeated trip saved on the phone.', repeatNoTrack: 'This trip has no route with a start and end to repeat.'
     }
   };
   var lang = String(navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
@@ -140,6 +239,7 @@
   function $(id) { return document.getElementById(id); }
   function tr(key) { return L[key] || key; }
   document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (L[k]) el.textContent = L[k]; });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { var k = el.getAttribute('data-i18n-placeholder'); if (L[k]) el.setAttribute('placeholder', L[k]); });
   var token = new URLSearchParams(location.search).get('token') || '';
   var selectedTrip = null;
   var banner = $('banner');
@@ -149,6 +249,20 @@
     return fetch(url, { cache: 'no-store' }).then(function (res) {
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
+    });
+  }
+  function apiSend(path, method, payload) {
+    var sep = path.indexOf('?') >= 0 ? '&' : '?';
+    var opts = { method: method, cache: 'no-store', headers: {} };
+    if (payload !== undefined && payload !== null) {
+      opts.headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(payload);
+    }
+    return fetch(path + sep + 'token=' + encodeURIComponent(token), opts).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error(data && data.error ? data.error : ('HTTP ' + res.status));
+        return data;
+      });
     });
   }
   function fmtDate(ts) {
@@ -249,12 +363,214 @@
   $('dl-csv').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '-muestras.csv', 'text/csv', csv(selectedTrip)); });
   $('dl-json').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '.json', 'application/json', JSON.stringify(selectedTrip, null, 2)); });
 
+  function submitCode() {
+    var input = $('gate-code');
+    var code = String(input && input.value ? input.value : '').trim().toUpperCase();
+    if (!code) return;
+    fetch('/api/info?token=' + encodeURIComponent(code), { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) { showBanner(tr('badCode')); return; }
+      location.search = '?token=' + encodeURIComponent(code);
+    }).catch(function () { showBanner(tr('badCode')); });
+  }
+  if ($('gate-enter')) $('gate-enter').addEventListener('click', submitCode);
+  if ($('gate-code')) $('gate-code').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submitCode(); } });
+
+  var planStops = [{ name: '', lat: null, lon: null, query: '' }, { name: '', lat: null, lon: null, query: '' }];
+  var planMsg = $('plan-msg');
+  function setPlanMsg(text, isError) { planMsg.textContent = text || ''; planMsg.classList.toggle('is-error', Boolean(isError)); }
+  function coordsFromQuery(text) {
+    var m = String(text || '').trim().match(/^(-?\d{1,2}(?:[.,]\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:[.,]\d+)?)$/);
+    if (!m) return null;
+    var lat = Number(m[1].replace(',', '.')), lon = Number(m[2].replace(',', '.'));
+    if (!isFinite(lat) || !isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
+    return { lat: lat, lon: lon };
+  }
+  function stopLabel(index, total) {
+    if (index === 0) return tr('planStopOrigin');
+    if (index === total - 1) return tr('planStopDest');
+    return tr('planStopN').replace('{n}', String(index));
+  }
+  function renderPlanStops() {
+    var wrap = $('plan-stops');
+    wrap.innerHTML = '';
+    var total = planStops.length;
+    planStops.forEach(function (stop, index) {
+      var row = document.createElement('div');
+      row.className = 'stop-row';
+      var head = document.createElement('div');
+      head.className = 'stop-row__head';
+      var label = document.createElement('span');
+      label.textContent = stopLabel(index, total);
+      head.appendChild(label);
+      if (index > 0 && index < total - 1) {
+        var rm = document.createElement('button');
+        rm.type = 'button'; rm.textContent = '× ' + tr('planRemove');
+        rm.addEventListener('click', function () { planStops.splice(index, 1); renderPlanStops(); });
+        head.appendChild(rm);
+      }
+      row.appendChild(head);
+      var input = document.createElement('input');
+      input.type = 'text'; input.value = stop.query || stop.name || ''; input.placeholder = tr('planStopPh');
+      input.style.width = '100%';
+      var status = document.createElement('p');
+      status.className = 'stop-row__status';
+      var suggest = document.createElement('div');
+      suggest.className = 'suggest';
+      function refreshStatus() {
+        if (stop.lat != null && stop.lon != null) {
+          status.textContent = tr('planStopSet') + ' · ' + Number(stop.lat).toFixed(4) + ', ' + Number(stop.lon).toFixed(4);
+          status.classList.add('is-ok');
+        } else {
+          status.textContent = '';
+          status.classList.remove('is-ok');
+        }
+      }
+      refreshStatus();
+      var timer = null;
+      function searchNow() {
+        var q = input.value.trim();
+        suggest.innerHTML = '';
+        if (q.length < 3) return;
+        var coords = coordsFromQuery(q);
+        if (coords) {
+          stop.lat = coords.lat; stop.lon = coords.lon; stop.name = q; stop.query = q;
+          refreshStatus();
+          return;
+        }
+        stop.lat = null; stop.lon = null; stop.name = ''; stop.query = q;
+        refreshStatus();
+        status.textContent = tr('planSearching');
+        fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=5&lang=' + (lang === 'es' ? 'es' : 'en'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
+          if (input.value.trim() !== q) return;
+          var feats = (data && data.features) || [];
+          suggest.innerHTML = '';
+          if (!feats.length) { status.textContent = tr('planNoResults'); return; }
+          status.textContent = '';
+          feats.slice(0, 5).forEach(function (f) {
+            var p = f.properties || {};
+            var c = (f.geometry && f.geometry.coordinates) || [];
+            if (c.length < 2) return;
+            var labelText = [p.name, p.street, p.housenumber, p.city, p.state].filter(Boolean).join(', ');
+            if (!labelText) labelText = p.city || p.country || (Number(c[1]).toFixed(4) + ', ' + Number(c[0]).toFixed(4));
+            var btn = document.createElement('button');
+            btn.type = 'button'; btn.textContent = labelText;
+            btn.addEventListener('click', function () {
+              stop.name = String(p.name || p.street || labelText).slice(0, 80);
+              stop.query = labelText;
+              stop.lat = Number(c[1]); stop.lon = Number(c[0]);
+              input.value = labelText;
+              suggest.innerHTML = '';
+              refreshStatus();
+            });
+            suggest.appendChild(btn);
+          });
+        }).catch(function () { status.textContent = tr('planSearchError'); });
+      }
+      input.addEventListener('input', function () {
+        stop.query = input.value; stop.lat = null; stop.lon = null; stop.name = '';
+        refreshStatus();
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(searchNow, 420);
+      });
+      input.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Enter') { ev.preventDefault(); if (timer) clearTimeout(timer); searchNow(); }
+      });
+      row.appendChild(input);
+      row.appendChild(status);
+      row.appendChild(suggest);
+      wrap.appendChild(row);
+    });
+  }
+  function refreshPlanned() {
+    if (!token) return;
+    api('/api/planned').then(function (res) {
+      var list = res.trips || [];
+      $('planned-empty').hidden = list.length > 0;
+      var el = $('planned-list');
+      el.innerHTML = '';
+      list.forEach(function (trip) {
+        var stops = trip.stops || [];
+        var summary = stops.length ? (stops[0].name + ' → ' + stops[stops.length - 1].name + (stops.length > 2 ? ' +' + (stops.length - 2) : '')) : '';
+        var li = document.createElement('li');
+        li.className = 'planned-item';
+        var body = document.createElement('div');
+        var b = document.createElement('b'); b.textContent = trip.name || '';
+        var small = document.createElement('small'); small.textContent = summary + (trip.createdAt ? ' · ' + fmtDate(trip.createdAt) : '');
+        body.appendChild(b); body.appendChild(small);
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.textContent = tr('planRemove');
+        btn.addEventListener('click', function () {
+          apiSend('/api/planned/' + encodeURIComponent(trip.id), 'DELETE').then(function () { refreshPlanned(); }).catch(function () { setPlanMsg(tr('planError'), true); });
+        });
+        li.appendChild(body); li.appendChild(btn);
+        el.appendChild(li);
+      });
+    }).catch(function () { $('planned-empty').hidden = false; });
+  }
+  $('plan-add-stop').addEventListener('click', function () {
+    if (planStops.length >= 6) { setPlanMsg(tr('planMaxStops'), true); return; }
+    planStops.splice(planStops.length - 1, 0, { name: '', lat: null, lon: null, query: '' });
+    renderPlanStops();
+  });
+  $('refresh-planned').addEventListener('click', refreshPlanned);
+  $('plan-submit').addEventListener('click', function () {
+    var bad = planStops.some(function (s) { return s.lat == null || s.lon == null; });
+    if (bad) { setPlanMsg(tr('planChooseStop'), true); return; }
+    var stops = planStops.map(function (s, i) { return { name: s.name || s.query || stopLabel(i, planStops.length), lat: s.lat, lon: s.lon }; });
+    var payload = {
+      name: ($('plan-name').value || '').trim() || stops[stops.length - 1].name,
+      preference: $('plan-pref').value,
+      roundTrip: $('plan-round').checked,
+      stops: stops
+    };
+    apiSend('/api/planned', 'POST', payload).then(function () {
+      setPlanMsg(tr('planSaved'), false);
+      $('plan-name').value = '';
+      planStops = [{ name: '', lat: null, lon: null, query: '' }, { name: '', lat: null, lon: null, query: '' }];
+      renderPlanStops();
+      refreshPlanned();
+    }).catch(function () { setPlanMsg(tr('planError'), true); });
+  });
+  $('repeat-trip').addEventListener('click', function () {
+    if (!selectedTrip) return;
+    var pts = [];
+    var routeStops = Array.isArray(selectedTrip.routeStops) ? selectedTrip.routeStops : [];
+    routeStops.forEach(function (s) {
+      if (s && typeof s.lat === 'number' && typeof s.lon === 'number' && isFinite(s.lat) && isFinite(s.lon)) pts.push({ name: s.name || '', lat: s.lat, lon: s.lon });
+    });
+    if (pts.length < 2) {
+      var valid = (selectedTrip.track || []).filter(function (p) {
+        return p && typeof p.lat === 'number' && typeof p.lon === 'number' && isFinite(p.lat) && isFinite(p.lon);
+      });
+      if (valid.length >= 2) {
+        var first = valid[0], last = valid[valid.length - 1];
+        if (Math.abs(first.lat - last.lat) < 0.00001 && Math.abs(first.lon - last.lon) < 0.00001) {
+          pts = [];
+        } else {
+          pts = [
+            { name: tr('planStopOrigin'), lat: first.lat, lon: first.lon },
+            { name: selectedTrip.routeName || tr('planStopDest'), lat: last.lat, lon: last.lon }
+          ];
+        }
+      }
+    }
+    if (pts.length < 2) { setPlanMsg(tr('repeatNoTrack'), true); return; }
+    var payload = { name: selectedTrip.routeName || tr('repeatTrip'), preference: 'balanced', roundTrip: false, stops: pts };
+    apiSend('/api/planned', 'POST', payload).then(function () {
+      setPlanMsg(tr('repeatSaved'), false);
+      refreshPlanned();
+    }).catch(function () { setPlanMsg(tr('planError'), true); });
+  });
+  renderPlanStops();
+
   if (!token) {
+    $('gate').classList.add('is-on');
     showBanner(tr('noToken'));
     setChip(false, tr('offline'));
   } else {
     statusLoop();
     loadTrips();
+    refreshPlanned();
     setInterval(statusLoop, 2000);
   }
 })();

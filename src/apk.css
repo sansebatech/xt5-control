@@ -286,6 +286,23 @@
 .cc-app.apk .cc-bottom-nav__tab:active {
   transform: scale(0.97);
 }
+.cc-app.apk .cc-nav-count {
+  position: absolute;
+  top: 2px;
+  right: calc(50% - 26px);
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--ap-orange);
+  color: #140a05;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 
 .cc-app.apk .toast-region {
   bottom: calc(74px + env(safe-area-inset-bottom, 0px));
@@ -3498,46 +3515,49 @@
 /* ---------- Modo PC experimental ---------- */
 .apk-pc-section { display: flex; flex-direction: column; gap: 10px; }
 .apk-pc-section > .apk-settings-lead { margin-bottom: 2px; }
-.apk-pc-qr-wrap {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-.apk-pc-qr {
-  flex: 0 0 auto;
-  width: 168px;
-  height: 168px;
-  padding: 10px;
-  border-radius: 16px;
-  background: #F8F6F0;
-  border: 1px solid var(--line);
-}
-.apk-pc-qr svg { display: block; width: 100%; height: 100%; }
-.apk-pc-info { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
-.apk-pc-code {
-  display: inline-block;
-  margin-top: 2px;
-  font-family: var(--ix-display, monospace);
-  font-size: 28px;
-  letter-spacing: 0.16em;
-  color: #FF6A1A;
-  line-height: 1.1;
-}
+.apk-pc-primary { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.apk-pc-url-row { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; }
+.apk-pc-url-row .apk-btn { flex: 0 0 auto; align-self: stretch; }
 .apk-pc-url {
+  flex: 1 1 200px;
+  min-width: 0;
   display: block;
-  margin-top: 4px;
-  padding: 7px 9px;
-  border-radius: 8px;
+  padding: 10px 11px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--panel);
   color: var(--ink);
-  font-size: 12px;
+  font-family: var(--ix-display, monospace);
+  font-size: 13.5px;
   line-height: 1.4;
   word-break: break-all;
   user-select: all;
 }
+.apk-pc-code-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.apk-pc-code {
+  display: inline-block;
+  margin-top: 2px;
+  font-family: var(--ix-display, monospace);
+  font-size: 30px;
+  letter-spacing: 0.16em;
+  color: #FF6A1A;
+  line-height: 1.1;
+  user-select: all;
+}
+.apk-pc-code-hint { flex: 1 1 180px; min-width: 0; margin: 0; }
+.apk-pc-more { margin-top: 10px; font-size: 12.5px; }
+.apk-pc-more summary { cursor: pointer; color: var(--ap-muted, #8b877e); margin-bottom: 6px; }
+.apk-pc-more .apk-pc-url { margin-top: 4px; font-size: 12px; }
 .apk-pc-steps {
   margin: 8px 0 4px;
   padding-left: 18px;
@@ -3549,6 +3569,22 @@
   color: var(--ap-muted, #8b877e);
 }
 .apk-pc-steps li::marker { color: #FF6A1A; font-weight: 700; }
+.apk-planned-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.apk-planned-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.apk-planned-item__body { flex: 1 1 160px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.apk-planned-item__body b { font-size: 13.5px; overflow-wrap: anywhere; }
+.apk-planned-item__body small { font-size: 11.8px; color: var(--ap-muted, #8b877e); overflow-wrap: anywhere; }
+.apk-planned-item__actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* ---------- Ruta: deslizar panel hacia abajo para agrandar el mapa ---------- */
 .cc-app.apk .route-panel__bar {
@@ -3585,3 +3621,90 @@
 }
 .cc-app.apk .cc-route.is-map-large .route-panel__scroll { padding-bottom: 16px; }
 .cc-app.apk .cc-route.is-map-large .route-panel__grab span { background: #FF6A1A; opacity: 1; }
+
+
+/* ---------- Configuración inicial, peso y tutorial guiado ---------- */
+.apk-setup-form { display: flex; flex-direction: column; gap: 4px; }
+.apk-setup-form label,
+.apk-weight-form label > span { font-size: 12.5px; font-weight: 650; color: var(--ap-ink); margin-top: 8px; }
+.apk-setup-form input,
+.apk-weight-form input {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;
+  padding: 11px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--ap-line);
+  background: var(--ap-surface-2);
+  color: var(--ap-ink);
+}
+.apk-setup-form input:focus,
+.apk-weight-form input:focus { outline: 2px solid var(--ap-orange); outline-offset: 1px; }
+.apk-setup-later { margin-top: 12px; }
+.apk-weight-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; margin-top: 10px; }
+.apk-weight-form label { flex: 1 1 130px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.apk-weight-form label > span { margin-top: 0; }
+.apk-weight-form input { font-size: 15px; padding: 9px 10px; }
+.apk-weight-form .apk-btn { min-height: 40px; }
+
+.guide { position: fixed; inset: 0; z-index: 3000; pointer-events: none; }
+.guide__shade { position: fixed; background: rgba(4, 5, 7, 0.72); pointer-events: auto; }
+.guide__ring {
+  position: fixed;
+  border: 2px solid var(--ap-orange);
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px rgba(255, 100, 20, 0.22);
+  pointer-events: none;
+  transition: top 0.18s ease, left 0.18s ease, width 0.18s ease, height 0.18s ease;
+}
+.guide__card {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  max-width: 440px;
+  pointer-events: auto;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 18px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  padding: 13px 15px 13px;
+}
+.guide__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.guide__step { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ap-muted); font-weight: 700; }
+.guide__close { width: 34px; height: 34px; }
+.guide__body { display: flex; gap: 11px; margin-top: 4px; align-items: flex-start; }
+.guide__icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ap-orange-soft-bg);
+  color: var(--ap-orange);
+}
+.guide__body h3 { margin: 0 0 4px; font-size: 17px; line-height: 1.2; }
+.guide__body p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ap-muted); }
+.guide__status {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--ap-line);
+  background: var(--ap-surface-2);
+  font-size: 12.5px;
+  color: var(--ap-muted);
+}
+.guide__status.is-ok { border-color: rgba(46, 125, 50, 0.35); color: var(--ap-ok); background: rgba(46, 125, 50, 0.08); }
+.guide__hint { margin: 9px 0 0; font-size: 12px; color: var(--ap-muted); }
+.guide__dots { display: flex; gap: 5px; justify-content: center; margin: 11px 0 9px; }
+.guide__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ap-line-strong); }
+.guide__dot.is-active { width: 18px; border-radius: 999px; background: var(--ap-orange); }
+.guide__actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.guide__actions .btn { min-height: 40px; }

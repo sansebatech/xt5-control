@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:type="radial"
+                android:centerX="50%"
+                android:centerY="46%"
+                android:gradientRadius="65%p"
+                android:startColor="#1A1F29"
+                android:centerColor="#0E1015"
+                android:endColor="#060709" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/splash_emblem"
+        android:gravity="center" />
+</layer-list>

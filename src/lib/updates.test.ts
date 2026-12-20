@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareVersions, evaluateUpdates, fetchUpdatesManifest, isUpdatesManifest, type UpdatesManifest } from './updates';
+import { compareVersions, evaluateUpdates, fetchUpdatesManifest, isUpdatesManifest, localizedReleaseNotes, type UpdatesManifest } from './updates';
 
 const MANIFEST: UpdatesManifest = {
   latest: '1.2.0',
@@ -31,6 +31,14 @@ describe('actualizaciones opcionales', () => {
     const res = evaluateUpdates(MANIFEST, '1.2.0');
     expect(res.updateAvailable).toBe(false);
     expect(res.newer).toBe(false);
+  });
+
+  it('usa las notas en inglés del manifiesto cuando la app está en inglés', () => {
+    const rel = { version: '1.3.0', notes: 'Novedades en español', notesEn: 'English release notes' };
+    expect(localizedReleaseNotes(rel, 'en')).toBe('English release notes');
+    expect(localizedReleaseNotes(rel, 'es')).toBe('Novedades en español');
+    expect(localizedReleaseNotes({ version: '1.3.0', notes: 'Solo español' }, 'en')).toBe('Solo español');
+    expect(localizedReleaseNotes(null, 'en')).toBeUndefined();
   });
 
   it('valida el JSON del manifiesto y tolera fallos de red', async () => {

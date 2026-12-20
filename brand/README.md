@@ -19,7 +19,7 @@ Un monopatín eléctrico lateral simple y reconocible a 24–32 px, acompañado 
 | `logo-round.svg` | Variante circular para lanzadores antiguos o avatares. |
 | `emblema.png` | Emblema completo de marca con wordmark “XT5 CONTROL” (ilustración, 1254×1254), para sitio, README, redes y piezas grandes. No usar como ícono chico de lanzador. |
 
-Los PNG derivados viven en `site/assets/` (favicon y PWA), `public/` (app web), `site/assets/icon-*.png`, `android/app/src/main/res/mipmap-*` (lanzador Android) y las pantallas de inicio `drawable*/splash.png`.
+Los PNG derivados viven en `site/assets/` (favicon y PWA), `public/` (app web), `site/assets/icon-*.png` y `android/app/src/main/res/mipmap-*` (lanzador Android). La pantalla de inicio (`res/drawable/splash_screen.xml`) usa el **emblema** centrado sobre fondo oscuro con degradado sutil, con copias WebP por densidad en `res/drawable-*/splash_emblem.webp` (esquinas redondeadas, sin estiramiento).
 
 ## Reglas rápidas
 

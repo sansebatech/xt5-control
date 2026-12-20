@@ -9,9 +9,11 @@ interface ModalProps {
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  /** Si es false, no se puede cerrar con la X, Escape ni tocando afuera. */
+  closable?: boolean;
 }
 
-export function Modal({ title, subtitle, onClose, children, footer, wide = false }: ModalProps) {
+export function Modal({ title, subtitle, onClose, children, footer, wide = false, closable = true }: ModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -36,7 +38,7 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
-        onCloseRef.current();
+        if (closable) onCloseRef.current();
         return;
       }
       if (event.key !== 'Tab') return;
@@ -61,13 +63,13 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
       document.removeEventListener('keydown', onKeyDown);
       previous?.focus?.();
     };
-  }, []);
+  }, [closable]);
 
   return (
     <div
       className="modal-backdrop"
       onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target === event.currentTarget && closable) onClose();
       }}
     >
       <div
@@ -83,9 +85,11 @@ export function Modal({ title, subtitle, onClose, children, footer, wide = false
             <h2 id={titleId}>{title}</h2>
             {subtitle ? <p id={subtitleId}>{subtitle}</p> : null}
           </div>
-          <button type="button" className="icon-btn modal__close" onClick={onClose} aria-label={t('modal.closeAria')}>
-            <Icon name="close" size={20} />
-          </button>
+          {closable ? (
+            <button type="button" className="icon-btn modal__close" onClick={onClose} aria-label={t('modal.closeAria')}>
+              <Icon name="close" size={20} />
+            </button>
+          ) : null}
         </header>
         <div className="modal__body">{children}</div>
         {footer ? <footer className="modal__foot">{footer}</footer> : null}
