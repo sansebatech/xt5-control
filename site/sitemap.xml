@@ -81,6 +81,22 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://sansebatech.github.io/xt5-control/donaciones/</loc>
+    <xhtml:link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/donaciones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/en/donaciones/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/donaciones/" />
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sansebatech.github.io/xt5-control/en/donaciones/</loc>
+    <xhtml:link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/donaciones/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/en/donaciones/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/donaciones/" />
+    <lastmod>2026-12-20</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://sansebatech.github.io/xt5-control/preguntas/</loc>
     <xhtml:link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/preguntas/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/en/preguntas/" />

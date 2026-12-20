@@ -1,11 +1,11 @@
 import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.8';
-export const APK_SIZE = 10_657_156;
-export const APK_SHA = '7af3b37ff9884bd0f85fbd2b58a0972a6a1650bd16d17d4d9b924a544cf6914d';
+export const VERSION = '1.1.9';
+export const APK_SIZE = 10_662_644;
+export const APK_SHA = 'df3ca489608b3f190dc97bf02fe487660754f825ee59de54dad221737d714fc9';
 export const EXE_SIZE = 136_192;
-export const EXE_SHA = 'a9e7a853aa99ced812a4928a13f62779b5bb8b31649eb31bbb71411a6f46222b';
+export const EXE_SHA = 'b0e8be4e72f0c636d5db1355234d65c0e0b198ee5c2dcd22b7629fecd3fdc8f4';
 export const UPDATED = '2026-12-20';
 
 export const ROUTES = {
@@ -14,6 +14,7 @@ export const ROUTES = {
   story: { es: 'historia/', en: 'en/historia/' },
   downloads: { es: 'descargas/', en: 'en/descargas/' },
   changelog: { es: 'novedades/', en: 'en/changelog/' },
+  donations: { es: 'donaciones/', en: 'en/donaciones/' },
   faq: { es: 'preguntas/', en: 'en/preguntas/' },
   privacy: { es: 'privacidad/', en: 'en/privacidad/' },
 };
@@ -30,6 +31,7 @@ export const ICONS = {
   gauge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg>',
   route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg>',
   story: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8.5h5M9 12h5"/></svg>',
+  heart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6C19 15.6 12 20 12 20z"/></svg>',
   changelog: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2.1"/></svg>',
   download: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>',
   faq: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg>',
@@ -146,7 +148,7 @@ export function relHref(fromRoute, targetRoute) {
 }
 
 export function relTarget(fromRoute, target, lang) {
-  if (target === 'home' || target === 'features' || target === 'story' || target === 'downloads' || target === 'changelog' || target === 'faq' || target === 'privacy') {
+  if (target === 'home' || target === 'features' || target === 'story' || target === 'downloads' || target === 'changelog' || target === 'donations' || target === 'faq' || target === 'privacy') {
     return relHref(fromRoute, ROUTES[target][lang]);
   }
   if (target === 'docs' || target === 'app' || target === 'panel') {
@@ -200,7 +202,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   const appHref = relTarget(route, 'app', lang);
   const panelHref = relTarget(route, 'panel', lang);
   const downloadHref = relTarget(route, 'downloads', lang) + '#android';
-  const donationsHref = relTarget(route, 'downloads', lang) + '#donar';
+  const donationsHref = relTarget(route, 'donations', lang);
   const faqJsonLd = jsonLd
     ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>`
     : '';
@@ -322,7 +324,7 @@ ${content}
         <a href="${docsHref}">${ICONS.docs}${ui.nav.docs}</a>
         <a href="${appHref}">${ICONS.phone}${ui.nav.app}</a>
         <a href="${panelHref}" data-track="panel-web">${ICONS.panel}${ui.nav.panel}</a>
-        <a href="${donationsHref}" data-nav>${ICONS.download}${ui.nav.donations}</a>
+        <a href="${donationsHref}" data-nav>${ICONS.heart}${ui.nav.donations}</a>
         <a href="${EXTERNALS.repo}" target="_blank" rel="noopener" data-track="github">${ICONS.github}GitHub</a>
         <a href="${EXTERNALS.issues}" target="_blank" rel="noopener">${ICONS.info}${ui.nav.report}</a>
       </div>

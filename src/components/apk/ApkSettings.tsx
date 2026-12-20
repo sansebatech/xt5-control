@@ -21,6 +21,7 @@ import { ApkDiagnosticsCard } from './ApkDiagnosticsCard';
 import { ApkFieldTestsCard } from './ApkFieldTestsCard';
 import { ApkLowPowerCard } from './ApkLowPowerCard';
 import { ApkExportTripsCard } from './ApkExportTripsCard';
+import { ApkProjectCard } from './ApkProjectCard';
 
 interface ApkSettingsProps {
   themeMode: ThemeMode;
@@ -62,12 +63,12 @@ interface TestResult {
   message: string;
 }
 
-type SettingsTab = 'general' | 'scooter' | 'maps' | 'data';
+type SettingsTab = 'general' | 'scooter' | 'maps' | 'data' | 'project';
 
 function loadSettingsTab(): SettingsTab {
   try {
     const value = localStorage.getItem('xt5.settingsTab');
-    if (value === 'general' || value === 'scooter' || value === 'maps' || value === 'data') return value;
+    if (value === 'general' || value === 'scooter' || value === 'maps' || value === 'data' || value === 'project') return value;
   } catch {
     // ignorar
   }
@@ -454,7 +455,7 @@ export function ApkSettings({
       <p className="apk-settings-lead">{t(native ? 'settings.lead' : 'settings.leadWeb')}</p>
 
       <div className="apk-settings-tabs" role="tablist" aria-label={t('settings.tabsAria')}>
-        {(['general', 'scooter', 'maps', 'data'] as SettingsTab[]).map((key) => (
+        {(['general', 'scooter', 'maps', 'data', 'project'] as SettingsTab[]).map((key) => (
           <button
             key={key}
             type="button"
@@ -470,7 +471,9 @@ export function ApkSettings({
                   ? 'settings.tabScooter'
                   : key === 'maps'
                     ? 'settings.tabMaps'
-                    : 'settings.tabData',
+                    : key === 'data'
+                      ? 'settings.tabData'
+                      : 'settings.tabProject',
             )}
           </button>
         ))}
@@ -657,22 +660,9 @@ export function ApkSettings({
 
       {tab === 'maps' ? <ApkOfflineMapCard onPacksChanged={() => void refreshStatus()} /> : null}
 
-      {tab === 'data' ? (
-        <ApkDiagnosticsCard
-          status={status}
-          trips={trips}
-          lastTrip={lastTrip}
-          offlineActive={offlineActive}
-          offlineForced={offlineForced}
-          online={online}
-          voiceEnabled={voiceEnabled}
-          ttsStatus={ttsStatus}
-          offlinePack={null}
-          onRefresh={() => void refreshStatus()}
-        />
-      ) : null}
 
-      {tab === 'general' ? (
+      {tab === 'project' ? (
+        <>
         <section className="apk-settings-card" id="apk-help-card">
           <h3>{t('tutorial.cardTitle')}</h3>
           <p className="apk-settings-hint">{t('tutorial.cardHint')}</p>
@@ -685,6 +675,8 @@ export function ApkSettings({
             {t('tutorial.reopen')}
           </button>
         </section>
+        <ApkProjectCard />
+        </>
       ) : null}
 
       {tab === 'maps' ? (
@@ -792,6 +784,20 @@ export function ApkSettings({
             </div>
           ) : null}
         </section>
+      ) : null}
+      {tab === 'data' ? (
+        <ApkDiagnosticsCard
+          status={status}
+          trips={trips}
+          lastTrip={lastTrip}
+          offlineActive={offlineActive}
+          offlineForced={offlineForced}
+          online={online}
+          voiceEnabled={voiceEnabled}
+          ttsStatus={ttsStatus}
+          offlinePack={null}
+          onRefresh={() => void refreshStatus()}
+        />
       ) : null}
     </div>
   );

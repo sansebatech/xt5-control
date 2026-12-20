@@ -992,19 +992,6 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 
 
 /* ---------- Emblema de marca y changelog ---------- */
-.hero-emblem {
-  display: block;
-  width: 132px;
-  height: 132px;
-  margin: 0 0 16px;
-  border-radius: 26px;
-  border: 1px solid var(--line);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
-  object-fit: cover;
-}
-@media (max-width: 640px) {
-  .hero-emblem { width: 104px; height: 104px; border-radius: 21px; margin-bottom: 12px; }
-}
 .changelog-list {
   list-style: none;
   margin: 18px 0 0;
@@ -1068,3 +1055,37 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 .changelog-note { margin-top: 4px; }
 .changelog-note h2 { font-size: 20px; margin: 0 0 6px; }
 .changelog-note p { color: var(--muted); margin: 0; }
+
+
+/* ---------- Sección de marca (emblema) ---------- */
+.brand-band {
+  display: grid;
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr);
+  gap: clamp(18px, 3vw, 36px);
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(90% 80% at 10% 20%, rgba(255, 106, 26, 0.14), transparent 60%),
+    var(--surface);
+  padding: clamp(18px, 3vw, 30px);
+}
+.brand-emblem {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 26px;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
+  object-fit: cover;
+}
+.brand-band__copy h2 { margin: 4px 0 8px; }
+.brand-band__copy p { color: var(--muted); margin: 0 0 8px; }
+.brand-band__copy p.fine { color: var(--dim); font-size: 12.5px; margin-bottom: 0; }
+@media (max-width: 720px) {
+  .brand-band { grid-template-columns: 1fr; }
+  .brand-emblem { max-width: 220px; }
+}

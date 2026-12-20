@@ -4,6 +4,18 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.9] · 2026-12-20
+
+### Añadido
+- **Novedades de la versión al abrir la app:** después de instalar o actualizar, la app muestra un diálogo con los cambios de la versión (después del tutorial de primer uso si corresponde). El aviso de nueva versión disponible también abre las novedades con botón de descarga.
+- **Página de donaciones en el sitio** (`/donaciones/` · `/en/donaciones/`) con Mercado Pago, AstroPay y USDT, botones para copiar alias/dirección y explicación de que son voluntarias.
+
+### Cambiado
+- **Ajustes reorganizados:** pestañas General / Scooter / Mapas / Datos / Proyecto y orden claro de las tarjetas dentro de cada una.
+- **Donaciones y Proyecto open source** salen de la tarjeta de Mapas y pasan a la pestaña **Proyecto**, cada una con su propia sección; Ayuda y tutorial también queda en Proyecto.
+- **Traducciones ES/EN revisadas:** claves y variables `{...}` verificadas automáticamente en la app y el panel.
+- **Portada del sitio:** el emblema de marca deja de estar suelto arriba del título y pasa a una sección de marca propia, alineada y responsive.
+
 ## [1.1.8] · 2026-12-20
 
 ### Añadido

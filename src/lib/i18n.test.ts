@@ -84,6 +84,13 @@ describe('i18n', () => {
     }
   });
 
+  it('los placeholders {variable} coinciden entre español e inglés', () => {
+    const placeholders = (text: string) => [...new Set([...text.matchAll(/\{[^}]+\}/g)].map((m) => m[0]))].sort();
+    for (const key of Object.keys(DICTIONARIES.es)) {
+      expect(placeholders(DICTIONARIES.en[key]), `placeholders:${key}`).toEqual(placeholders(DICTIONARIES.es[key]));
+    }
+  });
+
   it('applyDocumentLang no falla sin documento', () => {
     expect(() => applyDocumentLang('en')).not.toThrow();
   });

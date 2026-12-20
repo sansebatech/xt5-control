@@ -27,6 +27,7 @@ import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
 import { ApkTutorialModal } from './components/apk/ApkTutorialModal';
+import { ApkWhatsNewModal } from './components/apk/ApkWhatsNewModal';
 import { ApkCustomZoneModal } from './components/apk/ApkCustomZoneModal';
 import { loadTutorialDone, markTutorialDone } from './lib/tutorial';
 import { AppFooter } from './components/AppFooter';
@@ -35,7 +36,17 @@ import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
 import { APP_VERSION, isNativeAndroid, Xt5Native } from './lib/native';
-import { checkForUpdates } from './lib/updates';
+import { checkForUpdates, type UpdateCheck } from './lib/updates';
+import { PUBLIC_SITE_URL } from './lib/site';
+import {
+  getAppRelease,
+  getReleaseChanges,
+  getReleaseTitle,
+  loadSeenVersion,
+  releaseChangesFromNotes,
+  saveSeenVersion,
+  shouldShowWhatsNew,
+} from './lib/releases';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
 import { listInstalledMapPacks } from './lib/mapPacks';
 import { formatParkingCoords, loadParking, type ParkingState } from './lib/parking';
@@ -298,6 +309,9 @@ export default function App() {
   const [pickIndex, setPickIndex] = useState<number | null>(null);
   const [activeModal, setActiveModal] = useState<ModalState>(null);
   const [tutorialOpen, setTutorialOpen] = useState(() => !loadTutorialDone());
+  const [seenVersion, setSeenVersion] = useState<string | null>(() => loadSeenVersion());
+  const [whatsNewOpen, setWhatsNewOpen] = useState(false);
+  const [updateNotice, setUpdateNotice] = useState<UpdateCheck | null>(null);
   const [offlineZoneOpen, setOfflineZoneOpen] = useState(false);
   const [offlineZonesCount, setOfflineZonesCount] = useState<number | null>(null);
   const [parking, setParking] = useState<ParkingState | null>(() => loadParking());
@@ -419,6 +433,25 @@ export default function App() {
     markTutorialDone();
     setTutorialOpen(false);
   }, []);
+
+  const closeWhatsNew = useCallback(() => {
+    saveSeenVersion(APP_VERSION);
+    setSeenVersion(APP_VERSION);
+    setWhatsNewOpen(false);
+  }, []);
+
+  const openChangelogPage = useCallback(() => {
+    const url = `${PUBLIC_SITE_URL}/${getLang() === 'en' ? 'en/changelog/' : 'novedades/'}`;
+    if (isNativeAndroid()) void Xt5Native.openUrl({ url }).catch(() => undefined);
+    else window.open(url, '_blank', 'noopener');
+  }, []);
+
+  // Al instalar/actualizar, mostrar las novedades de la versión después del tutorial.
+  useEffect(() => {
+    if (tutorialOpen || whatsNewOpen) return;
+    if (!shouldShowWhatsNew(seenVersion, APP_VERSION)) return;
+    setWhatsNewOpen(true);
+  }, [tutorialOpen, whatsNewOpen, seenVersion]);
 
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ id: Date.now() + Math.random(), message, tone });
@@ -1232,16 +1265,23 @@ export default function App() {
     let cancelled = false;
     void checkForUpdates(APP_VERSION).then((res) => {
       if (cancelled || !res?.updateAvailable) return;
-      try {
-        showToast(t('toast.updateAvailable', { version: res.latestVersion }), 'info');
-      } catch {
-        // ignorar
-      }
+      setUpdateNotice(res);
     });
     return () => {
       cancelled = true;
     };
-  }, [apkMode, online, showToast]);
+  }, [apkMode, online]);
+
+  const handleDownloadUpdate = useCallback(() => {
+    if (!updateNotice) return;
+    const url =
+      updateNotice.latestRelease?.url ||
+      updateNotice.latestRelease?.pageUrl ||
+      `${PUBLIC_SITE_URL}/descargas/`;
+    if (isNativeAndroid()) void Xt5Native.openUrl({ url }).catch(() => undefined);
+    else window.open(url, '_blank', 'noopener');
+    setUpdateNotice(null);
+  }, [updateNotice]);
 
   // Barras del sistema (estado/navegación) a tono con el tema claro u oscuro.
   useEffect(() => {
@@ -1756,6 +1796,38 @@ export default function App() {
                 }
               : undefined
           }
+        />
+      ) : null}
+
+      {whatsNewOpen ? (
+        <ApkWhatsNewModal
+          version={APP_VERSION}
+          title={getReleaseTitle(APP_VERSION, getLang() === 'en' ? 'en' : 'es')}
+          changes={getReleaseChanges(APP_VERSION, getLang() === 'en' ? 'en' : 'es')}
+          date={getAppRelease(APP_VERSION)?.date}
+          mode="installed"
+          onClose={closeWhatsNew}
+          onOpenChangelog={openChangelogPage}
+        />
+      ) : null}
+
+      {updateNotice && !tutorialOpen && !whatsNewOpen ? (
+        <ApkWhatsNewModal
+          version={updateNotice.latestVersion}
+          title={
+            getReleaseTitle(updateNotice.latestVersion, getLang() === 'en' ? 'en' : 'es') ||
+            (getLang() === 'en' ? 'Update available' : 'Actualización disponible')
+          }
+          changes={
+            getReleaseChanges(updateNotice.latestVersion, getLang() === 'en' ? 'en' : 'es').length > 0
+              ? getReleaseChanges(updateNotice.latestVersion, getLang() === 'en' ? 'en' : 'es')
+              : releaseChangesFromNotes(updateNotice.latestRelease?.notes)
+          }
+          date={updateNotice.latestRelease?.date}
+          mode="update"
+          onClose={() => setUpdateNotice(null)}
+          onOpenChangelog={openChangelogPage}
+          onDownload={handleDownloadUpdate}
         />
       ) : null}
 

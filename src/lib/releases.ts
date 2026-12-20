@@ -1,0 +1,282 @@
+/** Novedades por versión de la app y control de la última versión vista. */
+
+export const SEEN_VERSION_KEY = 'xt5.seenVersion.v1';
+
+export type ReleaseLang = 'es' | 'en';
+
+export interface AppRelease {
+  version: string;
+  date: string;
+  es: { title: string; changes: string[] };
+  en: { title: string; changes: string[] };
+}
+
+export const APP_RELEASES: AppRelease[] = [
+  {
+    version: '1.1.9',
+    date: '2026-12-20',
+    es: {
+      title: 'Ajustes más ordenados y novedades al abrir',
+      changes: [
+        'Nueva pestaña Proyecto en Ajustes: Donaciones voluntarias y Proyecto open source tienen su propia sección, separadas de Mapas.',
+        'Ajustes reorganizados y en orden claro: General, Scooter, Mapas, Datos y Proyecto.',
+        'Al abrir la app por primera vez después de instalar o actualizar se muestran los cambios de la versión; el aviso de actualización también incluye las novedades.',
+        'Revisión completa de traducciones ES/EN y página de donaciones en el sitio web.',
+      ],
+    },
+    en: {
+      title: 'Cleaner settings and what’s new on open',
+      changes: [
+        'New Project tab in Settings: Voluntary donations and Open source project now have their own section, separated from Maps.',
+        'Settings reorganized in a clear order: General, Scooter, Maps, Data and Project.',
+        'Opening the app for the first time after installing or updating shows the version changes; the update notice also includes the release notes.',
+        'Full ES/EN translation review and a dedicated donations page on the website.',
+      ],
+    },
+  },
+  {
+    version: '1.1.8',
+    date: '2026-12-20',
+    es: {
+      title: 'Nuevo icono vectorial de la app',
+      changes: [
+        'Icono Android adaptativo nuevo (monopatín eléctrico lateral, arco de velocímetro y pin de ubicación) en todas las densidades.',
+        'Iconos PWA, favicon, logo del header, panel de PC y pantallas de inicio actualizados.',
+        'Emblema de marca “XT5 CONTROL” y página de novedades en el sitio.',
+      ],
+    },
+    en: {
+      title: 'New vector app icon',
+      changes: [
+        'New Android adaptive icon (side-view electric scooter, speedometer arc and location pin) in every density.',
+        'Updated PWA icons, favicon, header logo, PC panel and splash screens.',
+        '“XT5 CONTROL” brand emblem and changelog page on the website.',
+      ],
+    },
+  },
+  {
+    version: '1.1.7',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo estacionamiento, calibración y bajo consumo',
+      changes: [
+        'Modo estacionamiento: guardá con GPS preciso dónde dejaste el scooter, mirá el marcador P, planificá el regreso con «Cómo llegar» y recibí aviso de batería baja.',
+        'Calibración de autonomía con viajes reales y CSV de Pruebas de campo (consumo observado, rango corregido e incertidumbre).',
+        'Modo de bajo consumo adaptativo para GPS y Bluetooth, y exportar todos los viajes (CSV/GPX/ZIP) o importar viajes de un respaldo.',
+        'Zonas offline renombrables con fecha y cobertura, aviso si no hay ninguna guardada, reconexión automática del EROBOT al reabrir y recordatorios de carga y mantenimiento.',
+      ],
+    },
+    en: {
+      title: 'Parking mode, calibration and low power',
+      changes: [
+        'Parking mode: save where you left the scooter with precise GPS, see the P marker, plan the return with “Directions” and get a low battery warning.',
+        'Range calibration from real trips and the Field tests CSV (observed consumption, calibrated range and uncertainty).',
+        'Adaptive low power mode for GPS and Bluetooth, plus export all trips (CSV/GPX/ZIP) or import trips from a backup.',
+        'Renameable offline areas with date and coverage, warning when none is saved, automatic EROBOT reconnection on open and charge/maintenance reminders.',
+      ],
+    },
+  },
+  {
+    version: '1.1.6',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa offline sin catálogo y tutorial que pregunta',
+      changes: [
+        'El mapa offline se guarda eligiendo directamente una zona en el mapa, sin catálogo de packs.',
+        'El tutorial de primer uso pregunta «¿Querés guardar un mapa offline?» y abre el selector de zona.',
+        'Nueva tarjeta de Mapa offline con zonas guardadas para activar, renombrar o borrar.',
+      ],
+    },
+    en: {
+      title: 'Offline map without catalog and a tutorial that asks',
+      changes: [
+        'The offline map is saved by picking an area directly on the map, with no pack catalog.',
+        'The first-run tutorial asks “Want to save an offline map?” and opens the area picker.',
+        'New Offline map card with saved areas to activate, rename or delete.',
+      ],
+    },
+  },
+  {
+    version: '1.1.5',
+    date: '2026-12-20',
+    es: {
+      title: 'Clima por hora, reconexión automática y consumo por tramo',
+      changes: [
+        'Pronóstico por hora a la hora de salida (hasta 7 días) y penalización por lluvia en el cálculo.',
+        'Reconexión automática del EROBOT tras un corte, con estado «Reconectando» y botón cancelar.',
+        'Consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.',
+      ],
+    },
+    en: {
+      title: 'Hourly weather, automatic reconnection and consumption per leg',
+      changes: [
+        'Hourly forecast at departure time (up to 7 days) and rain penalty in the estimate.',
+        'Automatic EROBOT reconnection after a drop, with “Reconnecting” state and cancel button.',
+        'Observed consumption per leg between stops in the summary and latest trips in Battery health.',
+      ],
+    },
+  },
+  {
+    version: '1.1.4',
+    date: '2026-12-19',
+    es: {
+      title: 'Pruebas de campo y proyecto independiente',
+      changes: [
+        'Pruebas de campo con checklist de validaciones reales y exportación CSV de viajes.',
+        'Aviso visible de proyecto independiente, no afiliado a Vortex ni MAXWHEEL.',
+        'Panel web recomendado como opción principal y app de escritorio .exe opcional.',
+      ],
+    },
+    en: {
+      title: 'Field tests and independent project notice',
+      changes: [
+        'Field tests with a real validation checklist and trip CSV export.',
+        'Visible independent project notice, not affiliated with Vortex or MAXWHEEL.',
+        'Web panel recommended as the main option and optional .exe desktop app.',
+      ],
+    },
+  },
+  {
+    version: '1.1.3',
+    date: '2026-12-19',
+    es: {
+      title: 'Vigilancia experimental y tutorial de primer uso',
+      changes: [
+        'Vigilancia experimental al estacionar con avisos de desbloqueo, desconexión y posible alarma.',
+        'Tutorial de primer uso de 6 pasos, reabrible desde Ajustes.',
+        'Ajustes organizados por pestañas y tutorial del panel de PC.',
+      ],
+    },
+    en: {
+      title: 'Experimental watch and first-run tutorial',
+      changes: [
+        'Experimental parking watch with unlock, disconnect and possible alarm alerts.',
+        '6-step first-run tutorial, reopenable from Settings.',
+        'Tabbed Settings and PC panel tutorial.',
+      ],
+    },
+  },
+  {
+    version: '1.1.2',
+    date: '2026-12-19',
+    es: {
+      title: 'Tema claro, ubicación y donaciones USDT',
+      changes: [
+        'Tema claro corregido en la app y la web.',
+        'Mapa con marcadores compactos, ubicación automática y botón «Mi ubicación».',
+        'Donaciones en USDT sumadas a Mercado Pago y AstroPay.',
+      ],
+    },
+    en: {
+      title: 'Light theme, location and USDT donations',
+      changes: [
+        'Light theme fixes in the app and web.',
+        'Map with compact markers, automatic location and “My location” button.',
+        'USDT donations added alongside Mercado Pago and AstroPay.',
+      ],
+    },
+  },
+  {
+    version: '1.1.1',
+    date: '2026-12-19',
+    es: {
+      title: 'App de escritorio para Windows y mapa ampliable',
+      changes: [
+        'Nueva app de escritorio nativa en un solo .exe, sin Node ni scripts ocultos.',
+        'Mapa según el tema claro/oscuro y botón para ampliarlo a pantalla completa.',
+      ],
+    },
+    en: {
+      title: 'Windows desktop app and expandable map',
+      changes: [
+        'New native desktop app as a single .exe, with no Node or hidden scripts.',
+        'Theme-aware map (light/dark) and full-screen expand button.',
+      ],
+    },
+  },
+  {
+    version: '1.1.0',
+    date: '2026-12-19',
+    es: {
+      title: 'Reruteo offline, mapas descargables y panel web',
+      changes: [
+        'Reruteo automático offline durante el viaje con vibración, voz y notificación.',
+        'Mapas offline descargables por zona y panel web PWA para ver viajes.',
+        'Proyecto open source (MIT), GitHub público y actualizaciones opcionales.',
+      ],
+    },
+    en: {
+      title: 'Offline rerouting, downloadable maps and web panel',
+      changes: [
+        'Offline automatic rerouting during trips with vibration, voice and notification.',
+        'Downloadable offline map areas and PWA web panel to view trips.',
+        'Open source project (MIT), public GitHub and optional updates.',
+      ],
+    },
+  },
+  {
+    version: '1.0.0',
+    date: '2026-12-19',
+    es: {
+      title: 'Primera versión para Android',
+      changes: [
+        'Telemetría Bluetooth LE del EROBOT: batería, voltaje, velocidad, odómetro, modos, luces y bloqueo.',
+        'Grabación de viajes con pantalla apagada, voz para giros, favoritos y respaldo JSON.',
+      ],
+    },
+    en: {
+      title: 'First Android version',
+      changes: [
+        'EROBOT Bluetooth LE telemetry: battery, voltage, speed, odometer, modes, lights and lock.',
+        'Screen-off trip recording, voice for turns, favorites and JSON backup.',
+      ],
+    },
+  },
+];
+
+export function getAppRelease(version: string): AppRelease | null {
+  const clean = String(version || '').replace(/^v/i, '');
+  return APP_RELEASES.find((release) => release.version === clean) ?? null;
+}
+
+export function getReleaseTitle(version: string, lang: ReleaseLang): string {
+  const release = getAppRelease(version);
+  return release ? release[lang].title : '';
+}
+
+export function getReleaseChanges(version: string, lang: ReleaseLang): string[] {
+  const release = getAppRelease(version);
+  return release ? [...release[lang].changes] : [];
+}
+
+/** Si no hay ficha local (versión más nueva publicada después), usa las notas del manifiesto. */
+export function releaseChangesFromNotes(notes: string | null | undefined): string[] {
+  if (!notes || !notes.trim()) return [];
+  return notes
+    .split(/\s*[;\n]\s*|\s+(?=[A-ZÁÉÍÓÚÑ][^.]*?\.)/)
+    .map((part) => part.replace(/^\s*[-•]\s*/, '').trim())
+    .filter(Boolean);
+}
+
+export function loadSeenVersion(): string | null {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const value = localStorage.getItem(SEEN_VERSION_KEY);
+    return value && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSeenVersion(version: string = APP_RELEASES[0]?.version ?? ''): void {
+  try {
+    if (typeof localStorage === 'undefined' || !version) return;
+    localStorage.setItem(SEEN_VERSION_KEY, String(version).replace(/^v/i, ''));
+  } catch {
+    // ignorar
+  }
+}
+
+export function shouldShowWhatsNew(seenVersion: string | null, currentVersion: string): boolean {
+  return String(seenVersion || '').replace(/^v/i, '') !== String(currentVersion || '').replace(/^v/i, '');
+}

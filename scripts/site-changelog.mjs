@@ -4,6 +4,38 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.9',
+    date: '2026-12-20',
+    es: {
+      title: 'Ajustes ordenados, novedades al abrir y página de donaciones',
+      summary:
+        'Los ajustes quedaron mejor separados con una pestaña Proyecto propia para donaciones y proyecto open source; la app muestra los cambios de la versión al instalar o actualizar y el sitio estrena una página dedicada de donaciones.',
+      items: [
+        'Nueva pestaña Proyecto en Ajustes: Ayuda y tutorial, Proyecto open source y Donaciones voluntarias en su propia sección.',
+        'Ajustes ordenados por pestañas: General, Scooter, Mapas, Datos y Proyecto.',
+        'Al abrir la app después de instalar o actualizar se muestran las novedades de la versión; el aviso de actualización también incluye los cambios.',
+        'Página de donaciones en el sitio (/donaciones/ · /en/donaciones/) con Mercado Pago, AstroPay y USDT.',
+        'Revisión completa de traducciones ES/EN de la app y del panel, con control automático de variables en los textos.',
+        'El emblema de marca ya no está suelto en la portada: ahora tiene una sección propia alineada.',
+      ],
+    },
+    en: {
+      title: 'Cleaner settings, what’s new on open and donations page',
+      summary:
+        'Settings are now better separated with a dedicated Project tab for donations and the open source project; the app shows version changes after installing or updating, and the site has a dedicated donations page.',
+      items: [
+        'New Project tab in Settings: Help and tutorial, Open source project and Voluntary donations in their own section.',
+        'Settings organized into clear tabs: General, Scooter, Maps, Data and Project.',
+        'Opening the app after installing or updating shows the version release notes; the update notice also includes the changes.',
+        'Donations page on the site (/donaciones/ · /en/donaciones/) with Mercado Pago, AstroPay and USDT.',
+        'Full ES/EN translation review for the app and panel, with automated placeholder checks.',
+        'The brand emblem is no longer loose in the hero: it now has its own aligned section.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.8',
     date: '2026-12-20',
     es: {

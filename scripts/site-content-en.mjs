@@ -1,3 +1,4 @@
+import { renderDonationsPage } from './site-donations.mjs';
 import { renderChangelogPage } from './site-changelog.mjs';
 import { cockpitDemo, erobotDemo } from './site-widgets.mjs';
 
@@ -19,7 +20,7 @@ function downloadBlock(ctx) {
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
-              <span>versionCode 10</span>
+              <span>versionCode 11</span>
               <span>Android 8+</span>
             </div>
             <p class="download-count" data-download-count="apk" hidden></p>
@@ -250,7 +251,6 @@ export const EN = {
     return `
       <section class="hero">
         <div>
-          <img class="hero-emblem" src="${ctx.asset('assets/emblema.png')}" width="132" height="132" alt="XT5 Control" />
           <span class="kicker">Open source app for Vortex XT5 Dual Pro</span>
           <h1>Your XT5, with real battery data and routes that work without internet.</h1>
           <p class="lead">XT5 Control reads your scooter battery and status over Bluetooth, records every ride with the screen off, estimates whether you can arrive with the charge you have, and reroutes if you go off course. It uses maps stored on the phone and needs no accounts or own servers.</p>
@@ -371,6 +371,19 @@ export const EN = {
             <h3>Open source and simple reports</h3>
             <p>MIT license on GitHub. Report a bug or suggestion from Settings → Diagnostics and support or with the GitHub issue forms.</p>
           </article>
+        </div>
+      </section>
+
+      
+      <section data-reveal>
+        <div class="brand-band">
+          <img class="brand-emblem" src="${ctx.asset('assets/emblema.png')}" width="320" height="320" alt="XT5 Control emblem" loading="lazy" />
+          <div class="brand-band__copy">
+            <span class="kicker">Brand</span>
+            <h2>XT5 Control</h2>
+            <p>An independent open source project for the Vortex XT5 Dual Pro: scooter, speedometer and location in one emblem.</p>
+            <p class="fine">The app icon and brand emblem are original; XT5 Control is not affiliated with Vortex or MAXWHEEL.</p>
+          </div>
         </div>
       </section>
 
@@ -676,7 +689,8 @@ export const EN = {
           <li><span>v1.1.4 · 2026-12-19</span><b>Field tests and independent project notice</b><p>Field checklist with CSV export, visible independence notice and web panel as the recommended option.</p></li>
           <li><span>v1.1.5 · 2026-12-20</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
           <li><span>v1.1.7 · 2026-12-20</span><b>Parking mode, calibration and low power</b><p>Parking mode with high-accuracy GPS and return planning; range calibration from real trips and CSV; adaptive GPS/BLE low power; rename offline areas; export and import trips; reminders.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>New vector app icon</b><p>Electric scooter, speedometer arc and location pin designed in code: Android adaptive launcher icon, PWA, favicon, header and splash.</p></li>
+          <li><span>v1.1.8 · 2026-12-20</span><b>New vector app icon</b><p>Electric scooter, speedometer arc and location pin designed in code: Android adaptive launcher icon, PWA, favicon, header and splash.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and open source project, version changes after install/update, donations page on the site and ES/EN translation review.</p></li>
         </ol>
       </section>
 
@@ -700,9 +714,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'New vector app icon (scooter + speedometer arc + location pin) across Android launcher, PWA, favicon, header and splash. Keeps the 1.1.7 improvements: parking mode, range calibration, low power, renameable offline areas, all-trip export/import and reminders.',
+        notes: 'Settings reorganized with a Project tab (donations and open source project), version changes after installing or updating and in the update notice, dedicated donations page on the site and full ES/EN translation review.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
+      { v: '1.1.8', date: '2026-12-20', notes: 'New vector app icon (scooter + speedometer arc + location pin) across Android launcher, PWA, favicon, header and splash.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-1.1.8.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-desktop-1.1.8.exe" data-track="descarga-pc">Windows .exe</a>` },
       { v: '1.1.7', date: '2026-12-20', notes: 'Parking mode, range calibration from real trips/CSV, adaptive GPS/BLE low power, rename offline areas, offline-area warning, all-trip export and backup trip import, battery and maintenance reminders.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-desktop-1.1.7.exe" data-track="descarga-pc">Windows .exe</a>` },
       { v: '1.1.6', date: '2026-12-20', notes: 'New logo and icon; offline map only for an area picked on the map (no catalog); tutorial asks and opens the area picker.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-desktop-1.1.6.exe" data-track="descarga-pc">Windows .exe</a>` },
   { v: '1.1.5', date: '2026-12-20', notes: 'Hourly weather forecast at departure time with rain penalty; automatic EROBOT reconnection; observed consumption per leg between stops in the summary and recent trips in Battery health.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
@@ -733,7 +748,17 @@ export const EN = {
         </div>
       </section>
       <section data-reveal>
-        ${donateBlock(ctx)}
+              <section data-reveal>
+        <div class="cta-band">
+          <div>
+            <h2>Does XT5 Control help you?</h2>
+            <p>The project is free and open source. If you want to support it, you can make a voluntary donation via Mercado Pago, AstroPay or USDT.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('donations')}" data-nav>Go to donations page</a>
+          </div>
+        </div>
+      </section>
       </section>
     `;
   },
@@ -784,6 +809,10 @@ export const EN = {
 
   changelog(ctx) {
     return renderChangelogPage(ctx, 'en');
+  },
+
+  donations(ctx) {
+    return renderDonationsPage(ctx, 'en');
   },
 
   privacy(ctx) {

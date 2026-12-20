@@ -60,6 +60,10 @@ const META = {
       title: 'Descargas · XT5 Control APK y panel web',
       description: `Descargá XT5 Control v${VERSION} para Android y mirá tus viajes en el panel web o en la app opcional para Windows. Versiones anteriores, hashes y donaciones voluntarias.`,
     },
+    donations: {
+      title: 'Donaciones · XT5 Control',
+      description: 'Donaciones voluntarias para XT5 Control: Mercado Pago, AstroPay y USDT por alias o dirección. App open source MIT, gratuita y sin funciones pagas.',
+    },
     changelog: {
       title: 'Novedades y changelog · XT5 Control',
       description: 'Historial de versiones de XT5 Control: nuevos iconos, modo estacionamiento, calibración de autonomía, bajo consumo, mapas offline, consumo por tramo y todas las mejoras publicadas.',
@@ -90,6 +94,10 @@ const META = {
       title: 'Downloads · XT5 Control APK and web panel',
       description: `Download XT5 Control v${VERSION} for Android and view your trips in the web panel or the optional Windows app. Previous versions, hashes and voluntary donations.`,
     },
+    donations: {
+      title: 'Donations · XT5 Control',
+      description: 'Voluntary donations for XT5 Control: Mercado Pago, AstroPay and USDT by alias or address. Free MIT open source app with no paid features.',
+    },
     changelog: {
       title: 'Changelog · XT5 Control',
       description: 'XT5 Control release history: new icons, parking mode, range calibration, low power, offline maps, consumption per leg and every published improvement.',
@@ -106,8 +114,8 @@ const META = {
 };
 
 const CRUMBS = {
-  es: { home: 'Inicio', features: 'Funciones', story: 'Historia', downloads: 'Descargas', changelog: 'Novedades', faq: 'Preguntas', privacy: 'Privacidad' },
-  en: { home: 'Home', features: 'Features', story: 'Story', downloads: 'Downloads', changelog: 'Changelog', faq: 'FAQ', privacy: 'Privacy' },
+  es: { home: 'Inicio', features: 'Funciones', story: 'Historia', downloads: 'Descargas', changelog: 'Novedades', donations: 'Donaciones', faq: 'Preguntas', privacy: 'Privacidad' },
+  en: { home: 'Home', features: 'Features', story: 'Story', downloads: 'Downloads', changelog: 'Changelog', donations: 'Donations', faq: 'FAQ', privacy: 'Privacy' },
 };
 
 function stripHtml(html) {
@@ -289,10 +297,19 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
-      notes: 'Nuevo icono vectorial de la app (monopatín + arco de velocímetro + pin) en el lanzador Android, PWA, favicon, header y splash. Se mantienen las mejoras de 1.1.7: modo estacionamiento, calibración de autonomía, bajo consumo, zonas offline renombrables, exportar/importar viajes y recordatorios.',
+      notes: 'Ajustes reorganizados con pestaña Proyecto (donaciones y proyecto open source), novedades de la versión al abrir tras instalar/actualizar y en el aviso de actualización, página de donaciones en el sitio y revisión completa de traducciones ES/EN.',
       url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
       pageUrl: `${SITE}/descargas/`,
       sizeBytes: APK_SIZE,
+    },
+    {
+      version: '1.1.8',
+      date: '2026-12-20',
+      channel: 'android',
+      notes: 'Nuevo icono vectorial de la app (monopatín + arco de velocímetro + pin) en el lanzador Android, PWA, favicon, header y splash.',
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-1.1.8.apk',
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: 10657156,
     },
     {
       version: '1.1.7',
