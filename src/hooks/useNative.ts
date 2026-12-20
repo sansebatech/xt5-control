@@ -6,6 +6,8 @@ import {
   type NativeStartStop,
   type NativeTripLive,
   type NativeTripSummary,
+  type NativeWatchStartOptions,
+  type NativeWatchStatus,
 } from '../lib/native';
 
 const delay = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -186,4 +188,107 @@ export function useAmbientTheme() {
   }, [mode, native]);
 
   return { theme, mode, setMode };
+}
+
+const EMPTY_WATCH: NativeWatchStatus = {
+  active: false,
+  armedAt: 0,
+  bleStatus: 'disconnected',
+  connected: false,
+  fresh: false,
+  locked: false,
+  voltageV: null,
+  batteryPct: null,
+  rssiDbm: null,
+  lastAlertType: null,
+  lastAlertAt: 0,
+  alertCount: 0,
+  events: [],
+};
+
+export function useNativeWatch() {
+  const native = isNativeAndroid();
+  const [watch, setWatch] = useState<NativeWatchStatus>(EMPTY_WATCH);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const refresh = useCallback(async () => {
+    if (!isNativeAndroid()) return;
+    try {
+      const res = await Xt5Native.getWatch();
+      setWatch(res);
+    } catch {
+      // Plugin no disponible.
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!native) return undefined;
+    void refresh();
+    const id = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      void refresh();
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [native, refresh]);
+
+  const start = useCallback(
+    async (options: NativeWatchStartOptions) => {
+      if (!isNativeAndroid()) return false;
+      setBusy(true);
+      setError(null);
+      try {
+        const res = await Xt5Native.startWatch(options);
+        setWatch(res);
+        window.setTimeout(() => void refresh(), 300);
+        return true;
+      } catch (err) {
+        setError(err instanceof Error ? err.message : String(err));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [refresh],
+  );
+
+  const stop = useCallback(async () => {
+    if (!isNativeAndroid()) return false;
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await Xt5Native.stopWatch();
+      setWatch(res);
+      window.setTimeout(() => void refresh(), 300);
+      return true;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }, [refresh]);
+
+  const testAlert = useCallback(async () => {
+    if (!isNativeAndroid()) return false;
+    try {
+      const res = await Xt5Native.testWatchAlert();
+      await refresh();
+      return res.triggered;
+    } catch {
+      return false;
+    }
+  }, [refresh]);
+
+  const clearEvents = useCallback(async () => {
+    if (!isNativeAndroid()) return;
+    try {
+      const res = await Xt5Native.clearWatchEvents();
+      setWatch(res);
+    } catch {
+      // ignorar
+    }
+  }, []);
+
+  return { native, watch, busy, error, start, stop, testAlert, clearEvents, refresh };
 }

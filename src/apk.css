@@ -2644,6 +2644,108 @@
   .apk-zone-modal { height: min(860px, 100%); border-radius: 18px; overflow: hidden; box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45); }
 }
 
+.apk-settings-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-surface-2);
+}
+.apk-settings-tab {
+  height: 38px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ap-muted);
+  font-family: var(--ix-body);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.apk-settings-tab.is-active {
+  background: var(--ap-orange);
+  color: var(--ap-orange-ink);
+}
+
+/* Tutorial de primer uso */
+.cc-app.apk .tutorial-step__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: var(--ap-orange-soft-bg);
+  color: var(--ap-orange);
+}
+.cc-app.apk .tutorial-step h3 {
+  margin: 12px 0 6px;
+  font-family: var(--ix-display);
+  font-size: 19px;
+  line-height: 1.2;
+  color: var(--ap-ink);
+}
+.cc-app.apk .tutorial-step p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ap-muted); }
+.cc-app.apk .tutorial-step .tutorial-step__hint { margin-top: 10px; font-weight: 600; color: var(--ap-ink); }
+.cc-app.apk .tutorial-dots { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+.cc-app.apk .tutorial-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ap-line-strong); }
+.cc-app.apk .tutorial-dot.is-active { width: 20px; border-radius: 999px; background: var(--ap-orange); }
+
+/* Vigilancia experimental al estacionar */
+.apk-watch-badge {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ap-orange-soft-bg);
+  color: var(--ap-orange);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.apk-watch-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 9px; }
+.apk-watch-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--ap-line);
+  border-radius: 999px;
+  background: var(--ap-surface-2);
+  color: var(--ap-muted);
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.apk-watch-chip.is-on { border-color: rgba(46, 125, 50, 0.45); background: rgba(46, 125, 50, 0.12); color: var(--ap-ok); }
+.apk-watch-chip.is-warn { border-color: var(--ap-danger-border); background: var(--ap-danger-bg); color: var(--ap-danger); }
+.apk-watch-toggles { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+.apk-watch-toggles .apk-offline-toggle { margin-top: 0; }
+.apk-watch-toggle.is-disabled { opacity: 0.6; cursor: default; }
+.apk-watch-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
+.apk-watch-actions .apk-btn { flex: 1 1 140px; width: auto; }
+.apk-watch-events-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.apk-watch-events-head h4 { margin: 0; font-size: 12.5px; }
+.apk-watch-events { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.apk-watch-events li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--ap-line);
+  border-radius: 8px;
+  background: var(--ap-surface-2);
+  font-size: 11px;
+}
+.apk-watch-events span { flex: 0 0 auto; color: var(--ap-muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+.apk-watch-events b { font-weight: 650; text-align: right; }
+
 /* Mapa y controles también siguen el tema claro/oscuro. */
 .cc-app.apk .cc-route .map-controls,
 .cc-app.apk .cc-route .map-legend {

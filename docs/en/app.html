@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.2</title>
-  <meta name="description" content="XT5 Control 1.1.2 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, optional updates and open source project." />
+  <title>Documentation · XT5 Control 1.1.3</title>
+  <meta name="description" content="XT5 Control 1.1.3 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, experimental parking watch, optional updates and open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.2 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.3 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
       <p class="lead">User guide and technical reference. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
-      <div class="note"><strong>What's new in 1.1.2:</strong> cleaner map with compact markers, automatic location when opening the map and a “My location” button; light theme fixed in results, modals, area picker and summary; native Windows desktop app (.exe, no Node, VBS or ZIP), map that follows the light/dark theme and can be enlarged for picking points; USDT donations; automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, optional update notice and open source project.</div>
+      <div class="note"><strong>What's new in 1.1.3:</strong> experimental parking watch (alerts if the scooter is unlocked, moved away or a possible alarm is detected from a voltage drop, with notification and vibration); cleaner map with compact markers, automatic location and a “My location” button; light theme fixed in results, modals, area picker and summary; native Windows desktop app (.exe, no Node, VBS or ZIP), map that follows the light/dark theme and can be enlarged for picking points; USDT donations; automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, optional update notice and open source project.</div>
     </section>
 
     <section>
@@ -107,6 +107,7 @@
             <li>Live trip with 1 Hz GPS in a foreground service, real battery, ETA per stop, voice and vibration for turns and arrival.</li>
             <li>Trip summary with track map, stats, chart, plan comparison, sharing and GPX/CSV export.</li>
             <li>Spanish/English language, system/light/dark theme, favorites, battery health, maintenance, safety log, JSON backup and diagnostics.</li>
+            <li><strong>Experimental parking watch</strong> (Settings → Parking watch): keeps Bluetooth active with the screen off and alerts the phone if the scooter is unlocked, moved away or loses connection, or if a possible alarm is detected from a sudden voltage drop. The XT5 has no official alarm event; this is an experimental feature.</li>
           </ul>
         </article>
         <article class="card">
@@ -275,7 +276,7 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
         <article class="card">
           <h3>Web and tests</h3>
           <pre>npm install
-npm test          # 112 TS tests (20 files) + 3 Java router tests
+npm test          # 116 TS tests (21 files) + 8 Java tests (router and watch logic)
 npx tsc -b
 npm run build
 npm run build:site</pre>

@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export const APP_VERSION = '1.1.2';
+export const APP_VERSION = '1.1.3';
 
 export interface NativePermissions {
   granted: boolean;
@@ -152,11 +152,48 @@ export interface NativeMapPackInstalled {
   active: boolean;
 }
 
+export interface NativeWatchEvent {
+  at: number;
+  type: string;
+}
+
+export interface NativeWatchStatus {
+  active: boolean;
+  armedAt: number;
+  bleStatus: string;
+  connected: boolean;
+  fresh: boolean;
+  locked: boolean;
+  voltageV: number | null;
+  batteryPct: number | null;
+  rssiDbm: number | null;
+  lastAlertType: string | null;
+  lastAlertAt: number;
+  alertCount: number;
+  events: NativeWatchEvent[];
+}
+
+export interface NativeWatchStartOptions {
+  lang: 'es' | 'en';
+  notifyUnlock?: boolean;
+  notifyDisconnect?: boolean;
+  notifyVoltage?: boolean;
+  notifyRssi?: boolean;
+  disconnectDelayS?: number;
+  voltageDropV?: number;
+  rssiThresholdDbm?: number;
+}
+
 export interface Xt5NativePlugin {
   ensurePermissions(): Promise<NativePermissions>;
   getStatus(): Promise<NativeStatus>;
   connect(options?: { scanAll?: boolean }): Promise<NativeBleStatus>;
   disconnect(): Promise<void>;
+  startWatch(options: NativeWatchStartOptions): Promise<NativeWatchStatus>;
+  stopWatch(): Promise<NativeWatchStatus>;
+  getWatch(): Promise<NativeWatchStatus>;
+  testWatchAlert(): Promise<{ triggered: boolean }>;
+  clearWatchEvents(): Promise<NativeWatchStatus>;
   startTrip(options: {
     plannedDistanceM?: number;
     plannedDurationS?: number;

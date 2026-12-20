@@ -347,6 +347,74 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         call.resolve(res);
     }
 
+    // ---------- Vigilancia experimental al estacionar ----------
+
+    @PluginMethod
+    public void startWatch(PluginCall call) {
+        Intent intent = new Intent(getContext(), Xt5WatchService.class);
+        intent.setAction(Xt5WatchService.ACTION_START);
+        String lang = call.getString("lang", "es");
+        intent.putExtra(Xt5WatchService.EXTRA_LANG, "en".equalsIgnoreCase(lang) ? "en" : "es");
+        intent.putExtra(Xt5WatchService.EXTRA_NOTIFY_UNLOCK, Boolean.TRUE.equals(call.getBoolean("notifyUnlock", true)));
+        intent.putExtra(Xt5WatchService.EXTRA_NOTIFY_DISCONNECT, Boolean.TRUE.equals(call.getBoolean("notifyDisconnect", true)));
+        intent.putExtra(Xt5WatchService.EXTRA_NOTIFY_VOLTAGE, Boolean.TRUE.equals(call.getBoolean("notifyVoltage", true)));
+        intent.putExtra(Xt5WatchService.EXTRA_NOTIFY_RSSI, Boolean.TRUE.equals(call.getBoolean("notifyRssi", false)));
+        intent.putExtra(Xt5WatchService.EXTRA_DISCONNECT_DELAY_S, call.getDouble("disconnectDelayS", 12.0));
+        intent.putExtra(Xt5WatchService.EXTRA_VOLTAGE_DROP_V, call.getDouble("voltageDropV", 0.3));
+        intent.putExtra(Xt5WatchService.EXTRA_RSSI_THRESHOLD_DBM, call.getDouble("rssiThresholdDbm", -88.0).intValue());
+        try {
+            ContextCompat.startForegroundService(getContext(), intent);
+            call.resolve(watchSnapshot());
+        } catch (Exception ex) {
+            call.reject("No se pudo activar la vigilancia: " + ex.getMessage(), "WATCH_START_FAILED", ex);
+        }
+    }
+
+    private JSObject watchSnapshot() {
+        try {
+            return new JSObject(Xt5WatchService.liveSnapshot(getContext()).toString());
+        } catch (Exception ex) {
+            return new JSObject();
+        }
+    }
+
+    @PluginMethod
+    public void stopWatch(PluginCall call) {
+        Intent intent = new Intent(getContext(), Xt5WatchService.class);
+        intent.setAction(Xt5WatchService.ACTION_STOP);
+        try {
+            Xt5WatchService.running = false;
+            getContext().startService(intent);
+            call.resolve(watchSnapshot());
+        } catch (Exception ex) {
+            call.reject("No se pudo desactivar la vigilancia: " + ex.getMessage(), "WATCH_STOP_FAILED", ex);
+        }
+    }
+
+    @PluginMethod
+    public void getWatch(PluginCall call) {
+        call.resolve(watchSnapshot());
+    }
+
+    @PluginMethod
+    public void testWatchAlert(PluginCall call) {
+        boolean active = Xt5WatchService.running;
+        try {
+            if (active) {
+                Intent intent = new Intent(getContext(), Xt5WatchService.class);
+                intent.setAction(Xt5WatchService.ACTION_TEST);
+                getContext().startService(intent);
+            }
+        } catch (Exception ignored) {}
+        call.resolve(new JSObject().put("triggered", active));
+    }
+
+    @PluginMethod
+    public void clearWatchEvents(PluginCall call) {
+        Xt5WatchService.clearEvents(getContext());
+        call.resolve(watchSnapshot());
+    }
+
     @PluginMethod
     public void getLastTrip(PluginCall call) {
         JSObject last = readLastSummary();

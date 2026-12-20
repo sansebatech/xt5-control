@@ -25,6 +25,8 @@ import { SaveTripModal } from './components/SaveTripModal';
 import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
+import { ApkTutorialModal } from './components/apk/ApkTutorialModal';
+import { loadTutorialDone, markTutorialDone } from './lib/tutorial';
 import { AppFooter } from './components/AppFooter';
 import { FavoriteModal } from './components/FavoriteModal';
 import { BrandMark, Icon, type IconName } from './components/Icons';
@@ -282,6 +284,7 @@ export default function App() {
   const [formError, setFormError] = useState<string | null>(null);
   const [pickIndex, setPickIndex] = useState<number | null>(null);
   const [activeModal, setActiveModal] = useState<ModalState>(null);
+  const [tutorialOpen, setTutorialOpen] = useState(() => !loadTutorialDone());
   const [section, setSection] = useState<SectionKey>('estado');
   const [toast, setToast] = useState<ToastState | null>(null);
   const [offlineForced, setOfflineForcedState] = useState(() => isOfflineForced());
@@ -395,6 +398,11 @@ export default function App() {
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0, behavior: 'auto' });
   }, [section]);
+
+  const closeTutorial = useCallback(() => {
+    markTutorialDone();
+    setTutorialOpen(false);
+  }, []);
 
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ id: Date.now() + Math.random(), message, tone });
@@ -1532,6 +1540,7 @@ export default function App() {
             odometerKm={odometerKm}
             safetyEvents={safetyEvents}
             onRestored={handleAppRestored}
+            onOpenTutorial={() => setTutorialOpen(true)}
           />
         ) : null}
       </main>
@@ -1598,6 +1607,8 @@ export default function App() {
           onClose={() => setActiveModal(null)}
         />
       ) : null}
+
+      {tutorialOpen ? <ApkTutorialModal onClose={closeTutorial} /> : null}
 
       <div className="toast-region" aria-live="polite" aria-atomic="true">
         {toast ? (

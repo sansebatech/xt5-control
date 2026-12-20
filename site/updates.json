@@ -1,7 +1,16 @@
 {
-  "latest": "1.1.2",
-  "latestPc": "1.1.2",
+  "latest": "1.1.3",
+  "latestPc": "1.1.3",
   "releases": [
+    {
+      "version": "1.1.3",
+      "date": "2026-12-19",
+      "channel": "android",
+      "notes": "Vigilancia experimental al estacionar: avisa si el scooter se desbloquea, se aleja o si detecta una posible alarma por caída de tensión, con notificación y vibración.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10409721
+    },
     {
       "version": "1.1.2",
       "date": "2026-12-19",

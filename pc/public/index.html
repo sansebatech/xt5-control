@@ -146,6 +146,19 @@
       .toast { position: fixed; right: 18px; bottom: 18px; padding: 10px 13px; border-radius: 9px; background: var(--ink); color: #fff; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
       .toast.is-on { opacity: 1; }
       .footnote { margin: 14px 0 0; font-size: 10.5px; color: #8a857c; text-align: center; }
+      .tutorial-overlay { position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 18px; background: rgba(10, 11, 13, 0.58); }
+      .tutorial-overlay[hidden] { display: none; }
+      .tutorial-card { width: min(560px, 100%); max-height: 90vh; overflow: auto; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--surface); color: var(--ink); box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.65); }
+      .tutorial-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 15px 18px 0; }
+      .tutorial-kicker { font-size: 10px; font-weight: 750; letter-spacing: 0.09em; text-transform: uppercase; color: var(--orange); }
+      .tutorial-close { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; }
+      .tutorial-body { padding: 8px 18px 16px; }
+      .tutorial-body h2 { margin: 6px 0 8px; font-family: var(--display); font-size: 22px; line-height: 1.15; }
+      .tutorial-body p { margin: 0; font-size: 13px; line-height: 1.58; color: var(--muted); }
+      .tutorial-dots { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+      .tutorial-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); }
+      .tutorial-dots i.is-active { width: 20px; border-radius: 999px; background: var(--orange); }
+      .tutorial-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface-2); }
       @media (max-width: 1020px) {
         .frame { grid-template-columns: 1fr; }
         .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -208,6 +221,7 @@
             <p>Datos guardados en <span id="data-dir">%LOCALAPPDATA%\XT5 Control\datos\viajes</span> · en tu PC</p>
           </div>
           <div class="top__actions">
+            <button class="btn" type="button" id="open-tutorial">Tutorial</button>
             <button class="btn" type="button" id="export-backup">Exportar respaldo</button>
             <button class="btn" type="button" id="import-backup">Importar respaldo</button>
             <input type="file" id="import-backup-file" accept="application/json,.json" style="display:none" />
@@ -240,6 +254,23 @@
       </main>
     </div>
     <div class="toast" id="toast" role="status"></div>
+    <div class="tutorial-overlay" id="tutorial" hidden role="dialog" aria-modal="true" aria-labelledby="tutorial-title" aria-describedby="tutorial-text">
+      <div class="tutorial-card">
+        <div class="tutorial-head">
+          <span class="tutorial-kicker" id="tutorial-step-label">Tutorial</span>
+          <button class="tutorial-close" type="button" id="tutorial-close" aria-label="Cerrar tutorial">×</button>
+        </div>
+        <div class="tutorial-body">
+          <h2 id="tutorial-title"></h2>
+          <p id="tutorial-text"></p>
+          <div class="tutorial-dots" id="tutorial-dots" aria-hidden="true"></div>
+        </div>
+        <div class="tutorial-foot">
+          <button class="btn" type="button" id="tutorial-back">Atrás</button>
+          <button class="btn btn--primary" type="button" id="tutorial-next">Siguiente</button>
+        </div>
+      </div>
+    </div>
 
     <script src="/vendor/qrcode.js"></script>
     <script>
@@ -728,6 +759,64 @@
         });
       });
 
+      // Tutorial de primer uso del panel de PC (se puede reabrir con el botón Tutorial).
+      const PC_TUTORIAL_KEY = 'xt5.pc.tutorial.v1';
+      const PC_TUTORIAL_STEPS = [
+        {
+          title: 'Este es el panel de XT5 Control en tu PC',
+          text: 'La app de escritorio se instala sola, queda en la bandeja de Windows y abre este panel en http://localhost:4174. Los viajes se guardan en tu PC (%LOCALAPPDATA%\\XT5 Control\\datos\\viajes), sin cuentas ni nube.',
+        },
+        {
+          title: 'Sincronizar los viajes del teléfono por Wi-Fi',
+          text: 'Con la PC y el teléfono en la misma red Wi-Fi, tocá “Copiar dirección y código” en el panel izquierdo (o escaneá el QR). En el teléfono entrá a Ajustes → Sincronizar con la PC, pegá los datos y tocá Sincronizar viajes. También se intenta sincronizar al terminar cada viaje.',
+        },
+        {
+          title: 'O importar un respaldo',
+          text: 'Si no estás en la misma red, en el teléfono andá a Ajustes → Datos y respaldo → Crear respaldo, pasá el archivo JSON a la PC y acá tocá “Importar respaldo” o arrastralo sobre la página. También acepta viajes JSON sueltos o el respaldo de la PC vieja.',
+        },
+        {
+          title: 'Mirar y exportar tus recorridos',
+          text: 'Tocá un viaje de la lista para ver el mapa SVG del recorrido, distancia, tiempo, velocidades, batería, gráficos, salud estimada del pack y comparación plan vs real. Desde ahí podés exportar GPX, CSV o un respaldo completo de todos los viajes.',
+        },
+        {
+          title: 'Bandeja de Windows y privacidad',
+          text: 'Clic derecho en el ícono de la bandeja: Abrir panel, Copiar código, Abrir datos o Salir. Todo queda en tu PC y tu red local. Podés volver a ver este tutorial cuando quieras con el botón “Tutorial” de arriba.',
+        },
+      ];
+      let pcTutorialIndex = 0;
+      function renderPcTutorial() {
+        const step = PC_TUTORIAL_STEPS[pcTutorialIndex];
+        $('tutorial-step-label').textContent = 'Tutorial · Paso ' + (pcTutorialIndex + 1) + ' de ' + PC_TUTORIAL_STEPS.length;
+        $('tutorial-title').textContent = step.title;
+        $('tutorial-text').textContent = step.text;
+        $('tutorial-dots').innerHTML = PC_TUTORIAL_STEPS.map((_, i) => '<i class="' + (i === pcTutorialIndex ? 'is-active' : '') + '"></i>').join('');
+        $('tutorial-back').style.visibility = pcTutorialIndex === 0 ? 'hidden' : 'visible';
+        $('tutorial-next').textContent = pcTutorialIndex === PC_TUTORIAL_STEPS.length - 1 ? 'Empezar a usar' : 'Siguiente';
+      }
+      function openPcTutorial() {
+        pcTutorialIndex = 0;
+        renderPcTutorial();
+        $('tutorial').hidden = false;
+      }
+      function closePcTutorial() {
+        $('tutorial').hidden = true;
+        try { localStorage.setItem(PC_TUTORIAL_KEY, '1'); } catch {}
+      }
+      $('open-tutorial').addEventListener('click', openPcTutorial);
+      $('tutorial-close').addEventListener('click', closePcTutorial);
+      $('tutorial-back').addEventListener('click', () => {
+        if (pcTutorialIndex > 0) { pcTutorialIndex -= 1; renderPcTutorial(); }
+      });
+      $('tutorial-next').addEventListener('click', () => {
+        if (pcTutorialIndex < PC_TUTORIAL_STEPS.length - 1) { pcTutorialIndex += 1; renderPcTutorial(); }
+        else closePcTutorial();
+      });
+      $('tutorial').addEventListener('mousedown', (ev) => { if (ev.target === $('tutorial')) closePcTutorial(); });
+      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !$('tutorial').hidden) closePcTutorial(); });
+      try {
+        if (!localStorage.getItem(PC_TUTORIAL_KEY)) setTimeout(openPcTutorial, 450);
+      } catch {}
+
       void loadAll();
 
       // Aviso opcional de nueva versión (nunca obliga a actualizar).
@@ -737,7 +826,7 @@
           if (!res.ok) return;
           const manifest = await res.json();
           const latest = Number(String(manifest.latest || '0').split('.')[0]) * 10000 + Number(String(manifest.latest || '0').split('.')[1] || 0) * 100;
-          const current = 10100;
+          const current = 10103;
           if (latest > current && manifest.latest) {
             const box = $('pc-update-notice');
             if (!box) return;

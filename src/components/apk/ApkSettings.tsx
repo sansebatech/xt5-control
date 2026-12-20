@@ -15,6 +15,7 @@ import { ApkVoiceCard, type TtsStatus } from './ApkVoiceCard';
 import { ApkFavoritesCard } from './ApkFavoritesCard';
 import { ApkBatteryCard } from './ApkBatteryCard';
 import { ApkSafetyCard } from './ApkSafetyCard';
+import { ApkWatchCard } from './ApkWatchCard';
 import { ApkBackupCard } from './ApkBackupCard';
 import { ApkDiagnosticsCard } from './ApkDiagnosticsCard';
 
@@ -43,6 +44,7 @@ interface ApkSettingsProps {
   odometerKm: number | null;
   safetyEvents: SafetyEvent[];
   onRestored: () => void;
+  onOpenTutorial: () => void;
 }
 
 interface TestResult {
@@ -52,6 +54,18 @@ interface TestResult {
   framesDelta: number;
   usedBle: boolean;
   message: string;
+}
+
+type SettingsTab = 'general' | 'scooter' | 'maps' | 'data';
+
+function loadSettingsTab(): SettingsTab {
+  try {
+    const value = localStorage.getItem('xt5.settingsTab');
+    if (value === 'general' || value === 'scooter' || value === 'maps' || value === 'data') return value;
+  } catch {
+    // ignorar
+  }
+  return 'general';
 }
 
 const delay = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -152,6 +166,7 @@ export function ApkSettings({
   odometerKm,
   safetyEvents,
   onRestored,
+  onOpenTutorial,
 }: ApkSettingsProps) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativeStatus | null>(null);
@@ -169,6 +184,17 @@ export function ApkSettings({
   const [ttsStatus, setTtsStatus] = useState<TtsStatus>('unknown');
   const [restoreNonce, setRestoreNonce] = useState(0);
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine !== false));
+  const [tab, setTab] = useState<SettingsTab>(loadSettingsTab);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('xt5.settingsTab', tab);
+    } catch {
+      // ignorar
+    }
+    const scroller = document.querySelector('.cc-main');
+    if (scroller && typeof scroller.scrollTo === 'function') scroller.scrollTo({ top: 0, behavior: 'auto' });
+  }, [tab]);
 
   const refreshStatus = useCallback(async () => {
     if (!native) {
@@ -418,7 +444,30 @@ export function ApkSettings({
       <h2>{t(native ? 'settings.title' : 'settings.titleWeb')}</h2>
       <p className="apk-settings-lead">{t(native ? 'settings.lead' : 'settings.leadWeb')}</p>
 
-      {native ? (
+      <div className="apk-settings-tabs" role="tablist" aria-label={t('settings.tabsAria')}>
+        {(['general', 'scooter', 'maps', 'data'] as SettingsTab[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`apk-settings-tab ${tab === key ? 'is-active' : ''}`}
+            onClick={() => setTab(key)}
+          >
+            {t(
+              key === 'general'
+                ? 'settings.tabGeneral'
+                : key === 'scooter'
+                  ? 'settings.tabScooter'
+                  : key === 'maps'
+                    ? 'settings.tabMaps'
+                    : 'settings.tabData',
+            )}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'scooter' && native ? (
         <section className="apk-settings-card">
           <div className="apk-settings-card__head">
             <h3>{t('settings.permsTitle')}</h3>
@@ -442,7 +491,7 @@ export function ApkSettings({
         </section>
       ) : null}
 
-      {native ? (
+      {tab === 'scooter' && native ? (
         <section className="apk-settings-card">
           <h3>{t('settings.testTitle')}</h3>
           <p className="apk-settings-hint">{t('settings.testHint')}</p>
@@ -495,8 +544,10 @@ export function ApkSettings({
         </section>
       ) : null}
 
-      <section className="apk-settings-card">
-        <h3>{t('settings.appearanceTitle')}</h3>
+      {tab === 'general' ? (
+        <>
+        <section className="apk-settings-card">
+          <h3>{t('settings.appearanceTitle')}</h3>
         <p className="apk-settings-hint">
           {t(native ? 'settings.appearanceHint' : 'settings.appearanceHintWeb')}
         </p>
@@ -552,48 +603,76 @@ export function ApkSettings({
           onChange={(event) => onSettingsChange({ reservePct: Number(event.target.value) })}
         />
         <p className="apk-settings-hint">{t('settings.reserveHint')}</p>
-      </section>
+        </section>
+        </>
+      ) : null}
 
-      <ApkVoiceCard
-        voiceEnabled={voiceEnabled}
-        vibrateTurns={vibrateTurns}
-        voiceUnavailable={voiceUnavailable}
-        ttsStatus={ttsStatus}
-        onTtsStatus={setTtsStatus}
-        onToggleVoice={onToggleVoice}
-        onToggleVibrate={onToggleVibrate}
-      />
+      {tab === 'general' ? (
+        <>
+          <ApkVoiceCard
+            voiceEnabled={voiceEnabled}
+            vibrateTurns={vibrateTurns}
+            voiceUnavailable={voiceUnavailable}
+            ttsStatus={ttsStatus}
+            onTtsStatus={setTtsStatus}
+            onToggleVoice={onToggleVoice}
+            onToggleVibrate={onToggleVibrate}
+          />
+          <ApkFavoritesCard
+            favorites={favorites}
+            onAdd={onAddFavorite}
+            onEdit={onEditFavorite}
+            onDelete={onDeleteFavorite}
+          />
+        </>
+      ) : null}
 
-      <ApkFavoritesCard
-        favorites={favorites}
-        onAdd={onAddFavorite}
-        onEdit={onEditFavorite}
-        onDelete={onDeleteFavorite}
-      />
+      {tab === 'scooter' ? (
+        <>
+          <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} />
+          <ApkSafetyCard events={safetyEvents} />
+          <ApkWatchCard />
+        </>
+      ) : null}
 
-      <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} />
+      {tab === 'data' ? <ApkBackupCard trips={trips} onRestored={applyRestored} /> : null}
 
-      <ApkSafetyCard events={safetyEvents} />
+      {tab === 'general' ? <ApkUpdatesCard /> : null}
 
-      <ApkBackupCard trips={trips} onRestored={applyRestored} />
+      {tab === 'maps' ? <ApkMapPacksCard onPacksChanged={() => void refreshStatus()} /> : null}
 
-      <ApkUpdatesCard />
-      <ApkMapPacksCard onPacksChanged={() => void refreshStatus()} />
+      {tab === 'data' ? (
+        <ApkDiagnosticsCard
+          status={status}
+          trips={trips}
+          lastTrip={lastTrip}
+          offlineActive={offlineActive}
+          offlineForced={offlineForced}
+          online={online}
+          voiceEnabled={voiceEnabled}
+          ttsStatus={ttsStatus}
+          offlinePack={null}
+          onRefresh={() => void refreshStatus()}
+        />
+      ) : null}
 
-      <ApkDiagnosticsCard
-        status={status}
-        trips={trips}
-        lastTrip={lastTrip}
-        offlineActive={offlineActive}
-        offlineForced={offlineForced}
-        online={online}
-        voiceEnabled={voiceEnabled}
-        ttsStatus={ttsStatus}
-        offlinePack={null}
-        onRefresh={() => void refreshStatus()}
-      />
+      {tab === 'general' ? (
+        <section className="apk-settings-card" id="apk-help-card">
+          <h3>{t('tutorial.cardTitle')}</h3>
+          <p className="apk-settings-hint">{t('tutorial.cardHint')}</p>
+          <button
+            type="button"
+            className="apk-btn apk-btn--primary apk-btn--small"
+            style={{ marginTop: 9 }}
+            onClick={onOpenTutorial}
+          >
+            {t('tutorial.reopen')}
+          </button>
+        </section>
+      ) : null}
 
-      <section className="apk-settings-card" id="apk-offline-card">
+      {tab === 'maps' ? (
+        <section className="apk-settings-card" id="apk-offline-card">
         <div className="apk-settings-card__head">
           <h3>{t('settings.offlineTitle')}</h3>
           <span className={`apk-offline-chip ${offlineActive ? 'is-on' : ''}`}>
@@ -633,9 +712,10 @@ export function ApkSettings({
         <p className="apk-settings-hint">{t('offline.coverageDetail')}</p>
         <p className="apk-settings-hint">{t('settings.offlineHint2')}</p>
         <p className="apk-settings-hint">{t('settings.offlineHint3')}</p>
-      </section>
+        </section>
+      ) : null}
 
-      {native ? (
+      {tab === 'data' && native ? (
         <section className="apk-settings-card" id="apk-sync-card">
           <h3>{t('settings.syncTitle')}</h3>
           <p className="apk-settings-hint">{t('settings.syncHint')}</p>

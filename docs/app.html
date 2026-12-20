@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentación · XT5 Control 1.1.2</title>
-  <meta name="description" content="Documentación de XT5 Control 1.1.2: APK Android, telemetría BLE, reruteo automático offline, packs de mapas por ciudad o zona propia, panel web para PC, app de escritorio para Windows, actualizaciones opcionales y proyecto open source." />
+  <title>Documentación · XT5 Control 1.1.3</title>
+  <meta name="description" content="Documentación de XT5 Control 1.1.3: APK Android, telemetría BLE, reruteo automático offline, packs de mapas por ciudad o zona propia, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, actualizaciones opcionales y proyecto open source." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentación · v1.1.2 · Diciembre 2026</p>
+      <p class="kicker">Documentación · v1.1.3 · Diciembre 2026</p>
       <h1>XT5 Control: app Android + panel web para tu Vortex XT5</h1>
       <p class="lead">Guía de uso y referencia técnica. Todo el código es open source (MIT) y gratuito; las donaciones (Mercado Pago, AstroPay o USDT) son opcionales.</p>
-      <div class="note"><strong>Novedades 1.1.2:</strong> mapa más despejado con marcadores compactos, ubicación automática al abrir el mapa y botón “Mi ubicación”; tema claro corregido en resultados, modales, selector de zona y resumen; app de escritorio nativa para Windows (.exe, sin Node ni VBS ni ZIP), mapa que sigue el tema claro/oscuro y se puede agrandar para elegir puntos; donaciones por USDT; reruteo automático offline en viaje, packs de mapas offline descargables por ciudad o zona elegida en el mapa (sin mapas embebidos), panel web (PWA) sin instalar nada, aviso de actualizaciones y proyecto open source.</div>
+      <div class="note"><strong>Novedades 1.1.3:</strong> vigilancia experimental al estacionar (avisa si el scooter se desbloquea, se aleja o si detecta una posible alarma por caída de tensión, con notificación y vibración); mapa más despejado con marcadores compactos, ubicación automática y botón “Mi ubicación”; tema claro corregido en resultados, modales, selector de zona y resumen; app de escritorio nativa para Windows (.exe, sin Node ni VBS ni ZIP), mapa que sigue el tema claro/oscuro y se puede agrandar para elegir puntos; donaciones por USDT; reruteo automático offline en viaje, packs de mapas offline descargables por ciudad o zona elegida en el mapa (sin mapas embebidos), panel web (PWA) sin instalar nada, aviso de actualizaciones y proyecto open source.</div>
     </section>
 
     <section>
@@ -107,6 +107,7 @@
             <li>Viaje en curso con GPS 1 Hz en primer plano, batería real, ETA por parada, voz y vibración para giros y llegada.</li>
             <li>Resumen con mapa del track, stats, gráfico, comparación con el plan, compartir y export GPX/CSV.</li>
             <li>Idioma español/inglés, tema sistema/claro/oscuro, favoritos, salud de batería, mantenimiento, seguridad, respaldo JSON y diagnóstico.</li>
+            <li><strong>Vigilancia experimental al estacionar</strong> (Ajustes → Vigilancia al estacionar): mantiene el Bluetooth activo con la pantalla apagada y avisa al teléfono si el scooter se desbloquea, se aleja/pierde conexión o si detecta una posible alarma por caída brusca de tensión. El XT5 no manda un evento oficial de alarma; es una función experimental.</li>
           </ul>
         </article>
         <article class="card">
@@ -275,7 +276,7 @@ Resultado:  plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeomet
         <article class="card">
           <h3>Web y tests</h3>
           <pre>npm install
-npm test          # 112 pruebas TS (20 archivos) + 3 pruebas Java del router
+npm test          # 116 pruebas TS (21 archivos) + 8 pruebas Java (router y vigilancia)
 npx tsc -b
 npm run build
 npm run build:site</pre>

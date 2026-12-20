@@ -177,6 +177,26 @@ public final class Xt5BleClient {
         }
     }
 
+    /** Lee el RSSI actual de la conexion (lo usa la vigilancia experimental). */
+    public boolean readRemoteRssi() {
+        if (gatt == null || !"connected".equals(status)) return false;
+        try {
+            return gatt.readRemoteRssi();
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    /** Corta un escaneo o intento de conexion que ya no se necesita. */
+    public void stopIdleActivity() {
+        if ("connected".equals(status)) return;
+        cancelScan();
+        cancelReconnect();
+        connecting = false;
+        closeGatt();
+        setStatus("disconnected", null);
+    }
+
     private void startScan() {
         cancelScan();
         if (adapter == null || !adapter.isEnabled()) {
@@ -392,6 +412,13 @@ public final class Xt5BleClient {
         public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic characteristic, byte[] value) {
             if (g != gatt || characteristic == null || value == null) return;
             handleNotification(value);
+        }
+
+        @Override
+        public void onReadRemoteRssi(BluetoothGatt g, int rssi, int statusCode) {
+            if (g != gatt || statusCode != BluetoothGatt.GATT_SUCCESS) return;
+            Xt5Telemetry.rssiDbm = rssi;
+            Xt5Telemetry.rssiAt = System.currentTimeMillis();
         }
     };
 

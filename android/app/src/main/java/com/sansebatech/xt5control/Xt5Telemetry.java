@@ -24,6 +24,8 @@ public final class Xt5Telemetry {
     public static volatile boolean miles = false;
     public static volatile long updatedAt = 0;
     public static volatile int framesReceived = 0;
+    public static volatile int rssiDbm = 0;
+    public static volatile long rssiAt = 0;
 
     private Xt5Telemetry() {}
 
@@ -49,6 +51,8 @@ public final class Xt5Telemetry {
         miles = false;
         updatedAt = 0;
         framesReceived = 0;
+        rssiDbm = 0;
+        rssiAt = 0;
     }
 
     public static void ingestFrame(int[] frame) {
@@ -111,6 +115,8 @@ public final class Xt5Telemetry {
             o.put("updatedAt", updatedAt);
             o.put("fresh", isFresh(15000));
             o.put("framesReceived", framesReceived);
+            o.put("rssiDbm", rssiDbm != 0 ? rssiDbm : JSONObject.NULL);
+            o.put("rssiAt", rssiAt);
         } catch (Exception ignored) {}
         return o;
     }

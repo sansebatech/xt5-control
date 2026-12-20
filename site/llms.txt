@@ -4,7 +4,7 @@
 
 ## Key facts
 - Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and native Windows desktop app (single .exe, C#/.NET Framework).
-- Version: 1.1.2 (2026-12-19).
+- Version: 1.1.3 (2026-12-19).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Downloads: https://sansebatech.github.io/xt5-control/descargas/
@@ -17,6 +17,7 @@
 ## Capabilities
 - Real Bluetooth LE telemetry from EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor.
 - Trip recording in a foreground service with screen off and no SIM; GPS track, battery, speeds, stops; Wi-Fi sync to the Windows desktop app; GPX/CSV export.
+- Experimental parking watch in the APK: keeps BLE active with the screen off and alerts the phone (notification + vibration) if the scooter is unlocked, moved away/disconnected or a sudden voltage/battery drop suggests a possible alarm. The scooter has no official BLE alarm event; the voltage-drop heuristic is experimental.
 - Custom offline area download in the APK: pick a zone by panning/zooming the map (like Google Maps), stores tiles + street graph + places on the phone for offline search, routing and rerouting (same-format pack). The base APK does NOT embed maps.
 - Automatic rerouting during a trip: GPS projection on active route, deviation detection (>28 m for 3 s while moving), vibration + voice "Te desviaste, recalculando" / "You're off route, recalculating", native Java A* router through remaining stops and destination respecting one-way streets; updates map, ETA, turn cues and notification.
 - Optional updates via public JSON manifest (updates.json) with changelog and previous versions available; never forced.
