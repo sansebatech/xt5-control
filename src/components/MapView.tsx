@@ -14,7 +14,7 @@ import { Icon } from './Icons';
 
 const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 const LIGHT_STYLE_URL = 'https://tiles.openfreemap.org/styles/positron';
-function styleUrlForTheme(): string {
+export function styleUrlForTheme(): string {
   try {
     const app = typeof document !== 'undefined' ? document.querySelector('.cc-app') : null;
     return app && app.getAttribute('data-theme') === 'light' ? LIGHT_STYLE_URL : DARK_STYLE_URL;

@@ -5,7 +5,6 @@ import { cockpitDemo, erobotDemo } from './site-widgets.mjs';
 function downloadBlock(ctx) {
   const v = ctx.VERSION;
   const apkUrl = `https://github.com/sansebatech/xt5-control/releases/download/v${v}/xt5-control-${v}.apk`;
-  const exeUrl = `https://github.com/sansebatech/xt5-control/releases/download/v${v}/xt5-control-desktop-${v}.exe`;
   const fmt = (n) => n.toLocaleString('es-AR');
   return `
         <div class="download-grid">
@@ -13,14 +12,14 @@ function downloadBlock(ctx) {
             <span class="kicker">Android · v${v}</span>
             <h3>APK para Android 8 o superior</h3>
             <p>La app completa para el teléfono: batería real por Bluetooth, viajes con la pantalla apagada, rutas y mapas offline, voz, vibración y reruteo automático si te desviás. No trae mapas embebidos: elegís tu propia zona en el mapa y la guardás en el teléfono para usar sin conexión.</p>
+            <p>El mismo APK incluye <strong>Modo PC</strong>: el teléfono crea un servidor local por Wi‑Fi para usar la app desde el navegador de la PC, en una pantalla más grande, sin instalar nada en Windows.</p>
             <div class="actions">
               <a class="btn btn--primary" href="${apkUrl}" data-track="descarga-apk">${ctx.I.download}Descargar APK v${v}</a>
-              <a class="btn" href="${ctx.rel('panel')}" data-track="panel-web">Abrir panel web</a>
-              <a class="btn btn--ghost" href="${ctx.rel('app')}">Probar la app web</a>
+              <a class="btn" href="${ctx.rel('docs')}#modo-pc">Cómo usar el Modo PC</a>
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
-              <span>versionCode 12</span>
+              <span>versionCode ${ctx.VERSION_CODE}</span>
               <span>Android 8+</span>
             </div>
             <p class="download-count" data-download-count="apk" hidden></p>
@@ -28,32 +27,19 @@ function downloadBlock(ctx) {
             <p class="fine">Si el navegador bloquea la descarga, entrá a <a href="https://github.com/sansebatech/xt5-control/releases" target="_blank" rel="noopener">Releases de GitHub</a>. Al instalar, habilitá «instalar apps desconocidas» para el navegador o gestor de archivos. La app pide permiso de ubicación, Bluetooth y notificaciones; podés negar Bluetooth y usarla igual para planificar rutas.</p>
           </article>
           <div class="download-card" id="pc">
-            <span class="kicker">PC · dos opciones</span>
-            <h3>Panel web recomendado o app de escritorio opcional</h3>
-            <p><strong>El panel web es la opción rápida:</strong> se abre en cualquier navegador actualizado sin instalar nada. Arrastrás o elegís el respaldo que exporta la app (o viajes JSON sueltos) y ves mapa, estadísticas, consumo, tendencia y salud estimada; podés exportar GPX, CSV o un respaldo propio. Funciona como PWA y guarda los datos en el navegador.</p>
+            <span class="kicker">PC · incluido en el APK</span>
+            <h3>Tu teléfono como servidor para la PC</h3>
+            <p><strong>Modo PC:</strong> activalo en Ajustes → Experimental o entrá a la pestaña <strong>PC</strong> y el teléfono abre un servidor local en la Wi‑Fi. En la PC (Windows, Linux o macOS) entrás con Chrome, Edge o Firefox a la dirección que muestra el teléfono; si abrís solo la IP, la página te pide el código de verificación.</p>
+            <ul class="docs-steps">
+              <li><b>Misma Wi‑Fi:</b> teléfono y PC en la misma red (o hotspot del teléfono).</li>
+              <li><b>Pantalla grande:</b> estado en vivo del XT5, viajes grabados con mapa interactivo y planificador para marcar A, B, C… con búsqueda, clic o coordenadas.</li>
+              <li><b>Sin instalar nada:</b> solo el navegador de la PC; corre en el APK con una notificación fija para seguir activo con la pantalla apagada y se detiene desde el teléfono o la notificación.</li>
+            </ul>
             <div class="actions">
-              <a class="btn btn--primary" href="${ctx.rel('panel')}" data-track="panel-web">${ctx.I.panel}Abrir panel web (sin instalar)</a>
-              <a class="btn" href="${ctx.rel('docs')}">Ver guía paso a paso</a>
+              <a class="btn btn--primary" href="${ctx.rel('docs')}#modo-pc">Ver guía del Modo PC</a>
+              <a class="btn" href="${ctx.rel('features')}" data-nav>Ver funciones</a>
             </div>
-            <div class="win-option">
-              <h4>App de escritorio para Windows (.exe opcional)</h4>
-              <p>Un solo archivo que se instala solo en tu usuario, crea el acceso directo, queda en la bandeja y sincroniza los viajes por Wi‑Fi desde el APK. Guarda los datos en <code>%LOCALAPPDATA%\\XT5 Control\\datos\\viajes</code>. No incluye Node ni scripts ocultos.</p>
-              <div class="actions">
-                <a class="btn" href="${exeUrl}" data-track="descarga-pc">${ctx.I.desktop}Descargar app para Windows v${v}</a>
-                <a class="btn btn--ghost" href="${ctx.repo}" target="_blank" rel="noopener" data-track="github">Código fuente</a>
-              </div>
-              <p class="download-count" data-download-count="pc" hidden></p>
-            </div>
-            <div class="smart-note">
-              <h4>¿Windows muestra «Windows protected your PC»?</h4>
-              <p>Es el aviso normal de SmartScreen para una app nueva que todavía no tiene firma comercial. <strong>No es un virus:</strong> el archivo pasa por Defender sin detecciones y podés verificar su SHA-256 antes de abrirlo. El panel web evita el aviso por completo.</p>
-              <ol>
-                <li>Tocá <strong>Más información</strong>.</li>
-                <li>Tocá <strong>Ejecutar de todas formas</strong>.</li>
-                <li>Opcional: en PowerShell corré <code>Get-FileHash .\\xt5-control-desktop-${v}.exe -Algorithm SHA256</code>. Tiene que coincidir con <code class="smart-hash">${ctx.EXE_SHA}</code>.</li>
-              </ol>
-              <p>Si preferís no instalar nada, abrí el <a href="${ctx.rel('panel')}"><strong>panel web</strong></a>.</p>
-            </div>
+            <p class="fine">Modo PC experimental: usa la red local y un código de acceso. No lo expongas a internet y detenelo al terminar en redes que no sean de confianza.</p>
           </div>
         </div>
   `;
@@ -123,9 +109,9 @@ const FLOW_SVG = `
   </g>
   <g class="flow-node flow-node--accent">
     <rect x="382" y="146" width="128" height="62" rx="10"/>
-    <text class="flow-label" x="446" y="171" text-anchor="middle">Panel web / PC</text>
-    <text class="flow-sub" x="446" y="186" text-anchor="middle">mapa · KPIs · tendencia</text>
-    <text class="flow-sub" x="446" y="199" text-anchor="middle">sin cuentas ni backend</text>
+    <text class="flow-label" x="446" y="171" text-anchor="middle">Modo PC</text>
+    <text class="flow-sub" x="446" y="186" text-anchor="middle">misma Wi‑Fi · navegador</text>
+    <text class="flow-sub" x="446" y="199" text-anchor="middle">estado · viajes · mapa</text>
   </g>
 </svg>`;
 
@@ -155,7 +141,7 @@ const FEATURES = [
     title: 'Batería y estado reales, sin adivinar',
     text: 'La app se conecta al módulo EROBOT por Bluetooth LE y muestra lo que está transmitiendo el XT5: batería, voltaje del pack de 48 V, odómetro, luces, bloqueo, tracción, freno, modo, limitador, zero start / kick start, control de crucero y unidades. Si se corta el enlace, vuelve a buscar el scooter sola mientras la conexión siga activa.',
     bullets: ['Lectura de solo lectura: el XT5 no recibe comandos de la app', 'Limitador, zero start/kick start, crucero y unidades visibles y resaltados cuando están activos', 'Reconexión automática con espera creciente en Android y en la web', 'Tabla de atajos M/Freno+M en Ajustes → Scooter (descubierta probando el XT5, sin documentación oficial)'],
-    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="Garaje de XT5 Control con batería real y estados del XT5"><figcaption>Garaje conectado al EROBOT real, con limitador, zero start, crucero y unidades.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/es/garaje-real.png" width="300" height="650" loading="lazy" alt="Garaje de XT5 Control con batería real y estados del XT5"><figcaption>Garaje conectado al EROBOT real, con limitador, zero start, crucero y unidades.</figcaption></figure>`,
   },
   {
     id: 'libre',
@@ -163,8 +149,8 @@ const FEATURES = [
     tab: 'Viaje libre',
     title: 'Salí sin ruta: graba igual',
     text: 'No hace falta planear un recorrido para registrar una salida. En el Garaje tocá «Viaje libre» y el teléfono empieza a grabar GPS, distancia, velocidad y batería del XT5 con la pantalla apagada, igual que en un viaje planeado.',
-    bullets: ['Sin origen ni destino: ideal para salidas espontáneas o para probar la app', 'Graba GPS y batería real con la pantalla apagada', 'Al terminar ves el resumen, el consumo real y podés exportar GPX o CSV', 'También podés sincronizar el viaje con la PC o el panel web'],
-    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="Garaje de XT5 Control con el botón Viaje libre"><figcaption>El botón Viaje libre está en el Garaje, sin armar ruta.</figcaption></figure>`,
+    bullets: ['Sin origen ni destino: ideal para salidas espontáneas o para probar la app', 'Graba GPS y batería real con la pantalla apagada', 'Al terminar ves el resumen, el consumo real y podés exportar GPX o CSV', 'También podés ver el viaje en el Modo PC desde el navegador de la PC'],
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/es/garaje-real.png" width="300" height="650" loading="lazy" alt="Garaje de XT5 Control con el botón Viaje libre"><figcaption>El botón Viaje libre está en el Garaje, sin armar ruta.</figcaption></figure>`,
   },
   {
     id: 'ruta',
@@ -173,7 +159,7 @@ const FEATURES = [
     title: 'Rutas calculadas para el consumo del XT5',
     text: 'El planificador usa un modelo físico del XT5 Dual Pro: masa del scooter, peso del conductor y equipaje, eficiencia, aerodinámica, rodadura, pendientes suavizadas, semáforos, cruces y superficie. Calcula tiempo, batería de llegada, reserva mínima y cuánto cargar si falta energía. Podés elegir prioridad equilibrada, rápida, segura o de autonomía, y hasta cuatro alternativas.',
     bullets: ['Pronóstico por hora a la hora de salida que elijas, hasta 7 días', 'Penalización por lluvia en consumo, eficiencia y velocidad', 'Avisos de lluvia, reserva baja, pendientes, escaleras, ripio y avenidas', 'Varios puntos con optimización de orden y vuelta al inicio'],
-    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/planificacion.png" width="600" height="400" loading="lazy" alt="Planificador de rutas de XT5 Control"><figcaption>Planificador con modelo físico, clima por hora y alternativas.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/es/planificacion.png" width="600" height="400" loading="lazy" alt="Planificador de rutas de XT5 Control"><figcaption>Planificador con modelo físico, clima por hora y alternativas.</figcaption></figure>`,
   },
   {
     id: 'viaje',
@@ -182,7 +168,7 @@ const FEATURES = [
     title: 'Grabación con la pantalla apagada y reruteo solo',
     text: 'El servicio en primer plano sigue tomando GPS y batería con el teléfono guardado. Si te alejás más de 28 metros de la ruta durante 3 segundos en movimiento, vibra, dice «Te desviaste, recalculando» y recalcula con el motor A* nativo sobre el mapa offline guardado, respetando sentidos únicos y las paradas que faltan.',
     bullets: ['Indicaciones por voz y vibración para cada giro, con nombre de calle', 'ETA por parada con velocidad reciente y llegada real registrada', 'Consumo real por tramo entre paradas en el resumen del viaje', 'Exportación GPX y CSV, y texto para compartir'],
-    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con mapa, estadísticas y consumo real"><figcaption>Resumen de ejemplo con consumo real y comparación con el plan.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/es/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con mapa, estadísticas y consumo real"><figcaption>Resumen de ejemplo con consumo real y comparación con el plan.</figcaption></figure>`,
   },
   {
     id: 'mapas',
@@ -191,7 +177,7 @@ const FEATURES = [
     title: 'Sin mapas embebidos: elegís qué guardar',
     text: 'El APK base pesa unos 10,4 MB y no trae mapas embebidos. Desde Ajustes → Mapas marcás una zona directamente en el mapa, como en Google Maps: movés el encuadre, elegís el nombre y la app descarga los tiles, las calles y los lugares de ese lugar para buscar, calcular y rerutear sin conexión.',
     bullets: ['Zona de hasta 1200 tiles y unos 1200 km² con zooms adaptativos', 'Podés guardar varias zonas y elegir cuál queda activa', 'Modo avión: mapa, búsqueda, planificación y reruteo funcionan sin SIM', 'Datos © OpenStreetMap contributors (ODbL)'],
-    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/ajustes.png" width="300" height="650" loading="lazy" alt="Ajustes de XT5 Control por pestañas"><figcaption>Ajustes en pestañas: General, Scooter, Mapas, Datos, Experimental y Proyecto.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/es/ajustes.png" width="300" height="650" loading="lazy" alt="Ajustes de XT5 Control por pestañas"><figcaption>Ajustes en pestañas: General, Scooter, Mapas, Datos, Experimental y Proyecto.</figcaption></figure>`,
   },
   {
     id: 'consumo',
@@ -200,16 +186,16 @@ const FEATURES = [
     title: 'Cuánto gasta de verdad y cómo está la batería',
     text: 'Cada viaje con batería real deja su consumo en Wh/km. La app calcula el promedio ponderado por distancia, la autonomía equivalente con 648 Wh útiles y una salud estimada del pack a partir de la caída de voltaje bajo carga. Los tramos entre paradas quedan registrados con su propio consumo.',
     bullets: ['Últimos viajes con kilómetros, Wh/km y caída de batería', 'Pruebas de campo con checklist de validación y exportación CSV', 'Recordatorios de mantenimiento por odómetro: cubiertas y frenos', 'Respaldo JSON y diagnóstico sin tokens ni ubicación exacta'],
-    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con consumo real en Wh/km"><figcaption>Consumo real y avance por tramos.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/es/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con consumo real en Wh/km"><figcaption>Consumo real y avance por tramos.</figcaption></figure>`,
   },
   {
     id: 'panel',
     icon: 'panel',
-    tab: 'Panel y PC',
-    title: 'Tus viajes en el navegador o en Windows',
-    text: 'El Modo PC del APK sirve un panel local por Wi‑Fi para abrir desde el navegador de la PC: estado en vivo, mapas, viajes grabados y viajes programados eligiendo puntos A, B, C en el mapa. Además están el panel web PWA (trabaja con IndexedDB y respaldos) y la app de escritorio opcional con sincronización automática por Wi‑Fi.',
-    bullets: ['Modo PC experimental: panel en el navegador y mapa para programar viajes sin instalar .exe', 'Panel web PWA recomendado: cero instalación y cero avisos de Windows', 'App de escritorio opcional en un solo .exe con sincronización Wi‑Fi', 'Bugs y sugerencias por GitHub Issues desde la app y el sitio'],
-    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="Modo PC de XT5 Control con estado en vivo, mapa y viajes"><figcaption>Modo PC: estado en vivo, mapa para elegir puntos y viajes programados.</figcaption></figure>`,
+    tab: 'Modo PC',
+    title: 'La PC como pantalla grande, servida por tu teléfono',
+    text: 'Modo PC viene incluido en el APK: el teléfono crea un servidor local sobre la Wi‑Fi y la PC lo abre en Chrome, Edge o Firefox, sin instalar nada. El panel se divide en pestañas (Estado, Viajes, Planificar y Programados) para ver el estado en vivo del XT5, los viajes grabados con su mapa interactivo y un planificador para armar viajes marcando puntos A, B, C… que quedan guardados en el teléfono.',
+    bullets: ['Modo PC incluido: el teléfono sirve la interfaz a la PC en la misma Wi‑Fi, sin instalación en la PC', 'Estado en vivo, viajes grabados con mapa y planificador con búsqueda, clic, arrastre y coordenadas', 'Tema claro/oscuro, español/inglés, búsqueda y total de viajes, y edición de viajes programados', 'Notificación fija para seguir activo con la pantalla apagada; se detiene desde el teléfono o la notificación'],
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/es/pc-panel.png" width="1280" height="800" loading="lazy" alt="Modo PC de XT5 Control con estado en vivo, mapa y viajes"><figcaption>Modo PC con pestañas: estado en vivo, viajes con mapa interactivo, planificador y programados.</figcaption></figure>`,
   },
 ];
 
@@ -240,17 +226,19 @@ function featureTabs(ctx) {
 
 function gallery(ctx) {
   const shots = [
-    { src: 'capturas/garaje-real.png', title: 'Garaje conectado', caption: 'Batería real, estados activos y autonomía estimada.', wide: false },
-    { src: 'capturas/mapa.png', title: 'Mapa libre', caption: 'Mapa a pantalla completa para ubicarte y mirar alrededor.', wide: false },
-    { src: 'capturas/atajos.png', title: 'Atajos y peso', caption: 'Botonera M/Freno+M y peso/equipaje en Ajustes → Scooter.', wide: false },
-    { src: 'capturas/pc-panel.png', title: 'Modo PC', caption: 'Estado en vivo, viajes y mapa para programar en la PC.', wide: true },
+    { src: 'capturas/es/garaje-real.png', title: 'Garaje conectado', caption: 'Batería real, estados activos y autonomía estimada.', wide: false },
+    { src: 'capturas/es/mapa.png', title: 'Mapa libre', caption: 'Mapa a pantalla completa para ubicarte y mirar alrededor.', wide: false },
+    { src: 'capturas/es/atajos.png', title: 'Atajos y peso', caption: 'Botonera M/Freno+M y peso/equipaje en Ajustes → Scooter.', wide: false },
+    { src: 'capturas/es/ajustes.png', title: 'Ajustes en pestañas', caption: 'General, Scooter, Mapas, Datos, Experimental y Proyecto.', wide: false },
+    { src: 'capturas/es/pc-panel.png', title: 'Modo PC · Viajes', caption: 'Pestaña Viajes con búsqueda, detalle en mapa interactivo y descargas GPX, CSV o JSON.', wide: true },
+    { src: 'capturas/es/pc-planificar.png', title: 'Modo PC · Planificar', caption: 'Pestaña Planificar para elegir origen, destino y paradas A, B, C… en el mapa y ábrilos en el teléfono.', wide: true },
   ];
   return shots
     .map(
-      (s) => `<button class="shot-card ${s.wide ? 'shot-card--wide' : ''}" type="button" data-lightbox-src="${ctx.asset(s.src)}" data-lightbox-caption="${s.title}: ${s.caption}">
-        <img src="${ctx.asset(s.src)}" width="${s.wide ? 600 : 300}" height="${s.wide ? 400 : 650}" loading="lazy" decoding="async" alt="${s.title}: ${s.caption}">
-        <span><b>${s.title}</b>${s.caption}</span>
-      </button>`,
+      (s) => `<figure class="shot-card ${s.wide ? 'shot-card--wide' : ''}">
+        <img src="${ctx.asset(s.src)}" width="${s.wide ? 1280 : 480}" height="${s.wide ? 800 : 1067}" loading="lazy" decoding="async" alt="${s.title}: ${s.caption}">
+        <figcaption><b>${s.title}</b>${s.caption}</figcaption>
+      </figure>`,
     )
     .join('\n        ');
 }
@@ -265,24 +253,24 @@ export const ES = {
           <p class="lead">XT5 Control lee la batería y el estado de tu monopatín por Bluetooth, graba cada salida con la pantalla apagada, calcula si llegás con la carga que tenés y recalcula el camino si te desviás. Usa mapas descargados en el teléfono y no necesita cuentas ni servidores propios.</p>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK para Android</a>
-            <a class="btn" href="${ctx.rel('panel')}" data-track="panel-web">Abrir panel web</a>
-            <a class="btn btn--ghost" href="${ctx.rel('app')}">Probar la app web</a>
+            <a class="btn" href="${ctx.rel('docs')}#modo-pc">Conocer el Modo PC</a>
+            <a class="btn btn--ghost" href="${ctx.rel('features')}" data-nav>Ver funciones</a>
           </div>
           <ul class="hero-facts">
             <li><b>Android 8+</b> · APK liviano</li>
             <li><b>Sin mapas embebidos</b> · elegís tu zona</li>
-            <li><b>ES / EN</b> · claro, oscuro o sistema</li>
+            <li><b>Modo PC</b> · la PC desde el teléfono</li>
             <li><b>MIT</b> · código abierto</li>
           </ul>
         </div>
         <div class="hero-stage" aria-label="Vista del garaje de la app">
           <div class="hero-stage__grid">
             <div class="hero-phone">
-              <img src="${ctx.asset('capturas/garaje-dark.png')}" data-img-dark="${ctx.asset('capturas/garaje-dark.png')}" data-img-light="${ctx.asset('capturas/garaje-light.png')}" width="250" height="556" fetchpriority="high" alt="Garaje de XT5 Control en modo demo con 87 % de batería y 52,96 V">
+              <img src="${ctx.asset('capturas/es/garaje-dark.png')}" data-img-dark="${ctx.asset('capturas/es/garaje-dark.png')}" data-img-light="${ctx.asset('capturas/es/garaje-light.png')}" width="250" height="556" fetchpriority="high" alt="Garaje de XT5 Control en modo demo con 87 % de batería y 52,9 V">
             </div>
             <div class="hero-readouts">
               <div class="readout readout--accent"><span>Batería real</span><b>87 %</b><small>lectura BLE del EROBOT</small></div>
-              <div class="readout"><span>Voltaje del pack</span><b>52,96 V</b><small>48 V nominales</small></div>
+              <div class="readout"><span>Voltaje del pack</span><b>52,9 V</b><small>48 V nominales</small></div>
               <div class="readout"><span>Viaje</span><b>Pantalla apagada</b><small>GPS y batería en segundo plano</small></div>
               <div class="route-mini" aria-hidden="true">
                 <svg viewBox="0 0 260 74">
@@ -350,7 +338,7 @@ export const ES = {
             <span class="kicker">Capturas reales</span>
             <h2>Así se ve la app en el teléfono y en la PC</h2>
           </div>
-          <p>Tocá una captura para verla más grande.</p>
+          <p>Capturas reales de la app en el teléfono y del Modo PC en la computadora.</p>
         </div>
         <div class="gallery">
         ${gallery(ctx)}
@@ -369,7 +357,7 @@ export const ES = {
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
-              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> modo estacionamiento para guardar dónde dejaste el scooter, calibración de autonomía con viajes reales y modo de bajo consumo.</span></li>
+              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> Modo PC incluido en el APK para ver el estado, los viajes y programar rutas desde la PC; resumen de viaje con mapa real y confirmación antes de guardar pruebas sin recorrido.</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -415,7 +403,7 @@ export const ES = {
         <div class="cta-band">
           <div>
             <h2>Probalo con tu XT5</h2>
-            <p>Descargá el APK, guardá tu zona en Mapas offline y salí con el teléfono en la riñonera. En la web podés planificar y abrir el panel sin instalar nada.</p>
+            <p>Descargá el APK, guardá tu zona en Mapas offline y salí con el teléfono en la riñonera. En la PC abrí el Modo PC desde el navegador para ver el estado en vivo, los viajes y programar nuevos recorridos en pantalla grande, sin instalar nada.</p>
           </div>
           <div class="actions">
             <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
@@ -451,7 +439,7 @@ export const ES = {
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/garaje-real.png')}" width="300" height="650" loading="lazy" alt="Garaje con batería real del XT5"><figcaption>Garaje conectado a un XT5 real.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/es/garaje-real.png')}" width="300" height="650" loading="lazy" alt="Garaje con batería real del XT5"><figcaption>Garaje conectado a un XT5 real.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -471,7 +459,7 @@ export const ES = {
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot"><img src="${ctx.asset('capturas/ajustes.png')}" width="300" height="650" loading="lazy" alt="Ajustes de la app con reserva de batería y voz"><figcaption>Ajustes por pestañas y reserva de batería.</figcaption></figure>
+            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/es/planificacion.png')}" width="1280" height="800" loading="lazy" alt="Planificador de rutas de XT5 Control"><figcaption>Planificador con modelo físico, clima por hora y alternativas.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -486,12 +474,12 @@ export const ES = {
             <ul class="feature-list">
               <li>${ctx.I.check}<span>ETA por parada con velocidad reciente y hora real de paso</span></li>
               <li>${ctx.I.check}<span>Reruteo nativo en el servicio, no depende de la pantalla encendida</span></li>
-              <li>${ctx.I.check}<span>Resumen con mapa, gráfico de velocidad y batería, plan vs. real y consumo</span></li>
+              <li>${ctx.I.check}<span>Resumen con mapa real (recorrido y plan visibles u ocultos), gráfico de velocidad y batería, plan vs. real y consumo</span></li>
               <li>${ctx.I.check}<span>Exportación GPX y CSV, y texto para compartir el viaje</span></li>
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/resumen-ejemplo.png')}" width="300" height="650" loading="lazy" alt="Resumen de viaje con consumo real"><figcaption>Resumen de ejemplo con consumo real y paradas.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/es/resumen-ejemplo.png')}" width="480" height="1067" loading="lazy" alt="Resumen de viaje con mapa, consumo real y comparación con el plan"><figcaption>Resumen de ejemplo con consumo real y comparación con el plan.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -511,7 +499,7 @@ export const ES = {
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/pc-panel.png')}" width="600" height="400" loading="lazy" alt="Panel de viajes en PC"><figcaption>El panel web complementa al APK en la computadora.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/es/mapa.png')}" width="480" height="1067" loading="lazy" alt="Mapa libre de XT5 Control con ubicación"><figcaption>Mapa libre a pantalla completa; la zona offline se elige y guarda desde Ajustes → Mapas.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -531,7 +519,7 @@ export const ES = {
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/resumen-ejemplo.png')}" width="300" height="650" loading="lazy" alt="Resumen con consumo real en Wh/km"><figcaption>Consumo real en el resumen del viaje.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/es/ajustes.png')}" width="480" height="1067" loading="lazy" alt="Ajustes de la app con reserva de batería y salud de batería"><figcaption>Ajustes por pestañas: reserva, salud de batería, mapas y datos.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -539,18 +527,20 @@ export const ES = {
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
-            <span class="kicker">06 · Panel web y app de escritorio</span>
-            <h2>Los viajes pasan a la compu sin cuentas</h2>
-            <p>El panel web se abre en cualquier navegador actualizado y funciona como PWA. Importás el respaldo del APK, respaldos de la PC o viajes JSON sueltos. Muestra el recorrido, KPIs, gráficos, paradas, salud estimada del pack, tendencia y exportaciones.</p>
-            <p>La app de escritorio para Windows es opcional: un único .exe C# se autoinstala, queda en la bandeja y sincroniza por Wi‑Fi cuando el teléfono está en la misma red. El panel web sigue siendo la opción recomendada porque no tiene instalación ni avisos de SmartScreen.</p>
+            <span class="kicker">06 · Modo PC</span>
+            <h2>La PC como pantalla grande, servida por tu teléfono</h2>
+            <p>El APK incluye <strong>Modo PC</strong>: el teléfono abre un servidor local en la Wi‑Fi y la PC entra desde Chrome, Edge o Firefox, sin instalar nada en Windows. Es la forma de ver más información en una pantalla cómoda mientras el teléfono sigue siendo el que graba y guarda los viajes.</p>
+            <p>Desde la PC ves el estado en vivo del XT5, los viajes grabados con su mapa interactivo, el planificador para marcar puntos A, B, C… con búsqueda, clic, arrastre o coordenadas y los viajes programados. Lo que programás queda en el teléfono, en la pestaña <strong>PC</strong>, listo para abrir en el planificador y comenzar.</p>
             <ul class="feature-list">
-              <li>${ctx.I.check}<span>Datos guardados en IndexedDB del navegador o en la PC</span></li>
-              <li>${ctx.I.check}<span>Exportación GPX, CSV y respaldo propio</span></li>
-              <li>${ctx.I.check}<span>Sincronización Wi‑Fi con código del panel y botón de reintento</span></li>
+              <li>${ctx.I.check}<span>Servidor local con código de verificación y notificación fija: sigue activo con la pantalla apagada</span></li>
+              <li>${ctx.I.check}<span>Estado en vivo con chips resaltados: limitador, zero start, crucero, unidades, luces y bloqueo</span></li>
+              <li>${ctx.I.check}<span>Viajes programados, «Repetir este viaje» y descargas GPX, CSV o JSON</span></li>
+              <li>${ctx.I.check}<span>Sin instalación en la PC; solo la misma red Wi‑Fi y un navegador</span></li>
             </ul>
+            <div class="actions"><a class="btn btn--small" href="${ctx.rel('docs')}#modo-pc">Ver guía del Modo PC</a></div>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/pc-panel.png')}" width="600" height="400" loading="lazy" alt="Panel web de viajes"><figcaption>Panel web con mapa, métricas y tendencia.</figcaption></figure>
+            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/es/pc-panel.png')}" width="1280" height="800" loading="lazy" alt="Modo PC con pestañas, viajes y mapa interactivo"><figcaption>Modo PC con pestañas: estado en vivo, viajes con mapa interactivo, planificador y programados.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -571,7 +561,7 @@ export const ES = {
               <tr><td>Consumo de referencia</td><td>Unos 13,7 Wh/km a 25 km/h en asfalto plano, 20 °C y sin viento; la autonomía cae cerca de 20 km a 50 km/h</td></tr>
               <tr><td>Clima</td><td>Open-Meteo actual o pronóstico horario hasta 7 días adelante; la lluvia penaliza el consumo y la velocidad</td></tr>
               <tr><td>Limitaciones</td><td>BRouter es un router ciclista y no conoce prohibiciones locales. El ruteo offline asume relieve plano. La salud del pack es estimada. La vigilancia al estacionar es experimental.</td></tr>
-              <tr><td>Pruebas</td><td>127 pruebas TypeScript en 23 archivos y pruebas Java del router y la vigilancia</td></tr>
+              <tr><td>Pruebas</td><td>Pruebas automáticas TypeScript del modelo, ruteo, telemetría y viajes, más pruebas Java del router, la vigilancia y el modo PC</td></tr>
             </tbody>
           </table>
         </div>
@@ -674,7 +664,7 @@ export const ES = {
               <li>Zona personalizada grande de unos 20 por 20 km con ruteo offline.</li>
               <li>Confirmar la caída de tensión con dos o tres alarmas quieto y ajustar el umbral.</li>
               <li>Calibrar la autonomía con 10 a 20 viajes reales exportados desde Pruebas de campo.</li>
-              <li>Firmar el .exe con un certificado Authenticode para quitar el aviso de SmartScreen.</li>
+              <li>Validar el Modo PC en distintas PCs y navegadores (Chrome, Edge y Firefox).</li>
             </ul>
           </article>
         </div>
@@ -761,7 +751,7 @@ export const ES = {
           <li><span>v1.1.11 · 2026-12-20</span><b>Modo PC en segundo plano, viajes programados desde la PC y tutorial guiado</b><p>Modo PC en primer plano sin QR (dirección y código), programar viajes y repetir viajes pasados desde la PC, configuración inicial de peso y equipaje, tutorial guiado que conecta el EROBOT, pantalla de carga con el emblema y aviso de nueva versión en inglés corregido.</p></li>
           <li><span>v1.1.12 · 2026-12-20</span><b>Mapa libre, mapa en Modo PC y atajos M/Freno+M</b><p>Pestaña Mapa interactiva, mapa Leaflet en Modo PC para elegir puntos A/B/C y ver recorridos, atajos M/Freno+M, estados de limitador/zero start/crucero/unidades y tutorial más claro.</p></li>
           <li><span>v1.1.13 · 2026-12-20</span><b>Mapas OSM y diseño ordenado de la página Modo PC</b><p>Tiles públicos de OpenStreetMap sin API key, planificador en una columna y menos huecos entre tarjetas.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Aviso de actualización más prolijo</b><p>Las notas del aviso ya no se cortan en varios puntos naranjas por mayúsculas internas como «Mi ubicación» o «Modo PC»; igual en español e inglés.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Modo PC con búsqueda, resumen con mapa y guardado con confirmación</b><p>La búsqueda de direcciones en Modo PC vuelve a funcionar (Photon ya no acepta el idioma español), el resumen del viaje muestra el mapa real y al terminar sin recorrido o sin llegar al destino la app pregunta si guardar o descartar.</p></li>
         </ol>
       </section>
 
@@ -785,27 +775,32 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Aviso de actualización: cada oración o viñeta se muestra como un solo ítem, sin cortar en mayúsculas internas (como «Mi ubicación» o «Modo PC»), en español e inglés.',
-        links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
+        notes: `Modo PC con búsqueda de direcciones arreglada, resumen de viaje con mapa real y confirmación antes de guardar un viaje sin recorrido o sin llegar al destino.`,
+        links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
-      { v: '1.1.10', date: '2026-12-20', notes: 'Sección Experimental con Modo PC para abrir un panel web desde la PC sin instalar .exe, ubicación más precisa, botón Atrás que no cierra la app, deslizar el planificador para agrandar el mapa, Viaje libre destacado, mapa offline más rápido y chip de conexión como indicador.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-desktop-1.1.10.exe" data-track="descarga-pc">Windows .exe</a>` },
-      { v: '1.1.9', date: '2026-12-20', notes: 'Ajustes reorganizados con pestaña Proyecto (donaciones y proyecto open source), novedades de la versión al abrir y en el aviso de actualización, página de donaciones en el sitio y revisión de traducciones ES/EN.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.9/xt5-control-1.1.9.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.9/xt5-control-desktop-1.1.9.exe" data-track="descarga-pc">Windows .exe</a>` },
-      { v: '1.1.8', date: '2026-12-20', notes: 'Nuevo icono vectorial de la app (monopatín + arco de velocímetro + pin) en el lanzador Android, PWA, favicon, header y splash.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-1.1.8.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-desktop-1.1.8.exe" data-track="descarga-pc">Windows .exe</a>` },
-      { v: '1.1.7', date: '2026-12-20', notes: 'Modo estacionamiento, calibración de autonomía con viajes/CSV, bajo consumo adaptativo GPS/BLE, renombrar zonas offline, aviso sin zona offline, exportar todos los viajes e importar viajes del respaldo, recordatorios de batería y mantenimiento.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-desktop-1.1.7.exe" data-track="descarga-pc">Windows .exe</a>` },
-      { v: '1.1.6', date: '2026-12-20', notes: 'Nuevo logo e icono; mapa offline solo por zona elegida en el mapa (sin catálogo); tutorial que pregunta y abre el selector de zona.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-desktop-1.1.6.exe" data-track="descarga-pc">Windows .exe</a>` },
-  { v: '1.1.5', date: '2026-12-20', notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
-      { v: '1.1.4', date: '2026-12-19', notes: 'Pruebas de campo en Ajustes → Datos con checklist y CSV; aviso de proyecto independiente; panel web recomendado y .exe opcional.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
-      { v: '1.1.3', date: '2026-12-19', notes: 'Vigilancia experimental al estacionar, tutorial de primer uso y Ajustes por pestañas.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Windows .exe</a>' },
-      { v: '1.1.2', date: '2026-12-19', notes: 'Tema claro corregido, mapa con marcadores compactos, ubicación automática y donaciones USDT.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-desktop-1.1.2.exe">Windows .exe</a>' },
-      { v: '1.1.1', date: '2026-12-19', notes: 'App de escritorio nativa en un .exe, mapa según tema y mapa ampliable.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-desktop-1.1.1.exe">Windows .exe</a>' },
-      { v: '1.1.0', date: '2026-12-19', notes: 'Reruteo automático offline en viaje, mapas offline descargables y proyecto open source.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a>' },
-      { v: '1.0.0', date: '2026-12-19', notes: 'Primera versión para Android 8+ con telemetría BLE, viajes, voz y respaldo.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk">APK</a>' },
+      { v: '1.1.15', date: '2026-12-20', notes: 'Aviso de actualización más prolijo: cada oración o viñeta se muestra como un solo ítem, sin cortar en mayúsculas internas (como «Mi ubicación» o «Modo PC»), en español e inglés.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.14', date: '2026-12-20', notes: 'Mapa del Modo PC centrado en tu ubicación con botón Mi ubicación, detalle de viajes con mapa interactivo sin franja negra y capturas/sitio actualizados.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.14/xt5-control-1.1.14.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.13', date: '2026-12-20', notes: 'Página del Modo PC con mapas públicos de OpenStreetMap y diseño más ordenado (planificador en una columna, tarjetas de igual altura).', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.13/xt5-control-1.1.13.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.12', date: '2026-12-20', notes: 'Pestaña Mapa libre, mapa interactivo en Modo PC para elegir puntos A/B/C y ver viajes, atajos M/Freno+M, estados de limitador/zero start/crucero/unidades y tutorial más claro.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.12/xt5-control-1.1.12.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.11', date: '2026-12-20', notes: 'Modo PC en primer plano sin QR, viajes programados desde la PC y repetir viajes, configuración inicial de peso y equipaje, tutorial guiado y pantalla de carga con el emblema.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.11/xt5-control-1.1.11.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.10', date: '2026-12-20', notes: 'Sección Experimental con Modo PC (el teléfono sirve el panel a la PC sin instalar .exe), ubicación más precisa, botón Atrás, deslizar el planificador y Viaje libre destacado.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.9', date: '2026-12-20', notes: 'Ajustes con pestaña Proyecto, novedades de la versión al abrir, página de donaciones y revisión de traducciones ES/EN.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.9/xt5-control-1.1.9.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.8', date: '2026-12-20', notes: 'Nuevo icono vectorial de la app (monopatín + arco de velocímetro + pin) en lanzador Android, PWA, favicon, header y splash.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-1.1.8.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.7', date: '2026-12-20', notes: 'Modo estacionamiento, calibración de autonomía con viajes/CSV, bajo consumo GPS/BLE, renombrar zonas offline, exportar e importar viajes y recordatorios.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.6', date: '2026-12-20', notes: 'Mapa offline solo por zona elegida en el mapa (sin catálogo); el tutorial pregunta y abre el selector de zona.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.5', date: '2026-12-20', notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.4', date: '2026-12-19', notes: 'Pruebas de campo en Ajustes → Datos con checklist y CSV; aviso de proyecto independiente.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.3', date: '2026-12-19', notes: 'Vigilancia experimental al estacionar, tutorial de primer uso y Ajustes por pestañas.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.2', date: '2026-12-19', notes: 'Mapa más despejado, ubicación automática y botón «Mi ubicación», tema claro corregido y donaciones USDT.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.1', date: '2026-12-19', notes: 'Mapa según tema claro/oscuro y ampliable; mejoras de idioma y reportes.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.1.0', date: '2026-12-19', notes: 'Reruteo automático offline en viaje, mapas offline descargables y proyecto open source.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk" data-track="descarga-apk">APK</a>' },
+      { v: '1.0.0', date: '2026-12-19', notes: 'Primera versión para Android 8+ con telemetría BLE, viajes, voz y respaldo.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk" data-track="descarga-apk">APK</a>' },
     ];
     return `
       <div class="page-head">
         <span class="kicker">Descargas</span>
-        <h1>XT5 Control para Android y PC</h1>
-        <p class="lead">Aplicación gratuita y open source. Las actualizaciones son opcionales: la app te avisa cuando hay una versión nueva, pero podés seguir con la que tenés o instalar una anterior.</p>
+        <h1>XT5 Control para tu teléfono (y la PC como pantalla grande)</h1>
+        <p class="lead">Aplicación gratuita y open source. El APK incluye la app completa y el Modo PC para abrirla desde el navegador de la computadora en la misma Wi‑Fi. Las actualizaciones son opcionales: la app te avisa cuando hay una versión nueva, pero podés seguir con la que tenés o instalar una anterior.</p>
       </div>
       ${downloadBlock(ctx)}
       <section data-reveal>
@@ -821,7 +816,6 @@ export const ES = {
         </div>
       </section>
       <section data-reveal>
-              <section data-reveal>
         <div class="cta-band">
           <div>
             <h2>¿Te sirve XT5 Control?</h2>
@@ -831,7 +825,6 @@ export const ES = {
             <a class="btn btn--primary" href="${ctx.rel('donations')}" data-nav>Ver página de donaciones</a>
           </div>
         </div>
-      </section>
       </section>
     `;
   },
@@ -848,9 +841,9 @@ export const ES = {
       ['¿La app viene con mapas?', '<p>No. El APK base pesa unos 10,4 MB y arranca sin mapas embebidos. Para usar sin internet, entrá a Ajustes → Mapas y elegí la zona donde te movés directamente en el mapa.</p>'],
       ['¿Puedo usar un mapa que descargué en Google Maps?', '<p>No. Esos mapas quedan dentro de Google Maps. En XT5 Control elegís una zona en el mapa y la app guarda lo necesario (OpenStreetMap) para usarla sin conexión. También podés exportar tus recorridos en GPX para abrirlos en otras apps.</p>'],
       ['¿Qué necesita el teléfono?', '<p>Android 8.0 o superior (recomendado Android 10+), GPS y espacio libre. Para leer la batería del XT5 hace falta Bluetooth; la app igual sirve para planificar rutas sin conectarse. Funciona en cualquier marca de Android; no es para iPhone.</p>'],
-      ['¿La versión web graba en segundo plano?', '<p>No. En <a href="' + ctx.rel('app') + '">/app/</a> podés planificar, calcular autonomía, ver el estado con Web Bluetooth y exportar, pero no graba con la pantalla apagada ni recalcula sola. Para eso está el APK.</p>'],
-      ['¿Panel web o app de escritorio para Windows?', '<p>El panel web es la opción recomendada: se abre en el navegador sin instalar nada e importás el respaldo del APK. La app de escritorio es opcional y sirve para sincronizar los viajes automáticamente por Wi‑Fi. Windows SmartScreen avisa porque no tiene firma comercial; en Descargas están los pasos y el hash SHA-256.</p>'],
-      ['¿Por qué Windows SmartScreen muestra un aviso?', '<p>Porque el .exe no está firmado con un certificado comercial. No es un virus: el archivo se escanea con Defender y se publica su SHA-256 para verificarlo. Si preferís evitar el aviso, usá el panel web.</p>'],
+      ['¿Cómo uso la app en la PC?', '<p>El APK incluye <strong>Modo PC</strong>: activalo en Ajustes → Experimental o desde la pestaña PC y el teléfono abre un servidor local en la Wi‑Fi. En la PC (Windows, Linux o macOS) entrá con Chrome, Edge o Firefox a la dirección que muestra el teléfono; si abrís solo la IP, la página te pide el código. Ves el estado en vivo, los viajes grabados con mapa interactivo y podés programar viajes marcando A, B, C… sin instalar nada en Windows.</p>'],
+      ['¿La versión web tiene limitaciones?', '<p>Sí. La app web en <a href="' + ctx.rel('app') + '" target="_blank" rel="noopener">/app/</a> es una versión para PC o teléfono con la misma interfaz, útil para probar o planificar, pero no graba con la pantalla apagada, no rerutea en segundo plano y no guarda tiles offline completos. La experiencia completa es el APK con su Modo PC.</p>'],
+      ['¿Cuánto pesa el APK y qué incluye?', '<p>Alrededor de 10,8 MB y no incluye mapas embebidos ni catálogo: elegís tu zona en el mapa. Incluye telemetría BLE, planificador físico, viajes con pantalla apagada, reruteo offline, voz, respaldo y Modo PC.</p>'],
       ['¿Las actualizaciones son obligatorias?', '<p>No. La app consulta un manifiesto público y te avisa si hay una versión nueva, pero siempre podés seguir con la que tenés o descargar una versión anterior desde esta página.</p>'],
       ['¿Dónde quedan mis datos?', '<p>En tu teléfono y en tu PC. No hay backend ni cuentas propias. Los respaldos se exportan a mano en JSON, GPX o CSV. El sitio usa analíticas sin cookies y el contador de descargas consulta la API pública de GitHub. El detalle está en la página de <a href="' + ctx.rel('privacy') + '">Privacidad</a>.</p>'],
       ['¿Cómo reporto un error o mando una sugerencia?', '<p>Desde la app: Ajustes → Datos → Diagnóstico y soporte → Reportar error o sugerencia. En la web: el enlace del pie de página o los formularios de <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a>. Contá qué pasó y, si podés, adjuntá el informe de diagnóstico (no incluye tokens ni tu ubicación exacta).</p>'],
@@ -939,10 +932,10 @@ export const ES = {
             <span class="card-tag">Sitio web</span>
             <h3>Qué mide la web pública</h3>
             <ul>
-              <li><strong>GoatCounter:</strong> visitas y clics en eventos (descarga de APK, descarga de PC, panel web, GitHub, docs), sin cookies ni datos personales.</li>
+              <li><strong>GoatCounter:</strong> visitas y clics en eventos (descarga de APK, GitHub, docs), sin cookies ni datos personales.</li>
               <li><strong>Contador de descargas:</strong> consulta la API pública de GitHub Releases desde tu navegador con caché de 10 minutos.</li>
               <li><strong>GitHub Pages:</strong> aloja el sitio y puede registrar registros de servidor estándar según su propia política.</li>
-              <li>El panel web guarda los viajes en IndexedDB del navegador; no los envía a ningún servidor.</li>
+              <li>La versión web y el panel guardan datos solo en el navegador (IndexedDB); no los envían a ningún servidor. El Modo PC usa la red local del hogar y no sale a internet.</li>
             </ul>
           </article>
         </div>
@@ -952,7 +945,7 @@ export const ES = {
           <div class="split__copy">
             <span class="kicker">Control y borrado</span>
             <h2>Vos decidís qué se guarda</h2>
-            <p>Podés borrar viajes y zonas offline desde la app, limpiar los datos de la app en Android o borrar los viajes del panel web desde la propia interfaz. Los respaldos JSON, GPX y CSV se generan solo cuando los exportás y quedan donde vos los guardes.</p>
+            <p>Podés borrar viajes y zonas offline desde la app, limpiar los datos de la app en Android o borrar los datos locales del navegador. Los respaldos JSON, GPX y CSV se generan solo cuando los exportás y quedan donde vos los guardes.</p>
             <p>El diagnóstico copiable no incluye tokens ni ubicación exacta. El token de sincronización con la PC se guarda en el teléfono y se excluye de los respaldos.</p>
             <p>Las donaciones se hacen por fuera de la app, copiando un alias o una dirección y transfiriendo desde tu billetera. XT5 Control no procesa pagos ni ve tus datos financieros.</p>
           </div>

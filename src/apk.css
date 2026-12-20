@@ -1057,10 +1057,66 @@
   background: var(--ap-surface-2);
 }
 
-.apk-summary-map svg {
+.apk-summary-map > svg {
   display: block;
   width: 100%;
   height: 100%;
+  position: relative;
+  z-index: 0;
+}
+
+.apk-summary-map .track-map-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.apk-summary-map .track-map-wrap .track-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--ap-surface-2);
+}
+
+.apk-summary-map .track-map .maplibregl-canvas {
+  outline: none;
+}
+
+.track-map__toggles {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+
+.track-map__toggle {
+  appearance: none;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 6px;
+  background: var(--ap-surface);
+  color: var(--ap-muted);
+  padding: 3px 6px;
+  font: inherit;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.track-map__toggle.is-on {
+  background: var(--ap-orange);
+  border-color: var(--ap-orange);
+  color: #180c05;
+}
+
+.track-map__toggle--plan.is-on {
+  background: #7fd7ff;
+  border-color: #7fd7ff;
+  color: #07171f;
 }
 
 .apk-summary-map__empty {
@@ -1076,6 +1132,7 @@
 
 .apk-summary-map__tag {
   position: absolute;
+  z-index: 2;
   top: 8px;
   left: 8px;
   padding: 4px 7px;

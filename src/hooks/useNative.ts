@@ -98,10 +98,10 @@ export function useNativeTrip() {
     [refresh],
   );
 
-  const stopTrip = useCallback(async () => {
+  const stopTrip = useCallback(async (discard = false) => {
     if (!isNativeAndroid()) return;
     try {
-      await Xt5Native.stopTrip();
+      await Xt5Native.stopTrip({ discard });
       for (let i = 0; i < 24; i += 1) {
         await delay(250);
         const res = await Xt5Native.getTrip();

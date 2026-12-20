@@ -10,6 +10,7 @@ import { formatEtaClock, computeStopEtas, estimateStopArrivalsFromTrack, type Ac
 import { getLang, t } from '../../lib/i18n';
 import { buildNativeTripCsv, buildNativeTripGpx, buildTripShareText, tripExportFilename, type NativeTripFileLike } from '../../lib/tripShare';
 import { saveTextFile, shareText as shareTextOp } from '../../lib/fileOps';
+import { TrackMap } from '../TrackMap';
 
 interface ApkTripProps {
   trip: NativeTripLive | null;
@@ -66,6 +67,11 @@ const PREVIEW_TRACK: TrackPoint[] = Array.from({ length: 26 }, (_, i) => ({
   b: Math.max(40, 87 - i * 0.55),
 }));
 
+const PREVIEW_PLANNED: Array<[number, number]> = Array.from({ length: 15 }, (_, i) => {
+  const t = i / 14;
+  return [-58.395 + 0.0091 * t, -34.61 - 0.0112 * t + Math.sin(t * Math.PI) * 0.0018];
+});
+
 const PREVIEW_SUMMARY: NativeTripSummary = {
   id: 1,
   routeName: 'Recorrido de ejemplo',
@@ -89,6 +95,7 @@ const PREVIEW_SUMMARY: NativeTripSummary = {
   plannedDurationS: 1268,
   plannedEndBatteryPct: 74,
   trackPoints: PREVIEW_TRACK.length,
+  routeGeometry: PREVIEW_PLANNED,
   legs: [
     {
       index: 0,
@@ -304,13 +311,29 @@ export function ApkTrip({
 }: ApkTripProps) {
   const preview = !isNativeAndroid() && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('apk');
   const previewTrip = preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip');
-  const liveTrip = trip ?? (previewTrip ? PREVIEW_LIVE : null);
+  const previewEn = getLang() === 'en';
+  const previewSummaryValue: NativeTripSummary = previewEn
+    ? {
+        ...PREVIEW_SUMMARY,
+        routeName: 'Example ride',
+        legs: (PREVIEW_SUMMARY.legs ?? []).map((leg, i) => ({ ...leg, name: i === 0 ? 'Stop 1' : 'Destination' })),
+      }
+    : PREVIEW_SUMMARY;
+  const previewLiveValue: NativeTripLive = previewEn ? { ...PREVIEW_LIVE, routeName: 'Example ride' } : PREVIEW_LIVE;
+  const previewPlanValue: ActivePlan = previewEn
+    ? {
+        ...PREVIEW_PLAN,
+        routeName: 'Example ride',
+        stops: PREVIEW_PLAN.stops.map((stop, i) => ({ ...stop, name: i === 0 ? 'Stop 1' : 'Destination' })),
+      }
+    : PREVIEW_PLAN;
+  const liveTrip = trip ?? (previewTrip ? previewLiveValue : null);
   const active = Boolean(liveTrip?.active) || previewTrip;
-  const summary = lastTrip ?? (preview ? PREVIEW_SUMMARY : null);
+  const summary = lastTrip ?? (preview ? previewSummaryValue : null);
   const [now, setNow] = useState(() => Date.now());
   const [track, setTrack] = useState<TrackPoint[]>(preview ? PREVIEW_TRACK : []);
   const [tripFile, setTripFile] = useState<NativeTripFileLike | null>(
-    preview ? { ...PREVIEW_SUMMARY, track: PREVIEW_TRACK } : null,
+    preview ? { ...previewSummaryValue, track: PREVIEW_TRACK } : null,
   );
   const [actionMsg, setActionMsg] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState<string | null>(null);
@@ -320,7 +343,7 @@ export function ApkTrip({
     if (!isNativeAndroid() || !lastTrip) {
       if (preview) {
         setTrack(PREVIEW_TRACK);
-        setTripFile({ ...PREVIEW_SUMMARY, track: PREVIEW_TRACK });
+        setTripFile({ ...previewSummaryValue, track: PREVIEW_TRACK });
       }
       return;
     }
@@ -382,7 +405,7 @@ export function ApkTrip({
       };
     }
     if (activePlan) return activePlan;
-    if (preview) return PREVIEW_PLAN;
+    if (preview) return previewPlanValue;
     if (liveTrip.plannedDistanceM > 0) {
       return {
         planId: `native-${liveTrip.startedAt}`,
@@ -428,6 +451,29 @@ export function ApkTrip({
 
   const chart = useMemo(() => buildChartPaths(track), [track]);
   const mapShape = useMemo(() => buildTrackMapPath(track), [track]);
+  const summaryMapPoints = useMemo(() => {
+    const raw = ((tripFile?.track as TrackPoint[] | undefined) ?? track) || [];
+    const out: Array<[number, number]> = [];
+    for (const p of raw) {
+      if (typeof p?.lat === 'number' && typeof p?.lon === 'number' && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
+        out.push([p.lon, p.lat]);
+      }
+    }
+    return out;
+  }, [tripFile, track]);
+  const summaryPlannedPoints = useMemo(() => {
+    const raw =
+      ((tripFile as { routeGeometry?: unknown } | null)?.routeGeometry as unknown) ??
+      (summary as { routeGeometry?: unknown } | null)?.routeGeometry;
+    if (!Array.isArray(raw)) return [] as Array<[number, number]>;
+    const out: Array<[number, number]> = [];
+    for (const p of raw) {
+      if (Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))) {
+        out.push([Number(p[0]), Number(p[1])]);
+      }
+    }
+    return out;
+  }, [tripFile, summary]);
   const liveRouteShape = useMemo(
     () =>
       buildLiveRouteMap(
@@ -719,6 +765,15 @@ export function ApkTrip({
         ) : (
           <span className="apk-summary-map__empty">{t('summary.noTrack')}</span>
         )}
+        {summaryMapPoints.length >= 2 ? (
+          <TrackMap
+            points={summaryMapPoints}
+            plannedPoints={summaryPlannedPoints}
+            ariaLabel={t('summary.mapAria')}
+            recordedLabel={t('summary.layerRecorded')}
+            plannedLabel={t('summary.layerPlan')}
+          />
+        ) : null}
         <span className="apk-summary-map__tag">{t('summary.recordedTrack')}</span>
       </div>
 

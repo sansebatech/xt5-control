@@ -4,6 +4,36 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.16',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo PC con búsqueda, resumen con mapa y guardado con confirmación',
+      summary:
+        'La búsqueda de direcciones en Modo PC vuelve a funcionar, el resumen del viaje muestra un mapa real y al terminar un viaje sin recorrido o sin llegar al destino la app pregunta si guardarlo o descartarlo.',
+      items: [
+        'Modo PC: la búsqueda de direcciones y la geocodificación inversa vuelven a funcionar (Photon ya no acepta español como idioma).',
+        'Modo PC más completo y ordenado: pestañas Estado, Viajes, Planificar y Programados, tema claro/oscuro, selector español/inglés, búsqueda y total de viajes, y edición de viajes programados.',
+        'Resumen de viaje con mapa real: muestra el recorrido grabado y el trayecto planificado (si existía) con botones para ver u ocultar cada uno; el viaje guarda la geometría del plan.',
+        'Al terminar un viaje, si no se recorrió casi nada o no se llegó al destino de la ruta planificada, la app pregunta si guardar, descartar o seguir viaje; descartar no guarda el viaje en el teléfono.',
+        'Etiquetas de modo en inglés corregidas en Garaje y Diagnóstico.',
+      ],
+    },
+    en: {
+      title: 'PC mode with search, summary with map and confirmation before saving',
+      summary:
+        'Address search in PC mode works again, the trip summary shows a real map and when stopping a trip with no distance or before reaching the destination the app asks whether to save or discard it.',
+      items: [
+        'PC mode: address search and reverse geocoding work again (Photon no longer accepts Spanish as a language).',
+        'PC mode is more complete and organized: Status, Trips, Plan and Planned tabs, light/dark theme, Spanish/English switch, trip search and totals, and planned trip editing.',
+        'Trip summary with a real map: shows the recorded track and the planned route (when available) with buttons to show or hide each one; trips keep the planned geometry.',
+        'When stopping a trip with almost no distance or before reaching the planned destination, the app asks whether to save, discard or keep riding; discarding does not save the trip on the phone.',
+        'English mode labels fixed in Garage and Diagnostics.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.15',
     date: '2026-12-20',
     es: {
@@ -559,11 +589,6 @@ export function renderChangelogPage(ctx, lang) {
     if (rel.hasApk) {
       links.push(
         `<a class="btn btn--small" href="${REPO}/releases/download/v${version}/xt5-control-${version}.apk" data-track="descarga-apk">${ctx.I.download}<span>${copy.apk} v${version}</span></a>`,
-      );
-    }
-    if (rel.hasExe) {
-      links.push(
-        `<a class="btn btn--small btn--ghost" href="${REPO}/releases/download/v${version}/xt5-control-desktop-${version}.exe" data-track="descarga-pc">${ctx.I.desktop}<span>${copy.exe}</span></a>`,
       );
     }
     links.push(

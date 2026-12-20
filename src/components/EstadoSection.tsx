@@ -6,6 +6,7 @@ import { modeLimitLabel, modeName } from '../lib/telemetry';
 import { estimateCruiseRange } from '../lib/range';
 import { loadTelemetryPrefs } from '../lib/storage';
 import { XT5_SPECS } from '../lib/scooter';
+import { getLang } from '../lib/i18n';
 import { Icon } from './Icons';
 import { TelemetryChart } from './TelemetryChart';
 import { ScooterSchematic } from './ScooterSchematic';
@@ -69,8 +70,8 @@ export function EstadoSection({ telemetry, settings, onNavigate }: EstadoSection
 
   const mode = latest.mode;
   const activeMode = mode !== null && mode >= 0 && mode <= 3 ? mode : null;
-  const modeText = mode !== null ? modeName(mode) : '--';
-  const modeSub = mode !== null ? (modeLimitLabel(mode) ?? 'Marcha seleccionada') : 'Sin datos del scooter';
+  const modeText = mode !== null ? modeName(mode, getLang() === 'en' ? 'en' : 'es') : '--';
+  const modeSub = mode !== null ? (modeLimitLabel(mode, getLang() === 'en' ? 'en' : 'es') ?? 'Marcha seleccionada') : 'Sin datos del scooter';
   const limitValue = latest.speedLimitKmh;
   const limitText = limitValue !== null ? `${limitValue} km/h` : '--';
   const limitSub =

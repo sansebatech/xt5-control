@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { TelemetryController } from '../hooks/useTelemetry';
 import type { FrameDiagnostics } from '../lib/telemetryStore';
 import { modeLimitLabel, modeName } from '../lib/telemetry';
+import { getLang } from '../lib/i18n';
 import { Icon } from './Icons';
 
 interface DiagnosticoPanelProps {
@@ -75,7 +76,7 @@ export function DiagnosticoPanel({ telemetry }: DiagnosticoPanelProps) {
     [
       'Modo (trama 0x20)',
       latest.mode !== null
-        ? `${modeName(latest.mode)} (${latest.mode}) · ${modeLimitLabel(latest.mode) ?? 'tope sin dato'}`
+        ? `${modeName(latest.mode, getLang() === 'en' ? 'en' : 'es')} (${latest.mode}) · ${modeLimitLabel(latest.mode, getLang() === 'en' ? 'en' : 'es') ?? 'tope sin dato'}`
         : '—',
     ],
     ['Luces', toggleLabel(latest.lightsOn, 'Encendidas', 'Apagadas')],

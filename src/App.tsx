@@ -35,6 +35,8 @@ import { loadTutorialDone, markTutorialDone } from './lib/tutorial';
 import { loadSetupDone, markSetupDone } from './lib/onboarding';
 import { AppFooter } from './components/AppFooter';
 import { FavoriteModal } from './components/FavoriteModal';
+import { Modal } from './components/Modal';
+import { tripStopWarning } from './lib/tripCompletion';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
@@ -72,6 +74,13 @@ import {
 } from './lib/offlineMode';
 import type { SectionKey } from './navigation';
 import { applyDocumentLang, getLang, getLangPref, setLang, t, type LangPref } from './lib/i18n';
+
+function formatStopKm(meters: number): string {
+  return new Intl.NumberFormat(getLang() === 'en' ? 'en-US' : 'es-AR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(Math.max(0, meters) / 1000);
+}
 import {
   addFavorite,
   getHomeFavorite,
@@ -350,6 +359,11 @@ export default function App() {
   const apkTrip = useNativeTrip();
   const ambient = useAmbientTheme();
   const [stoppingTrip, setStoppingTrip] = useState(false);
+  const [stopConfirm, setStopConfirm] = useState<{
+    kind: 'empty' | 'incomplete';
+    traveledM: number;
+    plannedM: number;
+  } | null>(null);
   const [experimental, setExperimental] = useState(() => loadExperimentalPrefs());
   const [mapExpanded, setMapExpanded] = useState(false);
   const [mapCollapseKey, setMapCollapseKey] = useState(0);
@@ -1476,11 +1490,16 @@ export default function App() {
     }
   };
 
-  const handleStopTrip = async () => {
+  const finalizeStopTrip = async (discard: boolean) => {
     if (stoppingTrip) return;
+    setStopConfirm(null);
     setStoppingTrip(true);
-    await apkTrip.stopTrip();
+    await apkTrip.stopTrip(discard);
     setStoppingTrip(false);
+    if (discard) {
+      showToast(t('toast.tripDiscarded'), 'info');
+      return;
+    }
     if (isNativeAndroid()) void vibrateNative('arrive');
     showToast(t('toast.tripSaved'), 'success');
     const pcCfg = loadPcSyncConfig();
@@ -1493,6 +1512,27 @@ export default function App() {
           recordAppError('pcSync', err);
         });
     }
+  };
+
+  const handleStopTrip = async () => {
+    if (stoppingTrip) return;
+    let live = apkTrip.trip;
+    if (isNativeAndroid()) {
+      try {
+        const res = await Xt5Native.getTrip();
+        if (res.trip?.active) live = res.trip;
+      } catch {
+        // Si no responde el plugin, seguimos con el último snapshot.
+      }
+    }
+    if (live?.active) {
+      const warning = tripStopWarning({ distanceM: live.distanceM, plannedDistanceM: live.plannedDistanceM });
+      if (warning) {
+        setStopConfirm(warning);
+        return;
+      }
+    }
+    await finalizeStopTrip(false);
   };
 
   useEffect(() => {
@@ -2048,6 +2088,51 @@ export default function App() {
             pendingGoToRef.current = null;
           }}
         />
+      ) : null}
+
+      {stopConfirm ? (
+        <Modal
+          title={t('tripStop.title')}
+          onClose={() => setStopConfirm(null)}
+          footer={
+            <>
+              <button type="button" className="btn btn--ghost" onClick={() => setStopConfirm(null)}>
+                {t('tripStop.continue')}
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void finalizeStopTrip(true)}
+                disabled={stoppingTrip}
+              >
+                {t('tripStop.discard')}
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                onClick={() => void finalizeStopTrip(false)}
+                disabled={stoppingTrip}
+              >
+                {t('tripStop.save')}
+              </button>
+            </>
+          }
+        >
+          <p>
+            {stopConfirm.kind === 'incomplete'
+              ? t('tripStop.incomplete', {
+                  traveled: formatStopKm(stopConfirm.traveledM),
+                  planned: formatStopKm(stopConfirm.plannedM),
+                })
+              : stopConfirm.plannedM >= 200
+                ? t('tripStop.emptyPlanned', {
+                    traveled: formatStopKm(stopConfirm.traveledM),
+                    planned: formatStopKm(stopConfirm.plannedM),
+                  })
+                : t('tripStop.empty')}
+          </p>
+          <p className="fine">{t('tripStop.hint')}</p>
+        </Modal>
       ) : null}
 
       {activeModal === 'save' && result && selectedOption ? (

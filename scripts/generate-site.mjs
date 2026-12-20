@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import {
   SITE,
   VERSION,
+  VERSION_CODE,
   APK_SIZE,
   APK_SHA,
   EXE_SIZE,
@@ -23,10 +24,12 @@ import {
 } from './site-shell.mjs';
 import { ES } from './site-content-es.mjs';
 import { EN } from './site-content-en.mjs';
+import { docsEs } from './site-docs-es.mjs';
+import { docsEn } from './site-docs-en.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIR = path.join(ROOT, 'site');
-const CONTENT = { es: ES, en: EN };
+const CONTENT = { es: { ...ES, docs: docsEs }, en: { ...EN, docs: docsEn } };
 
 function fileHash(name) {
   try {
@@ -46,19 +49,23 @@ const META = {
   es: {
     home: {
       title: 'XT5 Control · App open source y centro de control para Vortex XT5',
-      description: 'XT5 Control lee la batería real de tu Vortex XT5 Dual Pro por Bluetooth, graba viajes con la pantalla apagada, calcula autonomía con clima y lluvia, usa mapas offline y recalcula si te desviás. App Android, panel web y código abierto MIT.',
+      description: 'XT5 Control lee la batería real de tu Vortex XT5 Dual Pro por Bluetooth, graba viajes con la pantalla apagada, calcula autonomía con clima y lluvia, usa mapas offline, recalcula si te desviás y suma Modo PC para ver todo en pantalla grande. App Android open source MIT.',
     },
     features: {
       title: 'Funciones · XT5 Control para Vortex XT5',
-      description: 'Garaje con batería real BLE, rutas con modelo físico y pronóstico por hora, grabación con pantalla apagada, reruteo offline, mapa offline por zona, consumo real por tramo y panel web o de escritorio.',
+      description: 'Garaje con batería real BLE, rutas con modelo físico y pronóstico por hora, grabación con pantalla apagada, reruteo offline, mapa offline por zona, consumo real por tramo y Modo PC servido por el teléfono.',
     },
     story: {
       title: 'Historia y por qué existe · XT5 Control',
       description: 'Por qué nació XT5 Control: un proyecto independiente creado alrededor de un Vortex XT5 Dual Pro real, probado en calle con un OPPO A53s, sin afiliación con Vortex ni MAXWHEEL.',
     },
     downloads: {
-      title: 'Descargas · XT5 Control APK y panel web',
-      description: `Descargá XT5 Control v${VERSION} para Android y mirá tus viajes en el panel web o en la app opcional para Windows. Versiones anteriores, hashes y donaciones voluntarias.`,
+      title: 'Descargas · XT5 Control APK con Modo PC',
+      description: `Descargá XT5 Control v${VERSION} para Android: app completa con telemetría, mapas offline, viajes y Modo PC para usar en la PC desde el navegador. Versiones anteriores, hashes y donaciones voluntarias.`,
+    },
+    docs: {
+      title: 'Documentación · XT5 Control',
+      description: `Guía de XT5 Control v${VERSION}: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y compilación.`,
     },
     donations: {
       title: 'Donaciones · XT5 Control',
@@ -70,7 +77,7 @@ const META = {
     },
     faq: {
       title: 'Preguntas frecuentes · XT5 Control',
-      description: 'Respuestas sobre el APK, mapas offline, clima y lluvia, reconexión automática del EROBOT, consumo por tramo, privacidad, panel web y SmartScreen.',
+      description: 'Respuestas sobre el APK, Modo PC en el navegador, mapas offline, clima y lluvia, reconexión automática del EROBOT, consumo por tramo y privacidad.',
     },
     privacy: {
       title: 'Privacidad · XT5 Control',
@@ -80,19 +87,23 @@ const META = {
   en: {
     home: {
       title: 'XT5 Control · Open source app and control center for Vortex XT5',
-      description: 'XT5 Control reads your Vortex XT5 Dual Pro real battery over Bluetooth, records trips with the screen off, estimates range with weather and rain, uses offline maps and reroutes if you go off course. Android app, web panel and MIT open source.',
+      description: 'XT5 Control reads your Vortex XT5 Dual Pro real battery over Bluetooth, records trips with the screen off, estimates range with weather and rain, uses offline maps, reroutes if you go off course and adds PC mode for a bigger screen. MIT open source Android app.',
     },
     features: {
       title: 'Features · XT5 Control for Vortex XT5',
-      description: 'Garage with real BLE battery, routes with a physical model and hourly forecast, screen-off recording, offline rerouting, offline map by area, real consumption per leg and web or desktop panel.',
+      description: 'Garage with real BLE battery, routes with a physical model and hourly forecast, screen-off recording, offline rerouting, offline map by area, real consumption per leg and PC mode served by the phone.',
     },
     story: {
       title: 'Story and why it exists · XT5 Control',
       description: 'Why XT5 Control exists: an independent project built around a real Vortex XT5 Dual Pro, tested on the street with an OPPO A53s, not affiliated with Vortex or MAXWHEEL.',
     },
     downloads: {
-      title: 'Downloads · XT5 Control APK and web panel',
-      description: `Download XT5 Control v${VERSION} for Android and view your trips in the web panel or the optional Windows app. Previous versions, hashes and voluntary donations.`,
+      title: 'Downloads · XT5 Control APK with PC mode',
+      description: `Download XT5 Control v${VERSION} for Android: full app with telemetry, offline maps, trips and PC mode to use on the computer from the browser. Previous versions, hashes and voluntary donations.`,
+    },
+    docs: {
+      title: 'Documentation · XT5 Control',
+      description: `XT5 Control v${VERSION} guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source.`,
     },
     donations: {
       title: 'Donations · XT5 Control',
@@ -104,7 +115,7 @@ const META = {
     },
     faq: {
       title: 'FAQ · XT5 Control',
-      description: 'Answers about the APK, offline maps, weather and rain, automatic EROBOT reconnection, consumption per leg, privacy, web panel and SmartScreen.',
+      description: 'Answers about the APK, PC mode in the browser, offline maps, weather and rain, automatic EROBOT reconnection, consumption per leg and privacy.',
     },
     privacy: {
       title: 'Privacy · XT5 Control',
@@ -114,8 +125,8 @@ const META = {
 };
 
 const CRUMBS = {
-  es: { home: 'Inicio', features: 'Funciones', story: 'Historia', downloads: 'Descargas', changelog: 'Novedades', donations: 'Donaciones', faq: 'Preguntas', privacy: 'Privacidad' },
-  en: { home: 'Home', features: 'Features', story: 'Story', downloads: 'Downloads', changelog: 'Changelog', donations: 'Donations', faq: 'FAQ', privacy: 'Privacy' },
+  es: { home: 'Inicio', features: 'Funciones', story: 'Historia', downloads: 'Descargas', changelog: 'Novedades', donations: 'Donaciones', faq: 'Preguntas', privacy: 'Privacidad', docs: 'Documentación' },
+  en: { home: 'Home', features: 'Features', story: 'Story', downloads: 'Downloads', changelog: 'Changelog', donations: 'Donations', faq: 'FAQ', privacy: 'Privacy', docs: 'Documentation' },
 };
 
 function stripHtml(html) {
@@ -150,7 +161,7 @@ function softwareJsonLd(lang) {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'XT5 Control',
-    operatingSystem: 'Android 8+, Windows',
+    operatingSystem: 'Android 8+',
     applicationCategory: 'UtilitiesApplication',
     softwareVersion: VERSION,
     datePublished: '2026-12-19',
@@ -161,11 +172,11 @@ function softwareJsonLd(lang) {
     downloadUrl: `${SITE}/${ROUTES.downloads[lang]}`,
     installUrl: `${SITE}/${ROUTES.downloads[lang]}`,
     description: es
-      ? 'App Android gratuita y open source para el Vortex XT5 Dual Pro: batería real por Bluetooth, viajes con la pantalla apagada, rutas con clima, mapas offline, reruteo automático y panel web o de escritorio.'
-      : 'Free open source Android app for the Vortex XT5 Dual Pro: real battery over Bluetooth, screen-off trips, weather-aware routes, offline maps, automatic rerouting and a web or desktop panel.',
+      ? 'App Android gratuita y open source para el Vortex XT5 Dual Pro: batería real por Bluetooth, viajes con la pantalla apagada, rutas con clima, mapas offline, reruteo automático y Modo PC servido por el teléfono.'
+      : 'Free open source Android app for the Vortex XT5 Dual Pro: real battery over Bluetooth, screen-off trips, weather-aware routes, offline maps, automatic rerouting and PC mode served by the phone.',
     featureList: es
-      ? ['Telemetría Bluetooth LE EROBOT de solo lectura', 'Pronóstico por hora a la hora de salida y penalización por lluvia', 'Reconexión automática del EROBOT', 'Grabación de viajes con pantalla apagada', 'Mapa offline por zona elegida en el mapa', 'Reruteo automático offline', 'Consumo real por viaje y por tramo', 'Panel web PWA y app opcional para Windows']
-      : ['Read-only EROBOT Bluetooth LE telemetry', 'Hourly forecast at departure time and rain penalty', 'Automatic EROBOT reconnection', 'Screen-off trip recording', 'Offline map for an area picked on the map', 'Offline automatic rerouting', 'Real consumption per trip and per leg', 'PWA web panel and optional Windows app'],
+      ? ['Telemetría Bluetooth LE EROBOT de solo lectura', 'Pronóstico por hora a la hora de salida y penalización por lluvia', 'Reconexión automática del EROBOT', 'Grabación de viajes con pantalla apagada', 'Mapa offline por zona elegida en el mapa', 'Reruteo automático offline', 'Consumo real por viaje y por tramo', 'Modo PC: estado, viajes y planificador en el navegador de la PC']
+      : ['Read-only EROBOT Bluetooth LE telemetry', 'Hourly forecast at departure time and rain penalty', 'Automatic EROBOT reconnection', 'Screen-off trip recording', 'Offline map for an area picked on the map', 'Offline automatic rerouting', 'Real consumption per trip and per leg', 'PC mode: status, trips and planner in the computer browser'],
     author: { '@type': 'Organization', name: 'SansebaTech AR', url: 'https://ar.sansebatech.com' },
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'ARS' },
   };
@@ -180,6 +191,7 @@ function pageCtx(lang, key) {
     route,
     prefix,
     VERSION,
+    VERSION_CODE,
     UPDATED,
     APK_SIZE,
     APK_SHA,
@@ -215,6 +227,16 @@ function buildPage(lang, key) {
 
 for (const lang of ['es', 'en']) {
   for (const key of Object.keys(ROUTES)) {
+    if (key === 'docs') {
+      const html = buildPage(lang, 'docs');
+      const siteFile = path.join(SITE_DIR, lang === 'es' ? 'docs/app.html' : 'docs/en/app.html');
+      mkdirSync(path.dirname(siteFile), { recursive: true });
+      writeFileSync(siteFile, html, 'utf8');
+      const repoFile = path.join(ROOT, lang === 'es' ? 'docs/app.html' : 'docs/en/app.html');
+      mkdirSync(path.dirname(repoFile), { recursive: true });
+      writeFileSync(repoFile, html, 'utf8');
+      continue;
+    }
     const route = ROUTES[key][lang];
     const outDir = path.join(SITE_DIR, route);
     mkdirSync(outDir, { recursive: true });
@@ -258,7 +280,7 @@ const notFound = `<!doctype html>
 writeFileSync(path.join(SITE_DIR, '404.html'), notFound, 'utf8');
 
 // Sitemap con pares ES/EN.
-const keys = Object.keys(ROUTES);
+const keys = Object.keys(ROUTES).filter((key) => key !== 'docs');
 const sitemapUrls = [];
 for (const key of keys) {
   for (const lang of ['es', 'en']) {
@@ -276,8 +298,7 @@ for (const key of keys) {
 for (const extra of [
   { url: 'docs/app.html', priority: '0.8' },
   { url: 'docs/en/app.html', priority: '0.8' },
-  { url: 'panel/', priority: '0.8' },
-  { url: 'app/', priority: '0.7' },
+  { url: 'app/', priority: '0.6' },
 ]) {
   sitemapUrls.push(`  <url><loc>${SITE}/${extra.url}</loc><lastmod>${UPDATED}</lastmod><priority>${extra.priority}</priority></url>`);
 }
@@ -297,11 +318,21 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
-      notes: 'Aviso de actualización: cada oración o viñeta se muestra como un solo ítem, sin cortar en mayúsculas internas (como «Mi ubicación» o «Modo PC»), en español e inglés.',
-      notesEn: 'Update notice: each sentence or bullet is shown as a single item, without splitting on mid-sentence capitals (like “My location” or “PC mode”), in Spanish and English.',
+      notes: 'Modo PC: la búsqueda de direcciones vuelve a funcionar y el panel se organiza en pestañas (Estado, Viajes, Planificar y Programados) con tema claro/oscuro, selector de idioma, búsqueda y total de viajes y edición de programados. El resumen de viaje muestra un mapa real con el recorrido y el trayecto planificado, con botones para ver u ocultar cada uno. Al terminar un viaje sin recorrido o sin llegar al destino, la app pregunta si querés guardarlo o descartarlo.',
+      notesEn: 'PC mode: address search works again and the panel is organized into tabs (Status, Trips, Plan and Planned) with a light/dark theme, language switch, trip search and totals and planned trip editing. The trip summary shows a real map with the recorded track and the planned route, with buttons to show or hide each one. When stopping a trip with no distance or before reaching the destination, the app asks whether to save or discard it.',
       url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
       pageUrl: `${SITE}/descargas/`,
       sizeBytes: APK_SIZE,
+    },
+    {
+      version: '1.1.15',
+      date: '2026-12-20',
+      channel: 'android',
+      notes: 'Aviso de actualización: cada oración o viñeta se muestra como un solo ítem, sin cortar en mayúsculas internas (como «Mi ubicación» o «Modo PC»), en español e inglés.',
+      notesEn: 'Update notice: each sentence or bullet is shown as a single item, without splitting on mid-sentence capitals (like “My location” or “PC mode”), in Spanish and English.',
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk',
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: 10797314,
     },
     {
       version: '1.1.14',
@@ -458,28 +489,29 @@ writeFileSync(path.join(SITE_DIR, 'updates.json'), JSON.stringify(updates, null,
 
 const llms = `# XT5 Control
 
-> Open source Android app + Windows desktop app + web panel for the Vortex XT5 Dual Pro electric scooter. Real battery over Bluetooth LE, screen-off trip recording, an offline map area picked on the map, automatic off-route rerouting, hourly weather forecast at departure time with a rain penalty, automatic EROBOT reconnection and observed consumption per leg.
+> Open source Android app with PC mode for the Vortex XT5 Dual Pro electric scooter. The phone app records trips with the screen off and serves a local panel to the computer browser (PC mode, no install on Windows). Real battery over Bluetooth LE, offline map area picked on the map, automatic off-route rerouting, hourly weather forecast with rain penalty, automatic EROBOT reconnection and observed consumption per leg.
 
 ## Key facts
-- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and optional native Windows desktop app (single .exe, C#/.NET Framework).
+- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin) with built-in PC mode: the phone runs a local Wi-Fi server and the PC opens the app in Chrome, Edge or Firefox, with nothing to install. A limited web version also exists at ${SITE}/app/.
 - Version: ${VERSION} (${UPDATED}).
 - License: MIT. Source: ${EXTERNALS.repo}
 - Website: ${SITE}/
-- Pages (ES/EN): ${SITE}/ · ${SITE}/funciones/ · ${SITE}/historia/ · ${SITE}/descargas/ · ${SITE}/preguntas/ · ${SITE}/privacidad/ · ${SITE}/en/ · ${SITE}/en/funciones/ · ${SITE}/en/historia/ · ${SITE}/en/descargas/ · ${SITE}/en/preguntas/ · ${SITE}/en/privacidad/
+- Pages (ES/EN): ${SITE}/ · ${SITE}/funciones/ · ${SITE}/historia/ · ${SITE}/descargas/ · ${SITE}/novedades/ · ${SITE}/donaciones/ · ${SITE}/preguntas/ · ${SITE}/privacidad/ · ${SITE}/en/ · ${SITE}/en/funciones/ · ${SITE}/en/historia/ · ${SITE}/en/descargas/ · ${SITE}/en/changelog/ · ${SITE}/en/donaciones/ · ${SITE}/en/preguntas/ · ${SITE}/en/privacidad/
 - Documentation: ${SITE}/docs/app.html · ${SITE}/docs/en/app.html
-- Web app: ${SITE}/app/ · Web PC panel (PWA): ${SITE}/panel/
+- Web version: ${SITE}/app/ (limited: no screen-off recording, no background rerouting, no full offline tiles).
 - Offline map: pick an area directly on the map in the APK (no catalog, no embedded maps).
 - Donations (optional): Mercado Pago alias ignasanse; AstroPay user/alias isanseba; USDT on Ethereum (ERC20), Polygon (MATIC) or BEP20 at 0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80.
 
 ## Capabilities
-- Read-only Bluetooth LE telemetry from the EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor. Automatic reconnection with growing delays when Bluetooth drops.
-- Trip recording in a foreground service with the screen off and no SIM; GPS track, battery, speeds, stops, per-leg consumption between stops; Wi-Fi sync to the Windows desktop app; GPX/CSV export.
+- Read-only Bluetooth LE telemetry from the EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor, limiter, zero start/kick start, cruise and units. Automatic reconnection with growing delays when Bluetooth drops.
+- Trip recording in a foreground service with the screen off and no SIM; GPS track, battery, speeds, stops, per-leg consumption between stops; GPX/CSV/JSON export; stop confirmation when no distance was recorded or the planned destination was not reached (save, discard or keep riding).
+- Trip summary with a real interactive map, speed and battery chart, plan vs. actual comparison, per-leg consumption and repeat-trip button.
 - Route planner with a physical XT5 model, multiple stops, route priorities and hourly weather forecast at the departure time (up to 7 days ahead). Rain increases rolling resistance and lowers efficiency and speed, with a warning.
 - Offline map: choose an area on the map (tiles + street graph + places); base APK does not embed maps or catalogs. On first launch the tutorial offers to save the offline map and opens the area picker.
 - Automatic rerouting during a trip: deviation detection (>28 m for 3 s while moving), vibration, voice prompt and native A* router over remaining stops respecting one-way streets; updates map, ETA, turn cues and notification.
 - Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
 - Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
-- PC mode (experimental, APK): the phone serves a local web panel over Wi-Fi with live XT5 status and saved trips (GPX/CSV/JSON downloads), opened from Chrome, Edge or Firefox on the PC with no .exe; it runs in a foreground service with a fixed notification and stays active with the screen off or the app in the background. The PC panel also plans trips (saved on the phone ready to open in the planner) and repeats past trips.
+- PC mode (built into the APK): the phone serves a local panel over Wi-Fi with live XT5 status, saved trips with an interactive map (GPX/CSV/JSON downloads), trip planning on a map (click, drag, address search, coordinates, A/B/C stops) and repeat-trip action; planned trips wait in the phone PC tab ready to open in the planner. It runs in a foreground service with a fixed notification and stays active with the screen off or the app in the background.
 - First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT.
 - Free Map tab: full-screen interactive map to pan and zoom around and recenter on your location anytime, including while stopped or during a trip; works with the active offline area.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.

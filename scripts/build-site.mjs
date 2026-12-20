@@ -11,10 +11,6 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });
 
 cpSync(path.join(ROOT, 'site'), OUT, { recursive: true });
-cpSync(path.join(ROOT, 'docs', 'app.html'), path.join(OUT, 'docs', 'app.html'));
-if (existsSync(path.join(ROOT, 'docs', 'en', 'app.html'))) {
-  cpSync(path.join(ROOT, 'docs', 'en', 'app.html'), path.join(OUT, 'docs', 'en', 'app.html'));
-}
 if (existsSync(path.join(ROOT, 'dist'))) {
   cpSync(path.join(ROOT, 'dist'), path.join(OUT, 'app'), { recursive: true });
 }
@@ -30,3 +26,4 @@ for (const file of ['analytics-config.js', 'analytics.js']) {
 }
 writeFileSync(path.join(OUT, '.nojekyll'), '');
 console.log(`Sitio armado en ${OUT} (app en /app, docs en /docs/app.html y /docs/en/app.html)`);
+if (!existsSync(path.join(OUT, 'docs', 'app.html'))) throw new Error('Falta docs/app.html generado (npm run site)');

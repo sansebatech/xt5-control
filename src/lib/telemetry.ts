@@ -178,13 +178,21 @@ export const MODE_META: Record<number, ModeMeta> = {
   3: { name: 'S', maxSpeedKmh: 50, limiterKmh: 25 },
 };
 
-export function modeName(value: number): string {
-  return MODE_META[value]?.name ?? `Modo ${value}`;
+export function modeName(value: number, lang: 'es' | 'en' = 'es'): string {
+  const meta = MODE_META[value];
+  if (!meta) return lang === 'en' ? `Mode ${value}` : `Modo ${value}`;
+  if (lang === 'en' && value === 0) return 'Walk';
+  return meta.name;
 }
 
-export function modeLimitLabel(value: number): string | null {
+export function modeLimitLabel(value: number, lang: 'es' | 'en' = 'es'): string | null {
   const meta = MODE_META[value];
   if (!meta) return null;
+  if (lang === 'en') {
+    return meta.limiterKmh !== undefined
+      ? `Up to ${meta.maxSpeedKmh} km/h (${meta.limiterKmh} with limiter)`
+      : `Up to ${meta.maxSpeedKmh} km/h`;
+  }
   if (meta.limiterKmh !== undefined) {
     return `Hasta ${meta.maxSpeedKmh} km/h (${meta.limiterKmh} con limitador)`;
   }

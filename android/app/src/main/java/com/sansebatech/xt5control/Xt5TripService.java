@@ -58,6 +58,7 @@ public class Xt5TripService extends Service {
     public static final String EXTRA_PREFERENCE = "preference";
     public static final String EXTRA_PLANNED_SPEED = "plannedAvgSpeedKmh";
     public static final String EXTRA_LOW_POWER = "lowPower";
+    public static final String EXTRA_DISCARD = "discard";
 
     private static final String CHANNEL_ID = "xt5_trip";
     private static final int NOTIFICATION_ID = 4101;
@@ -115,6 +116,7 @@ public class Xt5TripService extends Service {
     private boolean isStopped = false;
     private boolean inStop = false;
     private boolean finishing = false;
+    private boolean discardOnFinish = false;
     private int notificationCounter = 0;
     private JSONArray turnCues = new JSONArray();
     private boolean[] turnFired = new boolean[0];
@@ -238,6 +240,7 @@ public class Xt5TripService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) {
+            discardOnFinish = intent != null && intent.getBooleanExtra(EXTRA_DISCARD, false);
             if (running) finishTrip();
             else stopSelf();
             return START_NOT_STICKY;
@@ -252,6 +255,7 @@ public class Xt5TripService extends Service {
 
     private void startTripFlow(Intent intent) {
         finishing = false;
+        discardOnFinish = false;
         shutdownVoice();
         resetState();
         routeName = intent.getStringExtra(EXTRA_ROUTE_NAME) != null ? intent.getStringExtra(EXTRA_ROUTE_NAME) : "";
@@ -1327,6 +1331,11 @@ public class Xt5TripService extends Service {
             o.put("rerouteCount", rerouteCount);
             o.put("lastRerouteAt", lastRerouteAt);
             o.put("plannedDistanceMAtEnd", plannedDistanceM);
+            try {
+                o.put("routeGeometry", new JSONArray(liveRouteGeometryJson != null ? liveRouteGeometryJson : "[]"));
+            } catch (Exception ignored) {
+                o.put("routeGeometry", new JSONArray());
+            }
             JSONArray legsJson = new JSONArray();
             for (JSONObject leg : tripLegs) legsJson.put(leg);
             double tailM = Math.max(0, distanceM - legStartM);
@@ -1432,7 +1441,7 @@ public class Xt5TripService extends Service {
         running = false;
         finishedAt = System.currentTimeMillis();
         JSONObject summary = buildSummary();
-        if (!selfTest) saveTripFiles(summary);
+        if (!selfTest && !discardOnFinish) saveTripFiles(summary);
         cleanup();
         try {
             stopForeground(true);

@@ -4,6 +4,20 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.16] · 2026-12-20
+
+### Corregido
+- **Búsqueda de direcciones en Modo PC:** la búsqueda con Photon y la geocodificación inversa vuelven a funcionar (Photon ya no acepta `es` como idioma; ahora usa `default` para español y `en` para inglés).
+- **Resumen de viaje con mapa real:** el recorrido grabado se dibuja sobre un mapa interactivo y, si el viaje tenía ruta planificada, también se muestra el trayecto del plan (guardado en el viaje) con botones para mostrar u ocultar «Recorrido» y «Plan»; sin internet cae al paquete offline.
+- **Etiquetas en inglés:** los nombres de modo y límites en Garaje, Estado y Diagnóstico ya no mezclan texto en español («Eco · Hasta 10 km/h» → «Eco · Up to 10 km/h»), y las cifras usan el formato del idioma elegido.
+
+### Añadido
+- **Modo PC más completo y ordenado:** el panel ahora usa pestañas (**Estado**, **Viajes**, **Planificar** y **Programados**) en lugar de una sola página, con tema claro/oscuro guardado, selector de idioma español/inglés, búsqueda y resumen de viajes (cantidad y km acumulados), y botón **Editar** en viajes programados para cambiar nombre, paradas, prioridad o ida y vuelta y guardar los cambios.
+- **Confirmación antes de guardar un viaje:** al terminar un viaje, si se recorrieron menos de 50 m o había una ruta planificada y no se llegó al destino, la app pregunta si guardar, descartar o seguir viaje. Descartar detiene el servicio sin guardar el viaje ni la última summary.
+
+### Cambiado
+- **Sitio, documentación y README actualizados (ES/EN):** nuevas capturas reales en español e inglés para la web y la documentación, galería sin clic para ampliar, enlaces a app web/Panel PC en pestaña nueva, documentación integrada al diseño del sitio y foco en la app del teléfono con su Modo PC servido para la PC (sin promocionar el `.exe`).
+
 ## [1.1.15] · 2026-12-20
 
 ### Corregido

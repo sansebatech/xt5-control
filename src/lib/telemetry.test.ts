@@ -170,10 +170,15 @@ describe('protocolo BLE del EROBOT', () => {
     expect(modeName(2)).toBe('D');
     expect(modeName(3)).toBe('S');
     expect(modeName(9)).toBe('Modo 9');
+    expect(modeName(0, 'en')).toBe('Walk');
+    expect(modeName(1, 'en')).toBe('Eco');
+    expect(modeName(9, 'en')).toBe('Mode 9');
     expect(modeLimitLabel(0)).toBe('Hasta 6 km/h');
     expect(modeLimitLabel(1)).toBe('Hasta 10 km/h');
     expect(modeLimitLabel(2)).toBe('Hasta 15 km/h');
     expect(modeLimitLabel(3)).toBe('Hasta 50 km/h (25 con limitador)');
+    expect(modeLimitLabel(1, 'en')).toBe('Up to 10 km/h');
+    expect(modeLimitLabel(3, 'en')).toBe('Up to 50 km/h (25 with limiter)');
     expect(modeLimitLabel(9)).toBeNull();
   });
 });

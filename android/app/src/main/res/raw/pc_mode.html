@@ -669,9 +669,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
 </style>
 <style>
-  :root { --bg:#0B0C0E; --surface:#13161B; --surface2:#191D24; --line:#2B303A; --ink:#F4EFE6; --muted:#B9B4AA; --dim:#8B877E; --orange:#FF6A1A; --ok:#3FBF8F; }
+  :root { --bg:#0B0C0E; --surface:#13161B; --surface2:#191D24; --line:#2B303A; --ink:#F4EFE6; --muted:#B9B4AA; --dim:#8B877E; --orange:#FF6A1A; --ok:#3FBF8F; color-scheme: dark; }
+  html[data-theme="light"] { --bg:#F3F0E9; --surface:#FFFFFF; --surface2:#F7F4EE; --line:#D9D2C5; --ink:#17181B; --muted:#5F5B53; --dim:#7B756B; --orange:#D9480F; --ok:#178A5F; color-scheme: light; }
   * { box-sizing: border-box; }
   body { margin:0; background:radial-gradient(900px 500px at 85% 0%, rgba(255,106,26,.16), transparent 60%), var(--bg); color:var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height:1.45; }
+  html[data-theme="light"] body { background:radial-gradient(900px 500px at 85% 0%, rgba(217,72,15,.10), transparent 60%), var(--bg); }
+  html[data-theme="light"] button.primary, html[data-theme="light"] .btn.primary { color:#fff; }
+  html[data-theme="light"] button.primary:hover, html[data-theme="light"] .btn.primary:hover { color:#fff; }
+  .head-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .mini-btn { padding:6px 10px; font-size:12px; font-weight:650; }
+  .search-input { width:100%; margin:0 0 10px; font:inherit; font-size:13px; color:var(--ink); background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:8px 10px; }
+  .search-input:focus { outline:2px solid var(--orange); outline-offset:1px; }
+  .trips-summary { margin:0 0 8px; color:var(--dim); font-size:11.5px; }
+  .planned-item__actions { display:flex; gap:6px; flex:0 0 auto; flex-wrap:wrap; justify-content:flex-end; }
+  .planned-item__actions button { padding:5px 8px; font-size:11.5px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 16px 42px; }
   header { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
   .brand { display:flex; align-items:center; gap:10px; }
@@ -739,6 +750,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .plan-map-wrap { margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0a0c0f; }
   .plan-map { width:100%; height:280px; background:#0a0c0f; }
   .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(0.92) saturate(0.72); }
+  html[data-theme="light"] .leaflet-tile-pane { filter:none; }
+  html[data-theme="light"] .detail-map-wrap, html[data-theme="light"] .plan-map-wrap, html[data-theme="light"] .detail-map, html[data-theme="light"] .plan-map { background:#e9e5dc; }
+  html[data-theme="light"] .leaflet-control-attribution { background:rgba(255,255,255,.82) !important; color:#6b655b !important; }
+  html[data-theme="light"] .plan-marker { border-color:#fff; }
   .plan-map-fallback { margin:0; padding:18px 12px; font-size:12.5px; color:var(--muted); }
   .plan-marker-wrap { background:transparent; border:0; }
   .plan-marker {
@@ -784,6 +799,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .planned-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border-radius:11px; border:1px solid var(--line); background:var(--surface2); }
   .planned-item b { display:block; font-size:13.5px; }
   .planned-item small { display:block; color:var(--muted); font-size:11.5px; margin-top:2px; }
+  .tabs { display:flex; gap:6px; padding:6px; margin:0 0 16px; background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow-x:auto; position:sticky; top:8px; z-index:20; }
+  .tab-btn { flex:1 1 0; justify-content:center; border:0; background:transparent; color:var(--muted); padding:9px 12px; white-space:nowrap; }
+  .tab-btn:hover { color:var(--ink); background:var(--surface2); border-color:transparent; }
+  .tab-btn[aria-selected="true"] { background:var(--orange); color:#140a05; }
+  html[data-theme="light"] .tab-btn[aria-selected="true"] { color:#fff; }
+  .tab-count { display:inline-flex; align-items:center; justify-content:center; min-width:18px; padding:1px 6px; border-radius:999px; background:var(--surface2); color:var(--ink); font-size:11px; font-weight:700; }
+  .tab-btn[aria-selected="true"] .tab-count { background:rgba(0,0,0,.18); color:inherit; }
+  .pc-view[hidden] { display:none !important; }
+  .pc-view .planner { margin-top:0; }
   @media (max-width: 860px) { .layout, .planner { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
@@ -795,7 +819,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2B303A" stroke-width="8"/><path d="M 108 230 A 142 142 0 0 1 317 139" fill="none" stroke="#FF6A1A" stroke-width="28" stroke-linecap="round"/><g stroke="#F4EFE6" stroke-width="10" stroke-linecap="round"><line x1="246" y1="142" x2="246" y2="156"/><line x1="196" y1="160" x2="204" y2="171"/></g><g><circle cx="174" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="338" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="174" cy="338" r="9" fill="#FF6A1A"/><circle cx="338" cy="338" r="9" fill="#FF6A1A"/><rect x="188" y="314" width="138" height="24" rx="12" fill="#FF6A1A"/><path d="M 208 318 L 178 198" fill="none" stroke="#F4EFE6" stroke-width="24" stroke-linecap="round"/><path d="M 134 192 H 220" fill="none" stroke="#F4EFE6" stroke-width="22" stroke-linecap="round"/></g><path d="M 380 124 a 30 30 0 0 1 30 30 c 0 21 -30 64 -30 64 s -30 -43 -30 -64 a 30 30 0 0 1 30 -30 z" fill="#FF6A1A"/><circle cx="380" cy="154" r="10" fill="#0B0C0E"/></svg>
       <div><strong>XT5 Control</strong><small data-i18n="sub">Modo PC experimental · desde el teléfono</small></div>
     </div>
-    <span class="chip" id="conn-chip"><i></i><span data-i18n="checking">Conectando…</span></span>
+    <div class="head-actions">
+      <button type="button" id="lang-toggle" class="mini-btn" aria-label="Switch language">EN</button>
+      <button type="button" id="theme-toggle" class="mini-btn" aria-label="Cambiar tema">☀ Claro</button>
+      <span class="chip" id="conn-chip"><i></i><span data-i18n="checking">Conectando…</span></span>
+    </div>
   </header>
 
   <h1 data-i18n="title">Tu teléfono como servidor local</h1>
@@ -809,98 +837,118 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
   </div>
 
-  <section class="grid stats" aria-live="polite">
-    <div class="card stat is-accent"><span data-i18n="battery">Batería</span><b id="st-battery">--</b></div>
-    <div class="card stat"><span data-i18n="voltage">Voltaje</span><b id="st-voltage">--</b></div>
-    <div class="card stat"><span data-i18n="speed">Velocidad</span><b id="st-speed">--</b></div>
-    <div class="card stat"><span data-i18n="odometer">Odómetro</span><b id="st-odo">--</b></div>
-    <div class="card stat" id="st-lock-card"><span data-i18n="lock">Bloqueo</span><b id="st-lock">--</b></div>
-    <div class="card stat" id="st-lights-card"><span data-i18n="lights">Luces</span><b id="st-lights">--</b></div>
+  <nav class="tabs" role="tablist" aria-label="Secciones del Modo PC">
+    <button type="button" class="tab-btn" role="tab" id="pc-tab-estado" aria-controls="pc-view-estado" aria-selected="true" data-pc-tab="estado"><span data-i18n="tabEstado">Estado</span></button>
+    <button type="button" class="tab-btn" role="tab" id="pc-tab-viajes" aria-controls="pc-view-viajes" aria-selected="false" data-pc-tab="viajes"><span data-i18n="tabViajes">Viajes</span><span class="tab-count" id="tab-trips-count" hidden>0</span></button>
+    <button type="button" class="tab-btn" role="tab" id="pc-tab-planificar" aria-controls="pc-view-planificar" aria-selected="false" data-pc-tab="planificar"><span data-i18n="tabPlanificar">Planificar</span></button>
+    <button type="button" class="tab-btn" role="tab" id="pc-tab-programados" aria-controls="pc-view-programados" aria-selected="false" data-pc-tab="programados"><span data-i18n="tabProgramados">Programados</span><span class="tab-count" id="tab-planned-count" hidden>0</span></button>
+  </nav>
+
+  <section class="pc-view" id="pc-view-estado" data-pc-view="estado" role="tabpanel" aria-labelledby="pc-tab-estado">
+    <section class="grid stats" aria-live="polite">
+      <div class="card stat is-accent"><span data-i18n="battery">Batería</span><b id="st-battery">--</b></div>
+      <div class="card stat"><span data-i18n="voltage">Voltaje</span><b id="st-voltage">--</b></div>
+      <div class="card stat"><span data-i18n="speed">Velocidad</span><b id="st-speed">--</b></div>
+      <div class="card stat"><span data-i18n="odometer">Odómetro</span><b id="st-odo">--</b></div>
+      <div class="card stat" id="st-lock-card"><span data-i18n="lock">Bloqueo</span><b id="st-lock">--</b></div>
+      <div class="card stat" id="st-lights-card"><span data-i18n="lights">Luces</span><b id="st-lights">--</b></div>
+    </section>
+    <section class="flags" aria-live="polite">
+      <span class="flag" id="flag-limit"><i></i><b data-i18n="flagLimit">Limitador</b><em id="flag-limit-val">--</em></span>
+      <span class="flag" id="flag-kick"><i></i><b data-i18n="flagKick">Zero start</b><em id="flag-kick-val">--</em></span>
+      <span class="flag" id="flag-cruise"><i></i><b data-i18n="flagCruise">Crucero</b><em id="flag-cruise-val">--</em></span>
+      <span class="flag" id="flag-units"><i></i><b data-i18n="flagUnits">Unidades</b><em id="flag-units-val">--</em></span>
+    </section>
   </section>
 
-  <section class="flags" aria-live="polite">
-    <span class="flag" id="flag-limit"><i></i><b data-i18n="flagLimit">Limitador</b><em id="flag-limit-val">--</em></span>
-    <span class="flag" id="flag-kick"><i></i><b data-i18n="flagKick">Zero start</b><em id="flag-kick-val">--</em></span>
-    <span class="flag" id="flag-cruise"><i></i><b data-i18n="flagCruise">Crucero</b><em id="flag-cruise-val">--</em></span>
-    <span class="flag" id="flag-units"><i></i><b data-i18n="flagUnits">Unidades</b><em id="flag-units-val">--</em></span>
+  <section class="pc-view" id="pc-view-viajes" data-pc-view="viajes" role="tabpanel" aria-labelledby="pc-tab-viajes" hidden>
+    <div class="layout">
+      <section class="box">
+        <div class="box__head">
+          <h2 data-i18n="trips">Viajes en el teléfono</h2>
+          <button type="button" id="refresh-trips" data-i18n="refresh">Actualizar</button>
+        </div>
+        <p class="trips-summary" id="trips-summary"></p>
+        <input class="search-input" id="trip-search" type="search" data-i18n-placeholder="searchTripsPh" placeholder="Buscar por nombre o fecha…" aria-label="Buscar viajes" hidden>
+        <ul class="trip-list" id="trip-list"></ul>
+        <p class="empty" id="trips-empty" data-i18n="noTrips">Todavía no hay viajes grabados en el teléfono.</p>
+      </section>
+
+      <section class="box" id="detail-box">
+        <div class="box__head">
+          <h2 id="detail-title" data-i18n="detail">Detalle del viaje</h2>
+        </div>
+        <p class="empty" id="detail-empty" data-i18n="pickTrip">Elegí un viaje de la lista para ver el recorrido y descargarlo.</p>
+        <div id="detail-content" hidden>
+          <div class="detail-map-wrap">
+            <svg class="detail-map detail-map--svg" id="detail-map-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+            <div class="detail-map" id="detail-map" hidden></div>
+          </div>
+          <div class="detail-stats" id="detail-stats"></div>
+          <div class="actions">
+            <button type="button" class="primary" id="repeat-trip" data-i18n="repeatTrip">Repetir este viaje</button>
+            <button type="button" id="dl-gpx">GPX</button>
+            <button type="button" id="dl-csv">CSV</button>
+            <button type="button" id="dl-json">JSON</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </section>
 
-  <div class="layout">
-    <section class="box">
-      <div class="box__head">
-        <h2 data-i18n="trips">Viajes en el teléfono</h2>
-        <button type="button" id="refresh-trips" data-i18n="refresh">Actualizar</button>
-      </div>
-      <ul class="trip-list" id="trip-list"></ul>
-      <p class="empty" id="trips-empty" data-i18n="noTrips">Todavía no hay viajes grabados en el teléfono.</p>
-    </section>
-
-    <section class="box" id="detail-box">
-      <div class="box__head">
-        <h2 id="detail-title" data-i18n="detail">Detalle del viaje</h2>
-      </div>
-      <p class="empty" id="detail-empty" data-i18n="pickTrip">Elegí un viaje de la lista para ver el recorrido y descargarlo.</p>
-      <div id="detail-content" hidden>
-        <div class="detail-map-wrap">
-          <svg class="detail-map detail-map--svg" id="detail-map-svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-          <div class="detail-map" id="detail-map" hidden></div>
+  <section class="pc-view" id="pc-view-planificar" data-pc-view="planificar" role="tabpanel" aria-labelledby="pc-tab-planificar" hidden>
+    <section class="planner" id="planner">
+      <div class="box">
+        <div class="box__head">
+          <h2 data-i18n="planTitle">Programar un viaje</h2>
         </div>
-        <div class="detail-stats" id="detail-stats"></div>
-        <div class="actions">
-          <button type="button" class="primary" id="repeat-trip" data-i18n="repeatTrip">Repetir este viaje</button>
-          <button type="button" id="dl-gpx">GPX</button>
-          <button type="button" id="dl-csv">CSV</button>
-          <button type="button" id="dl-json">JSON</button>
-        </div>
-      </div>
-    </section>
-  </div>
-
-  <section class="planner" id="planner">
-    <div class="box">
-      <div class="box__head">
-        <h2 data-i18n="planTitle">Programar un viaje</h2>
-      </div>
-      <p class="empty" data-i18n="planLead">Elegí origen, destino y paradas opcionales. El viaje queda guardado en el teléfono listo para abrirlo en el planificador.</p>
-      <label class="field">
-        <span data-i18n="planName">Nombre del viaje</span>
-        <input id="plan-name" type="text" maxlength="80" data-i18n-placeholder="planNamePh" placeholder="Ej: Ida al trabajo">
-      </label>
-      <div id="plan-stops"></div>
-      <div class="actions" style="margin-top:10px">
-        <button type="button" id="plan-add-stop" data-i18n="planAddStop">＋ Agregar parada</button>
-      </div>
-      <div class="plan-map-wrap">
-        <div class="plan-map" id="plan-map" aria-label="Mapa para elegir puntos"></div>
-        <p class="plan-map-fallback" id="plan-map-fallback" hidden data-i18n="planMapUnavailable">No se pudo cargar el mapa (sin internet en la PC); podés pegar lat, lon o buscar direcciones.</p>
-      </div>
-      <p class="fine" data-i18n="planMapHint">Hacé clic en el mapa para marcar A, B o más paradas; podés arrastrar los puntos o usar «Elegir en mapa» en cada parada.</p>
-      <div class="plan-opts">
+        <p class="empty" data-i18n="planLead">Elegí origen, destino y paradas opcionales. El viaje queda guardado en el teléfono listo para abrirlo en el planificador.</p>
         <label class="field">
-          <span data-i18n="planPref">Prioridad</span>
-          <select id="plan-pref">
-            <option value="balanced" data-i18n="prefBalanced">Equilibrada</option>
-            <option value="fast" data-i18n="prefFast">Rápida</option>
-            <option value="safe" data-i18n="prefSafe">Segura</option>
-            <option value="eco" data-i18n="prefEco">Autonomía</option>
-          </select>
+          <span data-i18n="planName">Nombre del viaje</span>
+          <input id="plan-name" type="text" maxlength="80" data-i18n-placeholder="planNamePh" placeholder="Ej: Ida al trabajo">
         </label>
-        <label class="check"><input type="checkbox" id="plan-round"> <span data-i18n="planRound">Ida y vuelta</span></label>
+        <div id="plan-stops"></div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" id="plan-add-stop" data-i18n="planAddStop">＋ Agregar parada</button>
+        </div>
+        <div class="plan-map-wrap">
+          <div class="plan-map" id="plan-map" aria-label="Mapa para elegir puntos"></div>
+          <p class="plan-map-fallback" id="plan-map-fallback" hidden data-i18n="planMapUnavailable">No se pudo cargar el mapa (sin internet en la PC); podés pegar lat, lon o buscar direcciones.</p>
+        </div>
+        <p class="fine" data-i18n="planMapHint">Hacé clic en el mapa para marcar A, B o más paradas; podés arrastrar los puntos o usar «Elegir en mapa» en cada parada.</p>
+        <div class="plan-opts">
+          <label class="field">
+            <span data-i18n="planPref">Prioridad</span>
+            <select id="plan-pref">
+              <option value="balanced" data-i18n="prefBalanced">Equilibrada</option>
+              <option value="fast" data-i18n="prefFast">Rápida</option>
+              <option value="safe" data-i18n="prefSafe">Segura</option>
+              <option value="eco" data-i18n="prefEco">Autonomía</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" id="plan-round"> <span data-i18n="planRound">Ida y vuelta</span></label>
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button type="button" class="primary" id="plan-submit" data-i18n="planSave">Programar en el teléfono</button>
+          <button type="button" id="plan-cancel-edit" data-i18n="planCancelEdit" hidden>Cancelar edición</button>
+        </div>
+        <p class="fine" data-i18n="planHint">Buscá una dirección o pegá coordenadas (lat, lon). El teléfono calcula el recorrido al abrirlo.</p>
+        <p class="plan-msg" id="plan-msg" role="status"></p>
       </div>
-      <div class="actions" style="margin-top:10px">
-        <button type="button" class="primary" id="plan-submit" data-i18n="planSave">Programar en el teléfono</button>
+    </section>
+  </section>
+
+  <section class="pc-view" id="pc-view-programados" data-pc-view="programados" role="tabpanel" aria-labelledby="pc-tab-programados" hidden>
+    <section class="planner">
+      <div class="box">
+        <div class="box__head">
+          <h2 data-i18n="plannedTitle">Programados en el teléfono</h2>
+          <button type="button" id="refresh-planned" data-i18n="refresh">Actualizar</button>
+        </div>
+        <ul class="planned-list" id="planned-list"></ul>
+        <p class="empty" id="planned-empty" data-i18n="plannedEmpty">Todavía no hay viajes programados.</p>
       </div>
-      <p class="fine" data-i18n="planHint">Buscá una dirección o pegá coordenadas (lat, lon). El teléfono calcula el recorrido al abrirlo.</p>
-      <p class="plan-msg" id="plan-msg" role="status"></p>
-    </div>
-    <div class="box">
-      <div class="box__head">
-        <h2 data-i18n="plannedTitle">Programados en el teléfono</h2>
-        <button type="button" id="refresh-planned" data-i18n="refresh">Actualizar</button>
-      </div>
-      <ul class="planned-list" id="planned-list"></ul>
-      <p class="empty" id="planned-empty" data-i18n="plannedEmpty">Todavía no hay viajes programados.</p>
-    </div>
+    </section>
   </section>
   <p class="fine" data-i18n="fine">Modo PC experimental: el teléfono y la PC tienen que estar en la misma Wi-Fi. Podés apagar la pantalla o dejar la app en segundo plano mientras la notificación fija del Modo PC siga activa. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.</p>
 </div>
@@ -918,6 +966,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   var T = {
     es: {
       sub: 'Modo PC experimental · desde el teléfono',
+      themeLight: 'Claro', themeDark: 'Oscuro', themeToLight: 'Cambiar a tema claro', themeToDark: 'Cambiar a tema oscuro',
+      langSwitchAria: 'Switch to English', searchTripsPh: 'Buscar por nombre o fecha…', searchTripsAria: 'Buscar viajes',
+      tabEstado: 'Estado', tabViajes: 'Viajes', tabPlanificar: 'Planificar', tabProgramados: 'Programados', tabsAria: 'Secciones del Modo PC',
+      noFilteredTrips: 'No hay viajes que coincidan con la búsqueda.', tripsTotal: 'km acumulados',
+      planEdit: 'Editar', planEditing: 'Editando un viaje programado. Cambiá lo que quieras y guardá los cambios.', planCancelEdit: 'Cancelar edición',
+      planUpdated: 'Viaje programado actualizado.', planEditError: 'No se pudo actualizar el viaje programado.', planSaveChanges: 'Guardar cambios',
       title: 'Tu teléfono como servidor local',
       lead: 'Esta página la sirve la app XT5 Control desde el teléfono en la misma red Wi-Fi. No hace falta instalar nada en la PC.',
       checking: 'Conectando…', online: 'Teléfono conectado', offline: 'Sin respuesta del teléfono', noToken: 'Abrí esta página con el enlace que muestra la app o escribí el código de acceso.', codePrompt: 'Escribí el código que muestra el Modo PC en el teléfono', codePlaceholder: 'Código', enter: 'Entrar', badCode: 'Código incorrecto. Revisá el código de verificación en el teléfono.',
@@ -947,6 +1001,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
     },
     en: {
       sub: 'Experimental PC mode · from your phone',
+      themeLight: 'Light', themeDark: 'Dark', themeToLight: 'Switch to light theme', themeToDark: 'Switch to dark theme',
+      langSwitchAria: 'Cambiar a español', searchTripsPh: 'Search by name or date…', searchTripsAria: 'Search trips',
+      tabEstado: 'Status', tabViajes: 'Trips', tabPlanificar: 'Plan', tabProgramados: 'Planned', tabsAria: 'PC mode sections',
+      noFilteredTrips: 'No trips match the search.', tripsTotal: 'km total',
+      planEdit: 'Edit', planEditing: 'Editing a planned trip. Change anything you need and save the changes.', planCancelEdit: 'Cancel editing',
+      planUpdated: 'Planned trip updated.', planEditError: 'Could not update the planned trip.', planSaveChanges: 'Save changes',
       title: 'Your phone as a local server',
       lead: 'This page is served by the XT5 Control app from your phone on the same Wi-Fi network. Nothing needs to be installed on the PC.',
       checking: 'Connecting…', online: 'Phone connected', offline: 'No response from phone', noToken: 'Open this page with the link shown in the app or enter the access code.', codePrompt: 'Enter the code shown by PC mode on the phone', codePlaceholder: 'Code', enter: 'Enter', badCode: 'Wrong code. Check the verification code on the phone.',
@@ -975,15 +1035,117 @@ svg.leaflet-image-layer.leaflet-interactive path {
       repeatTrip: 'Repeat this trip', repeatSaved: 'Repeated trip saved on the phone.', repeatNoTrack: 'This trip has no route with a start and end to repeat.'
     }
   };
-  var lang = String(navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+  var langParam = new URLSearchParams(location.search).get('lang');
+  var storedLang = null;
+  try { storedLang = localStorage.getItem('xt5-pc-lang'); } catch (e) {}
+  if (langParam === 'es' || langParam === 'en') {
+    try { localStorage.setItem('xt5-pc-lang', langParam); } catch (e) {}
+  }
+  var lang = (langParam === 'es' || langParam === 'en')
+    ? langParam
+    : (storedLang === 'es' || storedLang === 'en'
+      ? storedLang
+      : (String(navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en'));
   document.documentElement.lang = lang;
   var L = T[lang];
   function $(id) { return document.getElementById(id); }
   function tr(key) { return L[key] || key; }
   document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (L[k]) el.textContent = L[k]; });
   document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { var k = el.getAttribute('data-i18n-placeholder'); if (L[k]) el.setAttribute('placeholder', L[k]); });
+  var storedTheme = null;
+  try { storedTheme = localStorage.getItem('xt5-pc-theme'); } catch (e) {}
+  var theme = (storedTheme === 'light' || storedTheme === 'dark')
+    ? storedTheme
+    : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  function applyTheme(next) {
+    theme = next === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    var btn = $('theme-toggle');
+    if (btn) {
+      var nextMode = theme === 'light' ? 'dark' : 'light';
+      btn.textContent = nextMode === 'light' ? '☀ ' + tr('themeLight') : '☾ ' + tr('themeDark');
+      btn.title = nextMode === 'light' ? tr('themeToLight') : tr('themeToDark');
+      btn.setAttribute('aria-label', btn.title);
+    }
+  }
+  applyTheme(theme);
+  if ($('theme-toggle')) {
+    $('theme-toggle').addEventListener('click', function () {
+      var next = theme === 'light' ? 'dark' : 'light';
+      try { localStorage.setItem('xt5-pc-theme', next); } catch (e) {}
+      applyTheme(next);
+    });
+  }
+  if ($('lang-toggle')) {
+    $('lang-toggle').textContent = lang === 'es' ? 'EN' : 'ES';
+    $('lang-toggle').title = tr('langSwitchAria');
+    $('lang-toggle').setAttribute('aria-label', tr('langSwitchAria'));
+    $('lang-toggle').addEventListener('click', function () {
+      var next = lang === 'es' ? 'en' : 'es';
+      try { localStorage.setItem('xt5-pc-lang', next); } catch (e) {}
+      try {
+        var u = new URL(location.href);
+        u.searchParams.set('lang', next);
+        location.href = u.toString();
+      } catch (e) {
+        location.reload();
+      }
+    });
+  }
   var token = new URLSearchParams(location.search).get('token') || '';
   var selectedTrip = null;
+  var allTrips = [];
+  var tripQuery = '';
+  var pcTabs = ['estado', 'viajes', 'planificar', 'programados'];
+  var currentPcTab = 'estado';
+  function activatePcTab(name, opts) {
+    if (pcTabs.indexOf(name) < 0) name = 'estado';
+    currentPcTab = name;
+    document.querySelectorAll('[data-pc-view]').forEach(function (view) {
+      view.hidden = view.getAttribute('data-pc-view') !== name;
+    });
+    document.querySelectorAll('[data-pc-tab]').forEach(function (btn) {
+      var on = btn.getAttribute('data-pc-tab') === name;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+    });
+    try { localStorage.setItem('xt5-pc-tab', name); } catch (e) {}
+    if (opts && opts.hash) {
+      try {
+        history.replaceState(null, '', location.pathname + location.search + (name === 'estado' ? '' : '#' + name));
+      } catch (e) {}
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+    window.setTimeout(function () {
+      if (name === 'viajes') {
+        if (selectedTrip) drawMap(selectedTrip.track);
+        if (detailMap) { try { detailMap.invalidateSize(); } catch (e) {} }
+      }
+      if (name === 'planificar') {
+        initPlanMap();
+        if (planMap) { try { planMap.invalidateSize(); } catch (e) {} }
+        if (planMap && planStops.some(function (st) { return st.lat != null && st.lon != null; })) {
+          updatePlanMarkers(true);
+        } else if (planMap) {
+          locateUserOnMap(planMap, { silent: true, centerOnly: true });
+        }
+      }
+    }, 60);
+  }
+  document.querySelectorAll('[data-pc-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { activatePcTab(btn.getAttribute('data-pc-tab'), { hash: true }); });
+    btn.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft') return;
+      var idx = pcTabs.indexOf(currentPcTab);
+      var next = (idx + (ev.key === 'ArrowRight' ? 1 : -1) + pcTabs.length) % pcTabs.length;
+      ev.preventDefault();
+      activatePcTab(pcTabs[next], { hash: true });
+      var target = document.querySelector('[data-pc-tab="' + pcTabs[next] + '"]');
+      if (target) target.focus();
+    });
+  });
+  var tablist = document.querySelector('[role="tablist"]');
+  if (tablist) tablist.setAttribute('aria-label', tr('tabsAria'));
   var banner = $('banner');
   function showBanner(msg) { banner.textContent = msg; banner.classList.toggle('is-on', Boolean(msg)); }
   function api(path) {
@@ -1142,7 +1304,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     var pts = (track || []).filter(function (p) { return typeof p.lat === 'number' && typeof p.lon === 'number'; });
     var svg = $('detail-map-svg');
     var mapEl = $('detail-map');
-    if (window.L && mapEl) {
+    if (window.L && mapEl && $('pc-view-viajes') && !$('pc-view-viajes').hidden) {
       if (svg) svg.style.display = 'none';
       mapEl.hidden = false;
       mapEl.style.display = 'block';
@@ -1179,6 +1341,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     selectedTrip = trip;
     $('detail-empty').hidden = true;
     $('detail-content').hidden = false;
+    renderTripList();
     $('detail-title').textContent = trip.routeName || (lang === 'es' ? 'Viaje libre' : 'Free trip');
     drawMap(trip.track);
     var stats = [
@@ -1207,16 +1370,52 @@ svg.leaflet-image-layer.leaflet-interactive path {
       document.querySelectorAll('.trip-item[data-id]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-id') === String(id)); });
     }).catch(function () { showBanner(tr('requestError')); });
   }
+  function renderTripList() {
+    var tripsBadge = $('tab-trips-count');
+    if (tripsBadge) {
+      tripsBadge.textContent = String(allTrips.length);
+      tripsBadge.hidden = allTrips.length === 0;
+    }
+    var q = tripQuery.trim().toLowerCase();
+    var visible = allTrips.filter(function (t) {
+      if (!q) return true;
+      var name = String(t.routeName || (lang === 'es' ? 'Viaje libre' : 'Free trip')).toLowerCase();
+      return name.indexOf(q) >= 0 || fmtDate(t.startedAt).toLowerCase().indexOf(q) >= 0;
+    });
+    $('trips-empty').hidden = visible.length > 0;
+    $('trips-empty').textContent = allTrips.length && !visible.length ? tr('noFilteredTrips') : tr('noTrips');
+    var totalKm = allTrips.reduce(function (acc, t) { return acc + (Number(t.distanceM) || 0); }, 0) / 1000;
+    var summary = $('trips-summary');
+    if (summary) {
+      summary.hidden = allTrips.length === 0;
+      var countText = lang === 'es'
+        ? (allTrips.length === 1 ? '1 viaje' : allTrips.length + ' viajes')
+        : (allTrips.length === 1 ? '1 trip' : allTrips.length + ' trips');
+      summary.textContent = allTrips.length ? countText + ' · ' + totalKm.toFixed(1) + ' ' + tr('tripsTotal') : '';
+    }
+    var search = $('trip-search');
+    if (search) {
+      search.hidden = allTrips.length === 0;
+      search.setAttribute('aria-label', tr('searchTripsAria'));
+    }
+    $('trip-list').innerHTML = visible.map(function (t) {
+      var km = ((t.distanceM || 0) / 1000).toFixed(1);
+      var active = selectedTrip && String(selectedTrip.id) === String(t.id) ? ' is-active' : '';
+      return '<li><button type="button" class="trip-item' + active + '" data-id="' + esc(t.id) + '"><span><b>' + esc(t.routeName || (lang === 'es' ? 'Viaje libre' : 'Free trip')) + '</b><small>' + esc(fmtDate(t.startedAt)) + ' · ' + km + ' km</small></span><span>→</span></button></li>';
+    }).join('');
+    $('trip-list').querySelectorAll('.trip-item').forEach(function (btn) {
+      btn.addEventListener('click', function () { loadTrip(btn.getAttribute('data-id')); });
+    });
+  }
   function loadTrips() {
     return api('/api/trips').then(function (res) {
-      var list = res.trips || [];
-      $('trips-empty').hidden = list.length > 0;
-      $('trip-list').innerHTML = list.map(function (t) {
-        var km = ((t.distanceM || 0) / 1000).toFixed(1);
-        return '<li><button type="button" class="trip-item" data-id="' + esc(t.id) + '"><span><b>' + esc(t.routeName || (lang === 'es' ? 'Viaje libre' : 'Free trip')) + '</b><small>' + esc(fmtDate(t.startedAt)) + ' · ' + km + ' km</small></span><span>→</span></button></li>';
-      }).join('');
-      document.querySelectorAll('.trip-item').forEach(function (btn) { btn.addEventListener('click', function () { loadTrip(btn.getAttribute('data-id')); }); });
-      if (list.length > 0 && !selectedTrip) loadTrip(list[0].id);
+      allTrips = res.trips || [];
+      renderTripList();
+      if (allTrips.length > 0 && !selectedTrip) loadTrip(allTrips[0].id);
+      if (selectedTrip) {
+        var still = allTrips.some(function (t) { return String(t.id) === String(selectedTrip.id); });
+        if (!still) { selectedTrip = null; $('detail-empty').hidden = false; $('detail-content').hidden = true; }
+      }
     }).catch(function (err) { showBanner(tr('requestError') + (err && err.message ? ' (' + err.message + ')' : '')); });
   }
   function statusLoop() {
@@ -1236,6 +1435,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     return rows.join('\n') + '\n';
   }
   $('refresh-trips').addEventListener('click', function () { loadTrips(); });
+  if ($('trip-search')) $('trip-search').addEventListener('input', function (ev) { tripQuery = ev.target.value || ''; renderTripList(); });
   $('dl-gpx').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '.gpx', 'application/gpx+xml', gpx(selectedTrip)); });
   $('dl-csv').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '-muestras.csv', 'text/csv', csv(selectedTrip)); });
   $('dl-json').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '.json', 'application/json', JSON.stringify(selectedTrip, null, 2)); });
@@ -1253,6 +1453,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   if ($('gate-code')) $('gate-code').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); submitCode(); } });
 
   var planStops = [{ name: '', lat: null, lon: null, query: '' }, { name: '', lat: null, lon: null, query: '' }];
+  var editingPlannedId = null;
   var planMsg = $('plan-msg');
   function setPlanMsg(text, isError) { planMsg.textContent = text || ''; planMsg.classList.toggle('is-error', Boolean(isError)); }
   function coordsFromQuery(text) {
@@ -1278,6 +1479,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function initPlanMap() {
     var el = $('plan-map');
     if (!el || planMap) return;
+    if (el.offsetWidth === 0) return;
     if (el.className.indexOf('leaflet-container') >= 0) return;
     if (!window.L) {
       if (planMapWaitStarted) return;
@@ -1348,7 +1550,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     updatePlanMarkers(true);
     setPlanMsg('', false);
     var target = stop;
-    fetch('https://photon.komoot.io/reverse?lon=' + stop.lon + '&lat=' + stop.lat + '&lang=' + (lang === 'es' ? 'es' : 'en'), { cache: 'no-store' })
+    fetch('https://photon.komoot.io/reverse?lon=' + stop.lon + '&lat=' + stop.lat + '&lang=' + (lang === 'en' ? 'en' : 'default'), { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         var f = data && data.features && data.features[0];
@@ -1474,7 +1676,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         stop.lat = null; stop.lon = null; stop.name = ''; stop.query = q;
         refreshStatus();
         status.textContent = tr('planSearching');
-        fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=5&lang=' + (lang === 'es' ? 'es' : 'en'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
+        fetch('https://photon.komoot.io/api/?q=' + encodeURIComponent(q) + '&limit=5&lang=' + (lang === 'en' ? 'en' : 'default'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (data) {
           if (input.value.trim() !== q) return;
           var feats = (data && data.features) || [];
           suggest.innerHTML = '';
@@ -1523,6 +1725,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if (!token) return;
     api('/api/planned').then(function (res) {
       var list = res.trips || [];
+      var plannedBadge = $('tab-planned-count');
+      if (plannedBadge) {
+        plannedBadge.textContent = String(list.length);
+        plannedBadge.hidden = list.length === 0;
+      }
       $('planned-empty').hidden = list.length > 0;
       var el = $('planned-list');
       el.innerHTML = '';
@@ -1535,12 +1742,21 @@ svg.leaflet-image-layer.leaflet-interactive path {
         var b = document.createElement('b'); b.textContent = trip.name || '';
         var small = document.createElement('small'); small.textContent = summary + (trip.createdAt ? ' · ' + fmtDate(trip.createdAt) : '');
         body.appendChild(b); body.appendChild(small);
+        var actions = document.createElement('div');
+        actions.className = 'planned-item__actions';
+        var edit = document.createElement('button');
+        edit.type = 'button'; edit.textContent = tr('planEdit');
+        edit.addEventListener('click', function () { startPlanEdit(trip); });
         var btn = document.createElement('button');
         btn.type = 'button'; btn.textContent = tr('planRemove');
         btn.addEventListener('click', function () {
-          apiSend('/api/planned/' + encodeURIComponent(trip.id), 'DELETE').then(function () { refreshPlanned(); }).catch(function () { setPlanMsg(tr('planError'), true); });
+          apiSend('/api/planned/' + encodeURIComponent(trip.id), 'DELETE').then(function () {
+            if (editingPlannedId && String(editingPlannedId) === String(trip.id)) resetPlannerForm();
+            refreshPlanned();
+          }).catch(function () { setPlanMsg(tr('planEditError'), true); });
         });
-        li.appendChild(body); li.appendChild(btn);
+        actions.appendChild(edit); actions.appendChild(btn);
+        li.appendChild(body); li.appendChild(actions);
         el.appendChild(li);
       });
     }).catch(function () { $('planned-empty').hidden = false; });
@@ -1553,6 +1769,47 @@ svg.leaflet-image-layer.leaflet-interactive path {
     renderPlanStops(false);
     updatePlanMarkers(false);
   });
+  function resetPlannerForm() {
+    editingPlannedId = null;
+    $('plan-name').value = '';
+    $('plan-pref').value = 'balanced';
+    $('plan-round').checked = false;
+    planStops = [{ name: '', lat: null, lon: null, query: '' }, { name: '', lat: null, lon: null, query: '' }];
+    activeStopIndex = 0; pendingSlot = null;
+    $('plan-submit').textContent = tr('planSave');
+    if ($('plan-cancel-edit')) $('plan-cancel-edit').hidden = true;
+    renderPlanStops();
+  }
+  function startPlanEdit(trip) {
+    var stops = (trip.stops || []).filter(function (s) {
+      return s && isFinite(Number(s.lat)) && isFinite(Number(s.lon));
+    });
+    if (stops.length < 2) { setPlanMsg(tr('planEditError'), true); return; }
+    editingPlannedId = trip.id;
+    activatePcTab('planificar', { hash: true });
+    $('plan-name').value = trip.name || '';
+    $('plan-pref').value = trip.preference || 'balanced';
+    $('plan-round').checked = Boolean(trip.roundTrip);
+    planStops = stops.map(function (s) {
+      var lat = Number(s.lat), lon = Number(s.lon);
+      var label = s.name || (lat.toFixed(5) + ', ' + lon.toFixed(5));
+      return { name: s.name || '', lat: lat, lon: lon, query: label };
+    });
+    activeStopIndex = 0; pendingSlot = null;
+    renderPlanStops();
+    updatePlanMarkers(true);
+    $('plan-submit').textContent = tr('planSaveChanges');
+    if ($('plan-cancel-edit')) $('plan-cancel-edit').hidden = false;
+    setPlanMsg(tr('planEditing'), false);
+    var pl = $('planner');
+    if (pl && pl.scrollIntoView) pl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  if ($('plan-cancel-edit')) {
+    $('plan-cancel-edit').addEventListener('click', function () {
+      resetPlannerForm();
+      setPlanMsg('', false);
+    });
+  }
   $('refresh-planned').addEventListener('click', refreshPlanned);
   $('plan-submit').addEventListener('click', function () {
     var bad = planStops.some(function (s) { return s.lat == null || s.lon == null; });
@@ -1564,12 +1821,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
       roundTrip: $('plan-round').checked,
       stops: stops
     };
+    var wasEditing = editingPlannedId;
     apiSend('/api/planned', 'POST', payload).then(function () {
-      setPlanMsg(tr('planSaved'), false);
-      $('plan-name').value = '';
-      planStops = [{ name: '', lat: null, lon: null, query: '' }, { name: '', lat: null, lon: null, query: '' }];
-      activeStopIndex = 0; pendingSlot = null;
-      renderPlanStops();
+      if (!wasEditing) return null;
+      return apiSend('/api/planned/' + encodeURIComponent(wasEditing), 'DELETE').catch(function () { return null; });
+    }).then(function () {
+      setPlanMsg(wasEditing ? tr('planUpdated') : tr('planSaved'), false);
+      resetPlannerForm();
       refreshPlanned();
     }).catch(function () { setPlanMsg(tr('planError'), true); });
   });
@@ -1607,6 +1865,12 @@ svg.leaflet-image-layer.leaflet-interactive path {
   initPlanMap();
   setTimeout(initPlanMap, 0);
   window.addEventListener('load', initPlanMap);
+  var initialTab = (location.hash || '').replace('#', '');
+  if (pcTabs.indexOf(initialTab) < 0) {
+    try { initialTab = localStorage.getItem('xt5-pc-tab') || 'estado'; } catch (e) { initialTab = 'estado'; }
+  }
+  if (pcTabs.indexOf(initialTab) < 0) initialTab = 'estado';
+  activatePcTab(initialTab, { hash: false });
 
   if (!token) {
     $('gate').classList.add('is-on');

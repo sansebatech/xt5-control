@@ -13,6 +13,30 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.16',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo PC con búsqueda, resumen con mapa y guardado con confirmación',
+      changes: [
+        'Modo PC: la búsqueda de direcciones y la geocodificación inversa vuelven a funcionar (Photon ya no acepta español como idioma).',
+        'Modo PC más completo y ordenado: pestañas Estado, Viajes, Planificar y Programados, tema claro/oscuro, selector español/inglés, búsqueda y total de viajes, y edición de viajes programados.',
+        'Resumen de viaje con mapa real: muestra el recorrido grabado y el trayecto planificado (si existía) con botones para ver u ocultar cada uno; el viaje guarda la geometría del plan.',
+        'Al terminar un viaje, si no se recorrió casi nada o no se llegó al destino de la ruta planificada, la app pregunta si guardar, descartar o seguir viaje; descartar no guarda el viaje en el teléfono.',
+        'Etiquetas de modo en inglés corregidas en Garaje y Diagnóstico.',
+      ],
+    },
+    en: {
+      title: 'PC mode with search, summary with map and confirmation before saving',
+      changes: [
+        'PC mode: address search and reverse geocoding work again (Photon no longer accepts Spanish as a language).',
+        'PC mode is more complete and organized: Status, Trips, Plan and Planned tabs, light/dark theme, Spanish/English switch, trip search and totals, and planned trip editing.',
+        'Trip summary with a real map: shows the recorded track and the planned route (when available) with buttons to show or hide each one; trips keep the planned geometry.',
+        'When stopping a trip with almost no distance or before reaching the planned destination, the app asks whether to save, discard or keep riding; discarding does not save the trip on the phone.',
+        'English mode labels fixed in Garage and Diagnostics.',
+      ],
+    },
+  },
+  {
     version: '1.1.15',
     date: '2026-12-20',
     es: {

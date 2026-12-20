@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.15';
+export const APP_VERSION = '1.1.16';
 
 export interface NativePermissions {
   granted: boolean;
@@ -135,6 +135,8 @@ export interface NativeTripSummary {
   trackPoints: number;
   rerouteCount?: number;
   lastRerouteAt?: number;
+  /** Geometría [lon, lat] del trayecto planificado al iniciar el viaje (si existía). */
+  routeGeometry?: Array<[number, number]>;
   /** Consumo real por tramo entre paradas alcanzadas (si el viaje lo registró). */
   legs?: NativeTripLeg[];
 }
@@ -235,7 +237,7 @@ export interface Xt5NativePlugin {
     plannedAvgSpeedKmh?: number;
     lowPower?: boolean;
   }): Promise<{ started: boolean }>;
-  stopTrip(): Promise<{ stopping: boolean }>;
+  stopTrip(options?: { discard?: boolean }): Promise<{ stopping: boolean }>;
   speak(options: { text: string; lang?: 'es' | 'en' }): Promise<{ ready: boolean }>;
   stopSpeaking(): Promise<void>;
   saveTextFile(options: { filename: string; mime?: string; content: string }): Promise<{ saved: boolean; path?: string }>;

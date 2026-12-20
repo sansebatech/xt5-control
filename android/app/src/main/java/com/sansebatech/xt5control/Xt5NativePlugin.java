@@ -336,6 +336,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     public void stopTrip(PluginCall call) {
         Intent intent = new Intent(getContext(), Xt5TripService.class);
         intent.setAction(Xt5TripService.ACTION_STOP);
+        intent.putExtra(Xt5TripService.EXTRA_DISCARD, Boolean.TRUE.equals(call.getBoolean("discard", false)));
         try {
             getContext().startService(intent);
             call.resolve(new JSObject().put("stopping", true));

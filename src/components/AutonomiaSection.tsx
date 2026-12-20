@@ -4,6 +4,7 @@ import type { ScooterSettings } from '../types';
 import type { SectionKey } from '../navigation';
 import { formatDuration } from '../lib/format';
 import { MODE_META, modeName } from '../lib/telemetry';
+import { getLang } from '../lib/i18n';
 import { computeRideStats } from '../lib/telemetryStore';
 import { estimateCruiseRange, type MotorCount } from '../lib/range';
 import { loadTelemetryPrefs, saveTelemetryPrefs } from '../lib/storage';
@@ -268,7 +269,7 @@ export function AutonomiaSection({ telemetry, settings, onNavigate }: AutonomiaS
           <div className="mode-cards">
             {modeEntries.map(({ value, meta }) => (
               <div className={`mode-card ${currentMode === value ? 'is-current' : ''}`} key={value}>
-                <span className="mode-card__name">{modeName(value)}</span>
+                <span className="mode-card__name">{modeName(value, getLang() === 'en' ? 'en' : 'es')}</span>
                 <strong>{meta.maxSpeedKmh} km/h</strong>
                 <small>
                   {meta.limiterKmh !== undefined

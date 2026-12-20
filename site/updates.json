@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.15",
-  "latestPc": "1.1.15",
+  "latest": "1.1.16",
+  "latestPc": "1.1.16",
   "releases": [
+    {
+      "version": "1.1.16",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Modo PC: la búsqueda de direcciones vuelve a funcionar y el panel se organiza en pestañas (Estado, Viajes, Planificar y Programados) con tema claro/oscuro, selector de idioma, búsqueda y total de viajes y edición de programados. El resumen de viaje muestra un mapa real con el recorrido y el trayecto planificado, con botones para ver u ocultar cada uno. Al terminar un viaje sin recorrido o sin llegar al destino, la app pregunta si querés guardarlo o descartarlo.",
+      "notesEn": "PC mode: address search works again and the panel is organized into tabs (Status, Trips, Plan and Planned) with a light/dark theme, language switch, trip search and totals and planned trip editing. The trip summary shows a real map with the recorded track and the planned route, with buttons to show or hide each one. When stopping a trip with no distance or before reaching the destination, the app asks whether to save or discard it.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.16/xt5-control-1.1.16.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11531162
+    },
     {
       "version": "1.1.15",
       "date": "2026-12-20",

@@ -6,7 +6,7 @@ import { modeLimitLabel, modeName } from '../../lib/telemetry';
 import { estimateCruiseRange } from '../../lib/range';
 import { loadTelemetryPrefs } from '../../lib/storage';
 import { XT5_SPECS } from '../../lib/scooter';
-import { t } from '../../lib/i18n';
+import { getLang, t } from '../../lib/i18n';
 import type { FavoriteKind, FavoritePlace } from '../../lib/places';
 import type { ParkingState } from '../../lib/parking';
 import type { ReminderSummary } from '../../lib/reminders';
@@ -40,10 +40,17 @@ interface ApkGarageProps {
   reminders: ReminderSummary[];
 }
 
-const nf1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-const nf2 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const locale = () => (getLang() === 'en' ? 'en-US' : 'es-AR');
+const nf1 = {
+  format: (value: number) =>
+    new Intl.NumberFormat(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value),
+};
+const nf2 = {
+  format: (value: number) =>
+    new Intl.NumberFormat(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value),
+};
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const formatTime = (ts: number) => new Date(ts).toLocaleTimeString('es-AR', { hour12: false });
+const formatTime = (ts: number) => new Date(ts).toLocaleTimeString(locale(), { hour12: false });
 const toggle = (v: boolean | null, on: string, off: string) => (v === null ? '--' : v ? on : off);
 
 export function ApkGarage({
@@ -100,8 +107,8 @@ export function ApkGarage({
   );
   const limit = latest.speedLimitKmh;
   const mode = latest.mode;
-  const modeText = mode !== null ? modeName(mode) : '--';
-  const modeSub = mode !== null ? (modeLimitLabel(mode) ?? '') : t('garage.modeConnectHint');
+  const modeText = mode !== null ? modeName(mode, getLang() === 'en' ? 'en' : 'es') : '--';
+  const modeSub = mode !== null ? (modeLimitLabel(mode, getLang() === 'en' ? 'en' : 'es') ?? '') : t('garage.modeConnectHint');
   const staleFrames = connected
     ? Object.values(diagnostics).filter((f) => Date.now() - f.lastAt > 12000)
     : [];

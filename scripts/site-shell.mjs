@@ -1,11 +1,13 @@
 import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.15';
-export const APK_SIZE = 10_797_314;
-export const APK_SHA = '1aea383d9e61a6a361de4e6cf48501b9477f7500f02cb58168943343ace9cb01';
-export const EXE_SIZE = 136_192;
-export const EXE_SHA = '1c0fe52e8b943b882438b4efcf1364d434c95aa8e8c034c9375fdfe68ebb824b';
+export const VERSION = '1.1.16';
+export const VERSION_CODE = 18;
+export const APK_SIZE = 11_531_162;
+export const APK_SHA = '0d336a10e3bc486e41dc860fe7b0525d800d5bf532dddec37a51917752a22249';
+// El .exe de escritorio quedó discontinuado; se conservan los valores históricos sin uso en el sitio.
+export const EXE_SIZE = 0;
+export const EXE_SHA = '';
 export const UPDATED = '2026-12-20';
 
 export const ROUTES = {
@@ -17,6 +19,7 @@ export const ROUTES = {
   donations: { es: 'donaciones/', en: 'en/donaciones/' },
   faq: { es: 'preguntas/', en: 'en/preguntas/' },
   privacy: { es: 'privacidad/', en: 'en/privacidad/' },
+  docs: { es: 'docs/', en: 'docs/en/' },
 };
 
 export const EXTERNALS = {
@@ -191,13 +194,15 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   const ver = (file) => (assetHashes[file] ? `${file}?v=${assetHashes[file]}` : file);
   const altLang = lang === 'es' ? 'en' : 'es';
   const altRoute = ROUTES[key][altLang];
-  const altHref = relHref(route, altRoute);
+  const docsPath = (l) => `docs/${l === 'es' ? '' : 'en/'}app.html`;
+  const altHref = key === 'docs' ? relHref(route, docsPath(altLang)) : relHref(route, altRoute);
   const homeHref = relTarget(route, 'home', lang);
   const assets = relHref(route, '') || './';
   const prefix = route === '' ? './' : '../'.repeat(route.split('/').filter(Boolean).length);
   const asset = (p) => `${prefix}${p}`;
-  const canonicalUrl = `${SITE}/${route}`;
-  const ogImage = metaImage ? `${SITE}/${metaImage}` : `${SITE}/capturas/garaje-real.png`;
+  const canonicalUrl = key === 'docs' ? `${SITE}/${docsPath(lang)}` : `${SITE}/${route}`;
+  const altCanonicalUrl = key === 'docs' ? `${SITE}/${docsPath(altLang)}` : `${SITE}/${altRoute}`;
+  const ogImage = metaImage ? `${SITE}/${metaImage}` : `${SITE}/capturas/es/garaje-real.png`;
   const navItems = ['home', 'features', 'story', 'downloads', 'changelog', 'donations', 'faq', 'privacy'];
   const docsHref = relTarget(route, 'docs', lang);
   const appHref = relTarget(route, 'app', lang);
@@ -219,8 +224,8 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   <meta name="theme-color" content="#0b0c0f" />
   <link rel="canonical" href="${canonicalUrl}" />
   <link rel="alternate" hreflang="${lang === 'es' ? 'es-AR' : 'en'}" href="${canonicalUrl}" />
-  <link rel="alternate" hreflang="${altLang === 'es' ? 'es-AR' : 'en'}" href="${SITE}/${altRoute}" />
-  <link rel="alternate" hreflang="x-default" href="${SITE}/${ROUTES[key].es}" />
+  <link rel="alternate" hreflang="${altLang === 'es' ? 'es-AR' : 'en'}" href="${altCanonicalUrl}" />
+  <link rel="alternate" hreflang="x-default" href="${key === 'docs' ? `${SITE}/${docsPath('es')}` : `${SITE}/${ROUTES[key].es}`}" />
   <link rel="icon" href="${asset('assets/favicon.svg')}" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="${asset('assets/apple-touch-icon.png')}" />
   <link rel="preload" href="${asset('assets/fonts/oxanium-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin />
@@ -255,8 +260,8 @@ export function renderShell({ key, lang, route, title, description, canonical, c
       <nav class="cc-nav-group" aria-label="${ui.navApps}">
         <span class="cc-nav-group__label">${ui.navApps}</span>
         <a class="cc-nav-link" href="${docsHref}">${ICONS.docs}<span>${ui.nav.docs}</span></a>
-        <a class="cc-nav-link" href="${appHref}">${ICONS.phone}<span>${ui.nav.app}</span><span class="cc-nav-tag">web</span></a>
-        <a class="cc-nav-link" href="${panelHref}" data-track="panel-web">${ICONS.panel}<span>${ui.nav.panel}</span><span class="cc-nav-tag">PWA</span></a>
+        <a class="cc-nav-link" href="${appHref}" target="_blank" rel="noopener">${ICONS.phone}<span>${ui.nav.app}</span><span class="cc-nav-tag">web</span></a>
+        <a class="cc-nav-link" href="${panelHref}" target="_blank" rel="noopener" data-track="panel-web">${ICONS.panel}<span>${ui.nav.panel}</span><span class="cc-nav-tag">PWA</span></a>
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
@@ -323,21 +328,14 @@ ${content}
         <a href="${relTarget(route, 'faq', lang)}" data-nav>${ICONS.faq}${ui.nav.faq}</a>
         <a href="${relTarget(route, 'privacy', lang)}" data-nav>${ICONS.shield}${ui.nav.privacy}</a>
         <a href="${docsHref}">${ICONS.docs}${ui.nav.docs}</a>
-        <a href="${appHref}">${ICONS.phone}${ui.nav.app}</a>
-        <a href="${panelHref}" data-track="panel-web">${ICONS.panel}${ui.nav.panel}</a>
+        <a href="${appHref}" target="_blank" rel="noopener">${ICONS.phone}${ui.nav.app}</a>
+        <a href="${panelHref}" target="_blank" rel="noopener" data-track="panel-web">${ICONS.panel}${ui.nav.panel}</a>
         <a href="${donationsHref}" data-nav>${ICONS.heart}${ui.nav.donations}</a>
         <a href="${EXTERNALS.repo}" target="_blank" rel="noopener" data-track="github">${ICONS.github}GitHub</a>
         <a href="${EXTERNALS.issues}" target="_blank" rel="noopener">${ICONS.info}${ui.nav.report}</a>
       </div>
     </div>
   </div>
-  <dialog class="lightbox" data-lightbox aria-label="${ui.lightboxTitle}">
-    <img src="" alt="" data-lightbox-img />
-    <div class="lightbox__bar">
-      <span data-lightbox-caption></span>
-      <button class="btn btn--small" type="button" data-lightbox-close>${ui.close}</button>
-    </div>
-  </dialog>
 </body>
 </html>
 `;
