@@ -80,11 +80,13 @@ describe('mantenimiento', () => {
     expect(overdue.remainingKm).toBe(-10);
     expect(overdue.status).toBe('overdue');
 
-    // Frenos sin registro: vencen a los 300 km.
+    // Frenos sin registro: no hay historial, aunque la referencia base sea 300 km.
     const brakes = computeMaintenanceReminders(entries, 260).find((r) => r.type === 'brakes')!;
+    expect(brakes.hasEntry).toBe(false);
     expect(brakes.dueAtKm).toBe(300);
     expect(brakes.remainingKm).toBe(40);
     expect(brakes.status).toBe('ok');
+    expect(tires.hasEntry).toBe(true);
   });
 
   it('tolera almacenamiento con basura', () => {

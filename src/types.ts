@@ -61,7 +61,7 @@ export interface MarkerSpec {
   name: string;
   lon: number;
   lat: number;
-  kind: 'start' | 'stop' | 'end' | 'parking';
+  kind: 'start' | 'stop' | 'end' | 'parking' | 'search';
 }
 
 export interface WeatherSnapshot {

@@ -27,6 +27,8 @@ export interface MaintenanceReminderStatus {
   type: MaintenanceType;
   intervalKm: number;
   lastKm: number;
+  /** false cuando todavía no hay ningún servicio registrado de este tipo. */
+  hasEntry: boolean;
   dueAtKm: number;
   /** Positivo: faltan km; 0: vence ahora; negativo: vencido. */
   remainingKm: number;
@@ -124,6 +126,6 @@ export function computeMaintenanceReminders(
     const remainingKm = Math.round((dueAtKm - current) * 10) / 10;
     const status: MaintenanceReminderStatus['status'] =
       remainingKm < 0 ? 'overdue' : remainingKm <= SOON_KM ? 'soon' : 'ok';
-    return { type: def.type, intervalKm: def.intervalKm, lastKm, dueAtKm, remainingKm, status };
+    return { type: def.type, intervalKm: def.intervalKm, lastKm, hasEntry: matching.length > 0, dueAtKm, remainingKm, status };
   });
 }

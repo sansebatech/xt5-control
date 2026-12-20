@@ -160,6 +160,12 @@ export function ApkBatteryCard({ trips, odometerKm, settings, batteryPct = null,
     return t('maint.dueIn', { km: Math.round(remainingKm) });
   };
 
+  const reminderLabel = (remainingKm: number, status: 'ok' | 'soon' | 'overdue', hasEntry: boolean): string => {
+    if (odometerKm === null) return t('maint.noOdometerShort');
+    if (!hasEntry) return t('maint.noServiceShort');
+    return reminderText(remainingKm, status);
+  };
+
   const typeLabel = (value: MaintenanceType): string =>
     value === 'tires' ? t('maint.tires') : value === 'brakes' ? t('maint.brakes') : t('maint.general');
 
@@ -406,7 +412,7 @@ export function ApkBatteryCard({ trips, odometerKm, settings, batteryPct = null,
                   <b>{t(def.labelKey)}</b>
                   <small>{t('maint.every', { km: def.intervalKm })}</small>
                 </div>
-                <strong>{reminderText(status.remainingKm, status.status)}</strong>
+                <strong>{reminderLabel(status.remainingKm, status.status, status.hasEntry)}</strong>
               </div>
             );
           })}

@@ -157,7 +157,7 @@ const FEATURES = [
     icon: 'route',
     tab: 'Ruta y clima',
     title: 'Rutas calculadas para el consumo del XT5',
-    text: 'El planificador usa un modelo físico del XT5 Dual Pro: masa del scooter, peso del conductor y equipaje, eficiencia, aerodinámica, rodadura, pendientes suavizadas, semáforos, cruces y superficie. Calcula tiempo, batería de llegada, reserva mínima y cuánto cargar si falta energía. Podés elegir prioridad equilibrada, rápida, segura o de autonomía, y hasta cuatro alternativas.',
+    text: 'El planificador usa un modelo físico del XT5 Dual Pro: masa del scooter, peso del conductor y equipaje, eficiencia, aerodinámica, rodadura, pendientes suavizadas, semáforos, cruces y superficie. Calcula tiempo, batería de llegada, reserva mínima y cuánto cargar si falta energía. Podés elegir prioridad equilibrada, rápida, segura o de autonomía, y hasta cuatro alternativas. El buscador prioriza tu ubicación actual (por ejemplo «lavalle 350» muestra primero la de tu ciudad) y la pestaña Mapa permite buscar lugares y usarlos directamente como destino.',
     bullets: ['Pronóstico por hora a la hora de salida que elijas, hasta 7 días', 'Penalización por lluvia en consumo, eficiencia y velocidad', 'Avisos de lluvia, reserva baja, pendientes, escaleras, ripio y avenidas', 'Varios puntos con optimización de orden y vuelta al inicio'],
     media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/es/planificacion.png" width="600" height="400" loading="lazy" alt="Planificador de rutas de XT5 Control"><figcaption>Planificador con modelo físico, clima por hora y alternativas.</figcaption></figure>`,
   },
@@ -357,7 +357,7 @@ export const ES = {
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
-              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> la sirena de alarma ahora permite elegir sonido y/o vibración y duración (15 s a 2 min), y suma avisos de giro experimentales para la Amazfit Band 7 con Zepp (1 aviso izquierda, 2 derecha, 3 llegada).</span></li>
+              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> la pestaña Mapa suma buscador y «Usar como destino»; las búsquedas priorizan tu ubicación actual; los avisos de giro sirven para cualquier smartwatch que reciba notificaciones (izquierda 1, derecha 2, llegada 3), son casi instantáneos y se borran solos a los 4 s; mantenimiento ya no inventa km sin lecturas reales del scooter.</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -757,7 +757,8 @@ export const ES = {
           <li><span>v1.1.19 · 2026-12-20</span><b>Aviso de alarma del XT5 bloqueado</b><p>Con el EROBOT conectado, la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, muestra una notificación y un aviso en pantalla; también documenta el byte de alarma en la telemetría.</p></li>
           <li><span>v1.1.20 · 2026-12-20</span><b>Sirena opcional y aviso de pérdida de conexión</b><p>Ajustes → Scooter → Avisos del scooter: sirena de alarma hasta silenciar, aviso con vibración y notificación si se pierde el Bluetooth (no avisa si desconectás a mano) y prueba del aviso.</p></li>
           <li><span>v1.1.21 · 2026-12-20</span><b>Arreglo de vibración de la sirena</b><p>Al tocar Silenciar o desactivar la sirena ahora se detiene también la vibración repetida en Android 12+ (VibratorManager; probado en OPPO/ColorOS).</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Ajustes de la sirena y avisos de giro para Amazfit Band 7</b><p>La sirena permite elegir sonido y/o vibración y duración (15 s a 2 min) y detenerla; se suma una opción experimental que envía notificaciones a Zepp para la band (1 izquierda, 2 derecha, 3 llegada) y «Vibrar en giros» se aplica en el viaje.</p></li>
+          <li><span>v1.1.22 · 2026-12-20</span><b>Ajustes de la sirena y avisos de giro para smartwatch</b><p>La sirena permite elegir sonido y/o vibración y duración (15 s a 2 min) y detenerla; se suma una opción experimental que envía notificaciones de giro (1 izquierda, 2 derecha, 3 llegada) para el reloj y «Vibrar en giros» se aplica en el viaje.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Mapa con búsqueda, búsquedas locales, avisos para smartwatch y mantenimiento honesto</b><p>La pestaña Mapa busca lugares y permite usarlos como destino; las búsquedas priorizan tu ubicación actual; los avisos de giro sirven para cualquier smartwatch que reciba notificaciones, son casi instantáneos y se borran solos a los 4 s; el odómetro de la demo ya no se guarda y mantenimiento no inventa km. Corregida la codificación del sitio.</p></li>
         </ol>
       </section>
 
@@ -781,9 +782,10 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Ajustes de la sirena (sonido y/o vibración, duración de 15 s a 2 min, detenerla) y avisos de giro experimentales para Amazfit Band 7 con Zepp: 1 notificación izquierda, 2 derecha y 3 llegada; «Vibrar en giros» ahora se aplica en el viaje.`,
+        notes: `Mapa con buscador y «Usar como destino»; búsquedas de direcciones que priorizan tu ubicación actual; avisos de giro para cualquier smartwatch que reciba notificaciones (1 izquierda, 2 derecha, 3 llegada), casi instantáneos y borrándose solos a los 4 s; odómetro de la demo ya no se guarda y mantenimiento no inventa km; actualizaciones más compactas con botón a versiones anteriores; corregida la codificación del sitio.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.22', date: '2026-12-20', notes: 'Ajustes de la sirena (sonido y/o vibración, duración de 15 s a 2 min, detenerla) y avisos de giro experimentales para smartwatch con notificaciones: 1 izquierda, 2 derecha y 3 llegada; «Vibrar en giros» se aplica en el viaje.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.22/xt5-control-1.1.22.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.21', date: '2026-12-20', notes: 'Arreglo de la sirena de alarma: al tocar Silenciar o desactivarla se detiene también la vibración repetida en Android 12+.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.21/xt5-control-1.1.21.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.20', date: '2026-12-20', notes: 'Sirena de alarma opcional hasta silenciar, aviso de pérdida de conexión con el scooter y tarjeta Avisos del scooter en Ajustes.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.19', date: '2026-12-20', notes: 'Aviso de alarma del XT5 bloqueado: la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, notifica y muestra un aviso en pantalla.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk">APK</a>' },

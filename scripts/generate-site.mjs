@@ -318,11 +318,21 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
-      notes: 'Ajustes de la sirena de alarma (sonido y/o vibración, duración de 15 s a 2 min, detener la sirena) y avisos de giro experimentales para Amazfit Band 7 con Zepp: 1 notificación izquierda, 2 derecha y 3 llegada. El ajuste «Vibrar en giros» ahora se aplica en el viaje.',
-      notesEn: 'Alarm siren settings (sound and/or vibration, duration from 15 s to 2 min, stop the siren) and experimental turn alerts for Amazfit Band 7 with Zepp: 1 notification for left, 2 for right and 3 for arrival. The “Vibrate on turns” setting is now applied during trips.',
+      notes: 'Mapa con buscador y «Usar como destino»; las búsquedas priorizan tu ubicación actual (por ejemplo «lavalle 350» muestra primero la de tu ciudad); avisos de giro para cualquier smartwatch con notificaciones (1 izquierda, 2 derecha, 3 llegada), casi instantáneos y borrándose solos a los 4 s; el odómetro de la demo ya no se guarda y mantenimiento no inventa km; actualizaciones más compactas con botón a versiones anteriores; corregida la codificación del sitio.',
+      notesEn: 'Map with search and “Use as destination”; searches prioritize your current location (for example “lavalle 350” shows the one in your city first); turn alerts for any smartwatch with notifications (1 left, 2 right, 3 arrival), almost instant and clearing themselves after 4 s; demo odometer is no longer saved and maintenance does not invent km; compact updates with a previous-versions button; fixed site encoding.',
       url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
       pageUrl: `${SITE}/descargas/`,
       sizeBytes: APK_SIZE,
+    },
+    {
+      version: '1.1.22',
+      date: '2026-12-20',
+      channel: 'android',
+      notes: 'Ajustes de la sirena de alarma (sonido y/o vibración, duración de 15 s a 2 min, detener la sirena) y avisos de giro experimentales para smartwatch con notificaciones: 1 notificación izquierda, 2 derecha y 3 llegada. El ajuste «Vibrar en giros» ahora se aplica en el viaje.',
+      notesEn: 'Alarm siren settings (sound and/or vibration, duration from 15 s to 2 min, stop the siren) and experimental turn alerts for smartwatch notifications: 1 notification for left, 2 for right and 3 for arrival. The “Vibrate on turns” setting is now applied during trips.',
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.22/xt5-control-1.1.22.apk',
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: 11443484,
     },
     {
       version: '1.1.21',
@@ -575,7 +585,7 @@ const llms = `# XT5 Control
 - First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT.
 - Free Map tab: full-screen interactive map to pan and zoom around and recenter on your location anytime, including while stopped or during a trip; works with the active offline area.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
-- XT5 alarm alert and optional siren with configurable sound/vibration/duration (Settings → Scooter → Scooter alerts); experimental turn directions on Amazfit Band 7 through Zepp notifications (1 left / 2 right / 3 arrival).
+- XT5 alarm alert and optional siren with configurable sound/vibration/duration (Settings → Scooter → Scooter alerts); experimental turn alerts for any smartwatch that mirrors phone notifications (left 1 / right 2 / arrival 3, 120 ms apart, auto-dismissed after 4 s); the Map tab searches places and uses them as trip destination.
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.
 - Map data © OpenStreetMap contributors (ODbL).

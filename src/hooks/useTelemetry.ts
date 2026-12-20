@@ -323,6 +323,7 @@ export function useTelemetry(): TelemetryController {
 
   const connectInternal = useCallback(
     async (showAll: boolean) => {
+      if (demoRef.current) setStore(createEmptyStore());
       if (isNativeAndroid()) {
         stopDemoTimer();
         clearNativeRetryTimer();
@@ -439,6 +440,7 @@ export function useTelemetry(): TelemetryController {
   }, [connectInternal]);
 
   const disconnect = useCallback(() => {
+    if (demoRef.current) setStore(createEmptyStore());
     stopDemoTimer();
     wantRef.current = false;
     clearWebReconnectTimer();

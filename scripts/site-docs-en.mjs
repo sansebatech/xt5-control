@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> the alarm siren now lets you choose sound and/or vibration and duration (15 s, 30 s, 1 min or 2 min) and stop it with “Stop siren”; an experimental option delivers turn directions to the Amazfit Band 7 through Zepp (1 notification left, 2 right, 3 arrival) and “Vibrate on turns” is now applied during trips.</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> the <strong>Map</strong> tab now searches places and lets you use them as a trip destination; searches prioritize your current location (for example “lavalle 350” shows the one in your city first), turn alerts work with any smartwatch that receives notifications (1 left, 2 right, 3 arrival, almost instant and clearing themselves after 4 s) and maintenance no longer invents km without real readings; and the updates card is more compact (a “Previous versions” button to the website).</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -146,7 +146,7 @@ export function docsEn(ctx) {
             <h3>What works offline</h3>
             <ul>
               <li>Map, place search, route calculation and automatic rerouting inside the saved area.</li>
-              <li>The full-screen <strong>Map</strong> tab lets you drag, zoom and recenter with “My location” anytime, even during a trip.</li>
+              <li>The full-screen <strong>Map</strong> tab lets you drag, zoom, search places and use them as the trip destination, and recenter with “My location” anytime, even during a trip.</li>
               <li>In airplane mode with no SIM the saved maps and offline routing still work (with flat terrain).</li>
               <li>Map data © OpenStreetMap contributors (ODbL). The initial download requires internet.</li>
             </ul>
@@ -161,7 +161,7 @@ export function docsEn(ctx) {
           <article class="docs-card">
             <h3>Calculate</h3>
             <ul>
-              <li>In <strong>Route</strong> enter origin and destination or several stops. Search addresses, use your location, favorites or pick points on the map.</li>
+              <li>In <strong>Route</strong> enter origin and destination or several stops. Search addresses, use your location, favorites or pick points on the map. Search prioritizes your current location and the origin area (for example, “lavalle 350” shows the one in your city first) and from the <strong>Map</strong> tab you can pick a place and tap “Use as destination”.</li>
               <li>Choose a priority: balanced, fast, safe or range; enable “Optimize order” or “Return to start” with multiple stops.</li>
               <li>Choose departure time “Now” or scheduled (up to 7 days): weather is requested for that time and rain increases consumption and lowers efficiency and speed.</li>
               <li>The model uses scooter mass, rider and cargo weight, speed, efficiency, aerodynamics, rolling resistance, slopes, traffic lights, crossings and surface. Results show time, arrival battery, minimum reserve, consumption per leg and alternatives.</li>
@@ -234,7 +234,7 @@ export function docsEn(ctx) {
           <article class="docs-card">
             <h3>XT5 alarm and safety</h3>
             <p><strong>XT5 alarm alert:</strong> when the scooter is locked and the EROBOT reports its alarm in frame <code>0x21</code> (byte 4; values from 20 to 220 were captured in three real alarms), the app vibrates, shows a notification and an on-screen warning. Requires the EROBOT connected within Bluetooth range. In <strong>Settings → Scooter → Scooter alerts</strong> you can enable the <strong>siren</strong> and choose whether it sounds and/or vibrates and how long it lasts (15 s, 30 s, 1 min or 2 min); it stops with “Silence” in the notification or red banner, with “Stop siren” in Settings, by turning the siren off or when the duration ends. There are also the <strong>connection-lost alert</strong> (notification and vibration; no alert when you disconnect manually with Disconnect EROBOT) and the test alert button.</p>
-            <p><strong>Turn directions on Amazfit Band 7 (experimental):</strong> the band does not let third-party apps vibrate with custom patterns, but Zepp forwards phone notifications. With <strong>Turn alerts on the band</strong> enabled, the app posts silent notifications so the band vibrates differently: <strong>1 alert</strong> for a left turn, <strong>2 separate alerts</strong> for a right turn and <strong>3 alerts</strong> for arrival. Buttons are included to test left, right and arrival, and XT5 Control must be allowed in Zepp notifications on the phone.</p>
+            <p><strong>Turn directions on smartwatch (experimental):</strong> many watches or bands do not let third-party apps vibrate with custom patterns, but they forward phone notifications (for example Zepp or another watch app). With <strong>Turn alerts on the watch</strong> enabled, the app posts silent notifications so the watch vibrates differently: <strong>1 alert</strong> for a left turn, <strong>2 alerts in quick succession</strong> (120 ms apart) for a right turn and <strong>3 alerts in quick succession</strong> for arrival. Notifications clear themselves from the bar after 4 seconds. Buttons are included to test left, right and arrival, and XT5 Control must be allowed in the watch app notifications on the phone.</p>
             <p>Also, a local log of movement alerts with the scooter locked during a trip, with vibration and an on-screen warning.</p>
           </article>
         </div>

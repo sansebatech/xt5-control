@@ -120,6 +120,9 @@ interface MapViewProps {
   onOfflineChange?: (offline: boolean) => void;
   onExpandedChange?: (expanded: boolean) => void;
   collapseSignal?: number;
+  onUserLocation?: (lon: number, lat: number) => void;
+  onCenterChange?: (center: { lon: number; lat: number }) => void;
+  focusPoint?: { lon: number; lat: number; key: string } | null;
 }
 
 function telemetryButtonLabel(
@@ -160,6 +163,9 @@ export function MapView({
   onOfflineChange,
   onExpandedChange,
   collapseSignal,
+  onUserLocation,
+  onCenterChange,
+  focusPoint,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -174,6 +180,10 @@ export function MapView({
   onOfflineChangeRef.current = onOfflineChange;
   const onExpandedChangeRef = useRef(onExpandedChange);
   onExpandedChangeRef.current = onExpandedChange;
+  const onUserLocationRef = useRef(onUserLocation);
+  onUserLocationRef.current = onUserLocation;
+  const onCenterChangeRef = useRef(onCenterChange);
+  onCenterChangeRef.current = onCenterChange;
 
   const initialOfflineRef = useRef(isOfflineRequested());
   const [offlineMap, setOfflineMap] = useState(initialOfflineRef.current);
@@ -225,6 +235,7 @@ export function MapView({
     } else {
       userMarkerRef.current.setLngLat([lon, lat]);
     }
+    onUserLocationRef.current?.(lon, lat);
   }, []);
 
   const locateUser = useCallback(
@@ -389,6 +400,14 @@ export function MapView({
 
     map.on('click', (event) => {
       onMapClickRef.current(event.lngLat.lng, event.lngLat.lat);
+    });
+    map.on('moveend', () => {
+      try {
+        const center = map.getCenter();
+        onCenterChangeRef.current?.({ lon: center.lng, lat: center.lat });
+      } catch {
+        // El mapa puede haberse desmontado.
+      }
     });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -609,7 +628,7 @@ export function MapView({
         markerRefs.current.set(marker.id, entry);
       }
       entry.el.classList.add('map-marker');
-      entry.el.classList.remove('map-marker--start', 'map-marker--stop', 'map-marker--end', 'map-marker--parking');
+      entry.el.classList.remove('map-marker--start', 'map-marker--stop', 'map-marker--end', 'map-marker--parking', 'map-marker--search');
       entry.el.classList.add(`map-marker--${marker.kind}`);
       entry.el.title = marker.name;
       entry.el.setAttribute('role', 'img');
@@ -620,7 +639,9 @@ export function MapView({
             ? t('map.markerEnd')
             : marker.kind === 'parking'
               ? t('map.markerParking')
-              : t('map.markerStop');
+              : marker.kind === 'search'
+                ? t('map.markerSearch')
+                : t('map.markerStop');
       entry.el.setAttribute('aria-label', `${kindLabel} ${marker.text}: ${marker.name}`);
       entry.textEl.textContent = marker.text;
       entry.marker.setLngLat([marker.lon, marker.lat]);
@@ -757,6 +778,20 @@ export function MapView({
     const frame = window.requestAnimationFrame(() => fitRef.current());
     return () => window.cancelAnimationFrame(frame);
   }, [fitKey, ready]);
+
+  useEffect(() => {
+    if (!ready || !focusPoint) return;
+    const map = mapRef.current;
+    if (!map) return;
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    map.flyTo({
+      center: [focusPoint.lon, focusPoint.lat],
+      zoom: Math.max(map.getZoom(), 15),
+      duration: reducedMotion ? 0 : 500,
+    });
+    // Solo cuando cambia el punto elegido (clave única), no en cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, focusPoint?.key]);
 
   const retryLoad = () => {
     const map = mapRef.current;

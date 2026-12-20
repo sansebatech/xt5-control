@@ -13,6 +13,30 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.23',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa con búsqueda, búsquedas locales, avisos para smartwatch y mantenimiento honesto',
+      changes: [
+        'Mapa: buscador de lugares y botón «Usar como destino» para cargarlo en Ruta.',
+        'Búsquedas de direcciones que priorizan tu ubicación actual (por ejemplo «lavalle 350» muestra primero la de tu ciudad).',
+        'Avisos de giro para cualquier smartwatch que reciba notificaciones: 1 izquierda, 2 derecha y 3 llegada, con 120 ms entre avisos y borrándose solos a los 4 segundos.',
+        'Actualizaciones más compactas: se quitó la lista larga de versiones anteriores y queda el botón «Versiones anteriores» hacia la web.',
+        'Mantenimiento honesto: el odómetro de la demo ya no se guarda y no se muestran km restantes sin lectura real o sin servicio registrado.',
+      ],
+    },
+    en: {
+      title: 'Map search, local search bias, smartwatch alerts and honest maintenance',
+      changes: [
+        'Map: place search and a “Use as destination” button to load it in Route.',
+        'Address searches that prioritize your current location (for example “lavalle 350” shows the one in your city first).',
+        'Turn alerts for any smartwatch that receives notifications: 1 left, 2 right and 3 arrival, 120 ms apart and clearing themselves after 4 seconds.',
+        'Compact updates: the long previous-versions list was removed and the “Previous versions” button opens the website.',
+        'Honest maintenance: demo odometer is no longer saved and no remaining km are shown without a real reading or logged service.',
+      ],
+    },
+  },
+  {
     version: '1.1.22',
     date: '2026-12-20',
     es: {

@@ -87,6 +87,7 @@ export function buildReminders(input: ReminderInput): ReminderSummary[] {
   if (input.odometerKm !== null && Number.isFinite(input.odometerKm) && input.odometerKm > 0) {
     const statuses: MaintenanceReminderStatus[] = computeMaintenanceReminders(input.maintenance, input.odometerKm);
     for (const status of statuses) {
+      if (!status.hasEntry) continue;
       if (status.status === 'ok') continue;
       const name = status.type === 'tires' ? 'tires' : 'brakes';
       out.push({

@@ -4,6 +4,38 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.23',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa con búsqueda, búsquedas locales, avisos para smartwatch y mantenimiento honesto',
+      summary:
+        'La pestaña Mapa ahora busca lugares y los usa como destino, las búsquedas priorizan tu ubicación, los avisos de giro sirven para cualquier smartwatch, son casi instantáneos y se borran solos, y mantenimiento deja de inventar km.',
+      items: [
+        'Mapa: buscador de lugares con vista previa en el mapa y botón «Usar como destino» que lo carga en Ruta (completa «Mi ubicación» si el origen está vacío).',
+        'Búsquedas locales: Photon con lat/lon, zoom 16 y sesgo fuerte a tu ubicación; «lavalle 350» muestra primero la de tu ciudad en lugar de Córdoba.',
+        'Avisos de giro para cualquier smartwatch o band que reciba notificaciones del teléfono (por ejemplo Zepp): izquierda = 1 aviso, derecha = 2 seguidos y llegada = 3 seguidos, con 120 ms entre avisos y borrándose solos de la barra a los 4 segundos.',
+        'Actualizaciones más compactas: se quitó la lista larga de versiones anteriores; el botón «Versiones anteriores» abre la sección de descargas del sitio con todas las versiones, hashes y enlaces.',
+        'Mantenimiento y demo: el odómetro de la demo ya no se guarda como real (clave nueva xt5.lastOdometer.v2) y los recordatorios muestran «Sin lectura del scooter» o «Sin service registrado» en vez de km inventados.',
+        'Sitio: corregida la codificación de tildes y eñes en scripts/site-shell.mjs.',
+      ],
+    },
+    en: {
+      title: 'Map search, local search bias, smartwatch alerts and honest maintenance',
+      summary:
+        'The Map tab now searches places and uses them as destination, searches prioritize your location, turn alerts work for any smartwatch, are almost instant and clear themselves, and maintenance no longer invents km.',
+      items: [
+        'Map: place search with preview on the map and a “Use as destination” button that loads it in Route (fills “My location” if the origin is empty).',
+        'Local searches: Photon with lat/lon, zoom 16 and strong bias to your location; “lavalle 350” shows the one in your city first instead of Córdoba.',
+        'Turn alerts for any smartwatch or band that receives phone notifications (for example Zepp): left = 1 alert, right = 2 in quick succession and arrival = 3 in quick succession, 120 ms apart and clearing themselves from the bar after 4 seconds.',
+        'Compact updates: the long previous-versions list was removed; the “Previous versions” button opens the site downloads section with every version, hashes and links.',
+        'Maintenance and demo: the demo odometer is no longer saved as real (new key xt5.lastOdometer.v2) and reminders show “No scooter reading” or “No service logged” instead of invented km.',
+        'Site: fixed encoding of accents and ñ in scripts/site-shell.mjs.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.22',
     date: '2026-12-20',
     es: {

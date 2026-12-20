@@ -3091,6 +3091,12 @@ input {
   color: #0b0c0e;
 }
 
+.cc-app .map-marker--search {
+  background: var(--cc-text);
+  color: #0b0c0e;
+  border-color: var(--cc-orange);
+}
+
 .cc-app .map-marker--stop {
   background: #1c2028;
   color: var(--cc-text);

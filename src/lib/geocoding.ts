@@ -94,6 +94,20 @@ async function fetchWithTimeout(url: string, signal: AbortSignal | undefined, ti
   }
 }
 
+export function buildPhotonSearchParams(
+  query: string,
+  bias: { lon: number; lat: number },
+): URLSearchParams {
+  return new URLSearchParams({
+    q: query.trim(),
+    limit: '6',
+    lat: String(bias.lat),
+    lon: String(bias.lon),
+    zoom: '16',
+    location_bias_scale: '0.9',
+  });
+}
+
 export async function searchPlaces(
   query: string,
   bias: { lon: number; lat: number },
@@ -106,12 +120,7 @@ export async function searchPlaces(
     return searchPlacesOffline(q, bias);
   }
 
-  const params = new URLSearchParams({
-    q,
-    limit: '6',
-    lat: String(bias.lat),
-    lon: String(bias.lon),
-  });
+  const params = buildPhotonSearchParams(q, bias);
   try {
     const response = await fetchWithTimeout(`${PHOTON_BASE}/api/?${params.toString()}`, signal, PHOTON_TIMEOUT_MS);
     if (!response.ok) throw new Error(`Búsqueda no disponible (${response.status})`);

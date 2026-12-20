@@ -157,7 +157,7 @@ const FEATURES = [
     icon: 'route',
     tab: 'Route and weather',
     title: 'Routes built around XT5 consumption',
-    text: 'The planner uses a physical model of the XT5 Dual Pro: scooter mass, rider and cargo weight, efficiency, aerodynamics, rolling resistance, smoothed slopes, traffic lights, crossings and surface. It estimates time, arrival battery, minimum reserve and charging time if energy is short. Choose balanced, fast, safe or range priority, with up to four alternatives.',
+    text: 'The planner uses a physical model of the XT5 Dual Pro: scooter mass, rider and cargo weight, efficiency, aerodynamics, rolling resistance, smoothed slopes, traffic lights, crossings and surface. It estimates time, arrival battery, minimum reserve and charging time if energy is short. Choose balanced, fast, safe or range priority, with up to four alternatives. Search prioritizes your current location (for example “lavalle 350” shows the one in your city first) and the Map tab lets you search places and use them directly as the destination.',
     bullets: ['Hourly forecast at the departure time you choose, up to 7 days ahead', 'Rain penalty on consumption, efficiency and speed', 'Warnings for rain, low reserve, slopes, stairs, rough surface and avenues', 'Multiple stops with order optimization and return to start'],
     media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/en/planificacion.png" width="600" height="400" loading="lazy" alt="XT5 Control route planner"><figcaption>Planner with physical model, hourly weather and alternatives.</figcaption></figure>`,
   },
@@ -357,7 +357,7 @@ export const EN = {
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
-              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> the alarm siren now lets you choose sound and/or vibration and duration (15 s to 2 min), and adds experimental turn alerts for the Amazfit Band 7 with Zepp (1 alert left, 2 right, 3 arrival).</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> the Map tab adds search and “Use as destination”; searches prioritize your current location; turn alerts work for any smartwatch that receives notifications (left 1, right 2, arrival 3), are almost instant and clear themselves after 4 s; maintenance no longer invents km without real scooter readings.</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
@@ -757,7 +757,8 @@ export const EN = {
           <li><span>v1.1.19 · 2026-12-20</span><b>Locked XT5 alarm alert</b><p>With the EROBOT connected, the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, shows a notification and an on-screen warning; the alarm byte is documented in telemetry.</p></li>
           <li><span>v1.1.20 · 2026-12-20</span><b>Optional siren and connection-lost alert</b><p>Settings → Scooter → Scooter alerts: alarm siren until silenced, vibration and notification when Bluetooth is lost (no alert on manual disconnect) and alert test.</p></li>
           <li><span>v1.1.21 · 2026-12-20</span><b>Siren vibration fix</b><p>Tapping Silence or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager; tested on OPPO/ColorOS).</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Siren settings and turn alerts for Amazfit Band 7</b><p>The siren lets you choose sound and/or vibration and duration (15 s to 2 min) and stop it; an experimental option sends notifications to Zepp for the band (1 left, 2 right, 3 arrival) and “Vibrate on turns” is applied during trips.</p></li>
+          <li><span>v1.1.22 · 2026-12-20</span><b>Siren settings and turn alerts for smartwatch</b><p>The siren lets you choose sound and/or vibration and duration (15 s to 2 min) and stop it; an experimental option sends turn notifications (1 left, 2 right, 3 arrival) to the watch and “Vibrate on turns” is applied during trips.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Map search, local search bias, smartwatch alerts and honest maintenance</b><p>The Map tab searches places and uses them as destination; searches prioritize your current location; turn alerts work for any smartwatch that receives notifications, are almost instant and clear themselves after 4 s; demo odometer is no longer saved and maintenance does not invent km. Fixed site encoding.</p></li>
         </ol>
       </section>
 
@@ -781,9 +782,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Siren settings (sound and/or vibration, duration from 15 s to 2 min, stop it) and experimental turn alerts for Amazfit Band 7 with Zepp: 1 notification left, 2 right and 3 arrival; “Vibrate on turns” is now applied during trips.`,
+        notes: `Map tab with search and “Use as destination”; address searches that prioritize your current location; turn alerts for any smartwatch with notifications (1 left, 2 right, 3 arrival), almost instant and clearing themselves after 4 s; demo odometer is no longer saved and maintenance does not invent km; compact updates with a previous-versions button; fixed site encoding.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.22', date: '2026-12-20', notes: 'Siren settings (sound and/or vibration, duration from 15 s to 2 min, stop it) and experimental turn alerts for smartwatch notifications: 1 left, 2 right and 3 arrival; “Vibrate on turns” is applied during trips.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.22/xt5-control-1.1.22.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.21', date: '2026-12-20', notes: 'Alarm siren fix: tapping Silence or turning it off now also stops the repeating vibration on Android 12+.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.21/xt5-control-1.1.21.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.20', date: '2026-12-20', notes: 'Optional alarm siren until silenced, connection-lost alert for the scooter and a Scooter alerts card in Settings.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.19', date: '2026-12-20', notes: 'Locked XT5 alarm alert: the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, notifies and shows an on-screen warning.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk">APK</a>' },

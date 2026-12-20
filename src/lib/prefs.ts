@@ -2,7 +2,8 @@ export const VOICE_ENABLED_KEY = 'xt5.voiceEnabled';
 export const VIBRATE_TURNS_KEY = 'xt5.vibrateTurns';
 export const VOICE_UNAVAILABLE_KEY = 'xt5.voiceUnavailable';
 export const LAST_ERRORS_KEY = 'xt5.lastErrors.v1';
-export const LAST_ODOMETER_KEY = 'xt5.lastOdometer';
+export const LAST_ODOMETER_KEY = 'xt5.lastOdometer.v2';
+const LEGACY_LAST_ODOMETER_KEY = 'xt5.lastOdometer';
 
 export interface StoredError {
   at: number;
@@ -106,6 +107,12 @@ export function clearStoredErrors(): void {
 export function loadLastOdometerKm(): number | null {
   try {
     if (typeof localStorage === 'undefined') return null;
+    // La clave vieja pudo quedar con el odómetro de la demo (42 km): se descarta.
+    try {
+      localStorage.removeItem(LEGACY_LAST_ODOMETER_KEY);
+    } catch {
+      // ignorar
+    }
     const raw = localStorage.getItem(LAST_ODOMETER_KEY);
     if (raw === null) return null;
     const value = Number(raw);
@@ -118,7 +125,10 @@ export function loadLastOdometerKm(): number | null {
 export function saveLastOdometerKm(km: number): void {
   if (!Number.isFinite(km) || km < 0) return;
   try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(LAST_ODOMETER_KEY, String(km));
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem(LEGACY_LAST_ODOMETER_KEY);
+      localStorage.setItem(LAST_ODOMETER_KEY, String(km));
+    }
   } catch {
     // ignorar
   }

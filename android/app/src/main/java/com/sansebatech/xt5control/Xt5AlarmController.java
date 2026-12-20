@@ -39,7 +39,8 @@ public final class Xt5AlarmController {
     private static final int ID_TURN_SECOND = 4202;
     private static final int ID_TURN_ARRIVE = 4203; // 4203..4205 (3 avisos de llegada)
     private static final int DEFAULT_SIREN_DURATION_S = 120;
-    private static final long TURN_REPEAT_MS = 1800L;
+    private static final long TURN_REPEAT_MS = 120L;
+    private static final long TURN_AUTO_DISMISS_MS = 4000L;
     private static final long[] VIBRATE_PATTERN = new long[] { 0, 700, 350, 700, 350, 700, 350, 700 };
 
     private static MediaPlayer sirenPlayer;
@@ -48,6 +49,7 @@ public final class Xt5AlarmController {
     private static Runnable sirenStopTask;
     private static boolean sirenActive = false;
     private static Handler turnHandler;
+    private static Handler turnDismissHandler;
 
     private Xt5AlarmController() {}
 
@@ -344,7 +346,7 @@ public final class Xt5AlarmController {
         vibrateOnce(ctx, new long[] { 0, 450, 200, 450 });
     }
 
-    private static void postTurnNotification(Context ctx, int id, String title, String body) {
+    private static void postTurnNotification(final Context ctx, final int id, String title, String body) {
         try {
             NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, CHANNEL_TURN)
                 .setSmallIcon(android.R.drawable.ic_menu_directions)
@@ -358,9 +360,27 @@ public final class Xt5AlarmController {
                 .setContentIntent(openIntent(ctx))
                 .setOnlyAlertOnce(false);
             NotificationManagerCompat.from(ctx).notify(id, builder.build());
+            try {
+                if (turnDismissHandler == null) turnDismissHandler = new Handler(Looper.getMainLooper());
+                turnDismissHandler.postDelayed(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            NotificationManagerCompat.from(ctx).cancel(id);
+                        } catch (Exception ignored) {}
+                    }
+                }, TURN_AUTO_DISMISS_MS);
+            } catch (Exception ignored) {}
         } catch (Exception ex) {
             android.util.Log.w("XT5Alarm", "No se pudo mostrar el aviso de giro", ex);
         }
+    }
+
+    private static void cancelTurnDismiss() {
+        try {
+            if (turnDismissHandler != null) turnDismissHandler.removeCallbacksAndMessages(null);
+        } catch (Exception ignored) {}
+        turnDismissHandler = null;
     }
 
     private static void cancelTurnSecond() {
@@ -388,7 +408,7 @@ public final class Xt5AlarmController {
 
     /**
      * Indicaciones de giro para la band (experimental): izquierda publica 1 notificación y
-     * derecha publica 2 notificaciones separadas ~1,8 s para que Zepp vibre distinto en la muñeca.
+     * derecha publica 2 notificaciones en rápida sucesión (120 ms) para que Zepp vibre distinto en la muñeca.
      */
     public static void showTurnAlert(Context ctx, String dir, String name, boolean en) {
         cancelTurnNotifications(ctx);
@@ -424,6 +444,7 @@ public final class Xt5AlarmController {
 
     public static void cancelTurnNotifications(Context ctx) {
         cancelTurnSecond();
+        cancelTurnDismiss();
         try {
             NotificationManagerCompat.from(ctx).cancel(ID_TURN_MAIN);
             NotificationManagerCompat.from(ctx).cancel(ID_TURN_SECOND);

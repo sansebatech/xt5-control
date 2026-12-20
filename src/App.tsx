@@ -19,6 +19,7 @@ import { downloadGpx } from './lib/gpx';
 import { shortPlaceName } from './lib/format';
 import { loadDraft, loadSettings, loadTrips, persistTrips, saveDraft, saveSettings } from './lib/storage';
 import { MapView, type MapRoute } from './components/MapView';
+import { MapSearchBox } from './components/MapSearchBox';
 import { PlanningPanel } from './components/PlanningPanel';
 import { ResultsPanel } from './components/ResultsPanel';
 import { SavedTripsModal } from './components/SavedTripsModal';
@@ -339,6 +340,10 @@ export default function App() {
   const [offlineForced, setOfflineForcedState] = useState(() => isOfflineForced());
   const [online, setOnline] = useState(() => !isNetworkOffline());
   const [mapOffline, setMapOffline] = useState(false);
+  const [myLocation, setMyLocation] = useState<{ lon: number; lat: number } | null>(null);
+  const [mapCenter, setMapCenter] = useState<{ lon: number; lat: number } | null>(null);
+  const [mapSearchPreview, setMapSearchPreview] = useState<PlaceSuggestion | null>(null);
+  const [mapFocus, setMapFocus] = useState<{ lon: number; lat: number; key: string } | null>(null);
   const [favorites, setFavorites] = useState<FavoritePlace[]>(() => loadFavorites());
   const [favModal, setFavModal] = useState<{ favoriteId: string | null; defaultKind: FavoriteKind } | null>(null);
   const [favPick, setFavPick] = useState<{ favoriteId?: string; label: string; kind: FavoriteKind; address: string } | null>(null);
@@ -415,12 +420,13 @@ export default function App() {
     saveSettings(settings);
   }, [settings]);
 
-  // Guarda el último odómetro leído por BLE para los recordatorios de mantenimiento.
-  const latestOdometer = telemetry.store.latest.odometerKm;
+  // Guarda el último odómetro leído por BLE real (la demo no cuenta) para mantenimiento y recordatorios.
+  const realOdometer =
+    !telemetry.demo && telemetry.status === 'connected' ? telemetry.store.latest.odometerKm : null;
   useEffect(() => {
-    if (latestOdometer !== null && Number.isFinite(latestOdometer)) saveLastOdometerKm(latestOdometer);
-  }, [latestOdometer]);
-  const odometerKm = latestOdometer ?? loadLastOdometerKm();
+    if (realOdometer !== null && Number.isFinite(realOdometer)) saveLastOdometerKm(realOdometer);
+  }, [realOdometer]);
+  const odometerKm = realOdometer ?? loadLastOdometerKm();
 
   // Seguridad: movimiento detectado con bloqueo activo durante un viaje.
   useEffect(() => {
@@ -668,10 +674,63 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  // Ubicación actual para sesgar las búsquedas (sin escribir la ciudad) y para el planificador.
+  useEffect(() => {
+    if (myLocation) return undefined;
+    if (section !== 'ruta' && section !== 'mapa') return undefined;
+    let cancelled = false;
+    void (async () => {
+      try {
+        if (typeof navigator === 'undefined' || !navigator.geolocation) return;
+        if (!isNativeAndroid()) {
+          // En navegador solo si el permiso ya está concedido, para no abrir un diálogo inesperado.
+          try {
+            const perms = navigator.permissions;
+            if (!perms?.query) return;
+            const status = await perms.query({ name: 'geolocation' as PermissionName });
+            if (status.state !== 'granted') return;
+          } catch {
+            return;
+          }
+        }
+        const pos = await getBestPosition({ targetAccuracyM: 80, maxWaitMs: 7000, timeoutMs: 7000 });
+        if (cancelled) return;
+        const lon = Number(pos.coords.longitude.toFixed(6));
+        const lat = Number(pos.coords.latitude.toFixed(6));
+        if (Number.isFinite(lon) && Number.isFinite(lat)) setMyLocation({ lon, lat });
+      } catch {
+        // Sin ubicación disponible: se mantiene el sesgo por waypoint o el centro neutro.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [section, myLocation]);
+
   const bias = useMemo(() => {
     const first = draft.waypoints.find(isResolved);
-    return first ? { lon: first.lon, lat: first.lat } : DEFAULT_CENTER;
-  }, [draft.waypoints]);
+    if (first) return { lon: first.lon, lat: first.lat };
+    return myLocation ?? DEFAULT_CENTER;
+  }, [draft.waypoints, myLocation]);
+
+  const mapSearchBias = useMemo(
+    () => mapCenter ?? myLocation ?? bias,
+    [mapCenter, myLocation, bias],
+  );
+
+  const mapSearchMarkers = useMemo<MarkerSpec[]>(() => {
+    if (!mapSearchPreview) return [];
+    return [
+      {
+        id: 'map-search-preview',
+        text: '?',
+        name: mapSearchPreview.shortLabel || mapSearchPreview.label,
+        lon: mapSearchPreview.lon,
+        lat: mapSearchPreview.lat,
+        kind: 'search',
+      },
+    ];
+  }, [mapSearchPreview]);
 
   const planningMarkers = useMemo(() => buildPlanningMarkers(draft.waypoints, draft.roundTrip), [draft.waypoints, draft.roundTrip]);
 
@@ -918,6 +977,7 @@ export default function App() {
       const position = await getBestPosition({ targetAccuracyM: 30, maxWaitMs: 10000, timeoutMs: 10000 });
       const lon = Number(position.coords.longitude.toFixed(6));
       const lat = Number(position.coords.latitude.toFixed(6));
+      setMyLocation({ lon, lat });
       const fallbackLabel = t('plan.myLocationLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
       setDraft((prev) => ({
         ...prev,
@@ -943,6 +1003,55 @@ export default function App() {
       setWaypointError(targetId, code === 1 ? t('plan.locDenied') : t('plan.locError'));
     }
   };
+  const handleMapSearchPreview = (suggestion: PlaceSuggestion | null) => {
+    setMapSearchPreview(suggestion);
+    if (suggestion) {
+      setMapFocus({ lon: suggestion.lon, lat: suggestion.lat, key: `${suggestion.id}-${Date.now()}` });
+    } else {
+      setMapFocus(null);
+    }
+  };
+
+  const handleMapSearchDestination = (suggestion: PlaceSuggestion) => {
+    const destination: Waypoint = {
+      id: newId('wp'),
+      label: suggestion.label,
+      name: suggestion.shortLabel || suggestion.label,
+      lon: suggestion.lon,
+      lat: suggestion.lat,
+    };
+    setPickIndex(null);
+    setFormError(null);
+    setErrors({});
+    setMapSearchPreview(null);
+    setMapFocus(null);
+    setDraft((prev) => {
+      const base: Waypoint[] =
+        prev.waypoints.length >= 2
+          ? prev.waypoints.map((w) => ({ ...w }))
+          : [
+              { id: newId('wp'), label: '', name: '', lon: null, lat: null },
+              { id: newId('wp'), label: '', name: '', lon: null, lat: null },
+            ];
+      if (!isResolved(base[0]) && myLocation) {
+        base[0] = {
+          ...base[0],
+          label: t('plan.myLocation'),
+          name: t('plan.myLocation'),
+          lon: myLocation.lon,
+          lat: myLocation.lat,
+        };
+      }
+      base[base.length - 1] = destination;
+      return { ...prev, waypoints: base };
+    });
+    setSelectedOptionId(null);
+    setResult(null);
+    setView('plan');
+    setSection('ruta');
+    showToast(t('mapSearch.destSet', { name: destination.name || destination.label }), 'success');
+  };
+
   const handleSettingsChange = (patch: Partial<ScooterSettings>) => {
     setFormError(null);
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -1056,6 +1165,7 @@ export default function App() {
       const coords = await getCurrentGps();
       const lon = Number(coords.lon.toFixed(6));
       const lat = Number(coords.lat.toFixed(6));
+      setMyLocation({ lon, lat });
       if (metersBetween(lon, lat, target.lon, target.lat) < 12) {
         setGoingToId(null);
         showToast(t('fav.alreadyThere', { name: target.label }), 'info');
@@ -1176,7 +1286,7 @@ export default function App() {
     setPhase('loading');
     try {
       const firstResolved = snapshot.waypoints.find(isResolved);
-      const searchBias = firstResolved ? { lon: firstResolved.lon, lat: firstResolved.lat } : DEFAULT_CENTER;
+      const searchBias = firstResolved ? { lon: firstResolved.lon, lat: firstResolved.lat } : (myLocation ?? DEFAULT_CENTER);
       const working = snapshot.waypoints.map((w) => ({ ...w }));
       const nextErrors: Record<string, string> = {};
 
@@ -1843,7 +1953,7 @@ export default function App() {
         {section === 'mapa' ? (
           <div className="apk-map-page" data-tour="map-page">
             <MapView
-              markers={[]}
+              markers={mapSearchMarkers}
               routes={[]}
               selectedRouteId={null}
               pickMode={null}
@@ -1855,6 +1965,14 @@ export default function App() {
               telemetryDemo={telemetry.demo}
               liveBatteryPct={telemetry.liveBatteryPct}
               onOfflineChange={setMapOffline}
+              onUserLocation={(lon, lat) => setMyLocation({ lon, lat })}
+              onCenterChange={setMapCenter}
+              focusPoint={mapFocus}
+            />
+            <MapSearchBox
+              bias={mapSearchBias}
+              onPreview={handleMapSearchPreview}
+              onUseDestination={handleMapSearchDestination}
             />
           </div>
         ) : null}

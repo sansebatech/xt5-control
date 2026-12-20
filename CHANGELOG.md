@@ -4,6 +4,21 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.23] · 2026-12-20
+
+### Añadido
+- **Mapa con búsqueda y destino:** la pestaña **Mapa** ahora tiene un buscador de lugares; al elegir un resultado se muestra en el mapa y con **Usar como destino** se carga en Ruta (si el origen está vacío, completa **Mi ubicación**).
+- **Búsqueda de direcciones local:** el buscador prioriza tu ubicación actual (y la zona del origen en Ruta) usando Photon con `lat/lon`, `zoom=16` y `location_bias_scale=0.9`; por ejemplo «lavalle 350» ahora muestra primero Lavalle 350 de la ciudad donde estás y no Córdoba. Si no hay ubicación disponible, usa el primer punto cargado o el centro neutro del país.
+- **Avisos de giro para cualquier smartwatch (experimental):** la opción en **Ajustes → Scooter → Avisos del scooter** ya no se limita a la Amazfit Band 7: funciona con cualquier reloj o band que reciba las notificaciones del teléfono (por ejemplo Zepp u otra app del reloj). Sigue enviando **1 aviso** para giro a la izquierda, **2 avisos seguidos** para derecha y **3 avisos seguidos** para llegada, ahora casi instantáneos (**120 ms** entre uno y otro) y **se borran solos de la barra a los 4 segundos**. Incluye botones de prueba para izquierda, derecha y llegada.
+- **Actualizaciones más compactas:** se quitó la lista larga de versiones anteriores de **Ajustes → Actualizaciones opcionales**; queda el botón **Versiones anteriores**, que abre la sección de descargas del sitio con todas las versiones, hashes y enlaces.
+
+### Corregido
+- **Odómetro de la demo y mantenimiento:** el odómetro simulado de la demo (42 km iniciales) ya no se guarda como si fuera real; las lecturas reales van a `xt5.lastOdometer.v2` y la clave vieja `xt5.lastOdometer` se descarta. Los recordatorios de mantenimiento ya no inventan km restantes: sin lectura del scooter muestran «Sin lectura del scooter» y sin servicios registrados «Sin service registrado» (tampoco generan avisos). La tarjeta de salud de batería aclara que usa viajes grabados con el EROBOT real.
+- **Codificación del sitio:** `scripts/site-shell.mjs` tenía textos con doble codificación UTF-8 («NavegaciÃ³n», «DocumentaciÃ³n», «DiseÃ±ado», «VersiÃ³n», «Â·»); se corrigieron y el sitio se regeneró con las tildes y eñes correctas.
+
+### Probado
+- En teléfono real (OPPO Android 12, EROBOT real conectado): envío de giro derecha con las 2 notificaciones presentes a los 0,5 s y borradas solas a los 4,5 s; búsqueda «lavalle 350» en Mapa y en Ruta devolviendo primero Lavalle 350 de Tandil; selección en Mapa y «Usar como destino» cargando el destino en Ruta; mantenimiento mostrando «Sin service registrado» en lugar de km inventados; `xt5.lastOdometer.v2` guardado solo desde la conexión real.
+
 ## [1.1.22] · 2026-12-20
 
 ### Añadido

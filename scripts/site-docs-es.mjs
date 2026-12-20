@@ -4,7 +4,7 @@ export function docsEs(ctx) {
         <span class="kicker">Documentación · v${ctx.VERSION} · Diciembre 2026</span>
         <h1>XT5 Control: app Android con Modo PC para tu Vortex XT5</h1>
         <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Código open source (MIT) y gratuito; las donaciones son opcionales.</p>
-        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> la sirena de alarma ahora permite elegir sonido y/o vibración y duración (15 s, 30 s, 1 min o 2 min) y detenerla con «Detener sirena»; se suma una opción experimental para recibir indicaciones de giro en la Amazfit Band 7 con Zepp (1 notificación izquierda, 2 derecha, 3 llegada) y «Vibrar en giros» ahora se aplica en el viaje.</div>
+        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> la pestaña <strong>Mapa</strong> ahora busca lugares y permite usarlos como destino de un viaje; las búsquedas priorizan tu ubicación actual (por ejemplo «lavalle 350» muestra primero la de tu ciudad), los avisos de giro funcionan con cualquier smartwatch que reciba notificaciones (1 izquierda, 2 derecha, 3 llegada, casi instantáneos y borrándose solos a los 4 s) y mantenimiento ya no inventa km sin lecturas reales; y la tarjeta de actualizaciones es más compacta (botón «Versiones anteriores» hacia la web).</div>
         <nav class="docs-toc" aria-label="Secciones de la documentación">
           <a href="#inicio">1. Qué incluye<small>APK, Modo PC y versión web</small></a>
           <a href="#modo-pc">2. Modo PC<small>Tu teléfono como servidor para la PC</small></a>
@@ -146,7 +146,7 @@ export function docsEs(ctx) {
             <h3>Qué funciona sin conexión</h3>
             <ul>
               <li>Mapa, búsqueda de lugares, cálculo de rutas y reruteo automático dentro de la zona guardada.</li>
-              <li>La pestaña <strong>Mapa</strong> libre permite arrastrar, hacer zoom y volver a tu ubicación con «Mi ubicación» en cualquier momento, incluso durante un viaje.</li>
+              <li>La pestaña <strong>Mapa</strong> libre permite arrastrar, hacer zoom, buscar lugares y usarlos como destino del viaje, y volver a tu ubicación con «Mi ubicación» en cualquier momento, incluso durante un viaje.</li>
               <li>En modo avión y sin SIM siguen funcionando los mapas guardados y el ruteo offline (con relieve plano).</li>
               <li>Datos © OpenStreetMap contributors (ODbL). La descarga inicial requiere internet.</li>
             </ul>
@@ -161,7 +161,7 @@ export function docsEs(ctx) {
           <article class="docs-card">
             <h3>Calcular</h3>
             <ul>
-              <li>En <strong>Ruta</strong> cargá origen y destino o varias paradas. Podés buscar direcciones, usar tu ubicación, favoritos o marcar puntos en el mapa.</li>
+              <li>En <strong>Ruta</strong> cargá origen y destino o varias paradas. Podés buscar direcciones, usar tu ubicación, favoritos o marcar puntos en el mapa. El buscador prioriza tu ubicación actual y la zona del origen (por ejemplo, «lavalle 350» muestra primero la de tu ciudad) y desde la pestaña <strong>Mapa</strong> podés elegir un lugar y tocar «Usar como destino».</li>
               <li>Elegí prioridad: equilibrada, rápida, segura o autonomía; activá «Optimizar orden» o «Volver al inicio» cuando haya varias paradas.</li>
               <li>Elegí hora de salida «Ahora» o programada (hasta 7 días): el clima se consulta a esa hora y la lluvia aumenta el consumo y baja la eficiencia y la velocidad.</li>
               <li>El modelo usa peso del scooter, conductor y equipaje, velocidad, eficiencia, aerodinámica, rodadura, pendientes, semáforos, cruces y superficie. El resultado muestra tiempo, batería de llegada, reserva mínima, consumo por tramo y alternativas.</li>
@@ -234,7 +234,7 @@ export function docsEs(ctx) {
           <article class="docs-card">
             <h3>Alarma del XT5 y seguridad</h3>
             <p><strong>Aviso de alarma del XT5:</strong> con el scooter bloqueado, cuando el EROBOT informa la alarma en la trama <code>0x21</code> (byte 4; se capturaron valores de 20 a 220 en tres alarmas reales), la app vibra, muestra una notificación y un aviso en pantalla. Requiere el EROBOT conectado dentro del rango Bluetooth. En <strong>Ajustes → Scooter → Avisos del scooter</strong> se puede activar la <strong>sirena</strong> y elegir si suena y/o vibra y cuánto dura (15 s, 30 s, 1 min o 2 min); se detiene con «Silenciar» en la notificación o en el cartel rojo, con «Detener sirena» en Ajustes, desactivando la sirena o al terminar la duración. También están el <strong>aviso al perder la conexión</strong> (notificación y vibración; no avisa si desconectás a mano con Desconectar EROBOT) y el botón para probar el aviso.</p>
-            <p><strong>Indicaciones de giro en Amazfit Band 7 (experimental):</strong> la band no permite a apps externas vibrar con patrones propios, pero Zepp reenvía las notificaciones del teléfono. Al activar <strong>Avisos de giro en la band</strong>, la app publica notificaciones silenciosas para que la band vibre distinto: <strong>1 aviso</strong> para giro a la izquierda, <strong>2 avisos</strong> separados para giro a la derecha y <strong>3 avisos</strong> para llegada. Hay botones para probar izquierda, derecha y llegada, y hace falta habilitar XT5 Control en las notificaciones de Zepp en el teléfono.</p>
+            <p><strong>Indicaciones de giro en smartwatch (experimental):</strong> muchos relojes o bands no permiten a apps externas vibrar con patrones propios, pero reenvían las notificaciones del teléfono (por ejemplo Zepp u otra app del reloj). Al activar <strong>Avisos de giro en el reloj</strong>, la app publica notificaciones silenciosas para que el reloj vibre distinto: <strong>1 aviso</strong> para giro a la izquierda, <strong>2 avisos seguidos</strong> (120 ms entre uno y otro) para giro a la derecha y <strong>3 avisos seguidos</strong> para llegada. Las notificaciones se borran solas de la barra a los 4 segundos. Hay botones para probar izquierda, derecha y llegada, y hace falta habilitar XT5 Control en las notificaciones de la app del reloj en el teléfono.</p>
             <p>Además, registro local de alertas de movimiento con el scooter bloqueado durante un viaje, con vibración y aviso en pantalla.</p>
           </article>
         </div>

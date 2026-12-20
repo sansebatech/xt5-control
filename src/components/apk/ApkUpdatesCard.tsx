@@ -83,26 +83,6 @@ export function ApkUpdatesCard() {
           {t('updates.previousVersions')}
         </button>
       </div>
-      {check && check.releases.length > 0 ? (
-        <ul className="apk-updates-history">
-          {check.releases.map((release) => (
-            <li key={release.version}>
-              <span>
-                <b>v{release.version}</b>
-                {release.date ? ` · ${release.date}` : ''}
-              </span>
-              {releaseText(release) ? <small>{releaseText(release)}</small> : null}
-              <button
-                type="button"
-                className="apk-text-btn"
-                onClick={() => openUrl(release.url || release.pageUrl || downloadsUrl)}
-              >
-                {t('updates.downloadThis')}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </section>
   );
 }

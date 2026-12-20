@@ -54,14 +54,27 @@ describe('reminders', () => {
     const reminders = buildReminders({
       parking: { lat: -34, lon: -58, accuracyM: 5, savedAt: 1, batteryPct: 10 },
       batteryPct: 50,
-      odometerKm: 310,
-      maintenance: [{ id: 'm1', title: 'Cubiertas', type: 'tires', odometerKm: 160, date: '2026-01-01', note: '' }],
+      odometerKm: 330,
+      maintenance: [
+        { id: 'm1', title: 'Cubiertas', type: 'tires', odometerKm: 160, date: '2026-01-01', note: '' },
+        { id: 'm2', title: 'Pastillas', type: 'brakes', odometerKm: 20, date: '2026-01-01', note: '' },
+      ],
     });
     expect(reminders.map((r) => r.kind)).toEqual(['battery-low', 'charge', 'maintenance', 'maintenance']);
-    // 160 + 150 = 310 => cubiertas justo en el límite; frenos (300) vencidos por 10 km
-    expect(reminders[2].vars.km).toBe(0);
+    // 160 + 150 = 310 => cubiertas vencidas por 20 km; 20 + 300 = 320 => frenos vencidos por 10 km
+    expect(reminders[2].vars.km).toBe(20);
     expect(reminders[3].key).toBe('reminders.maintOverdue.brakes');
     expect(reminders[3].vars.km).toBe(10);
+  });
+
+  it('no inventa recordatorios de mantenimiento sin servicios registrados', () => {
+    const reminders = buildReminders({
+      parking: null,
+      batteryPct: 100,
+      odometerKm: 500,
+      maintenance: [],
+    });
+    expect(reminders).toEqual([]);
   });
 });
 
