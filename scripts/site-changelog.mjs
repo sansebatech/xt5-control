@@ -4,6 +4,30 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.13',
+    date: '2026-12-20',
+    es: {
+      title: 'Arreglo del mapa y diseño de la página del Modo PC',
+      summary:
+        'La página del Modo PC vuelve a mostrar mapas (tiles públicos de OpenStreetMap sin API key) y queda más ordenada: planificador en una columna, tarjetas de la misma altura y menos huecos vacíos.',
+      items: [
+        'Mapas de la página del Modo PC con tiles de OpenStreetMap (sin clave) y filtro oscuro, tanto al programar un viaje como al ver un viaje grabado.',
+        'Planificador en una sola columna: formulario con mapa y debajo la lista de viajes programados en grilla; tarjetas de viajes/detalle de la misma altura y lista acotada.',
+      ],
+    },
+    en: {
+      title: 'PC mode page map and layout fix',
+      summary:
+        'The PC mode page shows maps again (public OpenStreetMap tiles with no API key) and is cleaner: single-column planner, equal-height cards and fewer empty gaps.',
+      items: [
+        'PC mode page maps use OpenStreetMap tiles (no key) with a dark filter, both for planning a trip and viewing a recorded trip.',
+        'Single-column planner: form with map and the planned trips grid below; equal-height trip/detail cards and a bounded trip list.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.12',
     date: '2026-12-20',
     es: {

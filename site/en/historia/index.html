@@ -58,7 +58,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.12</b></div>
+          <div><span>Version</span><b>v1.1.13</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -169,7 +169,7 @@
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version 1.1.12 adds parking mode with precise GPS location and return planning, range calibration from real trips, adaptive low power mode, all-trip export and trip import from backup.</p>
+            <p>Version 1.1.13 adds parking mode with precise GPS location and return planning, range calibration from real trips, adaptive low power mode, all-trip export and trip import from backup.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -345,7 +345,8 @@
           <li><span>v1.1.9 · 2026-12-20</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and open source project, version changes on install/update, donations page on the site and ES/EN translation review.</p></li>
           <li><span>v1.1.10 · 2026-12-20</span><b>Experimental PC mode, Free trip and a more comfortable map</b><p>Experimental section in Settings with PC mode over Wi-Fi without .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip and offline map improvements.</p></li>
           <li><span>v1.1.11 · 2026-12-20</span><b>Background PC mode, trips planned from the PC and guided tutorial</b><p>Foreground PC mode without QR (address and code), plan trips and repeat past trips from the PC, initial weight and luggage setup, guided tutorial starting with EROBOT connection, emblem loading screen and fixed English new-version notice.</p></li>
-          <li><span>v1.1.12 · 2026-12-20</span><b>Free map and clearer tutorial</b><p>New interactive Map tab (drag, zoom, My location and offline area), tutorial that no longer covers the bottom bar and asks for the real EROBOT, PC mode with a map to pick A/B/C points and view tracks, M/Brake+M shortcut table discovered by testing, limiter/zero start/cruise/units states in Garage and PC, connection card below the status and loading screen following the saved language.</p></li>
+          <li><span>v1.1.12 · 2026-12-20</span><b>Free map, PC mode map and M/Brake+M shortcuts</b><p>Interactive Map tab, Leaflet map in PC mode to pick A/B/C points and view trips, M/Brake+M shortcuts, limiter/zero start/cruise/units states and clearer tutorial.</p></li>
+          <li><span>v1.1.13 · 2026-12-20</span><b>PC mode page map and layout fix</b><p>PC mode page maps use public OpenStreetMap tiles (no API key) and the layout is cleaner: single-column planner and fewer empty gaps between cards.</p></li>
         </ol>
       </section>
 
@@ -374,7 +375,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.12 · MIT</span>
+          <span>XT5 Control · v1.1.13 · MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

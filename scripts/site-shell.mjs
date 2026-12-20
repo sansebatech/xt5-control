@@ -1,11 +1,11 @@
 import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.12';
-export const APK_SIZE = 11_357_518;
-export const APK_SHA = 'a6d596208d28acb6e3ec4e65113cadf83a14038afcc98f4214bf623d5b07078d';
+export const VERSION = '1.1.13';
+export const APK_SIZE = 10_779_394;
+export const APK_SHA = '69ff312ef42f584fff8271fbd2e773c716b6f3847666c5219a301a6c8c56a05b';
 export const EXE_SIZE = 136_192;
-export const EXE_SHA = 'eb38b7f71a4bde038caec91ade09c8fd9c7c841be7726b90884932ddcf6779ee';
+export const EXE_SHA = 'f6d0f2e61e0c1d8b2279625404b9254c9deb285779cbbe0a1cbe27e92029dfc7';
 export const UPDATED = '2026-12-20';
 
 export const ROUTES = {

@@ -715,7 +715,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .flag.is-warn { border-color:rgba(255,178,122,.7); background:rgba(255,178,122,.14); color:#ffb27a; }
   .flag.is-warn i { background:#ffb27a; }
   .flag.is-warn em { color:#ffb27a; }
-  .layout { display:grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.35fr); gap:14px; align-items:start; }
+  .layout { display:grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.35fr); gap:14px; align-items:stretch; }
   .box { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px; min-width:0; }
   .box__head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
   .box__head h2 { margin:0; font-size:16px; }
@@ -737,7 +737,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .detail-map--svg { height:230px; }
   .detail-nomap { margin:0; padding:28px 12px; text-align:center; color:var(--dim); font-size:13px; }
   .plan-map-wrap { margin-top:10px; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#0a0c0f; }
-  .plan-map { width:100%; height:300px; background:#0a0c0f; }
+  .plan-map { width:100%; height:280px; background:#0a0c0f; }
+  .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.88) contrast(0.92) saturate(0.72); }
   .plan-map-fallback { margin:0; padding:18px 12px; font-size:12.5px; color:var(--muted); }
   .plan-marker-wrap { background:transparent; border:0; }
   .plan-marker {
@@ -757,7 +758,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .detail-stats b { font-size:14px; }
   .actions { display:flex; flex-wrap:wrap; gap:8px; }
   .fine { color:var(--dim); font-size:12px; margin:12px 0 0; }
-  .planner { display:grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap:14px; align-items:start; margin-top:14px; }
+  .planner { display:flex; flex-direction:column; gap:14px; margin-top:14px; }
   .field { display:flex; flex-direction:column; gap:4px; margin-top:8px; font-size:12px; color:var(--muted); }
   .field input, .field select, .stop-row input, .gate input { font:inherit; color:var(--ink); background:var(--surface2); border:1px solid var(--line); border-radius:9px; padding:8px 10px; font-size:13px; }
   .field input:focus, .field select:focus, .stop-row input:focus { outline:2px solid var(--orange); outline-offset:1px; }
@@ -774,7 +775,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .suggest button { text-align:left; font-weight:500; font-size:12px; padding:6px 8px; }
   .plan-msg { font-size:12.5px; margin:8px 0 0; color:var(--muted); }
   .plan-msg.is-error { color:#ff8a65; }
-  .planned-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:520px; overflow:auto; }
+  .trip-list { max-height:420px; }
+  .planned-list { list-style:none; margin:0; padding:0; display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:8px; }
   .planned-item { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border-radius:11px; border:1px solid var(--line); background:var(--surface2); }
   .planned-item b { display:block; font-size:13.5px; }
   .planned-item small { display:block; color:var(--muted); font-size:11.5px; margin-top:2px; }
@@ -1053,9 +1055,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     if (!el || !window.L) return null;
     if (!detailMap) {
       detailMap = window.L.map(el, { zoomControl: true, attributionControl: true }).setView([-38, -63.5], 4);
-      window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19, subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
       }).addTo(detailMap);
     }
     return detailMap;
@@ -1218,9 +1220,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     try {
       planMap = window.L.map(el, { zoomControl: true, attributionControl: true }).setView([-38.0, -63.5], 4);
-      window.L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19, subdomains: 'abcd',
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO'
+      window.L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors'
       }).addTo(planMap);
       planMap.on('click', function (ev) { assignMapPoint(ev.latlng.lat, ev.latlng.lng); });
       if ($('plan-map-fallback')) $('plan-map-fallback').hidden = true;

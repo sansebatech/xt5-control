@@ -13,6 +13,24 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.13',
+    date: '2026-12-20',
+    es: {
+      title: 'Arreglo del mapa y diseño de la página del Modo PC',
+      changes: [
+        'Los mapas de la página del Modo PC ahora usan tiles públicos de OpenStreetMap (sin API key) con estilo oscuro.',
+        'Página del Modo PC más ordenada: planificador en una columna, tarjetas de la misma altura y menos espacios vacíos.',
+      ],
+    },
+    en: {
+      title: 'PC mode page map and layout fix',
+      changes: [
+        'Maps on the PC mode page now use public OpenStreetMap tiles (no API key) with a dark style.',
+        'Cleaner PC mode page: single-column planner, equal-height cards and fewer empty gaps.',
+      ],
+    },
+  },
+  {
     version: '1.1.12',
     date: '2026-12-20',
     es: {

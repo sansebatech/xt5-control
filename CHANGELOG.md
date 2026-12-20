@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.13] · 2026-12-20
+
+### Corregido
+- **Mapa de la página del Modo PC:** se cambiaron los tiles de CARTO (que ahora piden API key) por los tiles públicos de OpenStreetMap, sin clave, con filtro oscuro para mantener el tema del panel; tanto en «Programar un viaje» como en el detalle de viajes grabados.
+- **Diseño de la página del Modo PC más ordenado:** el planificador ahora usa una sola columna (formulario con mapa y luego lista de viajes programados en grilla), las cajas de viajes/detalle se estiran a la misma altura, la lista de viajes tiene altura acotada y el mapa del planificador es más compacto. Se eliminan los huecos grandes entre tarjetas.
+
 ## [1.1.12] · 2026-12-20
 
 ### Añadido
