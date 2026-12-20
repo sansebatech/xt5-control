@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.13",
-  "latestPc": "1.1.13",
+  "latest": "1.1.14",
+  "latestPc": "1.1.14",
   "releases": [
+    {
+      "version": "1.1.14",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Mapa del Modo PC centrado en tu ubicación con botón Mi ubicación, corrección de la franja negra en el detalle de viajes y capturas/sitio actualizados.",
+      "notesEn": "PC mode map centered on your location with a My location button, fixed black strip in trip details and updated screenshots/site.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.14/xt5-control-1.1.14.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10797086
+    },
     {
       "version": "1.1.13",
       "date": "2026-12-20",

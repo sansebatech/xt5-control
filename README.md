@@ -69,7 +69,7 @@ npm run build:site  # ensambla dist-site/ (páginas + app + docs)
 npm run site        # regenera páginas con hash de assets y ensambla el sitio
 ```
 
-La app web se usa localmente con `npm run dev`; el APK y la app de escritorio para Windows son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (`xt5-control-1.1.13.apk` y `xt5-control-desktop-1.1.13.exe`, y los de versiones anteriores).
+La app web se usa localmente con `npm run dev`; el APK y la app de escritorio para Windows son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (`xt5-control-1.1.14.apk` y `xt5-control-desktop-1.1.14.exe`, y los de versiones anteriores).
 
 El sitio público se regenera con `node scripts/generate-site.mjs` (páginas ES/EN, sitemap, `updates.json` y `llms.txt` a partir de `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` y `scripts/site-content-en.mjs`) y se ensambla con `npm run build:site`. Las páginas comparten un shell tipo centro de control con pestañas y navegación sin recarga mediante `site/app.js` (las rutas siguen siendo archivos HTML estáticos indexables).
 
@@ -143,13 +143,13 @@ El APK base **no incluye mapas, catálogo ni ciudad por defecto**: pesa ~10,3 MB
 ### Actualizaciones opcionales, open source y donaciones
 
 - `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
-- Versión actual 1.1.13 (versionCode 15). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.13`, `v1.1.12`, `v1.1.11`, `v1.1.10`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Versión actual 1.1.14 (versionCode 16). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.14`, `v1.1.13`, `v1.1.12`, `v1.1.11`, `v1.1.10`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias y direcciones copiables** (botón “Copiar alias” o “Copiar dirección”): Mercado Pago `ignasanse`, AstroPay usuario/alias `isanseba` y USDT en redes Ethereum (ERC20), Polygon (MATIC) y BEP20 en `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No usan links de pago; la persona copia el alias o la dirección y transfiere desde su billetera o exchange. También hay enlaces a GitHub y a la documentación (`/docs/app.html` · `/docs/en/app.html`).
 
 ### Panel web (PWA, versión ligera) y app de escritorio para Windows (versión completa/avanzada)
 
 - **Panel web (`site/panel/index.html` → `/panel/`):** PWA estática que se abre en cualquier navegador moderno (Chrome, Edge, Firefox, Safari; PC o teléfono) sin instalar nada. Los viajes se guardan en IndexedDB del navegador; acepta arrastrar o elegir el respaldo del APK (`xt5-control`), respaldos de la PC vieja (`xt5-control-pc`) o viajes JSON sueltos. Muestra mapa SVG, KPIs, gráficos, paradas, salud estimada del pack, tendencia y exporta GPX/CSV o un respaldo propio. Incluye `manifest.webmanifest` y service worker para instalarla como app y usarla offline.
-- **App de escritorio para Windows (opcional, nativa):** se descarga un único `.exe` (`xt5-control-desktop-1.1.13.exe`), sin ZIP, Node ni scripts. Al abrirlo se instala en el usuario, crea el acceso directo en el menú Inicio y queda en la bandeja; sirve el panel local en `http://localhost:4174` y sincroniza por Wi‑Fi con el APK (Ajustes → Sincronizar con la PC). Los datos quedan en `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Código en `pc/desktop/Xt5Desktop.cs`; se compila con `node scripts/build-pc-exe.mjs`. El panel web es la versión ligera sin instalar nada.
+- **App de escritorio para Windows (opcional, nativa):** se descarga un único `.exe` (`xt5-control-desktop-1.1.14.exe`), sin ZIP, Node ni scripts. Al abrirlo se instala en el usuario, crea el acceso directo en el menú Inicio y queda en la bandeja; sirve el panel local en `http://localhost:4174` y sincroniza por Wi‑Fi con el APK (Ajustes → Sincronizar con la PC). Los datos quedan en `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Código en `pc/desktop/Xt5Desktop.cs`; se compila con `node scripts/build-pc-exe.mjs`. El panel web es la versión ligera sin instalar nada.
 
 ## Telemetría en vivo (Bluetooth LE)
 

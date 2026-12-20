@@ -760,7 +760,8 @@ export const ES = {
           <li><span>v1.1.10 · 2026-12-20</span><b>Modo PC experimental, Viaje libre y mapa más cómodo</b><p>Sección Experimental en Ajustes con Modo PC por Wi-Fi sin .exe, ubicación más precisa, botón Atrás que no cierra la app, deslizar el planificador para agrandar el mapa, Viaje libre destacado y mejoras de mapas offline.</p></li>
           <li><span>v1.1.11 · 2026-12-20</span><b>Modo PC en segundo plano, viajes programados desde la PC y tutorial guiado</b><p>Modo PC en primer plano sin QR (dirección y código), programar viajes y repetir viajes pasados desde la PC, configuración inicial de peso y equipaje, tutorial guiado que conecta el EROBOT, pantalla de carga con el emblema y aviso de nueva versión en inglés corregido.</p></li>
           <li><span>v1.1.12 · 2026-12-20</span><b>Mapa libre, mapa en Modo PC y atajos M/Freno+M</b><p>Pestaña Mapa interactiva, mapa Leaflet en Modo PC para elegir puntos A/B/C y ver recorridos, atajos M/Freno+M, estados de limitador/zero start/crucero/unidades y tutorial más claro.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Arreglo del mapa y diseño de la página del Modo PC</b><p>Mapas de la página del Modo PC con tiles públicos de OpenStreetMap (sin API key) y diseño más ordenado, con el planificador en una columna y menos huecos entre tarjetas.</p></li>
+          <li><span>v1.1.13 · 2026-12-20</span><b>Mapas OSM y diseño ordenado de la página Modo PC</b><p>Tiles públicos de OpenStreetMap sin API key, planificador en una columna y menos huecos entre tarjetas.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Mapa del Modo PC centrado en tu ubicación</b><p>Centrado automático en la ubicación del teléfono/navegador y botón Mi ubicación en los mapas; corregida la franja negra del detalle de viajes; capturas nuevas y más chicas.</p></li>
         </ol>
       </section>
 
@@ -784,7 +785,7 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Página del Modo PC con mapas públicos de OpenStreetMap (sin API key) y diseño más ordenado (planificador en una columna, tarjetas de igual altura, menos espacios vacíos).',
+        notes: 'Mapa del Modo PC centrado en tu ubicación con botón Mi ubicación, corrección de la franja negra en el detalle de viajes y capturas/sitio actualizados.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
       { v: '1.1.10', date: '2026-12-20', notes: 'Sección Experimental con Modo PC para abrir un panel web desde la PC sin instalar .exe, ubicación más precisa, botón Atrás que no cierra la app, deslizar el planificador para agrandar el mapa, Viaje libre destacado, mapa offline más rápido y chip de conexión como indicador.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-desktop-1.1.10.exe" data-track="descarga-pc">Windows .exe</a>` },

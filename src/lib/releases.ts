@@ -13,6 +13,26 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.14',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa del Modo PC centrado en tu ubicación',
+      changes: [
+        'El mapa para programar viajes se centra solo en la ubicación del teléfono/navegador y agrega botón «Mi ubicación».',
+        'Corregida la franja negra arriba del mapa en el detalle de viajes grabados.',
+        'Capturas y sitio actualizados con pantallas nuevas más chicas.',
+      ],
+    },
+    en: {
+      title: 'PC mode map centered on your location',
+      changes: [
+        'The trip planning map centers on the phone/browser location automatically and adds a “My location” button.',
+        'Fixed the black strip above the map in recorded trip details.',
+        'Updated, smaller screenshots on the site and docs.',
+      ],
+    },
+  },
+  {
     version: '1.1.13',
     date: '2026-12-20',
     es: {

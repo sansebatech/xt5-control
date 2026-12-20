@@ -4,6 +4,34 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.14',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa del Modo PC centrado en tu ubicación',
+      summary:
+        'El mapa para programar viajes en la PC se centra automáticamente en tu ubicación y suma el botón «Mi ubicación»; se corrige la franja negra del detalle de viajes y se actualizan capturas y sitio.',
+      items: [
+        'Mapa de «Programar un viaje» centrado en la ubicación del teléfono (o del navegador) con zoom de calle al abrir, y botón «Mi ubicación» en los mapas.',
+        'Nueva API /api/location en el teléfono: última ubicación GPS/red conocida, con respaldo en el último punto del viaje guardado.',
+        'Detalle de viaje grabado sin la franja negra superior: el SVG de respaldo queda oculto cuando se muestra el mapa interactivo.',
+        'Capturas nuevas y más livianas en el sitio, docs y README (Garaje real, Mapa libre, Atajos, Ajustes, resumen y Modo PC).',
+      ],
+    },
+    en: {
+      title: 'PC mode map centered on your location',
+      summary:
+        'The PC trip planning map centers on your location automatically and adds a “My location” button; the black strip in trip details is fixed and screenshots/site are updated.',
+      items: [
+        'Trip planning map centers on the phone (or browser) location with street zoom on open, plus a “My location” button on both maps.',
+        'New /api/location endpoint on the phone: last known GPS/network location, falling back to the last point of the latest saved trip.',
+        'Recorded trip detail without the top black strip: the fallback SVG stays hidden when the interactive map is shown.',
+        'New, lighter screenshots on the site, docs and README (real Garage, Free map, Shortcuts, Settings, summary and PC mode).',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.13',
     date: '2026-12-20',
     es: {

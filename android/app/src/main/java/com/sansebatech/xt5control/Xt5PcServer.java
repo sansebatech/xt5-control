@@ -3,6 +3,8 @@ package com.sansebatech.xt5control;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.location.Location;
+import android.location.LocationManager;
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -331,6 +333,10 @@ public final class Xt5PcServer {
             send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
             return;
         }
+        if (path.equals("/api/location")) {
+            send(socket, 200, "application/json; charset=utf-8", phoneLocation(ctx).toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         if (path.equals("/api/status")) {
             JSONObject o = new JSONObject();
             o.put("telemetry", Xt5Telemetry.snapshot());
@@ -384,6 +390,65 @@ public final class Xt5PcServer {
             return;
         }
         send(socket, 404, "application/json", "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8));
+    }
+
+    /** Ultima ubicacion conocida del telefono (GPS/red) o, si falta, ultimo punto del viaje mas reciente. */
+    private static JSONObject phoneLocation(Context ctx) {
+        JSONObject o = new JSONObject();
+        try {
+            Location best = null;
+            LocationManager lm = (LocationManager) ctx.getSystemService(Context.LOCATION_SERVICE);
+            if (lm != null) {
+                try {
+                    for (String provider : lm.getProviders(true)) {
+                        try {
+                            Location loc = lm.getLastKnownLocation(provider);
+                            if (loc != null && (best == null || loc.getTime() > best.getTime())) best = loc;
+                        } catch (Exception ignored) {}
+                    }
+                } catch (Exception ignored) {}
+            }
+            if (best != null) {
+                o.put("lat", best.getLatitude());
+                o.put("lon", best.getLongitude());
+                o.put("accuracy", best.getAccuracy());
+                o.put("at", best.getTime());
+                o.put("source", "phone");
+                return o;
+            }
+            // Respaldo: ultimo punto GPS valido del viaje guardado mas reciente.
+            File dir = new File(ctx.getFilesDir(), "trips");
+            File[] files = dir.listFiles((d, name) -> name.startsWith("trip-") && name.endsWith(".json"));
+            if (files != null) {
+                java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                for (int i = 0; i < files.length && i < 5; i += 1) {
+                    String content = readText(files[i]);
+                    if (content == null) continue;
+                    try {
+                        JSONObject trip = new JSONObject(content);
+                        JSONArray track = trip.optJSONArray("track");
+                        if (track == null) continue;
+                        for (int j = track.length() - 1; j >= 0; j -= 1) {
+                            JSONObject p = track.optJSONObject(j);
+                            if (p == null) continue;
+                            double lat = p.optDouble("lat", Double.NaN);
+                            double lon = p.optDouble("lon", Double.NaN);
+                            if (!Double.isNaN(lat) && !Double.isNaN(lon)) {
+                                o.put("lat", lat);
+                                o.put("lon", lon);
+                                o.put("accuracy", JSONObject.NULL);
+                                o.put("at", trip.optLong("endedAt", 0L));
+                                o.put("source", "last-trip");
+                                return o;
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+            o.put("lat", JSONObject.NULL);
+            o.put("lon", JSONObject.NULL);
+        } catch (Exception ignored) {}
+        return o;
     }
 
     private static String queryParam(String query, String key) {

@@ -4,6 +4,15 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.14] · 2026-12-20
+
+### Corregido
+- **Detalle de viaje en la página del Modo PC:** se ocultó de verdad el mapa SVG de respaldo cuando Leaflet está disponible (antes quedaba una franja negra arriba del mapa real) y se recalcula el tamaño del mapa al mostrarlo.
+- **Mapa de «Programar un viaje»:** se centra automáticamente en la ubicación del teléfono (o del navegador si está disponible) al abrir, con zoom de calle en vez de mostrar Argentina entera; incluye botón **Mi ubicación** en el mapa y también en el detalle de viajes. Nueva API `GET /api/location` en el servidor del teléfono (última ubicación GPS/red conocida, con respaldo en el último punto del viaje guardado).
+
+### Añadido
+- **Capturas y sitio actualizados (solo web/docs):** imágenes nuevas y optimizadas del Garaje real, Mapa libre, Atajos, Ajustes, resumen y página real del Modo PC; pantallas más chicas en README y sitio.
+
 ## [1.1.13] · 2026-12-20
 
 ### Corregido

@@ -752,6 +752,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .leaflet-control-attribution { background:rgba(11,12,14,.75) !important; color:var(--dim) !important; font-size:10px !important; }
   .leaflet-control-attribution a { color:var(--muted) !important; }
   .leaflet-bar a { background:var(--surface2) !important; color:var(--ink) !important; border-color:var(--line) !important; }
+  .locate-control button { width:auto; height:34px; padding:0 10px; border:0; border-radius:8px; background:var(--surface2); color:var(--ink); font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,.35); }
+  .locate-control button:hover { color:var(--orange); }
+  .locate-control button:disabled { opacity:.65; cursor:wait; }
+  .map-user-dot-pc { display:block; width:16px; height:16px; border-radius:50%; background:#2f8fff; border:3px solid #fff; box-shadow:0 0 0 4px rgba(47,143,255,.28); }
   .detail-stats { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
   .detail-stats div { background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
   .detail-stats span { display:block; font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
@@ -921,6 +925,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       flagLimit: 'Limitador', flagKick: 'Zero start', flagCruise: 'Crucero', flagUnits: 'Unidades',
       flagLimitOn: '25 km/h · sí', flagLimitOff: '{limit} km/h · no', flagKickOn: 'Kick start', flagKickOff: 'Activado',
       flagOn: 'Activado', flagOff: 'Desactivado', flagKm: 'km', flagMi: 'millas',
+      mapLocate: 'Mi ubicación', mapLocating: 'Ubicando…', mapLocateNo: 'No se pudo obtener la ubicación del teléfono ni del navegador.',
       trips: 'Viajes en el teléfono', refresh: 'Actualizar', noTrips: 'Todavía no hay viajes grabados en el teléfono.',
       detail: 'Detalle del viaje', pickTrip: 'Elegí un viaje de la lista para ver el recorrido y descargarlo.',
       noMap: 'Sin puntos GPS', saved: 'Guardado', km: 'km', min: 'min', wh: 'Wh/km', batt: 'Batería', avg: 'Vel. prom.', max: 'Vel. máx.', used: 'Consumo', points: 'Puntos',
@@ -949,6 +954,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       flagLimit: 'Limiter', flagKick: 'Zero start', flagCruise: 'Cruise', flagUnits: 'Units',
       flagLimitOn: '25 km/h · on', flagLimitOff: '{limit} km/h · off', flagKickOn: 'Kick start', flagKickOff: 'Enabled',
       flagOn: 'On', flagOff: 'Off', flagKm: 'km', flagMi: 'miles',
+      mapLocate: 'My location', mapLocating: 'Locating…', mapLocateNo: 'Could not get the phone or browser location.',
       trips: 'Trips on your phone', refresh: 'Refresh', noTrips: 'No recorded trips on the phone yet.',
       detail: 'Trip detail', pickTrip: 'Pick a trip from the list to see its track and download it.',
       noMap: 'No GPS points', saved: 'Saved', km: 'km', min: 'min', wh: 'Wh/km', batt: 'Battery', avg: 'Avg speed', max: 'Max speed', used: 'Consumption', points: 'Points',
@@ -1050,6 +1056,75 @@ svg.leaflet-image-layer.leaflet-interactive path {
   }
   var detailMap = null;
   var detailLayer = null;
+  function getPhoneLocation() {
+    if (!token) return Promise.resolve(null);
+    return api('/api/location').then(function (res) {
+      if (res && typeof res.lat === 'number' && typeof res.lon === 'number' && isFinite(res.lat) && isFinite(res.lon)) return res;
+      return null;
+    }).catch(function () { return null; });
+  }
+  function getBrowserLocation() {
+    return new Promise(function (resolve) {
+      if (!navigator.geolocation) { resolve(null); return; }
+      try {
+        navigator.geolocation.getCurrentPosition(
+          function (pos) { resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, source: 'browser' }); },
+          function () { resolve(null); },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 }
+        );
+      } catch (e) { resolve(null); }
+    });
+  }
+  function addLocateControl(map, handler) {
+    if (!map || !window.L || !window.L.Control) return;
+    var LocateControl = window.L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var div = window.L.DomUtil.create('div', 'locate-control');
+        var btn = window.L.DomUtil.create('button', '', div);
+        btn.type = 'button';
+        btn.title = tr('mapLocate');
+        btn.setAttribute('aria-label', tr('mapLocate'));
+        btn.textContent = tr('mapLocate');
+        window.L.DomEvent.disableClickPropagation(div);
+        window.L.DomEvent.on(btn, 'click', function (ev) { window.L.DomEvent.stop(ev); handler(btn); });
+        return div;
+      }
+    });
+    map.addControl(new LocateControl());
+  }
+  var planUserMarker = null;
+  var detailUserMarker = null;
+  function locateUserOnMap(targetMap, opts) {
+    opts = opts || {};
+    var btn = opts.btn || null;
+    if (btn) { btn.disabled = true; btn.textContent = tr('mapLocating'); }
+    var finish = function (loc) {
+      if (btn) { btn.disabled = false; btn.textContent = tr('mapLocate'); }
+      if (!loc || !targetMap) {
+        if (!opts.silent) setPlanMsg(tr('mapLocateNo'), true);
+        return;
+      }
+      if (!targetMap._xt5UserMarker) {
+        var icon = window.L.divIcon({ className: 'plan-marker-wrap', html: '<span class="map-user-dot-pc"></span>', iconSize: [16, 16], iconAnchor: [8, 8] });
+        targetMap._xt5UserMarker = window.L.marker([loc.lat, loc.lon], { icon: icon, interactive: false }).addTo(targetMap);
+      } else {
+        targetMap._xt5UserMarker.setLatLng([loc.lat, loc.lon]);
+      }
+      targetMap.setView([loc.lat, loc.lon], 15);
+    };
+    if (opts.centerOnly) {
+      getPhoneLocation().then(function (loc) {
+        if (loc) { if (targetMap) targetMap.setView([loc.lat, loc.lon], 15); return; }
+        getBrowserLocation().then(function (loc2) { if (loc2 && targetMap) targetMap.setView([loc2.lat, loc2.lon], 15); });
+      });
+      return;
+    }
+    getPhoneLocation().then(function (loc) {
+      if (loc) { finish(loc); return; }
+      getBrowserLocation().then(finish);
+    });
+  }
   function ensureDetailMap() {
     var el = $('detail-map');
     if (!el || !window.L) return null;
@@ -1059,6 +1134,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         maxZoom: 19,
         attribution: '&copy; OpenStreetMap contributors'
       }).addTo(detailMap);
+      addLocateControl(detailMap, function (btn) { locateUserOnMap(detailMap, { btn: btn }); });
     }
     return detailMap;
   }
@@ -1067,8 +1143,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
     var svg = $('detail-map-svg');
     var mapEl = $('detail-map');
     if (window.L && mapEl) {
-      if (svg) svg.hidden = true;
+      if (svg) svg.style.display = 'none';
       mapEl.hidden = false;
+      mapEl.style.display = 'block';
       var map = ensureDetailMap();
       if (!map) return;
       if (detailLayer) { try { detailLayer.remove(); } catch (e) {} }
@@ -1084,10 +1161,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
       if (latlngs.length === 1) map.setView(latlngs[0], 15);
       else map.fitBounds(window.L.latLngBounds(latlngs), { padding: [24, 24], maxZoom: 16 });
       setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 60);
+      setTimeout(function () { try { map.invalidateSize(); } catch (e) {} }, 240);
       return;
     }
-    if (mapEl) mapEl.hidden = true;
-    if (svg) svg.hidden = false;
+    if (mapEl) { mapEl.hidden = true; mapEl.style.display = 'none'; }
+    if (svg) svg.style.display = 'block';
     if (!svg) return;
     if (!pts.length) { svg.innerHTML = '<text x="50" y="52" text-anchor="middle" fill="#8B877E" font-size="4">' + esc(tr('noMap')) + '</text>'; return; }
     var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
@@ -1225,7 +1303,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         attribution: '&copy; OpenStreetMap contributors'
       }).addTo(planMap);
       planMap.on('click', function (ev) { assignMapPoint(ev.latlng.lat, ev.latlng.lng); });
+      addLocateControl(planMap, function (btn) { locateUserOnMap(planMap, { btn: btn }); });
       if ($('plan-map-fallback')) $('plan-map-fallback').hidden = true;
+      locateUserOnMap(planMap, { silent: true });
       updatePlanMarkers(true);
       setTimeout(function () { try { planMap.invalidateSize(); } catch (e) {} }, 80);
     } catch (e) {
