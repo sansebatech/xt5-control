@@ -23,6 +23,7 @@ Control center and route planner for a **Vortex XT5 Dual Pro** electric scooter 
 
 ## What it does
 
+- **Free map**: **Map** tab in the bottom bar with the full-screen interactive map to drag and zoom with your fingers, look around and recenter on yourself with **My location**; works anytime (also with the active offline area and during a trip).
 - **Garage** (main screen): real battery, voltage, cells, estimated range, odometer, lights, lock, traction, brake, mode and speed limit. Includes **Connect EROBOT**, **Try demo** and favorite places with one tap.
 - **Place search** with autocomplete (Photon), geolocation and point picking by clicking the map.
 - **Single-leg or multi-stop routes**. With two or more visits you can optimize stop order (exact TSP with OSRM bike matrix) and/or return to the start.
@@ -68,7 +69,7 @@ npm run build:site  # assembles dist-site/ (pages + app + docs)
 npm run site        # regenerates pages with asset hashes and assembles the site
 ```
 
-The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.11.apk`, `xt5-control-desktop-1.1.11.exe` and previous versions).
+The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.12.apk`, `xt5-control-desktop-1.1.12.exe` and previous versions).
 
 The public site is regenerated with `node scripts/generate-site.mjs` (ES/EN pages, sitemap, `updates.json` and `llms.txt` from `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` and `scripts/site-content-en.mjs`) and assembled with `npm run build:site`. All pages share a control-center-style shell with an open tab stack and no-reload navigation in `site/app.js` while still being static, indexable HTML files.
 
@@ -93,7 +94,7 @@ Requires JDK 21 and Android SDK (platform 37.0 + build-tools 37.0.0). The APK is
 
 - **Phone:** Android 8.0 (API 26) or newer, Android 10+ recommended. Works on any brand (Samsung, Motorola, Xiaomi, etc.; not iPhone). Requires GPS and an updated Android System WebView; Bluetooth LE is optional (only for XT5 telemetry). Internet is used to save an offline area, check weather and look for optional updates; afterwards the saved area works in airplane mode and without a SIM card. Space: ~50 MB for the app + ~1–16 MB per saved offline area. Offline voice requires an installed TTS engine.
 - **Real-world testing:** field tests (BLE, screen-off recording and rerouting) were done on an OPPO A53s running Android 12 / ColorOS 12.1. On other brands background battery management may vary: allow “unrestricted” and auto-start in Settings → Permissions and battery.
-- **Usage:** install APK → open and grant permissions → **initial setup** (weight and usual luggage, always editable in **Settings → Scooter → Weight and luggage**) → **guided tutorial** through the real screens: first shows how to connect EROBOT or try the demo, then Garage, Route, Trip, offline map (asks **“Want to save an offline map?”** and opens the area picker), Settings and PC mode → **Route** (origin, destination and stops; calculate) → **Start trip** (screen off; on detour it vibrates, speaks and recalculates) → **Summary** (map, battery, share/export GPX/CSV) → **Settings → Data and backup → Create backup** to take trips to the PC panel. Full guide in `docs/app.html` (ES) and `docs/en/app.html` (EN), and at `/docs/app.html` · `/docs/en/app.html`.
+- **Usage:** install APK → open and grant permissions → **initial setup** (weight and usual luggage, always editable in **Settings → Scooter → Weight and luggage**) → **guided tutorial** through the real screens: first shows how to connect EROBOT, then Garage, Map, Route, Trip, offline map (asks **“Want to save an offline map?”** and opens the area picker), Settings and PC mode → **Route** (origin, destination and stops; calculate) → **Start trip** (screen off; on detour it vibrates, speaks and recalculates) → **Summary** (map, battery, share/export GPX/CSV) → **Settings → Data and backup → Create backup** to take trips to the PC panel. Full guide in `docs/app.html` (ES) and `docs/en/app.html` (EN), and at `/docs/app.html` · `/docs/en/app.html`.
 
 ### Language, voice, favorites, ETA and backup (APK)
 
@@ -113,7 +114,7 @@ Requires JDK 21 and Android SDK (platform 37.0 + build-tools 37.0.0). The APK is
 The base APK **embeds no maps, catalog or default city**: it weighs ~10.3 MB and ships only the app. It starts on a general view of Argentina (or your location) and works for online planning anywhere; to work offline, in **Settings → Maps** tap **“Choose area on map”**, frame the area and the app downloads OSM raster tiles, `graph.json`, `places.json` and `meta.json` into `files/maps/zona-<id>/`. You can save several areas, switch the active one or delete them. Tiles are served to MapLibre via the `xt5pack://` protocol through the native bridge, and the native trip router reads the active area graph.
 
 - Physics-based range/route planning calibrated for the XT5 (48 V 15 Ah, 1600 W dual motor, 32 kg).
-- **First run:** on first launch the app asks for rider weight and usual luggage; then the guided tutorial walks through the real app (connect EROBOT or try demo, Garage, Route, Trip, Settings and PC) and in the map step asks **"Want to save an offline map?"**. Choosing "Choose area on map" closes the tutorial and opens the picker; choosing "Not now" leaves it available in Settings → Maps. `ApkOfflineMapCard` replaced the old pack catalog card.
+- **First run:** on first launch the app asks for rider weight and usual luggage; then the guided tutorial walks through the real app (connect EROBOT, Garage, Map, Route, Trip, Settings and PC) and in the map step asks **"Want to save an offline map?"**. Choosing "Choose area on map" closes the tutorial and opens the picker; choosing "Not now" leaves it available in Settings → Maps. `ApkOfflineMapCard` replaced the old pack catalog card.
 - **Area picker (like Google Maps):** `ApkCustomZoneModal` opens MapLibre with place search, a “My location” button and automatic centering on the current location when GPS is available. The visible frame defines the bbox; estimated tiles, km², MB and max zoom are shown. Limits: adaptive 11–16 zoom levels, up to 1200 tiles and 0.12 deg² (~1200 km²). In large areas the highest zooms are dropped (16, then 15…) until within budget, keeping streets, places and routing. On confirm, the app queries streets and places from Overpass (`overpass-api.de` via GET with retries), builds `graph.json`/`places.json` (`src/lib/customZone.ts`) and calls the native `saveCustomMapPack` plugin, which downloads PNG tiles with User-Agent, 2 threads, rate limit and retries, writes `pack.json`/`meta.json` and saves the area in `files/maps/zona-<id>/` (progress via `getCustomMapPackProgress`). It becomes active and supports offline search, routing and rerouting.
 - **Custom area tests:** `src/lib/customZone.test.ts` verifies tiles, limits, Overpass queries, graph/places building and id generation; real device large-area testing is still pending.
 - **Data:** © OpenStreetMap contributors (ODbL). Download needs internet; afterwards it works without a SIM.
@@ -142,13 +143,13 @@ The base APK **embeds no maps, catalog or default city**: it weighs ~10.3 MB and
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.11 (versionCode 13). Site download links point to GitHub Releases (`v1.1.11`, `v1.1.10`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.12 (versionCode 14). Site download links point to GitHub Releases (`v1.1.12`, `v1.1.11`, `v1.1.10`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.11.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.12.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 
@@ -172,6 +173,13 @@ Integrates the parser and Web Bluetooth connection from [vortex-xt5-telemetry](h
 - **Demo**: **Try demo** simulates a looping trip with valid EROBOT frames (CRC included) through the same path as real notifications, no scooter needed. Starts in Walk mode (like the XT5 at power-on) and after 2 s switches to S to show change detection.
 - **Read-only and privacy**: the XT5 broadcasts telemetry but ignores control commands. Everything runs on the device; telemetry lives in memory and there is no backend or accounts.
 - **Compatibility**: on the web, Web Bluetooth requires Chrome or Edge on Android or Windows. Not available in Safari/iOS or Firefox; in those cases the app explains it and lets you use the demo. In the APK, BLE is native (`Xt5BleClient`).
+
+### M button shortcuts (discovered by testing)
+
+Combinations from the XT5 physical button pad. **They were discovered by testing a real XT5**: they are not official Vortex or MAXWHEEL documentation, the manufacturer does not publish them and they may vary by scooter version. The app only reads status over Bluetooth; changes show up in **Garage** (Limiter, Zero start/Kick start, Cruise, Lights, mode) and on the PC mode page. The same table is in the app (**Settings → Scooter → Shortcuts**) and on the website (`/historia/#atajos`).
+
+- **M button:** press and hold turns on/off; 1 press changes mode (Walk → Eco → D → S); 2 presses front motor (dual/rear); 3 presses km/miles; 4 presses zero start (if off you must kick off with your foot); 5 presses cruise control; 6 presses trip/odometer; 9 presses shows C0 to pair NFC.
+- **Brake + M:** 5 + brake toggles the 25 km/h limiter in S mode; 10 + brake resets the limiter; 11 + brake same as 10; **8 + brake is a factory reset and unpairs NFC tags (do not use in tests)**.
 
 ## Where data comes from
 

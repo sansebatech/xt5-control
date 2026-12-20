@@ -36,6 +36,7 @@ export type IconName =
   | 'arrowRight'
   | 'home'
   | 'briefcase'
+  | 'map'
   | 'desktop';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
@@ -312,6 +313,13 @@ export function Icon({ name, size = 20, strokeWidth = 2, ...rest }: IconProps) {
           <rect x="3.5" y="7.5" width="17" height="12" rx="2.5" />
           <path d="M9 7.5V5.5h6v2" />
           <path d="M3.5 12.5h17" />
+        </svg>
+      );
+    case 'map':
+      return (
+        <svg {...common}>
+          <path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z" />
+          <path d="M9 4.5v13M15 6.5v13" />
         </svg>
       );
     case 'desktop':

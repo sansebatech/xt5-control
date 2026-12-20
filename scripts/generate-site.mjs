@@ -297,8 +297,8 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
-      notes: 'Modo PC en primer plano (sigue activo con la pantalla apagada o la app en segundo plano), sin QR y con dirección + código; programar viajes desde la PC y repetir viajes pasados; configuración inicial de peso y equipaje; tutorial guiado por la app que empieza conectando el EROBOT; pantalla de carga con el emblema sin estiramientos y aviso de nueva versión en inglés corregido.',
-      notesEn: 'Foreground PC mode (stays active with the screen off or the app in the background), no QR with address + code; plan trips from the PC and repeat past trips; initial weight and luggage setup; guided tutorial through the app starting with EROBOT connection; emblem loading screen with no stretching and fixed English new-version notice.',
+      notes: 'Nueva pestaña Mapa libre interactiva para mirar alrededor y volver a tu ubicación; tutorial guiado que ya no tapa la barra inferior y pide conectar el EROBOT real; Modo PC con mapa para elegir puntos A, B, C del viaje, ver recorridos y resaltar estados activos, tarjeta de conexión debajo del estado; tabla de atajos M/Freno+M (descubierta probando el XT5, sin documentación oficial); estados de limitador, zero start/kick start, crucero y unidades visibles en Garaje y PC; pantalla de carga según idioma guardado.',
+      notesEn: 'New full-screen interactive Map tab to look around and recenter on yourself; guided tutorial that no longer covers the bottom bar and asks for the real EROBOT connection; PC mode with a map to pick trip points A, B, C and view tracks, connection card below the status; loading screen follows the saved language.',
       url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
       pageUrl: `${SITE}/descargas/`,
       sizeBytes: APK_SIZE,
@@ -440,7 +440,8 @@ const llms = `# XT5 Control
 - Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
 - Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
 - PC mode (experimental, APK): the phone serves a local web panel over Wi-Fi with live XT5 status and saved trips (GPX/CSV/JSON downloads), opened from Chrome, Edge or Firefox on the PC with no .exe; it runs in a foreground service with a fixed notification and stays active with the screen off or the app in the background. The PC panel also plans trips (saved on the phone ready to open in the planner) and repeats past trips.
-- First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT (or try the demo).
+- First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT.
+- Free Map tab: full-screen interactive map to pan and zoom around and recenter on your location anytime, including while stopped or during a trip; works with the active offline area.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.

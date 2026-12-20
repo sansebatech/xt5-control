@@ -4,7 +4,7 @@ import type { SectionKey } from '../../navigation';
 import { Icon, type IconName } from '../Icons';
 
 interface GuideStep {
-  id: 'connect' | 'garage' | 'route' | 'trip' | 'offline' | 'settings' | 'pc';
+  id: 'connect' | 'garage' | 'map' | 'route' | 'trip' | 'offline' | 'settings' | 'pc';
   icon: IconName;
   titleKey: string;
   bodyKey: string;
@@ -28,6 +28,14 @@ const STEPS: GuideStep[] = [
     titleKey: 'tutorial.garage.title',
     bodyKey: 'tutorial.garage.body',
     section: 'estado',
+  },
+  {
+    id: 'map',
+    icon: 'map',
+    titleKey: 'tutorial.map.title',
+    bodyKey: 'tutorial.map.body',
+    section: 'mapa',
+    target: '[data-tour="map-page"]',
   },
   {
     id: 'route',
@@ -79,8 +87,6 @@ interface ApkTutorialModalProps {
   onOpenOfflineZone?: () => void;
   onNavigate: (section: SectionKey, settingsTab?: GuideStep['settingsTab']) => void;
   connected: boolean;
-  demo: boolean;
-  onTryDemo: () => void;
 }
 
 interface Box {
@@ -97,14 +103,12 @@ export function ApkTutorialModal({
   onOpenOfflineZone,
   onNavigate,
   connected,
-  demo,
-  onTryDemo,
 }: ApkTutorialModalProps) {
   const [index, setIndex] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
+  const [placement, setPlacement] = useState<'top' | 'bottom'>('bottom');
   const step = STEPS[index];
   const last = index === STEPS.length - 1;
-  const hasSignal = connected || demo;
   const connectStep = step.id === 'connect';
   const offlineStep = step.id === 'offline';
 
@@ -123,11 +127,13 @@ export function ApkTutorialModal({
     const measure = () => {
       if (!step.target) {
         setBox(null);
+        setPlacement('bottom');
         return;
       }
       const el = document.querySelector<HTMLElement>(step.target);
       if (!el) {
         setBox(null);
+        setPlacement('bottom');
         return;
       }
       if (!scrolled) {
@@ -141,6 +147,7 @@ export function ApkTutorialModal({
       const r = el.getBoundingClientRect();
       if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > window.innerHeight) {
         setBox(null);
+        setPlacement('bottom');
         return;
       }
       const next: Box = {
@@ -149,6 +156,8 @@ export function ApkTutorialModal({
         width: Math.min(window.innerWidth, r.right + PAD) - Math.max(0, r.left - PAD),
         height: Math.min(window.innerHeight, r.bottom + PAD) - Math.max(0, r.top - PAD),
       };
+      // La tarjeta se ubica del lado opuesto al objetivo y siempre por encima de la barra inferior.
+      setPlacement(next.top + next.height / 2 > window.innerHeight * 0.52 ? 'top' : 'bottom');
       setBox((prev) =>
         prev &&
         Math.abs(prev.top - next.top) < 1 &&
@@ -205,7 +214,7 @@ export function ApkTutorialModal({
         <div className="guide__shade" style={{ inset: 0 }} />
       )}
 
-      <div className="guide__card">
+      <div className={`guide__card ${placement === 'top' ? 'is-top' : 'is-bottom'}`}>
         <div className="guide__head">
           <span className="guide__step">{t('tutorial.stepOf', { n: index + 1, total: STEPS.length })}</span>
           <button type="button" className="icon-btn guide__close" onClick={onClose} aria-label={t('tutorial.skip')}>
@@ -223,13 +232,9 @@ export function ApkTutorialModal({
         </div>
 
         {connectStep ? (
-          <div className={`guide__status ${hasSignal ? 'is-ok' : ''}`} role="status">
-            <Icon name={hasSignal ? 'check' : 'info'} size={15} />
-            <span>
-              {hasSignal
-                ? t('tutorial.connect.connected', { mode: demo ? t('tutorial.connect.demoWord') : 'EROBOT' })
-                : t('tutorial.connect.waiting')}
-            </span>
+          <div className={`guide__status ${connected ? 'is-ok' : ''}`} role="status">
+            <Icon name={connected ? 'check' : 'info'} size={15} />
+            <span>{connected ? t('tutorial.connect.connected') : t('tutorial.connect.waiting')}</span>
           </div>
         ) : null}
 
@@ -250,15 +255,10 @@ export function ApkTutorialModal({
               {t('tutorial.back')}
             </button>
           ) : null}
-          {connectStep && !hasSignal ? (
-            <>
-              <button type="button" className="btn btn--secondary btn--sm" onClick={onTryDemo}>
-                {t('garage.tryDemo')}
-              </button>
-              <button type="button" className="btn btn--ghost btn--sm" onClick={goNext}>
-                {t('tutorial.connect.skip')}
-              </button>
-            </>
+          {connectStep && !connected ? (
+            <button type="button" className="btn btn--ghost btn--sm" onClick={goNext}>
+              {t('tutorial.connect.skip')}
+            </button>
           ) : offlineStep ? (
             <>
               <button type="button" className="btn btn--secondary btn--sm" onClick={goNext}>

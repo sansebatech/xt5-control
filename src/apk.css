@@ -233,6 +233,22 @@
   color: var(--ap-ink);
   overscroll-behavior: contain;
 }
+.cc-app.apk .cc-main--map {
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.apk-map-page {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--ap-bg);
+}
+.apk-map-page .map-shell { position: absolute; inset: 0; height: auto; }
 
 .cc-app.apk .cc-bottom-nav {
   display: grid;
@@ -3661,7 +3677,7 @@
   position: fixed;
   left: 12px;
   right: 12px;
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(84px + env(safe-area-inset-bottom, 0px));
   margin: 0 auto;
   max-width: 440px;
   pointer-events: auto;
@@ -3672,6 +3688,8 @@
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
   padding: 13px 15px 13px;
 }
+.guide__card.is-top { bottom: auto; top: calc(14px + env(safe-area-inset-top, 0px)); }
+.guide__card.is-bottom { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .guide__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .guide__step { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ap-muted); font-weight: 700; }
 .guide__close { width: 34px; height: 34px; }
@@ -3708,3 +3726,12 @@
 .guide__dot.is-active { width: 18px; border-radius: 999px; background: var(--ap-orange); }
 .guide__actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .guide__actions .btn { min-height: 40px; }
+
+/* ---------- Tabla de atajos de la botonera M ---------- */
+.apk-shortcut-subtitle { margin: 14px 0 6px; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--ap-muted); }
+.apk-shortcut-table-wrap { overflow-x: auto; border: 1px solid var(--ap-line); border-radius: 11px; }
+.apk-shortcut-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.apk-shortcut-table th { text-align: left; padding: 8px 10px; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; color: var(--ap-muted); background: var(--ap-surface-2); }
+.apk-shortcut-table td { padding: 8px 10px; border-top: 1px solid var(--ap-line); vertical-align: top; }
+.apk-shortcut-table td.apk-shortcut-key { font-weight: 750; color: var(--ap-orange); white-space: nowrap; }
+.apk-shortcut-table tr.is-danger td { background: rgba(200, 50, 29, .09); color: var(--ap-danger); }

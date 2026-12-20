@@ -1,16 +1,16 @@
 {
-  "latest": "1.1.11",
-  "latestPc": "1.1.11",
+  "latest": "1.1.12",
+  "latestPc": "1.1.12",
   "releases": [
     {
-      "version": "1.1.11",
+      "version": "1.1.12",
       "date": "2026-12-20",
       "channel": "android",
-      "notes": "Modo PC en primer plano (sigue activo con la pantalla apagada o la app en segundo plano), sin QR y con dirección + código; programar viajes desde la PC y repetir viajes pasados; configuración inicial de peso y equipaje; tutorial guiado por la app que empieza conectando el EROBOT; pantalla de carga con el emblema sin estiramientos y aviso de nueva versión en inglés corregido.",
-      "notesEn": "Foreground PC mode (stays active with the screen off or the app in the background), no QR with address + code; plan trips from the PC and repeat past trips; initial weight and luggage setup; guided tutorial through the app starting with EROBOT connection; emblem loading screen with no stretching and fixed English new-version notice.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.11/xt5-control-1.1.11.apk",
+      "notes": "Nueva pestaña Mapa libre interactiva para mirar alrededor y volver a tu ubicación; tutorial guiado que ya no tapa la barra inferior y pide conectar el EROBOT real; Modo PC con mapa para elegir puntos A, B, C del viaje, ver recorridos y resaltar estados activos, tarjeta de conexión debajo del estado; tabla de atajos M/Freno+M (descubierta probando el XT5, sin documentación oficial); estados de limitador, zero start/kick start, crucero y unidades visibles en Garaje y PC; pantalla de carga según idioma guardado.",
+      "notesEn": "New full-screen interactive Map tab to look around and recenter on yourself; guided tutorial that no longer covers the bottom bar and asks for the real EROBOT connection; PC mode with a map to pick trip points A, B, C and view tracks, connection card below the status; loading screen follows the saved language.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.12/xt5-control-1.1.12.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 12040880
+      "sizeBytes": 11357518
     },
     {
       "version": "1.1.10",

@@ -141,6 +141,40 @@ export function ApkGarage({
       value: toggle(latest.brake, t('garage.brakeOn'), t('garage.brakeOff')),
       tone: latest.brake === null ? 'off' : latest.brake ? 'warn' : 'off',
     },
+    {
+      key: 'limit',
+      label: t('garage.tellLimit'),
+      value:
+        latest.speedLimitKmh === null
+          ? '--'
+          : latest.speedLimitKmh <= 25
+            ? t('garage.limitOnShort')
+            : t('garage.limitOffShort', { limit: latest.speedLimitKmh }),
+      tone: latest.speedLimitKmh === null ? 'off' : latest.speedLimitKmh <= 25 ? 'on' : 'off',
+    },
+    {
+      key: 'kick',
+      label: t('garage.tellKick'),
+      value:
+        latest.kickStart === null
+          ? '--'
+          : latest.kickStart
+            ? t('garage.kickOn')
+            : t('garage.kickOff'),
+      tone: latest.kickStart === null ? 'off' : latest.kickStart ? 'warn' : 'on',
+    },
+    {
+      key: 'cruise',
+      label: t('garage.tellCruise'),
+      value: toggle(latest.cruise, t('garage.cruiseOn'), t('garage.cruiseOff')),
+      tone: latest.cruise === null ? 'off' : latest.cruise ? 'on' : 'off',
+    },
+    {
+      key: 'miles',
+      label: t('garage.tellUnits'),
+      value: toggle(latest.miles, t('garage.unitsMiles'), t('garage.unitsKm')),
+      tone: 'off',
+    },
   ];
 
   const home = favorites.find((fav) => fav.kind === 'home') ?? null;

@@ -4,6 +4,21 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.12] · 2026-12-20
+
+### Añadido
+- **Pestaña Mapa libre:** nuevo acceso **Mapa** en la barra inferior con el mapa interactivo a pantalla completa (MapLibre) para ubicarte cuando quieras, incluso parado en una esquina o durante un viaje. Podés arrastrar y hacer zoom con los dedos para mirar alrededor, y el botón **Mi ubicación** te vuelve a centrar con GPS de alta precisión. Respeta el tema claro/oscuro y funciona con la zona offline activa.
+- **Tutorial guiado con paso de Mapa:** el recorrido ahora incluye la pestaña Mapa para mostrar cómo mover el mapa y volver a tu ubicación.
+- **Tabla de atajos de la botonera M:** nueva tarjeta en **Ajustes → Scooter** (y sección en el sitio web `/funciones/`, docs y README) con los comandos de **M** y **Freno + M** (modos, motor delantero, km/millas, zero start, crucero, limitador 25 km/h, NFC, etc.), aclarando que fueron descubiertos probando un XT5 real, sin documentación oficial, y con aviso de cuidado para 8 + freno (reinicio de fábrica).
+- **Más estados visibles en Garaje y en la PC:** se agregaron indicadores para **Limitador**, **Zero start / Kick start**, **Control de crucero** y **Unidades** (además de luces, bloqueo, tracción y freno), con resaltado cuando están activos y aviso destacado si el arranque quedó en modo kick start. En la página del Modo PC también se muestran como chips con estado activo.
+- **Planificar con mapa en la PC:** el formulario «Programar un viaje» del Modo PC ahora tiene un mapa interactivo (Leaflet + CARTO/OSM) donde se marcan los puntos A, B, C… haciendo clic, arrastrando marcadores o con «Elegir en mapa» en cada parada; además busca direcciones con Photon, acepta coordenadas y el detalle de cada viaje grabado muestra su recorrido en un mapa interactivo (con el SVG anterior como respaldo si no hay internet).
+
+### Cambiado
+- **Tutorial guiado más claro:** la tarjeta de ayuda ya no tapa los iconos de la barra inferior: se ubica por encima de la navegación y del lado opuesto al control resaltado. El paso de conexión muestra solo **Conectar EROBOT** (se quitó el botón de demo del tutorial) y espera la conexión real para seguir, con opción «Seguir sin conectar».
+- **Modo PC:** la tarjeta **Conectar desde la PC** ahora aparece inmediatamente debajo del estado del servidor (antes quedaba debajo de Viajes programados) y la pantalla se desplaza sola hasta la dirección y el código al iniciar.
+- **Estado en vivo más claro en la PC:** las tarjetas de **Luces** (cuando están encendidas) y **Bloqueo** (cuando está bloqueado) se resaltan con color, fondo y un punto indicador para notar de un vistazo qué está activo.
+- **Pantalla de carga:** el texto «Cargando app… / Loading app…» respeta el idioma guardado en Ajustes (no solo el idioma del sistema).
+
 ## [1.1.11] · 2026-12-20
 
 ### Añadido

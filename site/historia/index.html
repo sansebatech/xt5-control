@@ -17,7 +17,7 @@
   <link rel="preload" href="../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../styles.css?v=444c5e7e" />
+  <link rel="stylesheet" href="../styles.css?v=8baa8f70" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="es_AR" />
@@ -58,7 +58,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Versión</span><b>v1.1.11</b></div>
+          <div><span>Versión</span><b>v1.1.12</b></div>
           <div><span>Licencia</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -169,7 +169,7 @@
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
             <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el mapa offline por zona elegida en el mapa, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
-            <p>La versión 1.1.11 suma el modo estacionamiento con ubicación GPS precisa y regreso planificado, la calibración de autonomía con viajes reales, el modo de bajo consumo adaptativo, la exportación conjunta de viajes y la importación de viajes desde el respaldo.</p>
+            <p>La versión 1.1.12 suma el modo estacionamiento con ubicación GPS precisa y regreso planificado, la calibración de autonomía con viajes reales, el modo de bajo consumo adaptativo, la exportación conjunta de viajes y la importación de viajes desde el respaldo.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -284,6 +284,47 @@
         </div>
       </section>
 
+      <section data-reveal id="atajos">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Botonera física · descubierto probando</span>
+            <h2>Atajos de la botonera M y Freno + M</h2>
+          </div>
+        </div>
+        <p class="lead">Combinaciones útiles para manejar el XT5 desde la botonera. Las descubrimos probando un XT5 real: no son documentación oficial de Vortex ni MAXWHEEL, no las publica el fabricante y pueden variar según la versión del scooter. La app solo lee el estado por Bluetooth: los cambios se ven en Garaje (limitador, zero start, crucero, luces, modo).</p>
+        <div class="shortcut-grid">
+          <article class="card">
+            <h3>Botón M</h3>
+            <table class="shortcut-table">
+              <thead><tr><th>Toques</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td>Mantener apretado</td><td>Enciende / apaga el monopatín</td></tr>
+                <tr><td>1 toque</td><td>Cambia de modo (Caminar → Eco → D → S)</td></tr>
+                <tr><td>2 toques</td><td>Activa / desactiva el motor delantero (tracción dual)</td></tr>
+                <tr><td>3 toques</td><td>Cambia entre km y millas</td></tr>
+                <tr><td>4 toques</td><td>Prende / apaga el zero start (si queda apagado hay que arrancar con impulso del pie)</td></tr>
+                <tr><td>5 toques</td><td>Prende / apaga el control de crucero</td></tr>
+                <tr><td>6 toques</td><td>Cambia entre trip y odómetro</td></tr>
+                <tr><td>9 toques</td><td>Muestra C0 en pantalla para vincular un tag NFC</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card">
+            <h3>Freno + M</h3>
+            <table class="shortcut-table">
+              <thead><tr><th>Toques</th><th>Qué hace</th></tr></thead>
+              <tbody>
+                <tr><td>5 + freno</td><td>Prende / apaga el limitador de 25 km/h en modo S</td></tr>
+                <tr class="is-danger"><td>8 + freno</td><td>Reinicio de fábrica: también desvincula los tags NFC. No usarlo en pruebas.</td></tr>
+                <tr><td>10 + freno</td><td>Reinicia / vuelve a encender el limitador</td></tr>
+                <tr><td>11 + freno</td><td>Igual que 10 + freno</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+        <p class="lead"><strong>Cuidado con 8 + freno:</strong> es reinicio de fábrica y desvincula los tags NFC. Probalas con el scooter quieto y mirá en Garaje si cambian Limitador, Zero start o Crucero.</p>
+      </section>
+
       <section data-reveal>
         <div class="section-head">
           <div>
@@ -304,6 +345,7 @@
           <li><span>v1.1.9 · 2026-12-20</span><b>Ajustes ordenados, novedades al abrir y donaciones</b><p>Pestaña Proyecto en Ajustes con donaciones y proyecto open source, aviso de novedades al instalar o actualizar, página de donaciones en el sitio y revisión de traducciones ES/EN.</p></li>
           <li><span>v1.1.10 · 2026-12-20</span><b>Modo PC experimental, Viaje libre y mapa más cómodo</b><p>Sección Experimental en Ajustes con Modo PC por Wi-Fi sin .exe, ubicación más precisa, botón Atrás que no cierra la app, deslizar el planificador para agrandar el mapa, Viaje libre destacado y mejoras de mapas offline.</p></li>
           <li><span>v1.1.11 · 2026-12-20</span><b>Modo PC en segundo plano, viajes programados desde la PC y tutorial guiado</b><p>Modo PC en primer plano sin QR (dirección y código), programar viajes y repetir viajes pasados desde la PC, configuración inicial de peso y equipaje, tutorial guiado que conecta el EROBOT, pantalla de carga con el emblema y aviso de nueva versión en inglés corregido.</p></li>
+          <li><span>v1.1.12 · 2026-12-20</span><b>Mapa libre y tutorial más claro</b><p>Nueva pestaña Mapa interactiva (arrastrar, zoom, Mi ubicación y zona offline), tutorial que no tapa la barra inferior y conecta el EROBOT real, Modo PC con mapa para elegir puntos A/B/C, ver recorridos y resaltar estados activos, tarjeta de conexión debajo del estado; tabla de atajos M/Freno+M (descubierta probando el XT5, sin documentación oficial); estados de limitador, zero start/kick start, crucero y unidades visibles en Garaje y PC; pantalla de carga según el idioma guardado.</p></li>
         </ol>
       </section>
 
@@ -332,7 +374,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.11 · MIT</span>
+          <span>XT5 Control · v1.1.12 · MIT</span>
           <span>Proyecto independiente, sin afiliación con Vortex ni MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Xt5Native, isNativeAndroid, type NativePcModeStatus } from '../../lib/native';
 import { copyToClipboard } from '../../lib/fileOps';
 import { getLang, t } from '../../lib/i18n';
@@ -26,6 +26,7 @@ export function ApkPcSection({ plannedTrips = [], onOpenPlannedTrip, onDeletePla
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const connectRef = useRef<HTMLElement>(null);
 
   const refresh = useCallback(async () => {
     if (!native) return;
@@ -53,6 +54,12 @@ export function ApkPcSection({ plannedTrips = [], onOpenPlannedTrip, onDeletePla
       document.removeEventListener('visibilitychange', onVisible);
     };
   }, [native, refresh]);
+
+  useEffect(() => {
+    if (status.running) {
+      connectRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }, [status.running]);
 
   const handleStart = async () => {
     if (!native || busy) return;
@@ -150,48 +157,8 @@ export function ApkPcSection({ plannedTrips = [], onOpenPlannedTrip, onDeletePla
             ) : null}
           </section>
 
-          <section className="apk-settings-card">
-            <div className="apk-settings-card__head">
-              <h3>{t('pc.plannedTitle')}</h3>
-              <span className="apk-field-progress">
-                {t('pc.plannedCount', { count: plannedTrips.length })}
-              </span>
-            </div>
-            <p className="apk-settings-hint">{t('pc.plannedHint')}</p>
-            {plannedTrips.length === 0 ? (
-              <p className="apk-settings-hint">{t('pc.plannedEmpty')}</p>
-            ) : (
-              <ul className="apk-planned-list">
-                {plannedTrips.map((trip) => (
-                  <li key={trip.id} className="apk-planned-item">
-                    <div className="apk-planned-item__body">
-                      <b>{trip.name}</b>
-                      <small>{plannedTripSummary(trip)}</small>
-                    </div>
-                    <div className="apk-planned-item__actions">
-                      <button
-                        type="button"
-                        className="apk-btn apk-btn--primary apk-btn--small"
-                        onClick={() => onOpenPlannedTrip?.(trip)}
-                      >
-                        {t('pc.plannedOpen')}
-                      </button>
-                      <button
-                        type="button"
-                        className="apk-btn apk-btn--line apk-btn--small"
-                        onClick={() => onDeletePlannedTrip?.(trip.id)}
-                      >
-                        {t('pc.plannedDelete')}
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
           {status.running ? (
-            <section className="apk-settings-card">
+            <section className="apk-settings-card" ref={connectRef}>
               <h3>{t('pc.connectTitle')}</h3>
               <p className="apk-settings-hint">{t('pc.connectHint')}</p>
               {noAddresses ? (
@@ -255,6 +222,46 @@ export function ApkPcSection({ plannedTrips = [], onOpenPlannedTrip, onDeletePla
               </div>
             </section>
           )}
+
+          <section className="apk-settings-card">
+            <div className="apk-settings-card__head">
+              <h3>{t('pc.plannedTitle')}</h3>
+              <span className="apk-field-progress">
+                {t('pc.plannedCount', { count: plannedTrips.length })}
+              </span>
+            </div>
+            <p className="apk-settings-hint">{t('pc.plannedHint')}</p>
+            {plannedTrips.length === 0 ? (
+              <p className="apk-settings-hint">{t('pc.plannedEmpty')}</p>
+            ) : (
+              <ul className="apk-planned-list">
+                {plannedTrips.map((trip) => (
+                  <li key={trip.id} className="apk-planned-item">
+                    <div className="apk-planned-item__body">
+                      <b>{trip.name}</b>
+                      <small>{plannedTripSummary(trip)}</small>
+                    </div>
+                    <div className="apk-planned-item__actions">
+                      <button
+                        type="button"
+                        className="apk-btn apk-btn--primary apk-btn--small"
+                        onClick={() => onOpenPlannedTrip?.(trip)}
+                      >
+                        {t('pc.plannedOpen')}
+                      </button>
+                      <button
+                        type="button"
+                        className="apk-btn apk-btn--line apk-btn--small"
+                        onClick={() => onDeletePlannedTrip?.(trip.id)}
+                      >
+                        {t('pc.plannedDelete')}
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
         </>
       )}
     </div>

@@ -1,4 +1,4 @@
-export type SectionKey = 'estado' | 'ruta' | 'viaje' | 'autonomia' | 'atajos' | 'pc' | 'ajustes';
+export type SectionKey = 'estado' | 'mapa' | 'ruta' | 'viaje' | 'autonomia' | 'atajos' | 'pc' | 'ajustes';
 
 export const SECTIONS: ReadonlyArray<{ key: SectionKey; label: string }> = [
   { key: 'estado', label: 'Estado' },

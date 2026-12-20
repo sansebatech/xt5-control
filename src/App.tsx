@@ -126,6 +126,7 @@ type ModalState = null | 'saved' | 'save';
 
 const NAV_ICONS: Record<SectionKey, IconName> = {
   estado: 'gauge',
+  mapa: 'map',
   ruta: 'route',
   viaje: 'clock',
   autonomia: 'battery',
@@ -136,6 +137,7 @@ const NAV_ICONS: Record<SectionKey, IconName> = {
 
 const APK_SECTIONS: ReadonlyArray<{ key: SectionKey; labelKey: string }> = [
   { key: 'estado', labelKey: 'nav.garage' },
+  { key: 'mapa', labelKey: 'nav.map' },
   { key: 'ruta', labelKey: 'nav.route' },
   { key: 'viaje', labelKey: 'nav.trip' },
   { key: 'ajustes', labelKey: 'nav.settings' },
@@ -1730,7 +1732,7 @@ export default function App() {
 
       <main
         ref={mainRef}
-        className={`cc-main apk-main ${section === 'ruta' ? 'cc-main--route' : ''}`}
+        className={`cc-main apk-main ${section === 'ruta' ? 'cc-main--route' : ''} ${section === 'mapa' ? 'cc-main--map' : ''}`}
       >
         {section === 'estado' ? (
           <ApkGarage
@@ -1761,6 +1763,25 @@ export default function App() {
             trips={apkTrip.trips}
             reminders={reminders}
           />
+        ) : null}
+
+        {section === 'mapa' ? (
+          <div className="apk-map-page" data-tour="map-page">
+            <MapView
+              markers={[]}
+              routes={[]}
+              selectedRouteId={null}
+              pickMode={null}
+              onMapClick={() => undefined}
+              onCancelPick={() => undefined}
+              fitKey="mapa-libre"
+              legendVisible={false}
+              telemetryStatus={telemetry.status}
+              telemetryDemo={telemetry.demo}
+              liveBatteryPct={telemetry.liveBatteryPct}
+              onOfflineChange={setMapOffline}
+            />
+          </div>
         ) : null}
 
         {section === 'viaje' ? (
@@ -2050,8 +2071,6 @@ export default function App() {
           onClose={closeTutorial}
           onNavigate={handleTutorialNavigate}
           connected={telemetry.status === 'connected'}
-          demo={telemetry.demo}
-          onTryDemo={() => telemetry.startDemo()}
           onOpenOfflineZone={
             isNativeAndroid()
               ? () => {

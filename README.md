@@ -22,6 +22,7 @@ Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (
 
 ## Qué hace
 
+- **Mapa libre**: pesta?a **Mapa** en la barra inferior con el mapa interactivo a pantalla completa para arrastrar y hacer zoom con los dedos, mirar alrededor y volver a tu ubicaci?n con **Mi ubicaci?n**; sirve en cualquier momento (tambi?n con la zona offline activa y durante un viaje).
 - **Garaje** (pantalla principal): batería real, voltaje, celdas, autonomía estimada, odómetro, luces, bloqueo, tracción, freno, modo y límite de velocidad. Incluye **Conectar EROBOT**, **Probar demo** y lugares frecuentes con un toque.
 - **Buscador de lugares** con autocompletado (Photon), geolocalización y selección de puntos haciendo clic en el mapa.
 - **Rutas de un tramo o con paradas**. Con dos o más visitas podés optimizar el orden (TSP exacto con matriz ciclista de OSRM) y/o volver al punto de partida.
@@ -68,7 +69,7 @@ npm run build:site  # ensambla dist-site/ (páginas + app + docs)
 npm run site        # regenera páginas con hash de assets y ensambla el sitio
 ```
 
-La app web se usa localmente con `npm run dev`; el APK y la app de escritorio para Windows son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (`xt5-control-1.1.11.apk` y `xt5-control-desktop-1.1.11.exe`, y los de versiones anteriores).
+La app web se usa localmente con `npm run dev`; el APK y la app de escritorio para Windows son la distribución principal. Los enlaces de descarga del sitio apuntan a GitHub Releases (`xt5-control-1.1.12.apk` y `xt5-control-desktop-1.1.12.exe`, y los de versiones anteriores).
 
 El sitio público se regenera con `node scripts/generate-site.mjs` (páginas ES/EN, sitemap, `updates.json` y `llms.txt` a partir de `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` y `scripts/site-content-en.mjs`) y se ensambla con `npm run build:site`. Las páginas comparten un shell tipo centro de control con pestañas y navegación sin recarga mediante `site/app.js` (las rutas siguen siendo archivos HTML estáticos indexables).
 
@@ -93,7 +94,7 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 
 - **Teléfono:** Android 8.0 (API 26) o superior, recomendado Android 10+. Funciona en cualquier marca (Samsung, Motorola, Xiaomi, etc.; no iPhone). Requiere GPS y Android System WebView actualizado; Bluetooth LE es opcional (solo para la telemetría del XT5). Internet se usa para guardar una zona offline, consultar el clima y buscar actualizaciones opcionales; después la zona guardada funciona en modo avión y sin SIM. Espacio: ~50 MB para la app + ~1–16 MB por zona offline guardada. La voz offline necesita un motor TTS instalado.
 - **Pruebas reales:** las pruebas de campo (BLE, grabación con pantalla apagada y reruteo) se hicieron en un OPPO A53s con Android 12 / ColorOS 12.1. En otras marcas puede variar la gestión de batería en segundo plano: conviene permitir “sin restricciones” y autoinicio en Ajustes → Permisos y batería.
-- **Uso:** instalar APK → abrir y conceder permisos → **configuración inicial** (peso y equipaje habitual, siempre editable en **Ajustes → Scooter → Peso y equipaje**) → **tutorial guiado** que recorre las pantallas reales: primero muestra cómo conectar el EROBOT o probar la demo y sigue con Garaje, Ruta, Viaje, mapa offline (pregunta **“¿Querés guardar un mapa offline?”** y abre el selector de zona), Ajustes y Modo PC → **Ruta** (origen, destino y paradas; calcular) → **Comenzar viaje** (pantalla apagada; ante desvío vibra, avisa por voz y recalcula) → **Resumen** (mapa, batería, compartir/exportar GPX/CSV) → **Ajustes → Datos y respaldo → Crear respaldo** para llevar los viajes al panel de PC. La guía completa está en `docs/app.html` (ES) y `docs/en/app.html` (EN), y en `/docs/app.html` · `/docs/en/app.html` del sitio.
+- **Uso:** instalar APK → abrir y conceder permisos → **configuración inicial** (peso y equipaje habitual, siempre editable en **Ajustes → Scooter → Peso y equipaje**) → **tutorial guiado** que recorre las pantallas reales: primero muestra cómo conectar el EROBOT y sigue con Garaje, Mapa, Ruta, Viaje, mapa offline (pregunta **“¿Querés guardar un mapa offline?”** y abre el selector de zona), Ajustes y Modo PC → **Ruta** (origen, destino y paradas; calcular) → **Comenzar viaje** (pantalla apagada; ante desvío vibra, avisa por voz y recalcula) → **Resumen** (mapa, batería, compartir/exportar GPX/CSV) → **Ajustes → Datos y respaldo → Crear respaldo** para llevar los viajes al panel de PC. La guía completa está en `docs/app.html` (ES) y `docs/en/app.html` (EN), y en `/docs/app.html` · `/docs/en/app.html` del sitio.
 
 ### Idioma, voz, favoritos, ETA y respaldo (APK)
 
@@ -112,7 +113,7 @@ Requiere JDK 21 y Android SDK (platform 37.0 + build-tools 37.0.0). El APK queda
 
 El APK base **no incluye mapas, catálogo ni ciudad por defecto**: pesa ~10,3 MB y trae solo la app. Arranca en una vista general de Argentina (o en tu ubicación) y sirve para planificar online en cualquier lugar; para funcionar sin conexión, en **Ajustes → Mapas** tocás **“Elegir zona en el mapa”**, encuadrás el área y la app descarga tiles raster OSM, `graph.json`, `places.json` y `meta.json` en `files/maps/zona-<id>/`. Podés guardar varias zonas, cambiar cuál está activa o borrarlas. Los tiles se sirven a MapLibre con el protocolo `xt5pack://` vía puente nativo, y el ruteo nativo del viaje lee el grafo de la zona activa.
 
-- **Primer uso:** al abrir la app por primera vez se pide peso del conductor y equipaje habitual; luego el tutorial guiado recorre la app real (conectar EROBOT o probar demo, Garaje, Ruta, Viaje, Ajustes y PC) y en el paso de mapas pregunta **“¿Querés guardar un mapa offline?”**. Si elegís “Elegir zona en el mapa”, se cierra el tutorial y se abre el selector; si elegís “Ahora no”, queda disponible en Ajustes → Mapas. `ApkOfflineMapCard` reemplazó a la tarjeta de catálogo de packs.
+- **Primer uso:** al abrir la app por primera vez se pide peso del conductor y equipaje habitual; luego el tutorial guiado recorre la app real (conectar EROBOT, Garaje, Mapa, Ruta, Viaje, Ajustes y PC) y en el paso de mapas pregunta **“¿Querés guardar un mapa offline?”**. Si elegís “Elegir zona en el mapa”, se cierra el tutorial y se abre el selector; si elegís “Ahora no”, queda disponible en Ajustes → Mapas. `ApkOfflineMapCard` reemplazó a la tarjeta de catálogo de packs.
 - **Selector de zona (como Google Maps):** `ApkCustomZoneModal` abre MapLibre con buscador de lugares, botón “Mi ubicación” y centrado automático en la ubicación actual si el GPS está disponible. El encuadre visible define la bbox; se muestran tiles estimados, km², MB y zoom máximo. Límites: zooms 11–16 adaptativos, hasta 1200 tiles y 0,12 grados² (~1200 km²). En zonas grandes se van quitando los zooms más altos (16, luego 15…) hasta entrar en el presupuesto, conservando calles, lugares y ruteo. Al confirmar, la app pide calles y lugares a Overpass (`overpass-api.de` vía GET, fallback con reintentos), arma `graph.json`/`places.json` (`src/lib/customZone.ts`) y llama al plugin nativo `saveCustomMapPack`, que descarga los tiles PNG con User-Agent, 2 hilos, rate limit y reintentos, escribe `pack.json`/`meta.json` y guarda la zona en `files/maps/zona-<id>/` (progreso consultable con `getCustomMapPackProgress`). Queda activa y sirve para búsqueda, ruteo y reruteo offline.
 - **Tests de zona propia:** `src/lib/customZone.test.ts` verifica tiles, límites, consultas Overpass, armado de grafo/lugares y generación de id; requiere probar una descarga real en el teléfono.
 - **Datos:** © OpenStreetMap contributors (ODbL). La descarga necesita internet; después funciona sin SIM.
@@ -142,13 +143,13 @@ El APK base **no incluye mapas, catálogo ni ciudad por defecto**: pesa ~10,3 MB
 ### Actualizaciones opcionales, open source y donaciones
 
 - `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
-- Versión actual 1.1.11 (versionCode 13). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.11`, `v1.1.10`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Versión actual 1.1.12 (versionCode 14). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.12`, `v1.1.11`, `v1.1.10`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias y direcciones copiables** (botón “Copiar alias” o “Copiar dirección”): Mercado Pago `ignasanse`, AstroPay usuario/alias `isanseba` y USDT en redes Ethereum (ERC20), Polygon (MATIC) y BEP20 en `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No usan links de pago; la persona copia el alias o la dirección y transfiere desde su billetera o exchange. También hay enlaces a GitHub y a la documentación (`/docs/app.html` · `/docs/en/app.html`).
 
 ### Panel web (PWA, versión ligera) y app de escritorio para Windows (versión completa/avanzada)
 
 - **Panel web (`site/panel/index.html` → `/panel/`):** PWA estática que se abre en cualquier navegador moderno (Chrome, Edge, Firefox, Safari; PC o teléfono) sin instalar nada. Los viajes se guardan en IndexedDB del navegador; acepta arrastrar o elegir el respaldo del APK (`xt5-control`), respaldos de la PC vieja (`xt5-control-pc`) o viajes JSON sueltos. Muestra mapa SVG, KPIs, gráficos, paradas, salud estimada del pack, tendencia y exporta GPX/CSV o un respaldo propio. Incluye `manifest.webmanifest` y service worker para instalarla como app y usarla offline.
-- **App de escritorio para Windows (opcional, nativa):** se descarga un único `.exe` (`xt5-control-desktop-1.1.11.exe`), sin ZIP, Node ni scripts. Al abrirlo se instala en el usuario, crea el acceso directo en el menú Inicio y queda en la bandeja; sirve el panel local en `http://localhost:4174` y sincroniza por Wi‑Fi con el APK (Ajustes → Sincronizar con la PC). Los datos quedan en `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Código en `pc/desktop/Xt5Desktop.cs`; se compila con `node scripts/build-pc-exe.mjs`. El panel web es la versión ligera sin instalar nada.
+- **App de escritorio para Windows (opcional, nativa):** se descarga un único `.exe` (`xt5-control-desktop-1.1.12.exe`), sin ZIP, Node ni scripts. Al abrirlo se instala en el usuario, crea el acceso directo en el menú Inicio y queda en la bandeja; sirve el panel local en `http://localhost:4174` y sincroniza por Wi‑Fi con el APK (Ajustes → Sincronizar con la PC). Los datos quedan en `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Código en `pc/desktop/Xt5Desktop.cs`; se compila con `node scripts/build-pc-exe.mjs`. El panel web es la versión ligera sin instalar nada.
 
 ## Telemetría en vivo (Bluetooth LE)
 
@@ -172,6 +173,13 @@ Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https:/
 - **Demo**: **Probar demo** simula un viaje en bucle con tramas EROBOT válidas (CRC incluido) por el mismo camino que las notificaciones reales, sin necesitar el monopatín. Arranca en modo Caminar (como el XT5 al encender) y a los 2 s pasa a S para mostrar la detección de cambios.
 - **Solo lectura y privacidad**: el XT5 transmite telemetría pero ignora comandos de control. Todo corre en el dispositivo; la telemetría vive en memoria y no hay backend ni cuentas.
 - **Compatibilidad**: en la web, Web Bluetooth requiere Chrome o Edge en Android o Windows. No funciona en Safari/iOS ni en Firefox; en esos casos la app lo explica y deja usar la demo. En el APK la conexión BLE es nativa (`Xt5BleClient`).
+
+### Atajos de la botonera M (descubiertos probando)
+
+Combinaciones de la botonera física del XT5. **Fueron descubiertas probando un XT5 real**: no son documentación oficial de Vortex ni MAXWHEEL, el fabricante no las publica y pueden variar según la versión del scooter. La app solo lee el estado por Bluetooth; los cambios se ven en **Garaje** (Limitador, Zero start/Kick start, Crucero, Luces, modo) y en la página del Modo PC. La misma tabla está en la app (**Ajustes → Scooter → Atajos**) y en la web (`/historia/#atajos`).
+
+- **Botón M:** mantener apretado enciende/apaga; 1 toque cambia de modo (Caminar → Eco → D → S); 2 toques motor delantero (dual/trasera); 3 toques km/millas; 4 toques zero start (si queda apagado hay que arrancar con impulso del pie); 5 toques control de crucero; 6 toques trip/odómetro; 9 toques muestra C0 para vincular NFC.
+- **Freno + M:** 5 + freno prende/apaga el limitador de 25 km/h en modo S; 10 + freno reinicia el limitador; 11 + freno igual que 10; **8 + freno es reinicio de fábrica y desvincula los tags NFC (no usarlo en pruebas)**.
 
 ## De dónde salen los datos
 

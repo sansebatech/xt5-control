@@ -4,6 +4,42 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.12',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa libre y tutorial más claro',
+      summary:
+        'Nueva pestaña Mapa interactiva para ubicarte y mirar alrededor cuando quieras, tutorial guiado que ya no tapa la barra inferior, conexión con EROBOT real en el tutorial y Modo PC con la tarjeta de conexión justo debajo del estado.',
+      items: [
+        'Nueva pestaña Mapa en la barra inferior: mapa MapLibre a pantalla completa para arrastrar y hacer zoom, con botón «Mi ubicación» y soporte de la zona offline activa; se puede usar en cualquier momento, incluso durante un viaje.',
+        'Tutorial guiado: la tarjeta se ubica por encima de la barra inferior y del lado opuesto al control resaltado; nuevo paso de Mapa; el paso de conexión pide conectar el EROBOT real (sin botón de demo en el tutorial).',
+        'Modo PC: «Conectar desde la PC» aparece inmediatamente debajo del estado del servidor y la pantalla baja sola hasta la dirección y el código al iniciar.',
+        'Pantalla de carga con el emblema respeta el idioma guardado en Ajustes.',
+        'Planificar con mapa en la PC: hacé clic en el mapa para marcar los puntos A, B, C… (o arrastralos / usá «Elegir en mapa»), con búsqueda de direcciones o coordenadas; cada viaje grabado se muestra en un mapa interactivo.',
+        'Estado en vivo más claro en la PC: Luces encendidas y Bloqueo activo se resaltan con color y un punto indicador.',
+        'Tabla de atajos de la botonera M y Freno + M en Ajustes → Scooter y en la web, aclarando que fueron descubiertos probando un XT5 real sin documentación oficial (con aviso sobre 8 + freno).',
+        'Garaje y la página del Modo PC muestran Limitador, Zero start/Kick start, Control de crucero y Unidades resaltados cuando están activos.',
+      ],
+    },
+    en: {
+      title: 'Free map and clearer tutorial',
+      summary:
+        'New interactive Map tab to find your way and look around anytime, guided tutorial that no longer covers the bottom bar, real EROBOT connection in the tutorial and PC mode with the connection card right below the status.',
+      items: [
+        'New Map tab in the bottom bar: full-screen MapLibre map to drag and zoom, with “My location” button and support for the active offline area; usable anytime, even during a trip.',
+        'Guided tutorial: the card sits above the bottom bar and on the opposite side of the highlighted control; new Map step; the connection step asks for the real EROBOT (no demo button in the tutorial).',
+        'PC mode: “Connect from the PC” appears right below the server status and the screen scrolls down to the address and code on start.',
+        'Emblem loading screen respects the language saved in Settings.',
+        'Plan with a map on the PC: click the map to set points A, B, C… (or drag them / use “Pick on map”), with address search or coordinates; each recorded trip is shown on an interactive map.',
+        'Clearer live status on the PC: Lights on and Lock active are highlighted with color and a dot indicator.',
+        'M button and Brake + M shortcuts table in Settings → Scooter and on the site, noting they were discovered by testing a real XT5 with no official documentation (with a warning about 8 + brake).',
+        'Garage and the PC mode page also show Limiter, Zero start/Kick start, Cruise control and Units highlighted when active.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.11',
     date: '2026-12-20',
     es: {

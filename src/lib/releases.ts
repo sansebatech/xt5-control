@@ -13,6 +13,36 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.12',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa libre y tutorial más claro',
+      changes: [
+        'Nueva pestaña Mapa: mapa interactivo a pantalla completa para mirar alrededor, moverte con los dedos y volver a tu ubicación con «Mi ubicación»; funciona con la zona offline activa.',
+        'El tutorial guiado ya no tapa la barra inferior y suma el paso de Mapa; el paso de conexión muestra solo Conectar EROBOT (sin demo) y espera la conexión.',
+        'Modo PC: «Conectar desde la PC» aparece justo debajo del estado del servidor y la pantalla se desplaza sola al iniciar.',
+        'La pantalla de carga respeta el idioma elegido en Ajustes.',
+        'Modo PC: mapa interactivo para elegir los puntos A, B, C… del viaje programado con clic o arrastrando marcadores, y mapa real para ver el recorrido de cada viaje grabado.',
+        'Estado en vivo en la PC: Luces encendidas y Bloqueo activo se resaltan con color e indicador.',
+        'Atajos de la botonera M y Freno + M en Ajustes → Scooter y en la web, aclarando que fueron descubiertos probando el XT5 sin documentación oficial.',
+        'Garaje y PC muestran también Limitador, Zero start/Kick start, Control de crucero y Unidades, resaltados cuando están activos.',
+      ],
+    },
+    en: {
+      title: 'Free map and clearer tutorial',
+      changes: [
+        'New Map tab: full-screen interactive map to look around, drag and zoom with your fingers and recenter on yourself with “My location”; works with the active offline area.',
+        'The guided tutorial no longer covers the bottom bar and adds a Map step; the connection step shows only Connect EROBOT (no demo) and waits for the connection.',
+        'PC mode: “Connect from the PC” now appears right below the server status and the screen scrolls to it on start.',
+        'The loading screen respects the language chosen in Settings.',
+        'PC mode: interactive map to pick points A, B, C… for a planned trip by clicking or dragging markers, and a real map for every recorded trip track.',
+        'Live status on the PC: Lights on and Lock active are highlighted with color and a dot indicator.',
+        'M button and Brake + M shortcuts in Settings → Scooter and on the site, noting they were discovered by testing the XT5 with no official documentation.',
+        'Garage and PC also show Limiter, Zero start/Kick start, Cruise control and Units, highlighted when active.',
+      ],
+    },
+  },
+  {
     version: '1.1.11',
     date: '2026-12-20',
     es: {

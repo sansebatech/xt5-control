@@ -63,7 +63,10 @@
     <script>
       (function () {
         try {
-          if (!/^es/i.test(navigator.language || '')) {
+          var pref = '';
+          try { pref = localStorage.getItem('xt5.lang') || ''; } catch (e) {}
+          var lang = pref === 'es' || pref === 'en' ? pref : (/^es/i.test(navigator.language || '') ? 'es' : 'en');
+          if (lang === 'en') {
             document.documentElement.lang = 'en';
             var label = document.getElementById('boot-splash-label');
             if (label) label.textContent = 'Loading app…';

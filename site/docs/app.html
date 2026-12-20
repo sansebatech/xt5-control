@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentación · XT5 Control 1.1.11</title>
-  <meta name="description" content="Documentación de XT5 Control 1.1.11: APK Android, telemetría BLE, pronóstico por hora y lluvia, reconexión automática del EROBOT, consumo por tramo, reruteo automático offline, modo estacionamiento, calibración de autonomía, bajo consumo adaptativo, mapa offline por zona elegida en el mapa, Modo PC en primer plano, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, pruebas de campo, actualizaciones opcionales y proyecto open source independiente." />
+  <title>Documentación · XT5 Control 1.1.12</title>
+  <meta name="description" content="Documentación de XT5 Control 1.1.12: APK Android, telemetría BLE, pronóstico por hora y lluvia, reconexión automática del EROBOT, consumo por tramo, reruteo automático offline, modo estacionamiento, calibración de autonomía, bajo consumo adaptativo, mapa offline por zona elegida en el mapa, Modo PC en primer plano, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, pruebas de campo, actualizaciones opcionales y proyecto open source independiente." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -90,10 +90,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentación · v1.1.11 · Diciembre 2026</p>
+      <p class="kicker">Documentación · v1.1.12 · Diciembre 2026</p>
       <h1>XT5 Control: app Android + panel web para tu Vortex XT5</h1>
       <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Todo el código es open source (MIT) y gratuito; las donaciones (Mercado Pago, AstroPay o USDT) son opcionales.</p>
-      <div class="note"><strong>Novedades 1.1.11:</strong> Modo PC en primer plano: el servidor local del teléfono corre con una notificación fija y sigue activo con la pantalla apagada o la app en segundo plano; se detiene desde la app o desde la notificación. Modo PC sin QR (dirección + código), programar viajes desde la PC y repetir viajes pasados, configuración inicial de peso y equipaje (editable en Ajustes → Scooter), tutorial guiado por la app que empieza conectando el EROBOT, pantalla de inicio y de carga con el emblema sin estiramientos y aviso de nueva versión en inglés corregido. Fichas de novedades de v1.1.11 y v1.1.10 en la app; se mantiene todo lo de v1.1.10 (sección Experimental, botón Atrás de Android, ubicación más precisa, deslizar el planificador para agrandar el mapa y Viaje libre destacado).</div>
+      <div class="note"><strong>Novedades 1.1.12:</strong> nueva pestaña <strong>Mapa</strong> libre a pantalla completa para arrastrar, hacer zoom, mirar alrededor y volver a tu ubicación con «Mi ubicación» (también con la zona offline activa y durante un viaje); tutorial guiado con la tarjeta por encima de la barra inferior, paso de Mapa y conexión con el EROBOT real; en Modo PC la tarjeta «Conectar desde la PC» aparece justo debajo del estado y la pantalla se desplaza sola; la pantalla de carga respeta el idioma guardado. Se mantiene todo lo de v1.1.11 (Modo PC en primer plano, sin QR, viajes programados desde la PC, peso y equipaje, tutorial guiado y emblema).</div>
     </section>
 
     <section>
@@ -109,6 +109,8 @@
             <li>Viaje en curso con GPS 1 Hz en primer plano, batería real, ETA por parada, voz y vibración para giros y llegada.</li>
             <li>Resumen con mapa del track, stats, gráfico, comparación con el plan, consumo real por tramo entre paradas, compartir y export GPX/CSV.</li>
             <li>Idioma español/inglés, tema sistema/claro/oscuro, favoritos, salud de batería, mantenimiento, seguridad, respaldo JSON y diagnóstico.</li>
+            <li><strong>Mapa libre</strong>: pesta?a Mapa en la barra inferior con el mapa interactivo a pantalla completa (MapLibre) para arrastrar, hacer zoom y mirar alrededor; bot?n ?Mi ubicaci?n? con GPS de alta precisi?n y soporte de la zona offline activa. Se puede abrir en cualquier momento, incluso durante un viaje.</li>
+            <li><strong>Mapa libre</strong>: pestaña Mapa en la barra inferior con el mapa interactivo a pantalla completa (MapLibre) para arrastrar, hacer zoom y mirar alrededor; botón «Mi ubicación» con GPS de alta precisión y soporte de la zona offline activa. Se puede abrir en cualquier momento, incluso durante un viaje.</li>
             <li><strong>Modo estacionamiento</strong>: guardá la ubicación exacta donde dejaste el scooter (lat, lon, precisión, hora y batería), mostrala en el mapa, planificá el regreso con “Cómo llegar” y borrala cuando la muevas. Opcionalmente arma la vigilancia experimental al estacionar.</li>
             <li><strong>Calibración de autonomía</strong> con viajes reales y CSV de Pruebas de campo, con autonomía corregida, banda de incertidumbre y comparación estimado vs. real.</li>
             <li><strong>Bajo consumo adaptativo</strong>: GPS más lento quieto (1,5 s en movimiento / 5 s detenido) y escaneo BLE de bajo consumo sin viaje activo. Exportación conjunta de viajes (CSV/GPX/ZIP) e importación de viajes desde el respaldo JSON.</li>
@@ -163,7 +165,7 @@
           <ul>
             <li>Descargá el APK desde <a href="../descargas/" style="color:var(--orange)">Descargas</a> y permití “instalar apps desconocidas” en el navegador o gestor de archivos. Aparece el ícono <strong>XT5 Control</strong> en el cajón de apps (mantenelo apretado para arrastrarlo al inicio).</li>
             <li>Abrilo y concedé ubicación, notificaciones y dispositivos cercanos (Bluetooth) cuando los pida.</li>
-            <li>Lo primero es la <strong>configuración inicial</strong>: ingresá tu peso y el peso del equipaje habitual (luego se cambia en <strong>Ajustes → Scooter → Peso y equipaje</strong>). Después arranca el <strong>tutorial guiado</strong> que te lleva por las pantallas reales: primero te muestra cómo conectar el EROBOT (o probar la demo) y sigue con Garaje, Ruta, Viaje, mapa offline, Ajustes y Modo PC.</li>
+            <li>Lo primero es la <strong>configuración inicial</strong>: ingresá tu peso y el peso del equipaje habitual (luego se cambia en <strong>Ajustes → Scooter → Peso y equipaje</strong>). Después arranca el <strong>tutorial guiado</strong> que te lleva por las pantallas reales: primero te muestra cómo conectar el EROBOT y sigue con Garaje, Mapa, Ruta, Viaje, mapa offline, Ajustes y Modo PC. La tarjeta del tutorial se ubica por encima de la barra inferior para no tapar los iconos.</li>
             <li>En <strong>Ajustes → Permisos y batería</strong> revisá que estén en verde y, si tu marca lo pide, permití uso en segundo plano / sin restricciones y autoinicio. Podés probar el servicio con “Iniciar prueba de 30 s”.</li>
             <li>Opcional: en <strong>Ajustes → Idioma</strong> elegí Español o English; en <strong>Voz y vibración</strong> probá el motor de voz.</li>
           </ul>
@@ -238,11 +240,40 @@ Resultado:  plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeomet
       <h2>Modo PC (experimental)</h2>
       <ul>
         <li><strong>Qué hace:</strong> en Ajustes → Experimental activá <strong>Modo PC</strong> y aparece el ícono <strong>PC</strong> en la barra inferior. Al tocar <strong>Iniciar modo PC</strong>, el teléfono levanta un servidor HTTP local (puertos 4175–4184) y muestra la dirección <code>http://IP-del-teléfono:puerto/?token=…</code> lista para copiar y el código de verificación, para abrir desde Chrome, Edge o Firefox de la PC en la misma Wi‑Fi, sin instalar ningún <code>.exe</code>. Si abrís solo la IP, la página de la PC te pide el código.</li>
+        <li><strong>Al iniciar:</strong> la tarjeta <strong>Conectar desde la PC</strong> aparece justo debajo del estado del servidor y la pantalla se desplaza sola hasta la dirección y el código.</li>
         <li><strong>Qué se ve en la PC:</strong> estado en vivo del XT5 (batería, voltaje, velocidad, odómetro, bloqueo, luces), lista de viajes guardados en el teléfono, detalle con mapa SVG del recorrido y descarga de cada viaje en GPX, CSV o JSON (API JSON <code>/api/info</code>, <code>/api/status</code>, <code>/api/trips</code> y <code>/api/trips/&lt;id&gt;</code> protegida con el token).</li>
-        <li><strong>Programar viajes y repetir viajes pasados:</strong> desde el panel de la PC se arma un viaje con nombre, origen, destino y paradas opcionales (búsqueda de direcciones o coordenadas <code>lat, lon</code>), prioridad e ida y vuelta; queda guardado en el teléfono y aparece en la pestaña <strong>PC</strong> de la app (con un contador en el ícono) listo para abrirlo en el planificador, calcularlo y comenzar el viaje. En el detalle de un viaje grabado, <strong>«Repetir este viaje»</strong> crea un viaje programado con su inicio y destino; en el resumen del teléfono también está el botón <strong>«Repetir este viaje»</strong>. API: <code>GET/POST /api/planned</code> y <code>DELETE /api/planned/&lt;id&gt;</code>.</li>
+        <li><strong>Programar viajes y repetir viajes pasados:</strong> desde el panel de la PC se arma un viaje con nombre, origen, destino y paradas opcionales usando el mapa interactivo (clic para marcar A, B, C… o arrastrar marcadores), búsqueda de direcciones con Photon, coordenadas <code>lat, lon</code>, prioridad e ida y vuelta; queda guardado en el teléfono y aparece en la pestaña <strong>PC</strong> de la app (con un contador en el ícono) listo para abrirlo en el planificador, calcularlo y comenzar el viaje. En el detalle de un viaje grabado, <strong>«Repetir este viaje»</strong> crea un viaje programado con su inicio y destino; en el resumen del teléfono también está el botón <strong>«Repetir este viaje»</strong>. API: <code>GET/POST /api/planned</code> y <code>DELETE /api/planned/&lt;id&gt;</code>.</li>
         <li><strong>Segundo plano:</strong> el servidor corre como servicio en primer plano con una notificación fija; sigue activo con la pantalla apagada o la app en segundo plano. Se detiene desde la app, desde el botón <strong>Detener modo PC</strong> de la notificación o si forzás la app.</li>
         <li><strong>Seguridad y límites:</strong> usa la red local y un código de acceso; no lo expongas a internet y detenelo al terminar en redes que no sean de confianza. La PC y el teléfono deben estar en la misma Wi‑Fi (o hotspot del teléfono). Es una función experimental.</li>
       </ul>
+
+      <h2>Atajos de la botonera M (descubiertos probando)</h2>
+      <p class="lead">Combinaciones útiles de la botonera física del XT5. <strong>Fueron descubiertas probando un XT5 real</strong>: no son documentación oficial de Vortex ni MAXWHEEL, el fabricante no las publica y pueden variar según la versión del scooter. La app solo lee el estado por Bluetooth: los cambios se ven en <strong>Garaje</strong> (Limitador, Zero start/Kick start, Crucero, Luces, modo) y en la página del Modo PC.</p>
+      <div class="grid">
+        <article class="card">
+          <h3>Botón M</h3>
+          <ul>
+            <li><strong>Mantener apretado:</strong> enciende / apaga el monopatín.</li>
+            <li><strong>1 toque:</strong> cambia de modo (Caminar → Eco → D → S).</li>
+            <li><strong>2 toques:</strong> activa / desactiva el motor delantero (tracción dual).</li>
+            <li><strong>3 toques:</strong> cambia entre km y millas.</li>
+            <li><strong>4 toques:</strong> prende / apaga el zero start (si queda apagado hay que arrancar con impulso del pie; en la app se ve como Kick start).</li>
+            <li><strong>5 toques:</strong> prende / apaga el control de crucero.</li>
+            <li><strong>6 toques:</strong> cambia entre trip y odómetro.</li>
+            <li><strong>9 toques:</strong> muestra C0 en pantalla para vincular un tag NFC.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Freno + M (con el freno apretado)</h3>
+          <ul>
+            <li><strong>5 + freno:</strong> prende / apaga el limitador de 25 km/h en modo S.</li>
+            <li><strong>8 + freno:</strong> reinicio de fábrica: también desvincula los tags NFC. <strong>No usarlo en pruebas.</strong></li>
+            <li><strong>10 + freno:</strong> reinicia / vuelve a encender el limitador.</li>
+            <li><strong>11 + freno:</strong> igual que 10 + freno.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="lead"><strong>Cuidado con 8 + freno:</strong> es reinicio de fábrica y desvincula los tags NFC. Probalas con el scooter quieto y mirá en Garaje si cambian Limitador, Zero start o Crucero. La misma tabla está en <strong>Ajustes → Scooter → Atajos</strong> y en la sección <a href="../historia/#atajos">Historia</a> del sitio.</p>
 
       <h2>Mapa offline: elegí una zona en el mapa</h2>
       <p class="lead">El APK base no embebe mapas ni catálogo de ciudades: arranca en una vista general de Argentina. Desde Ajustes → Mapas elegís un área en el mapa y la app descarga tiles OSM, grafo vial y lugares en <code>files/maps/zona-&lt;id&gt;/</code>.</p>

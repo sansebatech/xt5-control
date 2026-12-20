@@ -113,7 +113,7 @@ interface MapViewProps {
   onCancelPick: () => void;
   fitKey: string;
   legendVisible: boolean;
-  telemetryStatus?: 'unsupported' | 'disconnected' | 'connecting' | 'connected' | 'error';
+  telemetryStatus?: 'unsupported' | 'disconnected' | 'connecting' | 'reconnecting' | 'connected' | 'error';
   telemetryDemo?: boolean;
   liveBatteryPct?: number | null;
   onOpenTelemetry?: () => void;
@@ -134,7 +134,7 @@ function telemetryButtonLabel(
       battery: suffix,
     });
   }
-  if (status === 'connecting') return t('map.telemetryAriaConnecting');
+  if (status === 'connecting' || status === 'reconnecting') return t('map.telemetryAriaConnecting');
   return t('map.telemetryAriaDisconnected');
 }
 

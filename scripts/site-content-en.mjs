@@ -698,6 +698,47 @@ export const EN = {
         </div>
       </section>
 
+      <section data-reveal id="atajos">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Physical button pad · discovered by testing</span>
+            <h2>M button and Brake + M shortcuts</h2>
+          </div>
+        </div>
+        <p class="lead">Useful combinations to control the XT5 from the button pad. We discovered them by testing a real XT5: they are not official Vortex or MAXWHEEL documentation, the manufacturer does not publish them and they may vary by scooter version. The app only reads status over Bluetooth: changes show up in Garage (limiter, zero start, cruise, lights, mode).</p>
+        <div class="shortcut-grid">
+          <article class="card">
+            <h3>M button</h3>
+            <table class="shortcut-table">
+              <thead><tr><th>Presses</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td>Press and hold</td><td>Turns the scooter on / off</td></tr>
+                <tr><td>1 press</td><td>Changes mode (Walk → Eco → D → S)</td></tr>
+                <tr><td>2 presses</td><td>Toggles the front motor (dual traction)</td></tr>
+                <tr><td>3 presses</td><td>Switches between km and miles</td></tr>
+                <tr><td>4 presses</td><td>Toggles zero start (if off you must kick off with your foot to start)</td></tr>
+                <tr><td>5 presses</td><td>Toggles cruise control</td></tr>
+                <tr><td>6 presses</td><td>Switches between trip and odometer</td></tr>
+                <tr><td>9 presses</td><td>Shows C0 on screen to pair an NFC tag</td></tr>
+              </tbody>
+            </table>
+          </article>
+          <article class="card">
+            <h3>Brake + M</h3>
+            <table class="shortcut-table">
+              <thead><tr><th>Presses</th><th>What it does</th></tr></thead>
+              <tbody>
+                <tr><td>5 + brake</td><td>Toggles the 25 km/h limiter in S mode</td></tr>
+                <tr class="is-danger"><td>8 + brake</td><td>Factory reset: also unpairs NFC tags. Do not use in tests.</td></tr>
+                <tr><td>10 + brake</td><td>Resets / turns the limiter back on</td></tr>
+                <tr><td>11 + brake</td><td>Same as 10 + brake</td></tr>
+              </tbody>
+            </table>
+          </article>
+        </div>
+        <p class="lead"><strong>Be careful with 8 + brake:</strong> it is a factory reset and unpairs NFC tags. Try them with the scooter stationary and check in Garage whether Limiter, Zero start or Cruise change.</p>
+      </section>
+
       <section data-reveal>
         <div class="section-head">
           <div>
@@ -717,7 +758,8 @@ export const EN = {
           <li><span>v1.1.8 · 2026-12-20</span><b>New vector app icon</b><p>Electric scooter, speedometer arc and location pin designed in code: Android adaptive launcher icon, PWA, favicon, header and splash.</p></li>
           <li><span>v1.1.9 · 2026-12-20</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and open source project, version changes on install/update, donations page on the site and ES/EN translation review.</p></li>
           <li><span>v1.1.10 · 2026-12-20</span><b>Experimental PC mode, Free trip and a more comfortable map</b><p>Experimental section in Settings with PC mode over Wi-Fi without .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip and offline map improvements.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Background PC mode, trips planned from the PC and guided tutorial</b><p>Foreground PC mode without QR (address and code), plan trips and repeat past trips from the PC, initial weight and luggage setup, guided tutorial starting with EROBOT connection, emblem loading screen and fixed English new-version notice.</p></li>
+          <li><span>v1.1.11 · 2026-12-20</span><b>Background PC mode, trips planned from the PC and guided tutorial</b><p>Foreground PC mode without QR (address and code), plan trips and repeat past trips from the PC, initial weight and luggage setup, guided tutorial starting with EROBOT connection, emblem loading screen and fixed English new-version notice.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Free map and clearer tutorial</b><p>New interactive Map tab (drag, zoom, My location and offline area), tutorial that no longer covers the bottom bar and asks for the real EROBOT, PC mode with a map to pick A/B/C points and view tracks, M/Brake+M shortcut table discovered by testing, limiter/zero start/cruise/units states in Garage and PC, connection card below the status and loading screen following the saved language.</p></li>
         </ol>
       </section>
 
@@ -741,7 +783,7 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Foreground PC mode (stays active with the screen off or the app in the background), no QR with address + code; plan trips from the PC and repeat past trips; initial weight and luggage setup; guided tutorial through the app starting with EROBOT connection; emblem loading screen with no stretching and fixed English new-version notice.',
+        notes: 'New full-screen interactive Map tab to look around and recenter on yourself; guided tutorial that no longer covers the bottom bar and asks for the real EROBOT connection; PC mode with a map to pick trip points A, B, C and view tracks, M/Brake+M shortcut table discovered by testing, limiter/zero start/cruise/units states in Garage and PC, connection card below the status; loading screen follows the saved language.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
       { v: '1.1.10', date: '2026-12-20', notes: 'Experimental section with PC mode to open a web panel from the PC without installing an .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip, faster offline map download and a clear connection status chip.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-desktop-1.1.10.exe" data-track="descarga-pc">Windows .exe</a>` },
