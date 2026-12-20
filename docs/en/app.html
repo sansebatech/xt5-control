@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.3</title>
-  <meta name="description" content="XT5 Control 1.1.3 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, experimental parking watch, optional updates and open source project." />
+  <title>Documentation · XT5 Control 1.1.4</title>
+  <meta name="description" content="XT5 Control 1.1.4 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.3 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.4 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
-      <p class="lead">User guide and technical reference. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
-      <div class="note"><strong>What's new in 1.1.3:</strong> experimental parking watch (alerts if the scooter is unlocked, moved away or a possible alarm is detected from a voltage drop, with notification and vibration); cleaner map with compact markers, automatic location and a “My location” button; light theme fixed in results, modals, area picker and summary; native Windows desktop app (.exe, no Node, VBS or ZIP), map that follows the light/dark theme and can be enlarged for picking points; USDT donations; automatic offline rerouting during trips, downloadable offline map packs for a city or a custom area picked on the map (no embedded maps), web panel (PWA) with nothing to install, optional update notice and open source project.</div>
+      <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
+      <div class="note"><strong>What's new in 1.1.4:</strong> field tests in Settings → Data with a real-world validation checklist (BLE, screen off, detour/reroute, large offline area, quiet alarm, PC sync) and CSV export of real trips to calibrate range; independent-project notice (not affiliated with Vortex/MAXWHEEL) in app, website, docs and README; experimental parking watch; compact map with automatic location; light theme fixed; optional desktop .exe app and recommended web panel; USDT donations.</div>
     </section>
 
     <section>
@@ -276,7 +276,7 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
         <article class="card">
           <h3>Web and tests</h3>
           <pre>npm install
-npm test          # 116 TS tests (21 files) + 8 Java tests (router and watch logic)
+npm test          # 120 TS tests (22 files) + 8 Java tests (router and watch logic)
 npx tsc -b
 npm run build
 npm run build:site</pre>
@@ -327,6 +327,7 @@ gradlew.bat testDebugUnitTest assembleDebug
   <footer class="site-footer">
     <div class="wrap">
       <span>XT5 Control · Open source project for Vortex XT5 Dual Pro · Maps © OpenStreetMap contributors (ODbL).</span>
+      <span>Independent project, not official or affiliated with Vortex or MAXWHEEL.</span>
       <span>Developed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
       <span><a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a></span>
     </div>

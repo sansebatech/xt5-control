@@ -213,6 +213,7 @@ export function ApkMapPacksCard({ onPacksChanged }: ApkMapPacksCardProps) {
         <h3>{t('about.title')}</h3>
         <p className="apk-settings-hint">{t('about.lead', { version: APP_VERSION })}</p>
         <p className="apk-settings-hint">{t('about.openSource')}</p>
+        <p className="apk-settings-hint apk-settings-hint--warn">{t('about.independent')}</p>
         <div className="apk-about-actions">
           <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => openExternal(REPO_URL)}>
             {t('about.repo')}

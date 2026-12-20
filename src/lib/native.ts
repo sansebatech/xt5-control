@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export const APP_VERSION = '1.1.3';
+export const APP_VERSION = '1.1.4';
 
 export interface NativePermissions {
   granted: boolean;

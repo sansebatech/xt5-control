@@ -4,6 +4,8 @@
 
 Control center and route planner for a **Vortex XT5 Dual Pro** electric scooter (formerly ScooterMaps). It shows live status over Bluetooth LE, estimates range and plans routes with time and battery tailored to the scooter.
 
+> Independent open source project (MIT): not affiliated with Vortex or MAXWHEEL. Brands belong to their owners. BLE telemetry from the EROBOT module is read-only.
+
 **Open source (MIT):** https://github.com/sansebatech/xt5-control · **Public website:** https://sansebatech.github.io/xt5-control/ · **Voluntary donations (copy an alias or address and transfer):** Mercado Pago `ignasanse` · AstroPay user and alias `isanseba` · USDT (Ethereum ERC20, Polygon MATIC or BEP20) `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`
 
 ![XT5 Control garage with the XT5 battery in demo mode](docs/capturas/garaje-demo.png)
@@ -63,7 +65,7 @@ npm run build:site  # assembles dist-site/ (landing + app + docs + packs)
 node scripts/build-map-pack.mjs   # regenerates site/packs/*.zip and catalog.json from packs/<city>/
 ```
 
-The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.3.apk`, `xt5-control-desktop-1.1.3.exe` and previous versions).
+The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.4.apk`, `xt5-control-desktop-1.1.4.exe` and previous versions).
 
 ### Simple, private analytics
 
@@ -128,13 +130,13 @@ The base APK **embeds no maps and no default city**: it weighs ~10.3 MB and ship
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.3 (versionCode 5). Site download links point to GitHub Releases (`v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.4 (versionCode 5). Site download links point to GitHub Releases (`v1.1.4`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.3.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.4.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 
@@ -258,7 +260,7 @@ src/
 
 ## Tests
 
-- `npm test` runs 116 tests in 21 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, multi-stop, optimal order), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`) plus parking watch preferences (`watch.test.ts`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack, and the experimental watch logic `Xt5WatchLogic` (unlock, disconnect, voltage drop, battery and RSSI).
+- `npm test` runs 120 tests in 22 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, multi-stop, optimal order), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`) plus parking watch preferences (`watch.test.ts`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack, and the experimental watch logic `Xt5WatchLogic` (unlock, disconnect, voltage drop, battery and RSSI).
 - The full flow was tested with real Chrome: search, keyboard selection, calculation, alternatives, tabs, tooltip, save, GPX, settings, example and map picking. The smoke script used during development is not part of the bundle.
 - The current interface (Garage, Route, Trip and Settings, the same on web and APK) was checked in real Chrome on desktop (1440×900) and mobile (360×800), in dark and light themes, with the demo, route planner, example summary, settings and diagnostics, with no console errors or horizontal overflow.
 

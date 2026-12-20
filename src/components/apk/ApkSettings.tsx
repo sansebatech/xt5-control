@@ -18,6 +18,7 @@ import { ApkSafetyCard } from './ApkSafetyCard';
 import { ApkWatchCard } from './ApkWatchCard';
 import { ApkBackupCard } from './ApkBackupCard';
 import { ApkDiagnosticsCard } from './ApkDiagnosticsCard';
+import { ApkFieldTestsCard } from './ApkFieldTestsCard';
 
 interface ApkSettingsProps {
   themeMode: ThemeMode;
@@ -635,7 +636,12 @@ export function ApkSettings({
         </>
       ) : null}
 
-      {tab === 'data' ? <ApkBackupCard trips={trips} onRestored={applyRestored} /> : null}
+      {tab === 'data' ? (
+        <>
+          <ApkFieldTestsCard trips={trips} />
+          <ApkBackupCard trips={trips} onRestored={applyRestored} />
+        </>
+      ) : null}
 
       {tab === 'general' ? <ApkUpdatesCard /> : null}
 

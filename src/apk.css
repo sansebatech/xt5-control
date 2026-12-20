@@ -2675,6 +2675,36 @@
   color: var(--ap-orange-ink);
 }
 
+/* Pruebas de campo (validación en condiciones reales) */
+.apk-field-progress { flex: 0 0 auto; font-size: 10.5px; font-weight: 700; color: var(--ap-muted); white-space: nowrap; }
+.apk-field-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.apk-field-item {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 10px;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  background: var(--ap-surface-2);
+  cursor: pointer;
+}
+.apk-field-item.is-done { border-color: rgba(46, 125, 50, 0.4); background: rgba(46, 125, 50, 0.08); }
+.apk-field-item input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ap-orange); }
+.apk-field-item b { display: block; font-size: 12px; line-height: 1.25; }
+.apk-field-item small { display: block; margin-top: 2px; font-size: 10.5px; line-height: 1.4; color: var(--ap-muted); }
+.apk-field-cal {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--ap-line);
+  border-radius: 10px;
+  background: var(--ap-surface);
+  color: var(--ap-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.apk-field-cal b { display: block; margin-bottom: 2px; color: var(--ap-ink); font-size: 12px; }
+
 /* Tutorial de primer uso */
 .cc-app.apk .tutorial-step__icon {
   display: inline-grid;

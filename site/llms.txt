@@ -4,7 +4,7 @@
 
 ## Key facts
 - Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin), static web PC panel (PWA, no install) and native Windows desktop app (single .exe, C#/.NET Framework).
-- Version: 1.1.3 (2026-12-19).
+- Version: 1.1.4 (2026-12-19).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Downloads: https://sansebatech.github.io/xt5-control/descargas/
