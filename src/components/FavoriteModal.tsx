@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { PlaceSuggestion } from '../types';
 import { reverseGeocode, searchPlaces } from '../lib/geocoding';
+import { GeoError, getBestPosition } from '../lib/geolocation';
 import { t } from '../lib/i18n';
 import type { FavoriteInput, FavoriteKind, FavoritePlace } from '../lib/places';
 import { Icon } from './Icons';
@@ -23,27 +24,22 @@ interface FavoriteModalProps {
   onClose: () => void;
 }
 
-function currentPosition(): Promise<{ lon: number; lat: number }> {
-  return new Promise((resolve, reject) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      reject(new Error(t('home.locNoDevice')));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          lon: Number(position.coords.longitude.toFixed(6)),
-          lat: Number(position.coords.latitude.toFixed(6)),
-        });
-      },
-      (error) => {
-        if (error.code === 1) reject(new Error(t('home.locDenied')));
-        else if (error.code === 2) reject(new Error(t('home.locNoSignal')));
-        else reject(new Error(t('home.locTimeout')));
-      },
-      { enableHighAccuracy: true, timeout: 9000, maximumAge: 30000 },
-    );
-  });
+async function currentPosition(): Promise<{ lon: number; lat: number }> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    throw new Error(t('home.locNoDevice'));
+  }
+  try {
+    const position = await getBestPosition({ targetAccuracyM: 30, maxWaitMs: 10000, timeoutMs: 10000 });
+    return {
+      lon: Number(position.coords.longitude.toFixed(6)),
+      lat: Number(position.coords.latitude.toFixed(6)),
+    };
+  } catch (error) {
+    const code = error instanceof GeoError ? error.code : 2;
+    if (code === 1) throw new Error(t('home.locDenied'));
+    if (code === 2) throw new Error(t('home.locNoSignal'));
+    throw new Error(t('home.locTimeout'));
+  }
 }
 
 export function FavoriteModal({

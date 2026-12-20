@@ -1,0 +1,362 @@
+package com.sansebatech.xt5control;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
+import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.net.NetworkInterface;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+/**
+ * Modo PC experimental: servidor HTTP local en el teléfono para abrir el panel
+ * desde el navegador de la PC en la misma red Wi-Fi, sin instalar nada en Windows.
+ * Corre mientras la app está abierta; requiere token para /api/*.
+ */
+public final class Xt5PcServer {
+    private static final String PREFS = "xt5_pc_mode";
+    private static final String KEY_TOKEN = "token";
+    private static final int PORT_START = 4175;
+    private static final int PORT_END = 4184;
+    private static final Object LOCK = new Object();
+
+    private static ServerSocket server;
+    private static Thread acceptThread;
+    private static volatile boolean running = false;
+    private static int port = PORT_START;
+    private static String token = "";
+    private static String lastError = null;
+
+    private Xt5PcServer() {}
+
+    private static SharedPreferences prefs(Context ctx) {
+        return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    private static String randomToken(int len) {
+        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        Random r = new Random();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < len; i += 1) sb.append(chars.charAt(r.nextInt(chars.length())));
+        return sb.toString();
+    }
+
+    public static String ensureToken(Context ctx) {
+        String saved = prefs(ctx).getString(KEY_TOKEN, "");
+        if (saved == null || saved.length() < 4) {
+            saved = randomToken(6);
+            prefs(ctx).edit().putString(KEY_TOKEN, saved).apply();
+        }
+        token = saved.toUpperCase(Locale.US);
+        return token;
+    }
+
+    public static List<String> localAddresses() {
+        List<String> out = new ArrayList<>();
+        try {
+            Enumeration<NetworkInterface> ifs = NetworkInterface.getNetworkInterfaces();
+            while (ifs != null && ifs.hasMoreElements()) {
+                NetworkInterface nif = ifs.nextElement();
+                if (nif == null || !nif.isUp() || nif.isLoopback()) continue;
+                Enumeration<InetAddress> addrs = nif.getInetAddresses();
+                while (addrs.hasMoreElements()) {
+                    InetAddress addr = addrs.nextElement();
+                    if (addr instanceof Inet4Address && !addr.isLoopbackAddress() && addr.isSiteLocalAddress()) {
+                        String host = addr.getHostAddress();
+                        if (host != null && !host.isEmpty() && !out.contains(host)) out.add(host);
+                    }
+                }
+            }
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    public static JSONObject status(Context ctx) {
+        if (ctx != null && (token == null || token.isEmpty())) ensureToken(ctx);
+        JSONObject o = new JSONObject();
+        try {
+            o.put("running", running);
+            o.put("port", port);
+            o.put("token", token != null ? token : "");
+            JSONArray addresses = new JSONArray();
+            JSONArray urls = new JSONArray();
+            for (String host : localAddresses()) {
+                addresses.put(host);
+                urls.put("http://" + host + ":" + port + "/?token=" + (token != null ? token : ""));
+            }
+            o.put("addresses", addresses);
+            o.put("urls", urls);
+            o.put("error", lastError != null ? lastError : JSONObject.NULL);
+        } catch (Exception ignored) {}
+        return o;
+    }
+
+    public static JSONObject start(Context ctx) {
+        synchronized (LOCK) {
+            Context app = ctx.getApplicationContext();
+            ensureToken(app);
+            if (running) return status(app);
+            lastError = null;
+            ServerSocket ss = null;
+            int chosen = 0;
+            for (int p = PORT_START; p <= PORT_END; p += 1) {
+                try {
+                    ServerSocket candidate = new ServerSocket();
+                    candidate.setReuseAddress(true);
+                    candidate.bind(new InetSocketAddress(p));
+                    ss = candidate;
+                    chosen = p;
+                    break;
+                } catch (Exception ignored) {}
+            }
+            if (ss == null) {
+                lastError = "No se pudo abrir un puerto local";
+                return status(app);
+            }
+            server = ss;
+            port = chosen;
+            running = true;
+            acceptThread = new Thread(() -> acceptLoop(app), "xt5-pc-server");
+            acceptThread.setDaemon(true);
+            acceptThread.start();
+            return status(app);
+        }
+    }
+
+    public static JSONObject stop(Context ctx) {
+        synchronized (LOCK) {
+            running = false;
+            try {
+                if (server != null) server.close();
+            } catch (Exception ignored) {}
+            server = null;
+            acceptThread = null;
+            lastError = null;
+            return status(ctx);
+        }
+    }
+
+    private static void acceptLoop(Context ctx) {
+        while (running) {
+            try {
+                ServerSocket current = server;
+                if (current == null) break;
+                Socket socket = current.accept();
+                Thread t = new Thread(() -> handleClient(ctx, socket), "xt5-pc-client");
+                t.setDaemon(true);
+                t.start();
+            } catch (Exception ex) {
+                if (!running) break;
+                try { Thread.sleep(120); } catch (InterruptedException ignored) {}
+            }
+        }
+    }
+
+    private static void handleClient(Context ctx, Socket socket) {
+        try {
+            socket.setSoTimeout(8000);
+            BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
+            String requestLine = reader.readLine();
+            if (requestLine == null || requestLine.isEmpty()) return;
+            String headerToken = "";
+            String line;
+            while ((line = reader.readLine()) != null && !line.isEmpty()) {
+                int idx = line.indexOf(':');
+                if (idx > 0 && line.substring(0, idx).trim().equalsIgnoreCase("X-Xt5-Token")) {
+                    headerToken = line.substring(idx + 1).trim();
+                }
+            }
+            String[] tokens = requestLine.split(" ");
+            if (tokens.length < 2) { send(socket, 400, "application/json", "{\"error\":\"bad request\"}".getBytes(StandardCharsets.UTF_8)); return; }
+            String method = tokens[0].toUpperCase(Locale.US);
+            String target = tokens[1];
+            if (!"GET".equals(method) && !"HEAD".equals(method)) {
+                send(socket, 405, "application/json", "{\"error\":\"method not allowed\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String path = target;
+            String query = "";
+            int q = target.indexOf('?');
+            if (q >= 0) {
+                path = target.substring(0, q);
+                query = target.substring(q + 1);
+            }
+            if (path.equals("/") || path.equals("/index.html")) {
+                byte[] html = readRaw(ctx, R.raw.pc_mode);
+                send(socket, 200, "text/html; charset=utf-8", html);
+                return;
+            }
+            if (path.equals("/favicon.ico")) {
+                send(socket, 204, "image/x-icon", new byte[0]);
+                return;
+            }
+            if (path.startsWith("/api/")) {
+                String provided = headerToken;
+                String qtoken = queryParam(query, "token");
+                if ((provided == null || provided.isEmpty()) && qtoken != null) provided = qtoken;
+                if (provided == null || !provided.trim().equalsIgnoreCase(token)) {
+                    send(socket, 401, "application/json", "{\"error\":\"unauthorized\"}".getBytes(StandardCharsets.UTF_8));
+                    return;
+                }
+                handleApi(ctx, socket, path);
+                return;
+            }
+            send(socket, 404, "text/plain; charset=utf-8", "Not found".getBytes(StandardCharsets.UTF_8));
+        } catch (Exception ignored) {
+        } finally {
+            try { socket.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private static void handleApi(Context ctx, Socket socket, String path) throws Exception {
+        if (path.equals("/api/info")) {
+            JSONObject o = new JSONObject();
+            String version = "";
+            try {
+                PackageInfo info = ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0);
+                version = info.versionName != null ? info.versionName : "";
+            } catch (Exception ignored) {}
+            o.put("app", "xt5-control-phone");
+            o.put("version", version);
+            o.put("port", port);
+            o.put("addresses", new JSONArray(localAddresses()));
+            send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        if (path.equals("/api/status")) {
+            JSONObject o = new JSONObject();
+            o.put("telemetry", Xt5Telemetry.snapshot());
+            o.put("trip", Xt5TripService.liveSnapshot());
+            o.put("bleConnected", Xt5Telemetry.updatedAt > 0 && System.currentTimeMillis() - Xt5Telemetry.updatedAt < 12000);
+            o.put("now", System.currentTimeMillis());
+            send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        if (path.equals("/api/trips")) {
+            JSONArray list = new JSONArray();
+            File dir = new File(ctx.getFilesDir(), "trips");
+            File[] files = dir.listFiles((d, name) -> name.startsWith("trip-") && name.endsWith(".json"));
+            if (files != null) {
+                java.util.Arrays.sort(files, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
+                for (File f : files) {
+                    String content = readText(f);
+                    if (content == null) continue;
+                    try {
+                        JSONObject full = new JSONObject(content);
+                        full.remove("track");
+                        list.put(full);
+                    } catch (Exception ignored) {}
+                    if (list.length() >= 100) break;
+                }
+            }
+            JSONObject o = new JSONObject();
+            o.put("trips", list);
+            send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        if (path.startsWith("/api/trips/")) {
+            String rest = path.substring("/api/trips/".length());
+            if (!rest.matches("\\d+")) {
+                send(socket, 400, "application/json", "{\"error\":\"bad id\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            File f = new File(new File(ctx.getFilesDir(), "trips"), "trip-" + rest + ".json");
+            if (!f.exists()) {
+                send(socket, 404, "application/json", "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            String content = readText(f);
+            if (content == null) {
+                send(socket, 500, "application/json", "{\"error\":\"read failed\"}".getBytes(StandardCharsets.UTF_8));
+                return;
+            }
+            JSONObject o = new JSONObject();
+            o.put("trip", new JSONObject(content));
+            send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
+            return;
+        }
+        send(socket, 404, "application/json", "{\"error\":\"not found\"}".getBytes(StandardCharsets.UTF_8));
+    }
+
+    private static String queryParam(String query, String key) {
+        if (query == null || query.isEmpty()) return null;
+        for (String pair : query.split("&")) {
+            int eq = pair.indexOf('=');
+            String k = eq >= 0 ? pair.substring(0, eq) : pair;
+            if (k.equalsIgnoreCase(key)) {
+                String v = eq >= 0 ? pair.substring(eq + 1) : "";
+                try { return java.net.URLDecoder.decode(v, "UTF-8"); } catch (Exception ignored) { return v; }
+            }
+        }
+        return null;
+    }
+
+    private static byte[] readRaw(Context ctx, int resId) {
+        try (InputStream in = ctx.getResources().openRawResource(resId)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            return out.toByteArray();
+        } catch (Exception ex) {
+            return "<!doctype html><meta charset='utf-8'><body style='background:#0B0C0E;color:#F4EFE6;font-family:sans-serif;padding:24px'><h1>XT5 Control</h1><p>No se pudo cargar el panel.</p></body>".getBytes(StandardCharsets.UTF_8);
+        }
+    }
+
+    private static String readText(File file) {
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(new FileInputStream(file), StandardCharsets.UTF_8))) {
+            StringBuilder sb = new StringBuilder();
+            String line;
+            while ((line = reader.readLine()) != null) sb.append(line);
+            return sb.toString();
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
+    private static void send(Socket socket, int status, String contentType, byte[] body) {
+        try {
+            OutputStream out = socket.getOutputStream();
+            String reason;
+            switch (status) {
+                case 200: reason = "OK"; break;
+                case 204: reason = "No Content"; break;
+                case 400: reason = "Bad Request"; break;
+                case 401: reason = "Unauthorized"; break;
+                case 404: reason = "Not Found"; break;
+                case 405: reason = "Method Not Allowed"; break;
+                case 500: reason = "Internal Server Error"; break;
+                default: reason = "OK"; break;
+            }
+            StringBuilder head = new StringBuilder();
+            head.append("HTTP/1.1 ").append(status).append(" ").append(reason).append("\r\n");
+            head.append("Content-Type: ").append(contentType).append("\r\n");
+            head.append("Content-Length: ").append(body != null ? body.length : 0).append("\r\n");
+            head.append("Cache-Control: no-store\r\n");
+            head.append("X-Content-Type-Options: nosniff\r\n");
+            head.append("Access-Control-Allow-Origin: *\r\n");
+            head.append("Access-Control-Allow-Headers: X-Xt5-Token\r\n");
+            head.append("Connection: close\r\n\r\n");
+            out.write(head.toString().getBytes(StandardCharsets.UTF_8));
+            if (body != null && body.length > 0) out.write(body);
+            out.flush();
+        } catch (Exception ignored) {}
+    }
+}

@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>XT5 Control · Modo PC</title>
+<style>
+  :root { --bg:#0B0C0E; --surface:#13161B; --surface2:#191D24; --line:#2B303A; --ink:#F4EFE6; --muted:#B9B4AA; --dim:#8B877E; --orange:#FF6A1A; --ok:#3FBF8F; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:radial-gradient(900px 500px at 85% 0%, rgba(255,106,26,.16), transparent 60%), var(--bg); color:var(--ink); font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; line-height:1.45; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 22px 16px 42px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+  .brand { display:flex; align-items:center; gap:10px; }
+  .brand svg { width:38px; height:38px; flex:none; }
+  .brand strong { display:block; font-size:16px; letter-spacing:.04em; text-transform:uppercase; }
+  .brand small { display:block; color:var(--muted); font-size:11.5px; }
+  .chip { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--line); border-radius:999px; padding:5px 10px; font-size:12px; color:var(--muted); }
+  .chip i { width:8px; height:8px; border-radius:50%; background:var(--dim); }
+  .chip.is-live i { background:var(--ok); box-shadow:0 0 0 2px rgba(63,191,143,.2); }
+  h1 { font-size: clamp(26px, 3vw, 36px); margin: 0 0 6px; letter-spacing:-.02em; }
+  .lead { margin:0 0 18px; color:var(--muted); max-width: 76ch; font-size:14.5px; }
+  .banner { display:none; border:1px solid rgba(255,106,26,.5); background:rgba(255,106,26,.1); border-radius:12px; padding:11px 13px; margin-bottom:14px; font-size:13px; }
+  .banner.is-on { display:block; }
+  .grid { display:grid; gap:12px; }
+  .stats { grid-template-columns: repeat(6, minmax(0, 1fr)); margin-bottom:16px; }
+  .card { background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:13px 14px; }
+  .stat span { display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
+  .stat b { display:block; margin-top:3px; font-size:20px; font-variant-numeric: tabular-nums; }
+  .stat.is-accent b { color:var(--orange); }
+  .layout { display:grid; grid-template-columns: minmax(280px, .85fr) minmax(0, 1.35fr); gap:14px; align-items:start; }
+  .box { background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:15px 16px; min-width:0; }
+  .box__head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
+  .box__head h2 { margin:0; font-size:16px; }
+  button, .btn { font:inherit; cursor:pointer; border-radius:9px; border:1px solid var(--line); background:var(--surface2); color:var(--ink); padding:8px 12px; font-size:13px; font-weight:650; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+  button:hover, .btn:hover { border-color:var(--orange); color:var(--orange); }
+  button.primary, .btn.primary { background:var(--orange); border-color:var(--orange); color:#140a05; }
+  button.primary:hover, .btn.primary:hover { background:#ff8342; color:#140a05; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .trip-list { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; max-height:560px; overflow:auto; }
+  .trip-item { width:100%; text-align:left; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 11px; border-radius:11px; border:1px solid var(--line); background:var(--surface2); }
+  .trip-item.is-active { border-color:var(--orange); background:rgba(255,106,26,.09); }
+  .trip-item b { display:block; font-size:13.5px; }
+  .trip-item small { display:block; color:var(--muted); font-size:11.5px; margin-top:2px; }
+  .trip-item span { color:var(--orange); font-size:12px; font-weight:700; white-space:nowrap; }
+  .empty { color:var(--muted); font-size:13px; margin:6px 0 0; }
+  .detail-map { width:100%; height:230px; border:1px solid var(--line); border-radius:12px; background:#0a0c0f; display:block; margin:10px 0 12px; }
+  .detail-stats { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; margin-bottom:12px; }
+  .detail-stats div { background:var(--surface2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
+  .detail-stats span { display:block; font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; }
+  .detail-stats b { font-size:14px; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; }
+  .fine { color:var(--dim); font-size:12px; margin:12px 0 0; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .detail-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2B303A" stroke-width="8"/><path d="M 108 230 A 142 142 0 0 1 317 139" fill="none" stroke="#FF6A1A" stroke-width="28" stroke-linecap="round"/><g stroke="#F4EFE6" stroke-width="10" stroke-linecap="round"><line x1="246" y1="142" x2="246" y2="156"/><line x1="196" y1="160" x2="204" y2="171"/></g><g><circle cx="174" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="338" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="174" cy="338" r="9" fill="#FF6A1A"/><circle cx="338" cy="338" r="9" fill="#FF6A1A"/><rect x="188" y="314" width="138" height="24" rx="12" fill="#FF6A1A"/><path d="M 208 318 L 178 198" fill="none" stroke="#F4EFE6" stroke-width="24" stroke-linecap="round"/><path d="M 134 192 H 220" fill="none" stroke="#F4EFE6" stroke-width="22" stroke-linecap="round"/></g><path d="M 380 124 a 30 30 0 0 1 30 30 c 0 21 -30 64 -30 64 s -30 -43 -30 -64 a 30 30 0 0 1 30 -30 z" fill="#FF6A1A"/><circle cx="380" cy="154" r="10" fill="#0B0C0E"/></svg>
+      <div><strong>XT5 Control</strong><small data-i18n="sub">Modo PC experimental · desde el teléfono</small></div>
+    </div>
+    <span class="chip" id="conn-chip"><i></i><span data-i18n="checking">Conectando…</span></span>
+  </header>
+
+  <h1 data-i18n="title">Tu teléfono como servidor local</h1>
+  <p class="lead" data-i18n="lead">Esta página la sirve la app XT5 Control desde el teléfono en la misma red Wi-Fi. No hace falta instalar nada en la PC.</p>
+  <div class="banner" id="banner"></div>
+
+  <section class="grid stats" aria-live="polite">
+    <div class="card stat is-accent"><span data-i18n="battery">Batería</span><b id="st-battery">--</b></div>
+    <div class="card stat"><span data-i18n="voltage">Voltaje</span><b id="st-voltage">--</b></div>
+    <div class="card stat"><span data-i18n="speed">Velocidad</span><b id="st-speed">--</b></div>
+    <div class="card stat"><span data-i18n="odometer">Odómetro</span><b id="st-odo">--</b></div>
+    <div class="card stat"><span data-i18n="lock">Bloqueo</span><b id="st-lock">--</b></div>
+    <div class="card stat"><span data-i18n="lights">Luces</span><b id="st-lights">--</b></div>
+  </section>
+
+  <div class="layout">
+    <section class="box">
+      <div class="box__head">
+        <h2 data-i18n="trips">Viajes en el teléfono</h2>
+        <button type="button" id="refresh-trips" data-i18n="refresh">Actualizar</button>
+      </div>
+      <ul class="trip-list" id="trip-list"></ul>
+      <p class="empty" id="trips-empty" data-i18n="noTrips">Todavía no hay viajes grabados en el teléfono.</p>
+    </section>
+
+    <section class="box" id="detail-box">
+      <div class="box__head">
+        <h2 id="detail-title" data-i18n="detail">Detalle del viaje</h2>
+      </div>
+      <p class="empty" id="detail-empty" data-i18n="pickTrip">Elegí un viaje de la lista para ver el recorrido y descargarlo.</p>
+      <div id="detail-content" hidden>
+        <svg class="detail-map" id="detail-map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+        <div class="detail-stats" id="detail-stats"></div>
+        <div class="actions">
+          <button type="button" class="primary" id="dl-gpx">GPX</button>
+          <button type="button" id="dl-csv">CSV</button>
+          <button type="button" id="dl-json">JSON</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="fine" data-i18n="fine">Modo PC experimental: mantené la app abierta y el teléfono en la misma Wi-Fi. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.</p>
+</div>
+
+<script>
+(function () {
+  var T = {
+    es: {
+      sub: 'Modo PC experimental · desde el teléfono',
+      title: 'Tu teléfono como servidor local',
+      lead: 'Esta página la sirve la app XT5 Control desde el teléfono en la misma red Wi-Fi. No hace falta instalar nada en la PC.',
+      checking: 'Conectando…', online: 'Teléfono conectado', offline: 'Sin respuesta del teléfono', noToken: 'Abrí esta página con el enlace o QR que muestra la app (incluye el código de acceso).',
+      battery: 'Batería', voltage: 'Voltaje', speed: 'Velocidad', odometer: 'Odómetro', lock: 'Bloqueo', lights: 'Luces', locked: 'Bloqueado', unlocked: 'Desbloqueado', on: 'Encendidas', off: 'Apagadas',
+      trips: 'Viajes en el teléfono', refresh: 'Actualizar', noTrips: 'Todavía no hay viajes grabados en el teléfono.',
+      detail: 'Detalle del viaje', pickTrip: 'Elegí un viaje de la lista para ver el recorrido y descargarlo.',
+      noMap: 'Sin puntos GPS', saved: 'Guardado', km: 'km', min: 'min', wh: 'Wh/km', batt: 'Batería', avg: 'Vel. prom.', max: 'Vel. máx.', used: 'Consumo', points: 'Puntos',
+      fine: 'Modo PC experimental: mantené la app abierta y el teléfono en la misma Wi-Fi. Los datos se leen del teléfono y el acceso queda protegido por el código de la app.',
+      requestError: 'No se pudo leer el teléfono'
+    },
+    en: {
+      sub: 'Experimental PC mode · from your phone',
+      title: 'Your phone as a local server',
+      lead: 'This page is served by the XT5 Control app from your phone on the same Wi-Fi network. Nothing needs to be installed on the PC.',
+      checking: 'Connecting…', online: 'Phone connected', offline: 'No response from phone', noToken: 'Open this page with the link or QR shown in the app (it includes the access code).',
+      battery: 'Battery', voltage: 'Voltage', speed: 'Speed', odometer: 'Odometer', lock: 'Lock', lights: 'Lights', locked: 'Locked', unlocked: 'Unlocked', on: 'On', off: 'Off',
+      trips: 'Trips on your phone', refresh: 'Refresh', noTrips: 'No recorded trips on the phone yet.',
+      detail: 'Trip detail', pickTrip: 'Pick a trip from the list to see its track and download it.',
+      noMap: 'No GPS points', saved: 'Saved', km: 'km', min: 'min', wh: 'Wh/km', batt: 'Battery', avg: 'Avg speed', max: 'Max speed', used: 'Consumption', points: 'Points',
+      fine: 'Experimental PC mode: keep the app open and the phone on the same Wi-Fi. Data is read from the phone and access is protected by the app code.',
+      requestError: 'Could not read the phone'
+    }
+  };
+  var lang = String(navigator.language || 'es').toLowerCase().indexOf('es') === 0 ? 'es' : 'en';
+  document.documentElement.lang = lang;
+  var L = T[lang];
+  function $(id) { return document.getElementById(id); }
+  function tr(key) { return L[key] || key; }
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { var k = el.getAttribute('data-i18n'); if (L[k]) el.textContent = L[k]; });
+  var token = new URLSearchParams(location.search).get('token') || '';
+  var selectedTrip = null;
+  var banner = $('banner');
+  function showBanner(msg) { banner.textContent = msg; banner.classList.toggle('is-on', Boolean(msg)); }
+  function api(path) {
+    var url = path + (path.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(token);
+    return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    });
+  }
+  function fmtDate(ts) {
+    if (!ts) return '';
+    try { return new Date(ts).toLocaleString(lang === 'es' ? 'es-AR' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }); } catch (e) { return new Date(ts).toISOString(); }
+  }
+  function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function setChip(live, text) {
+    var chip = $('conn-chip');
+    chip.classList.toggle('is-live', live);
+    chip.lastElementChild.textContent = text;
+  }
+  function renderStatus(data) {
+    var t = data.telemetry || {};
+    var fresh = Boolean(data.bleConnected);
+    $('st-battery').textContent = t.batteryPct != null && t.batteryPct >= 0 ? Math.round(t.batteryPct) + ' %' : '--';
+    $('st-voltage').textContent = t.voltageV != null && t.voltageV > 0 ? Number(t.voltageV).toFixed(2) + ' V' : '--';
+    $('st-speed').textContent = t.speedKmh != null && t.speedKmh >= 0 ? Number(t.speedKmh).toFixed(1) + ' km/h' : '--';
+    $('st-odo').textContent = t.odometerKm != null && t.odometerKm >= 0 ? Number(t.odometerKm).toFixed(1) + ' km' : '--';
+    $('st-lock').textContent = t.locked ? tr('locked') : tr('unlocked');
+    $('st-lights').textContent = t.lightsOn ? tr('on') : tr('off');
+    setChip(fresh, fresh ? tr('online') : tr('offline'));
+    if (fresh) showBanner('');
+  }
+  function drawMap(track) {
+    var svg = $('detail-map');
+    var pts = (track || []).filter(function (p) { return typeof p.lat === 'number' && typeof p.lon === 'number'; });
+    if (!pts.length) { svg.innerHTML = '<text x="50" y="52" text-anchor="middle" fill="#8B877E" font-size="4">' + esc(tr('noMap')) + '</text>'; return; }
+    var minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+    pts.forEach(function (p) { if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat; if (p.lon < minLon) minLon = p.lon; if (p.lon > maxLon) maxLon = p.lon; });
+    var dLat = Math.max(0.0001, maxLat - minLat), dLon = Math.max(0.0001, maxLon - minLon);
+    function xy(p) { return ((p.lon - minLon) / dLon * 86 + 7).toFixed(2) + ',' + ((maxLat - p.lat) / dLat * 86 + 7).toFixed(2); }
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + xy(p); }).join(' ');
+    svg.innerHTML = '<path d="' + d + '" fill="none" stroke="#FF6A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + xy(pts[0]).split(',')[0] + '" cy="' + xy(pts[0]).split(',')[1] + '" r="2.2" fill="#F4EFE6"/>';
+  }
+  function renderTripDetail(trip) {
+    selectedTrip = trip;
+    $('detail-empty').hidden = true;
+    $('detail-content').hidden = false;
+    $('detail-title').textContent = trip.routeName || (lang === 'es' ? 'Viaje libre' : 'Free trip');
+    drawMap(trip.track);
+    var stats = [
+      ['km', ((trip.distanceM || 0) / 1000).toFixed(1) + ' km'],
+      ['min', Math.round((trip.durationS || 0) / 60) + ' min'],
+      ['avg', (trip.avgSpeedKmh || 0).toFixed(1) + ' km/h'],
+      ['max', (trip.maxSpeedKmh || 0).toFixed(1) + ' km/h'],
+      ['batt', (trip.startBatteryPct != null ? Math.round(trip.startBatteryPct) : '--') + ' % → ' + (trip.endBatteryPct != null ? Math.round(trip.endBatteryPct) : '--') + ' %'],
+      ['used', (trip.consumptionWhKm ? Number(trip.consumptionWhKm).toFixed(1) : '--') + ' Wh/km']
+    ];
+    $('detail-stats').innerHTML = stats.map(function (s) { return '<div><span>' + esc(tr(s[0]) === s[0] ? s[0] : tr(s[0])) + '</span><b>' + esc(s[1]) + '</b></div>'; }).join('');
+  }
+  function download(name, mime, text) {
+    var blob = new Blob([text], { type: mime + ';charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1200);
+  }
+  function safeName(trip) {
+    return String(trip.routeName || ('viaje-' + (trip.id || 'libre'))).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50) || 'viaje';
+  }
+  function loadTrip(id) {
+    api('/api/trips/' + id).then(function (res) {
+      renderTripDetail(res.trip);
+      document.querySelectorAll('.trip-item').forEach(function (b) { b.classList.toggle('is-active', String(b.getAttribute('data-id')) === String(id)); });
+      document.querySelectorAll('.trip-item[data-id]').forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-id') === String(id)); });
+    }).catch(function () { showBanner(tr('requestError')); });
+  }
+  function loadTrips() {
+    return api('/api/trips').then(function (res) {
+      var list = res.trips || [];
+      $('trips-empty').hidden = list.length > 0;
+      $('trip-list').innerHTML = list.map(function (t) {
+        var km = ((t.distanceM || 0) / 1000).toFixed(1);
+        return '<li><button type="button" class="trip-item" data-id="' + esc(t.id) + '"><span><b>' + esc(t.routeName || (lang === 'es' ? 'Viaje libre' : 'Free trip')) + '</b><small>' + esc(fmtDate(t.startedAt)) + ' · ' + km + ' km</small></span><span>→</span></button></li>';
+      }).join('');
+      document.querySelectorAll('.trip-item').forEach(function (btn) { btn.addEventListener('click', function () { loadTrip(btn.getAttribute('data-id')); }); });
+      if (list.length > 0 && !selectedTrip) loadTrip(list[0].id);
+    }).catch(function (err) { showBanner(tr('requestError') + (err && err.message ? ' (' + err.message + ')' : '')); });
+  }
+  function statusLoop() {
+    api('/api/status').then(function (data) { renderStatus(data); }).catch(function () { setChip(false, tr('offline')); });
+  }
+  function gpx(trip) {
+    var name = esc(trip.routeName || ('Viaje ' + (trip.id || '')));
+    var start = trip.startedAt || Date.now();
+    var pts = (trip.track || []).filter(function (p) { return typeof p.lat === 'number' && typeof p.lon === 'number'; }).map(function (p) {
+      return '      <trkpt lat="' + p.lat + '" lon="' + p.lon + '"><time>' + new Date(start + (p.t || 0) * 1000).toISOString() + '</time></trkpt>';
+    }).join('\n');
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="XT5 Control" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>' + name + '</name><time>' + new Date(start).toISOString() + '</time></metadata>\n  <trk>\n    <name>' + name + '</name>\n    <trkseg>\n' + pts + '\n    </trkseg>\n  </trk>\n</gpx>\n';
+  }
+  function csv(trip) {
+    var rows = ['t_s,lat,lon,speed_kmh,battery_pct,voltage_v'];
+    (trip.track || []).forEach(function (p) { rows.push([p.t != null ? p.t : '', p.lat != null ? p.lat : '', p.lon != null ? p.lon : '', p.v != null ? p.v : '', p.b != null ? p.b : '', p.u != null ? p.u : ''].join(',')); });
+    return rows.join('\n') + '\n';
+  }
+  $('refresh-trips').addEventListener('click', function () { loadTrips(); });
+  $('dl-gpx').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '.gpx', 'application/gpx+xml', gpx(selectedTrip)); });
+  $('dl-csv').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '-muestras.csv', 'text/csv', csv(selectedTrip)); });
+  $('dl-json').addEventListener('click', function () { if (selectedTrip) download(safeName(selectedTrip) + '.json', 'application/json', JSON.stringify(selectedTrip, null, 2)); });
+
+  if (!token) {
+    showBanner(tr('noToken'));
+    setChip(false, tr('offline'));
+  } else {
+    statusLoop();
+    loadTrips();
+    setInterval(statusLoop, 2000);
+  }
+})();
+</script>
+</body>
+</html>

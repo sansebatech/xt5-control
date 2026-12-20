@@ -1160,3 +1160,40 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
   .donations-hero { grid-template-columns: 1fr; }
   .donations-hero__icon { width: 96px; height: 96px; order: -1; }
 }
+
+
+/* ---------- Viaje libre destacado ---------- */
+.free-ride-band {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+  border: 1px solid color-mix(in srgb, var(--orange) 38%, var(--line));
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(80% 120% at 0% 50%, rgba(255, 106, 26, 0.16), transparent 58%),
+    var(--surface);
+  padding: clamp(16px, 2.5vw, 24px);
+}
+.free-ride-band__icon {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  display: grid;
+  place-items: center;
+  background: var(--orange);
+  color: var(--orange-ink);
+  flex: none;
+}
+.free-ride-band__icon svg { width: 32px; height: 32px; }
+.free-ride-band__copy h2 { margin: 3px 0 6px; font-size: clamp(20px, 2.2vw, 27px); }
+.free-ride-band__copy p { margin: 0; color: var(--muted); }
+.free-ride-band > .actions { margin-top: 0; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .free-ride-band { grid-template-columns: auto minmax(0, 1fr); }
+  .free-ride-band > .actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 560px) {
+  .free-ride-band { grid-template-columns: 1fr; }
+  .free-ride-band__icon { width: 50px; height: 50px; border-radius: 14px; }
+}

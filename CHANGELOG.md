@@ -4,6 +4,22 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.10] · 2026-12-20
+
+### Añadido
+- **Sección Experimental en Ajustes** (nueva pestaña): incluye **Modo PC (experimental)** y la vigilancia experimental al estacionar. Al activar Modo PC aparece un ícono **PC** en la barra inferior.
+- **Modo PC:** el APK levanta un servidor HTTP local en la Wi‑Fi con token, QR y URL. Desde Chrome/Edge/Firefox de la PC se abre un panel embebido con estado en vivo del XT5 y viajes guardados, con descarga GPX/CSV/JSON, sin instalar `.exe` ni avisos de Windows.
+- **Ubicación más precisa:** helper de geolocalización que espera una lectura GPS de alta precisión (sin caché) para mapa, «Mi ubicación», zona offline, favoritos y estacionamiento.
+- **Deslizar el planificador hacia abajo** para agrandar el mapa de ruta (y hacia arriba para volver), con manija visible y botón accesible.
+- **Botón Atrás de Android:** cierra modales, cancela selección en mapa, achica el mapa agrandado, vuelve del resultado al planificador o de una sección a Garaje; solo minimiza la app en la raíz.
+- **Viaje libre destacado:** botón visible en el Garaje con ícono, texto y subtítulo; pestaña y banda destacada en el sitio web.
+
+### Cambiado
+- **Mapa offline:** descarga de tiles más rápida (4 hilos, pausa menor), consultas de calles y lugares en paralelo, porcentaje de avance y gestos de dos dedos más estables (touch-action, sin doble actualización de plan).
+- **Encabezado de la app:** el chip de conexión pasó de botón falso «Conectar XT5» a indicador de estado claro (Sin conexión / En vivo / Demo / Conectando / Reconectando).
+- **Actualizaciones:** las descripciones de versiones anteriores se muestran en el idioma de la app (ES/EN) en vez de solo español.
+- **Web:** corregido el resaltado simultáneo de Inicio/Novedades/Donaciones; página de donaciones más visible con hero, panel de alias y pasos; corazones en navegación; pestaña Viaje libre en Funciones.
+
 ## [1.1.9] · 2026-12-20
 
 ### Añadido

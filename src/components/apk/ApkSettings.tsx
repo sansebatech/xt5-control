@@ -22,6 +22,7 @@ import { ApkFieldTestsCard } from './ApkFieldTestsCard';
 import { ApkLowPowerCard } from './ApkLowPowerCard';
 import { ApkExportTripsCard } from './ApkExportTripsCard';
 import { ApkProjectCard } from './ApkProjectCard';
+import { ApkExperimentalCard } from './ApkExperimentalCard';
 
 interface ApkSettingsProps {
   themeMode: ThemeMode;
@@ -52,6 +53,8 @@ interface ApkSettingsProps {
   offlineZonesCount: number | null;
   onOpenOfflineZone: () => void;
   batteryPct: number | null;
+  pcModeEnabled: boolean;
+  onTogglePcMode: (enabled: boolean) => void;
 }
 
 interface TestResult {
@@ -63,12 +66,20 @@ interface TestResult {
   message: string;
 }
 
-type SettingsTab = 'general' | 'scooter' | 'maps' | 'data' | 'project';
+type SettingsTab = 'general' | 'scooter' | 'maps' | 'data' | 'experimental' | 'project';
+const TAB_LABEL_KEYS: Record<SettingsTab, string> = {
+  general: 'settings.tabGeneral',
+  scooter: 'settings.tabScooter',
+  maps: 'settings.tabMaps',
+  data: 'settings.tabData',
+  experimental: 'settings.tabExperimental',
+  project: 'settings.tabProject',
+};
 
 function loadSettingsTab(): SettingsTab {
   try {
     const value = localStorage.getItem('xt5.settingsTab');
-    if (value === 'general' || value === 'scooter' || value === 'maps' || value === 'data' || value === 'project') return value;
+    if (value === 'general' || value === 'scooter' || value === 'maps' || value === 'data' || value === 'experimental' || value === 'project') return value;
   } catch {
     // ignorar
   }
@@ -177,6 +188,8 @@ export function ApkSettings({
   offlineZonesCount,
   onOpenOfflineZone,
   batteryPct,
+  pcModeEnabled,
+  onTogglePcMode,
 }: ApkSettingsProps) {
   const native = isNativeAndroid();
   const [status, setStatus] = useState<NativeStatus | null>(null);
@@ -455,7 +468,7 @@ export function ApkSettings({
       <p className="apk-settings-lead">{t(native ? 'settings.lead' : 'settings.leadWeb')}</p>
 
       <div className="apk-settings-tabs" role="tablist" aria-label={t('settings.tabsAria')}>
-        {(['general', 'scooter', 'maps', 'data', 'project'] as SettingsTab[]).map((key) => (
+        {(['general', 'scooter', 'maps', 'data', 'experimental', 'project'] as SettingsTab[]).map((key) => (
           <button
             key={key}
             type="button"
@@ -464,17 +477,7 @@ export function ApkSettings({
             className={`apk-settings-tab ${tab === key ? 'is-active' : ''}`}
             onClick={() => setTab(key)}
           >
-            {t(
-              key === 'general'
-                ? 'settings.tabGeneral'
-                : key === 'scooter'
-                  ? 'settings.tabScooter'
-                  : key === 'maps'
-                    ? 'settings.tabMaps'
-                    : key === 'data'
-                      ? 'settings.tabData'
-                      : 'settings.tabProject',
-            )}
+            {t(TAB_LABEL_KEYS[key])}
           </button>
         ))}
       </div>
@@ -643,8 +646,14 @@ export function ApkSettings({
         <>
           <ApkBatteryCard key={restoreNonce} trips={trips} odometerKm={odometerKm} settings={settings} batteryPct={batteryPct} />
           <ApkSafetyCard events={safetyEvents} />
-          <ApkWatchCard />
           <ApkLowPowerCard />
+        </>
+      ) : null}
+
+      {tab === 'experimental' ? (
+        <>
+          <ApkExperimentalCard pcModeEnabled={pcModeEnabled} onChange={onTogglePcMode} />
+          <ApkWatchCard />
         </>
       ) : null}
 

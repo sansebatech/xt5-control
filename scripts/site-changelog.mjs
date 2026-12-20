@@ -4,6 +4,42 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.10',
+    date: '2026-12-20',
+    es: {
+      title: 'Modo PC experimental, Viaje libre destacado y mapa más cómodo',
+      summary:
+        'Nueva sección Experimental con Modo PC para abrir un panel desde el navegador de la PC sin instalar .exe, ubicación más precisa, atrás de Android que no cierra la app y mejoras para el mapa de ruta, Viaje libre y mapas offline.',
+      items: [
+        'Ajustes → Experimental: activá el Modo PC y aparece un ícono PC en la barra inferior. El teléfono sirve un panel web local por Wi-Fi con estado del XT5 y viajes; la PC lo abre desde Chrome, Edge o Firefox sin instalar nada ni avisos de Windows.',
+        'Ubicación más precisa: espera una lectura GPS de alta precisión antes de mover el mapa o usar «Mi ubicación», estacionamiento, favoritos o zona offline.',
+        'Botón Atrás de Android: cierra modales, achica el mapa agrandado y vuelve a la pantalla anterior antes de minimizar la app.',
+        'Ruta: deslizá hacia abajo la barra del planificador para agrandar el mapa (y deslizá hacia arriba para volver).',
+        'Viaje libre más visible en el Garaje y destacado en el sitio web, con su propia pestaña en Funciones.',
+        'Mapa offline: descarga de tiles más rápida, porcentaje de avance y gestos de dos dedos más estables en el selector de zona.',
+        'Encabezado de la app: el chip de conexión ahora es un indicador de estado claro (Sin conexión / En vivo / Demo), no un botón falso.',
+        'Novedades de versiones anteriores en inglés traducidas; página de donaciones más visible y navegación del sitio corregida.',
+      ],
+    },
+    en: {
+      title: 'Experimental PC mode, highlighted Free trip and a more comfortable map',
+      summary:
+        'New Experimental section with PC mode to open a panel from the PC browser without installing an .exe, more accurate location, Android back that does not close the app, and improvements for the route map, Free trip and offline maps.',
+      items: [
+        'Settings → Experimental: enable PC mode and a PC icon appears in the bottom bar. The phone serves a local web panel over Wi-Fi with XT5 status and trips; the PC opens it from Chrome, Edge or Firefox with nothing to install and no Windows warnings.',
+        'More accurate location: waits for a high-accuracy GPS fix before moving the map or using “My location”, parking, favorites or offline area.',
+        'Android Back button: closes modals, shrinks the enlarged map and returns to the previous screen before minimizing the app.',
+        'Route: swipe down the planner bar to enlarge the map (swipe up to restore).',
+        'Free trip more visible in the Garage and highlighted on the website, with its own Features tab.',
+        'Offline map: faster tile download, progress percentage and steadier two-finger gestures in the area picker.',
+        'App header: the connection chip is now a clear status indicator (Offline / Live / Demo), not a fake button.',
+        'English descriptions for previous versions localized; donations page more visible and site navigation highlighting fixed.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.9',
     date: '2026-12-20',
     es: {

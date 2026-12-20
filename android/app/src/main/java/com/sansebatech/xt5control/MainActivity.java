@@ -19,6 +19,12 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override
+    public void onBackPressed() {
+        if (Xt5NativePlugin.dispatchBackPressed()) return;
+        super.onBackPressed();
+    }
+
+    @Override
     protected void onNewIntent(Intent intent) {
         setIntent(intent);
         super.onNewIntent(intent);

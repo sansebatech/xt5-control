@@ -20,7 +20,7 @@ function downloadBlock(ctx) {
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
-              <span>versionCode 11</span>
+              <span>versionCode 12</span>
               <span>Android 8+</span>
             </div>
             <p class="download-count" data-download-count="apk" hidden></p>
@@ -158,6 +158,15 @@ const FEATURES = [
     media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with 99% real battery"><figcaption>Garage connected to a real EROBOT.</figcaption></figure>`,
   },
   {
+    id: 'libre',
+    icon: 'clock',
+    tab: 'Free trip',
+    title: 'Ride without a route: it still records',
+    text: 'You do not need to plan a route to record a ride. In the Garage tap “Free trip” and the phone starts recording GPS, distance, speed and XT5 battery with the screen off, just like a planned trip.',
+    bullets: ['No start or destination: great for spontaneous rides or trying the app', 'Records GPS and real battery with the screen off', 'When you finish you get the summary, real consumption and GPX/CSV export', 'You can also sync the trip with the PC or the web panel'],
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with the Free trip button"><figcaption>The Free trip button lives in the Garage, no route needed.</figcaption></figure>`,
+  },
+  {
     id: 'ruta',
     icon: 'route',
     tab: 'Route and weather',
@@ -289,7 +298,22 @@ export const EN = {
         </div>
       </section>
 
-      <section data-reveal>
+            <section data-reveal>
+        <div class="free-ride-band">
+          <div class="free-ride-band__icon" aria-hidden="true">${ctx.I.clock}</div>
+          <div class="free-ride-band__copy">
+            <span class="kicker">No route, no hassle</span>
+            <h2>Riding without planning? Tap “Free trip” and it records anyway</h2>
+            <p>No start or destination needed: in the Garage tap “Free trip” and the phone records GPS, distance, speed and XT5 battery with the screen off. When you finish you see the summary, real consumption and can export GPX or CSV.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Try the APK</a>
+            <a class="btn btn--ghost" href="${ctx.rel('features')}" data-nav>View features</a>
+          </div>
+        </div>
+      </section>
+
+<section data-reveal>
         <div class="section-head">
           <div>
             <span class="kicker">Why it exists</span>
@@ -691,7 +715,8 @@ export const EN = {
           <li><span>v1.1.5 · 2026-12-20</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
           <li><span>v1.1.7 · 2026-12-20</span><b>Parking mode, calibration and low power</b><p>Parking mode with high-accuracy GPS and return planning; range calibration from real trips and CSV; adaptive GPS/BLE low power; rename offline areas; export and import trips; reminders.</p></li>
           <li><span>v1.1.8 · 2026-12-20</span><b>New vector app icon</b><p>Electric scooter, speedometer arc and location pin designed in code: Android adaptive launcher icon, PWA, favicon, header and splash.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and open source project, version changes after install/update, donations page on the site and ES/EN translation review.</p></li>
+          <li><span>v1.1.9 · 2026-12-20</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and open source project, version changes on install/update, donations page on the site and ES/EN translation review.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Experimental PC mode, Free trip and a more comfortable map</b><p>Experimental section in Settings with PC mode over Wi-Fi without .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip and offline map improvements.</p></li>
         </ol>
       </section>
 
@@ -715,9 +740,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Settings reorganized with a Project tab (donations and open source project), version changes after installing or updating and in the update notice, dedicated donations page on the site and full ES/EN translation review.',
+        notes: 'Experimental section with PC mode to open a web panel from the PC without installing an .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip, faster offline map download and a clear connection status chip.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
+      { v: '1.1.9', date: '2026-12-20', notes: 'Settings reorganized with a Project tab (donations and open source project), version changes on open and update notice, dedicated donations page and ES/EN translation review.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.9/xt5-control-1.1.9.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.9/xt5-control-desktop-1.1.9.exe" data-track="descarga-pc">Windows .exe</a>` },
       { v: '1.1.8', date: '2026-12-20', notes: 'New vector app icon (scooter + speedometer arc + location pin) across Android launcher, PWA, favicon, header and splash.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-1.1.8.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-desktop-1.1.8.exe" data-track="descarga-pc">Windows .exe</a>` },
       { v: '1.1.7', date: '2026-12-20', notes: 'Parking mode, range calibration from real trips/CSV, adaptive GPS/BLE low power, rename offline areas, offline-area warning, all-trip export and backup trip import, battery and maintenance reminders.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-desktop-1.1.7.exe" data-track="descarga-pc">Windows .exe</a>` },
       { v: '1.1.6', date: '2026-12-20', notes: 'New logo and icon; offline map only for an area picked on the map (no catalog); tutorial asks and opens the area picker.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-desktop-1.1.6.exe" data-track="descarga-pc">Windows .exe</a>` },

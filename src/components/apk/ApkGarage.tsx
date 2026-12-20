@@ -419,11 +419,18 @@ export function ApkGarage({
       </button>
       <button
         type="button"
-        className="apk-btn apk-btn--line apk-btn--small"
+        className="apk-free-trip-btn"
         onClick={onStartFreeTrip}
         disabled={tripActive}
       >
-        {tripActive ? t('garage.tripInProgress') : t('garage.startFree')}
+        <span className="apk-free-trip-btn__icon" aria-hidden="true">
+          <Icon name="clock" size={20} />
+        </span>
+        <span className="apk-free-trip-btn__text">
+          <b>{tripActive ? t('garage.tripInProgress') : t('garage.startFree')}</b>
+          {!tripActive ? <small>{t('garage.startFreeHint')}</small> : null}
+        </span>
+        <span className="apk-free-trip-btn__arrow" aria-hidden="true">→</span>
       </button>
     </div>
   );

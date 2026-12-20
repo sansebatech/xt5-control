@@ -69,6 +69,8 @@ import org.json.JSONObject;
     }
 )
 public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
+    private static volatile Xt5NativePlugin instance = null;
+    private static volatile boolean backHandlerEnabled = false;
     private Xt5BleClient ble;
     private SensorManager sensorManager;
     private Sensor lightSensor;
@@ -125,6 +127,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
 
     @Override
     public void load() {
+        instance = this;
         Context ctx = getContext();
         ble = Xt5BleClient.get(ctx);
         ble.addListener(this);
@@ -917,6 +920,8 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
 
     @Override
     protected void handleOnDestroy() {
+        if (instance == this) instance = null;
+        try { Xt5PcServer.stop(getContext()); } catch (Exception ignored) {}
         failPendingSpeak("destroyed");
         try {
             if (tts != null) {
@@ -934,6 +939,62 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     // ---------------------------------------------------------------------
     // Packs de mapas offline (descarga y extracción nativa + tile para el mapa sin conexión)
     // ---------------------------------------------------------------------
+
+    public static boolean dispatchBackPressed() {
+        Xt5NativePlugin inst = instance;
+        if (inst == null || !backHandlerEnabled) return false;
+        try {
+            inst.notifyListeners("backButton", new JSObject(), true);
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+
+    @PluginMethod
+    public void enableBackButton(PluginCall call) {
+        backHandlerEnabled = true;
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void exitApp(PluginCall call) {
+        try {
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    try { getActivity().moveTaskToBack(true); } catch (Exception ignored) {}
+                });
+            }
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void startPcMode(PluginCall call) {
+        try {
+            call.resolve(new JSObject(Xt5PcServer.start(getContext()).toString()));
+        } catch (Exception ex) {
+            call.reject("No se pudo iniciar el modo PC", "PC_START_FAILED", ex);
+        }
+    }
+
+    @PluginMethod
+    public void stopPcMode(PluginCall call) {
+        try {
+            call.resolve(new JSObject(Xt5PcServer.stop(getContext()).toString()));
+        } catch (Exception ex) {
+            call.reject("No se pudo detener el modo PC", "PC_STOP_FAILED", ex);
+        }
+    }
+
+    @PluginMethod
+    public void getPcMode(PluginCall call) {
+        try {
+            call.resolve(new JSObject(Xt5PcServer.status(getContext()).toString()));
+        } catch (Exception ex) {
+            call.reject("No se pudo leer el modo PC", "PC_STATUS_FAILED", ex);
+        }
+    }
 
     @PluginMethod
     public void openUrl(PluginCall call) {
@@ -1220,7 +1281,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
                 final AtomicInteger done = new AtomicInteger(0);
                 final AtomicInteger failures = new AtomicInteger(0);
                 final File tilesRoot = tmpDir;
-                int workers = Math.min(2, tileKeys.size());
+                int workers = Math.min(4, tileKeys.size());
                 Thread[] threads = new Thread[workers];
                 for (int w = 0; w < workers; w++) {
                     threads[w] = new Thread(() -> {
@@ -1257,7 +1318,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
                             }
                             done.incrementAndGet();
                             customPackDone = done.get();
-                            try { Thread.sleep(140); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+                            try { Thread.sleep(45); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
                         }
                     }, "xt5-zone-tile-" + w);
                     threads[w].start();

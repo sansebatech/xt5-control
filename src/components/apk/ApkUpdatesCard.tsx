@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { APP_VERSION, Xt5Native, isNativeAndroid } from '../../lib/native';
 import { checkForUpdates, type UpdateCheck } from '../../lib/updates';
 import { PUBLIC_SITE_URL } from '../../lib/site';
-import { t } from '../../lib/i18n';
+import { getLang, t } from '../../lib/i18n';
+import { getReleaseChanges, getReleaseTitle } from '../../lib/releases';
 
 export function ApkUpdatesCard() {
   const native = isNativeAndroid();
@@ -38,6 +39,16 @@ export function ApkUpdatesCard() {
   };
 
   const downloadsUrl = `${PUBLIC_SITE_URL}/descargas/`;
+  const uiLang = getLang() === 'en' ? 'en' : 'es';
+  const releaseText = (release: { version: string; notes?: string } | null | undefined): string => {
+    if (!release) return '';
+    const changes = getReleaseChanges(release.version, uiLang);
+    if (changes.length > 0) {
+      const title = getReleaseTitle(release.version, uiLang);
+      return title ? `${title}. ${changes.join(' ')}` : changes.join(' ');
+    }
+    return release.notes || '';
+  };
 
   return (
     <section className="apk-settings-card" id="apk-updates-card">
@@ -51,7 +62,7 @@ export function ApkUpdatesCard() {
       {check?.updateAvailable ? (
         <div className="apk-alert apk-alert--soft" role="status">
           <b>{t('updates.available', { version: check.latestVersion })}</b>
-          <small>{check.latestRelease?.notes || t('updates.optionalNote')}</small>
+          <small>{releaseText(check.latestRelease) || t('updates.optionalNote')}</small>
         </div>
       ) : check ? (
         <p className="apk-settings-hint">{t('updates.upToDate')}</p>
@@ -80,7 +91,7 @@ export function ApkUpdatesCard() {
                 <b>v{release.version}</b>
                 {release.date ? ` · ${release.date}` : ''}
               </span>
-              {release.notes ? <small>{release.notes}</small> : null}
+              {releaseText(release) ? <small>{releaseText(release)}</small> : null}
               <button
                 type="button"
                 className="apk-text-btn"

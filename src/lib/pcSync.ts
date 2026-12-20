@@ -67,7 +67,7 @@ export async function checkPc(config: PcSyncConfig): Promise<PcInfo> {
 
 export async function syncTripsToPc(configInput?: PcSyncConfig): Promise<{ sent: number; total: number }> {
   if (!isNativeAndroid()) {
-    throw new Error(t('pc.apkOnly'));
+    throw new Error(t('pc.syncApkOnly'));
   }
   const config = configInput ?? loadPcSyncConfig();
   if (!config) throw new Error(t('pc.configMissing'));

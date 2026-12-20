@@ -9,6 +9,7 @@ import { isOfflineForced, isOfflineRequested, setRuntimeOffline } from '../lib/o
 import { getActivePackIdSync } from '../lib/mapPacks';
 import { Xt5Native, isNativeAndroid } from '../lib/native';
 import { t } from '../lib/i18n';
+import { GeoError, getBestPosition } from '../lib/geolocation';
 import { Icon } from './Icons';
 
 const DARK_STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
@@ -117,6 +118,8 @@ interface MapViewProps {
   liveBatteryPct?: number | null;
   onOpenTelemetry?: () => void;
   onOfflineChange?: (offline: boolean) => void;
+  onExpandedChange?: (expanded: boolean) => void;
+  collapseSignal?: number;
 }
 
 function telemetryButtonLabel(
@@ -155,6 +158,8 @@ export function MapView({
   liveBatteryPct = null,
   onOpenTelemetry,
   onOfflineChange,
+  onExpandedChange,
+  collapseSignal,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -167,6 +172,8 @@ export function MapView({
   pickModeRef.current = pickMode;
   const onOfflineChangeRef = useRef(onOfflineChange);
   onOfflineChangeRef.current = onOfflineChange;
+  const onExpandedChangeRef = useRef(onExpandedChange);
+  onExpandedChangeRef.current = onExpandedChange;
 
   const initialOfflineRef = useRef(isOfflineRequested());
   const [offlineMap, setOfflineMap] = useState(initialOfflineRef.current);
@@ -230,8 +237,12 @@ export function MapView({
       }
       locatingRef.current = true;
       setLocating(true);
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
+      void getBestPosition({
+        targetAccuracyM: auto ? 80 : 30,
+        maxWaitMs: auto ? 8000 : 10000,
+        timeoutMs: 10000,
+      })
+        .then((position) => {
           locatingRef.current = false;
           setLocating(false);
           const lon = position.coords.longitude;
@@ -255,21 +266,18 @@ export function MapView({
               duration: reducedMotion ? 0 : 650,
             });
           }
-        },
-        (error) => {
+        })
+        .catch((error) => {
           locatingRef.current = false;
           setLocating(false);
           if (auto) return;
-          const key =
-            error.code === 1 ? 'map.locateDenied' : error.code === 3 ? 'map.locateTimeout' : 'map.locateUnavailable';
+          const code = error instanceof GeoError ? error.code : 2;
+          const key = code === 1 ? 'map.locateDenied' : code === 3 ? 'map.locateTimeout' : 'map.locateUnavailable';
           flashLocMessage(t(key));
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 },
-      );
+        });
     },
     [flashLocMessage, placeUserOnMap],
   );
-
   // Al abrir el mapa sin un recorrido armado, ubica al usuario automáticamente.
   useEffect(() => {
     if (!ready || autoLocatedRef.current) return;
@@ -641,6 +649,21 @@ export function MapView({
     app.classList.toggle('map-expanded', expanded);
     return () => app.classList.remove('map-expanded');
   }, [expanded]);
+
+  useEffect(() => {
+    onExpandedChangeRef.current?.(expanded);
+  }, [expanded]);
+
+  useEffect(() => {
+    return () => {
+      onExpandedChangeRef.current?.(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (collapseSignal === undefined) return;
+    setExpanded(false);
+  }, [collapseSignal]);
 
   useEffect(() => {
     if (!expanded) return undefined;

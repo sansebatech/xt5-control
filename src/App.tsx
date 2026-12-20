@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import type {
   MarkerSpec,
@@ -29,6 +29,7 @@ import { ApkSettings } from './components/apk/ApkSettings';
 import { ApkTutorialModal } from './components/apk/ApkTutorialModal';
 import { ApkWhatsNewModal } from './components/apk/ApkWhatsNewModal';
 import { ApkCustomZoneModal } from './components/apk/ApkCustomZoneModal';
+import { ApkPcSection } from './components/apk/ApkPcSection';
 import { loadTutorialDone, markTutorialDone } from './lib/tutorial';
 import { AppFooter } from './components/AppFooter';
 import { FavoriteModal } from './components/FavoriteModal';
@@ -48,8 +49,10 @@ import {
   shouldShowWhatsNew,
 } from './lib/releases';
 import { loadPcSyncConfig, syncTripsToPc } from './lib/pcSync';
+import { GeoError, getBestPosition } from './lib/geolocation';
 import { listInstalledMapPacks } from './lib/mapPacks';
 import { formatParkingCoords, loadParking, type ParkingState } from './lib/parking';
+import { loadExperimentalPrefs, saveExperimentalPrefs } from './lib/experimental';
 import { loadLowPowerPrefs } from './lib/lowPower';
 import { buildReminders } from './lib/reminders';
 import { loadMaintenanceEntries } from './lib/maintenance';
@@ -119,6 +122,7 @@ const NAV_ICONS: Record<SectionKey, IconName> = {
   viaje: 'clock',
   autonomia: 'battery',
   atajos: 'controls',
+  pc: 'desktop',
   ajustes: 'settings',
 };
 
@@ -153,31 +157,22 @@ function metersBetween(aLon: number, aLat: number, bLon: number, bLat: number): 
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 
-function getCurrentGps(): Promise<{ lon: number; lat: number }> {
-  return new Promise((resolve, reject) => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      reject(new PlannerError(t('plan.gpsNoDevice'), 'gps_unavailable'));
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        resolve({
-          lon: Number(position.coords.longitude.toFixed(6)),
-          lat: Number(position.coords.latitude.toFixed(6)),
-        });
-      },
-      (error) => {
-        if (error.code === 1) {
-          reject(new PlannerError(t('plan.gpsDenied'), 'gps_denied'));
-        } else if (error.code === 2) {
-          reject(new PlannerError(t('plan.gpsNoSignal'), 'gps_unavailable'));
-        } else {
-          reject(new PlannerError(t('plan.gpsTimeout'), 'gps_timeout'));
-        }
-      },
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 15000 },
-    );
-  });
+async function getCurrentGps(): Promise<{ lon: number; lat: number }> {
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    throw new PlannerError(t('plan.gpsNoDevice'), 'gps_unavailable');
+  }
+  try {
+    const position = await getBestPosition({ targetAccuracyM: 30, maxWaitMs: 10000, timeoutMs: 10000 });
+    return {
+      lon: Number(position.coords.longitude.toFixed(6)),
+      lat: Number(position.coords.latitude.toFixed(6)),
+    };
+  } catch (error) {
+    const code = error instanceof GeoError ? error.code : 2;
+    if (code === 1) throw new PlannerError(t('plan.gpsDenied'), 'gps_denied');
+    if (code === 2) throw new PlannerError(t('plan.gpsNoSignal'), 'gps_unavailable');
+    throw new PlannerError(t('plan.gpsTimeout'), 'gps_timeout');
+  }
 }
 
 function plannerErrorText(error: unknown, fallbackKey: string): string {
@@ -341,14 +336,20 @@ export default function App() {
   const apkTrip = useNativeTrip();
   const ambient = useAmbientTheme();
   const [stoppingTrip, setStoppingTrip] = useState(false);
+  const [experimental, setExperimental] = useState(() => loadExperimentalPrefs());
+  const [mapExpanded, setMapExpanded] = useState(false);
+  const [mapCollapseKey, setMapCollapseKey] = useState(0);
+  const [routeMapLarge, setRouteMapLarge] = useState(false);
+  const routeDragRef = useRef<{ startY: number } | null>(null);
   const previewTheme = typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('theme');
 
   const apkTheme: 'light' | 'dark' = previewTheme === 'dark' || previewTheme === 'light' ? previewTheme : ambient.theme;
-  const navItems = useMemo(
-    () => APK_SECTIONS.map((item) => ({ key: item.key, label: t(item.labelKey) })),
+  const navItems = useMemo(() => {
+    const list: Array<{ key: SectionKey; label: string }> = APK_SECTIONS.map((item) => ({ key: item.key, label: t(item.labelKey) }));
+    if (experimental.pcMode) list.splice(list.length - 1, 0, { key: 'pc', label: t('nav.pc') });
+    return list;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [langPref],
-  );
+  }, [langPref, experimental.pcMode]);
 
   const home = useMemo(() => getHomeFavorite(favorites), [favorites]);
   const loading = phase === 'loading';
@@ -791,42 +792,35 @@ export default function App() {
       setWaypointError(targetId, t('plan.locNoApi'));
       return;
     }
-    await new Promise<void>((resolve) => {
-      navigator.geolocation.getCurrentPosition(
-        async (position) => {
-          const lon = Number(position.coords.longitude.toFixed(6));
-          const lat = Number(position.coords.latitude.toFixed(6));
-          const fallbackLabel = t('plan.myLocationLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
+    try {
+      const position = await getBestPosition({ targetAccuracyM: 30, maxWaitMs: 10000, timeoutMs: 10000 });
+      const lon = Number(position.coords.longitude.toFixed(6));
+      const lat = Number(position.coords.latitude.toFixed(6));
+      const fallbackLabel = t('plan.myLocationLabel', { lat: lat.toFixed(4), lon: lon.toFixed(4) });
+      setDraft((prev) => ({
+        ...prev,
+        waypoints: prev.waypoints.map((w) =>
+          w.id === targetId ? { ...w, label: fallbackLabel, name: t('plan.myLocation'), lon, lat } : w,
+        ),
+      }));
+      try {
+        const resolved = await reverseGeocode(lon, lat);
+        if (resolved) {
           setDraft((prev) => ({
             ...prev,
             waypoints: prev.waypoints.map((w) =>
-              w.id === targetId ? { ...w, label: fallbackLabel, name: t('plan.myLocation'), lon, lat } : w,
+              w.id === targetId ? { ...w, label: resolved, name: shortPlaceName(resolved) } : w,
             ),
           }));
-          try {
-            const resolved = await reverseGeocode(lon, lat);
-            if (resolved) {
-              setDraft((prev) => ({
-                ...prev,
-                waypoints: prev.waypoints.map((w) =>
-                  w.id === targetId ? { ...w, label: resolved, name: shortPlaceName(resolved) } : w,
-                ),
-              }));
-            }
-          } catch {
-            // Queda la etiqueta con coordenadas.
-          }
-          resolve();
-        },
-        (error) => {
-          setWaypointError(targetId, error.code === 1 ? t('plan.locDenied') : t('plan.locError'));
-          resolve();
-        },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
-      );
-    });
+        }
+      } catch {
+        // Queda la etiqueta con coordenadas.
+      }
+    } catch (error) {
+      const code = error instanceof GeoError ? error.code : 2;
+      setWaypointError(targetId, code === 1 ? t('plan.locDenied') : t('plan.locError'));
+    }
   };
-
   const handleSettingsChange = (patch: Partial<ScooterSettings>) => {
     setFormError(null);
     setSettings((prev) => ({ ...prev, ...patch }));
@@ -1406,6 +1400,7 @@ export default function App() {
 
   const handleAppRestored = useCallback(() => {
     setSettings(loadSettings());
+    setExperimental(loadExperimentalPrefs());
     setDraft(loadDraft());
     setTrips(loadTrips());
     setFavorites(loadFavorites());
@@ -1430,6 +1425,108 @@ export default function App() {
       // ignorar
     }
   }, [ambient, apkTrip]);
+
+  const handleTogglePcMode = useCallback((enabled: boolean) => {
+    setExperimental((prev) => {
+      const next = { ...prev, pcMode: enabled };
+      saveExperimentalPrefs(next);
+      return next;
+    });
+    if (!enabled) {
+      if (isNativeAndroid()) void Xt5Native.stopPcMode().catch(() => undefined);
+      setSection((current) => (current === 'pc' ? 'estado' : current));
+    }
+  }, []);
+
+  // Botón Atrás de Android: primero cierra modales/expansión y vuelve, sin cerrar la app.
+  useEffect(() => {
+    if (!isNativeAndroid()) return undefined;
+    let disposed = false;
+    let handle: { remove: () => Promise<void> } | null = null;
+    void Xt5Native.enableBackButton().catch(() => undefined);
+    const onBack = () => {
+      if (offlineZoneOpen) {
+        setOfflineZoneOpen(false);
+        return;
+      }
+      if (favPick) {
+        const pick = favPick;
+        setFavPick(null);
+        setFavModal({ favoriteId: pick.favoriteId ?? null, defaultKind: pick.kind });
+        return;
+      }
+      if (pickIndex !== null) {
+        setPickIndex(null);
+        return;
+      }
+      if (whatsNewOpen) {
+        closeWhatsNew();
+        return;
+      }
+      if (tutorialOpen) {
+        closeTutorial();
+        return;
+      }
+      if (activeModal) {
+        setActiveModal(null);
+        return;
+      }
+      if (favModal) {
+        setFavModal(null);
+        pendingGoToRef.current = null;
+        return;
+      }
+      if (updateNotice) {
+        setUpdateNotice(null);
+        return;
+      }
+      if (mapExpanded) {
+        setMapCollapseKey((value) => value + 1);
+        return;
+      }
+      if (section === 'ruta' && view === 'result') {
+        setView('plan');
+        return;
+      }
+      if (section !== 'estado') {
+        setSection('estado');
+        return;
+      }
+      void Xt5Native.exitApp().catch(() => undefined);
+    };
+    void Xt5Native.addListener('backButton', () => {
+      if (!disposed) onBack();
+    })
+      .then((h) => {
+        if (disposed) void h.remove();
+        else handle = h;
+      })
+      .catch(() => undefined);
+    return () => {
+      disposed = true;
+      if (handle) void handle.remove();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [offlineZoneOpen, favPick, pickIndex, whatsNewOpen, tutorialOpen, activeModal, favModal, updateNotice, mapExpanded, section, view]);
+
+  const handleRouteBarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('button, a, input, select, textarea')) return;
+    routeDragRef.current = { startY: event.clientY };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // ignorar
+    }
+  };
+  const handleRouteBarPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = routeDragRef.current;
+    if (!drag) return;
+    routeDragRef.current = null;
+    const dy = event.clientY - drag.startY;
+    if (dy > 32) setRouteMapLarge(true);
+    else if (dy < -32) setRouteMapLarge(false);
+  };
 
   const toastIcon = toast?.tone === 'success' ? 'check' : toast?.tone === 'error' ? 'warning' : 'info';
   const connected = telemetry.status === 'connected';
@@ -1486,11 +1583,12 @@ export default function App() {
           })}
         </nav>
 
-        <button
-          type="button"
+        <span
           className={`cc-conn ${connected ? 'is-live' : ''}`}
-          onClick={() => setSection('estado')}
+          role="status"
+          aria-live="polite"
           aria-label={connectionAria}
+          title={t('conn.title')}
         >
           <span className={`cc-live-dot ${connected ? 'is-on' : ''}`} aria-hidden="true" />
           <span className="cc-conn__label">
@@ -1505,7 +1603,7 @@ export default function App() {
                   : t('conn.connect')}
           </span>
           {connected && navBattery !== null ? <span className="cc-conn__battery">{navBattery} %</span> : null}
-        </button>
+        </span>
       </header>
 
       <main
@@ -1560,9 +1658,25 @@ export default function App() {
         ) : null}
 
         {section === 'ruta' ? (
-          <section className="cc-route apk-route" aria-label={t('plan.routeAria')}>
+          <section className={`cc-route apk-route ${routeMapLarge ? 'is-map-large' : ''}`} aria-label={t('plan.routeAria')}>
             <div className="panel route-panel" aria-label={t('plan.panelAria')}>
-              <div className="route-panel__bar">
+              <div
+                className="route-panel__bar"
+                onPointerDown={handleRouteBarPointerDown}
+                onPointerUp={handleRouteBarPointerUp}
+                onPointerCancel={() => {
+                  routeDragRef.current = null;
+                }}
+              >
+                <button
+                  type="button"
+                  className="route-panel__grab"
+                  onClick={() => setRouteMapLarge((value) => !value)}
+                  aria-label={routeMapLarge ? t('plan.mapSmaller') : t('plan.mapLarger')}
+                  title={routeMapLarge ? t('plan.mapSmaller') : t('plan.mapLarger')}
+                >
+                  <span aria-hidden="true" />
+                </button>
                 <span className="route-panel__title">
                   <Icon name="route" size={18} />
                   {t('plan.routePanelTitle')}
@@ -1666,6 +1780,8 @@ export default function App() {
                 fitKey={fitKey}
                 legendVisible={isResultView}
                 onOfflineChange={setMapOffline}
+                onExpandedChange={setMapExpanded}
+                collapseSignal={mapCollapseKey}
               />
             </div>
             {isNativeAndroid() && isResultView && result && selectedOption ? (
@@ -1687,6 +1803,8 @@ export default function App() {
             ) : null}
           </section>
         ) : null}
+
+        {section === 'pc' ? <ApkPcSection /> : null}
 
         {section === 'ajustes' ? (
           <ApkSettings
@@ -1718,11 +1836,17 @@ export default function App() {
             offlineZonesCount={offlineZonesCount}
             onOpenOfflineZone={openOfflineZonePicker}
             batteryPct={telemetry.liveBatteryPct ?? telemetry.store.latest.battery}
+            pcModeEnabled={experimental.pcMode}
+            onTogglePcMode={handleTogglePcMode}
           />
         ) : null}
       </main>
 
-      <nav className="cc-bottom-nav" aria-label={t('app.navAria')}>
+      <nav
+        className="cc-bottom-nav"
+        aria-label={t('app.navAria')}
+        style={{ gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))` }}
+      >
         {navItems.map((item) => {
           const active = section === item.key;
           return (

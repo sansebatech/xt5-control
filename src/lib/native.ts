@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export const APP_VERSION = '1.1.9';
+export const APP_VERSION = '1.1.10';
 
 export interface NativePermissions {
   granted: boolean;
@@ -199,6 +199,15 @@ export interface NativeWatchStartOptions {
   rssiThresholdDbm?: number;
 }
 
+export interface NativePcModeStatus {
+  running: boolean;
+  port: number;
+  token: string;
+  addresses: string[];
+  urls: string[];
+  error?: string | null;
+}
+
 export interface Xt5NativePlugin {
   ensurePermissions(): Promise<NativePermissions>;
   getStatus(): Promise<NativeStatus>;
@@ -244,6 +253,11 @@ export interface Xt5NativePlugin {
   stopLightSensor(): Promise<void>;
   vibrate(options: { pattern: 'short' | 'right' | 'left' | 'arrive' | 'alert' }): Promise<void>;
   openUrl(options: { url: string }): Promise<{ opened: boolean }>;
+  enableBackButton(): Promise<void>;
+  exitApp(): Promise<void>;
+  startPcMode(): Promise<NativePcModeStatus>;
+  stopPcMode(): Promise<NativePcModeStatus>;
+  getPcMode(): Promise<NativePcModeStatus>;
   downloadMapPack(options: { id: string; url: string; version?: string; activate?: boolean }): Promise<{
     installed: boolean;
     id: string;
@@ -283,7 +297,7 @@ export interface Xt5NativePlugin {
     active: boolean;
   }>;
   addListener(
-    eventName: 'bleFrames' | 'bleStatus' | 'light' | 'systemTheme',
+    eventName: 'bleFrames' | 'bleStatus' | 'light' | 'systemTheme' | 'backButton',
     listener: (data: unknown) => void,
   ): Promise<{ remove: () => Promise<void> }>;
 }

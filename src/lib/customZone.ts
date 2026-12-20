@@ -554,6 +554,10 @@ export async function createCustomMapPack(options: CreateCustomZoneOptions): Pro
   const bbox = options.bbox;
 
   report({ stage: 'graph' });
+  const placesPromise = fetchOverpass(buildOverpassPlacesQuery(bbox), { signal: options.signal }).catch((error) => {
+    if (options.signal?.aborted) throw error;
+    return { elements: [] } as OsmResponse;
+  });
   const graphOsm = await fetchOverpass(buildOverpassGraphQuery(bbox), { signal: options.signal });
   const built = buildGraphFromOsm(graphOsm, bbox);
   if (!built.graph.nodes.length || !built.graph.edges.length) {
@@ -563,7 +567,7 @@ export async function createCustomMapPack(options: CreateCustomZoneOptions): Pro
   report({ stage: 'places' });
   let places: BuiltPlaces;
   try {
-    const poiData = await fetchOverpass(buildOverpassPlacesQuery(bbox), { signal: options.signal });
+    const poiData = await placesPromise;
     places = buildPlacesFromOsm(built.streetCandidates, poiData, bbox);
   } catch (error) {
     if (options.signal?.aborted) throw error;

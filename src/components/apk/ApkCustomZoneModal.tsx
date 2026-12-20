@@ -5,6 +5,7 @@ import type { PlaceSuggestion } from '../../types';
 import { searchPlaces } from '../../lib/geocoding';
 import { getLang, t } from '../../lib/i18n';
 import { getActiveCoverage } from '../../lib/offlineMode';
+import { getBestPosition } from '../../lib/geolocation';
 import {
   CUSTOM_ZONE_MAX_AREA_DEG2,
   CUSTOM_ZONE_MAX_TILES,
@@ -92,6 +93,14 @@ export function ApkCustomZoneModal({ onClose, onCreated }: ApkCustomZoneModalPro
       attributionControl: { compact: true },
     });
     mapRef.current = map;
+    try {
+      map.dragRotate.disable();
+      map.touchZoomRotate.disableRotation();
+      map.keyboard.disableRotation();
+      map.getCanvas().style.touchAction = 'none';
+    } catch {
+      // Algunos handlers no existen en todas las versiones; no son críticos.
+    }
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
     const onLoad = () => {
@@ -111,30 +120,34 @@ export function ApkCustomZoneModal({ onClose, onCreated }: ApkCustomZoneModalPro
       }
       refreshPlan();
     };
+    let refreshTimer: number | null = null;
+    const scheduleRefreshPlan = () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = null;
+        refreshPlan();
+      }, 90);
+    };
     map.on('load', onLoad);
-    map.on('moveend', refreshPlan);
-    map.on('zoomend', refreshPlan);
+    map.on('moveend', scheduleRefreshPlan);
 
     // Si el GPS está disponible, centramos en la ubicación actual (útil si no hay pack activo).
-    if (typeof navigator !== 'undefined' && navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
+    if (typeof navigator !== 'undefined' && navigator.geolocation && !hasPackCoverage) {
+      void getBestPosition({ targetAccuracyM: 80, maxWaitMs: 7000, timeoutMs: 8000 })
+        .then((position) => {
           if (mapRef.current !== map) return;
           const lon = Number(position.coords.longitude.toFixed(6));
           const lat = Number(position.coords.latitude.toFixed(6));
           if (Number.isFinite(lon) && Number.isFinite(lat)) {
-            if (!hasPackCoverage) map.flyTo({ center: [lon, lat], zoom: 14, duration: 400 });
+            map.flyTo({ center: [lon, lat], zoom: 14, duration: 400 });
           }
-        },
-        () => undefined,
-        { enableHighAccuracy: true, timeout: 4000, maximumAge: 60000 },
-      );
+        })
+        .catch(() => undefined);
     }
-
     return () => {
+      if (refreshTimer !== null) window.clearTimeout(refreshTimer);
       map.off('load', onLoad);
-      map.off('moveend', refreshPlan);
-      map.off('zoomend', refreshPlan);
+      map.off('moveend', scheduleRefreshPlan);
       mapRef.current = null;
       try {
         map.remove();
@@ -205,17 +218,14 @@ export function ApkCustomZoneModal({ onClose, onCreated }: ApkCustomZoneModalPro
       return;
     }
     setError(null);
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
+    void getBestPosition({ targetAccuracyM: 30, maxWaitMs: 10000, timeoutMs: 10000 })
+      .then((position) => {
         const lon = Number(position.coords.longitude.toFixed(6));
         const lat = Number(position.coords.latitude.toFixed(6));
         flyTo(lon, lat, 15);
-      },
-      () => setError(t('packs.zoneLocatedError')),
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 },
-    );
+      })
+      .catch(() => setError(t('packs.zoneLocatedError')));
   };
-
   const handleDownload = async () => {
     if (!plan || !plan.ok || busy) return;
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
@@ -242,7 +252,10 @@ export function ApkCustomZoneModal({ onClose, onCreated }: ApkCustomZoneModalPro
     if (!progress) return t('packs.zoneDownloading');
     if (progress.stage === 'graph') return t('packs.zoneStageGraph');
     if (progress.stage === 'places') return t('packs.zoneStagePlaces');
-    return t('packs.zoneStageTiles', { done: progress.done ?? 0, total: progress.total ?? plan?.tileCount ?? 0 });
+    const done = progress.done ?? 0;
+    const total = progress.total ?? plan?.tileCount ?? 0;
+    const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+    return t('packs.zoneStageTiles', { done, total, pct });
   })();
 
   return (
