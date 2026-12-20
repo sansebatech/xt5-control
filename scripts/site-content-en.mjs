@@ -357,7 +357,7 @@ export const EN = {
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
-              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> saved trips can now be deleted from the summary, Battery health and PC mode, with confirmation.</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> locked XT5 alarm alert: with the EROBOT connected, when the scooter sounds its alarm the app vibrates, notifies and shows an on-screen warning (frame 0x21, byte 4).</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
@@ -627,7 +627,7 @@ export const EN = {
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version ${ctx.VERSION} lets you delete saved trips from the trip summary, Battery health and PC mode, with confirmation and updating the last summary.</p>
+            <p>Version ${ctx.VERSION} adds the locked XT5 alarm alert: the app detects the alarm over Bluetooth (frame <code>0x21</code>, byte 4), vibrates, shows a notification and an on-screen warning while the EROBOT is connected.</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -753,7 +753,8 @@ export const EN = {
           <li><span>v1.1.13 · 2026-12-20</span><b>OSM maps and cleaner PC mode page layout</b><p>Public OpenStreetMap tiles with no API key, single-column planner and fewer empty gaps between cards.</p></li>
           <li><span>v1.1.16 · 2026-12-20</span><b>PC mode search, trip map and confirmation before saving</b><p>Address search in PC mode works again (Photon no longer accepts Spanish as a language), the trip summary shows a real map and stopping with no distance or before reaching the destination asks whether to save or discard.</p></li>
           <li><span>v1.1.17 · 2026-12-20</span><b>Fallback location, updated tutorial and integrated documentation</b><p>If high-accuracy GPS does not respond, My location and the planner use a fallback reading; the tutorial and Settings leave the old .exe mentions behind and the site cleans up documentation navigation.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Delete saved trips</b><p>Delete button in the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and last-summary refresh.</p></li>
+          <li><span>v1.1.18 · 2026-12-20</span><b>Delete saved trips</b><p>Delete button in the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and last-summary refresh.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Locked XT5 alarm alert</b><p>With the EROBOT connected, the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, shows a notification and an on-screen warning; the alarm byte is documented in telemetry.</p></li>
         </ol>
       </section>
 
@@ -777,9 +778,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Saved trips can now be deleted from the summary, Battery health and PC mode, with confirmation.`,
+        notes: `Locked XT5 alarm alert: the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, notifies and shows an on-screen warning.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.18', date: '2026-12-20', notes: 'Saved trips can now be deleted from the summary, Battery health and PC mode, with confirmation.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.17', date: '2026-12-20', notes: 'Fallback location when GPS has no fresh fix, tutorial final step updated to PC mode, fixed English numbers and site documentation integrated into the menu.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.17/xt5-control-1.1.17.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.16', date: '2026-12-20', notes: 'PC mode address search fixed, trip summary with a real map and confirmation before saving a trip with no distance or before reaching the destination.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.16/xt5-control-1.1.16.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.15', date: '2026-12-20', notes: 'Cleaner update notice: each sentence or bullet is shown as a single item, without splitting on mid-sentence capitals (like “My location” or “PC mode”), in Spanish and English.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk" data-track="descarga-apk">APK</a>' },

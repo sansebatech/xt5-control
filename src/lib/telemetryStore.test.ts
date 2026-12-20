@@ -29,6 +29,8 @@ describe('estado de telemetría', () => {
     expect(store.latest.voltageV).toBe(52.4);
     expect(store.latest.odometerKm).toBe(42);
     expect(store.latest.auxReading).toBe(386.1);
+    expect(store.latest.alarmLoad).toBe(0);
+    expect(store.latest.alarmExtra).toBe(0);
     expect(store.latest.mode).toBe(1);
     expect(store.latest.frontMotorOn).toBe(false);
     expect(store.latest.miles).toBe(false);

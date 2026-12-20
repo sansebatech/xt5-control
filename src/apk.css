@@ -2501,6 +2501,77 @@
   color: var(--ap-muted);
 }
 
+.alarm-alert {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: calc(62px + env(safe-area-inset-top, 0px));
+  z-index: 140;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px;
+  border: 1px solid var(--ap-danger, #e5484d);
+  border-radius: 14px;
+  background: var(--ap-surface, #14161a);
+  color: var(--ap-ink, #f4efe6);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+  animation: alarmAlertIn 0.25s ease-out;
+}
+
+.alarm-alert__icon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ap-danger, #e5484d);
+  color: #fff;
+}
+
+.alarm-alert__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.alarm-alert__text strong {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.alarm-alert__text span {
+  color: var(--ap-muted, #9aa0a6);
+}
+
+.alarm-alert__close {
+  flex: none;
+  border: 0;
+  border-radius: 9px;
+  padding: 8px 10px;
+  background: var(--ap-danger, #e5484d);
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@keyframes alarmAlertIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alarm-alert { animation: none; }
+}
+
 .apk-summary-actions--danger {
   margin-top: 6px;
 }
@@ -3611,20 +3682,25 @@
 .cc-app.apk .cc-conn { cursor: default; pointer-events: none; }
 .cc-app.apk .cc-conn:not(.is-live) { border-style: dashed; opacity: 0.86; }
 
-/* ---------- Ajustes: pestañas con scroll horizontal para 6 secciones ---------- */
+/* ---------- Ajustes: las 6 pestañas siempre visibles (grilla 3x2 en teléfono) ---------- */
 .cc-app.apk .apk-settings-tabs {
-  display: flex;
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: visible;
   gap: 4px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
 }
-.cc-app.apk .apk-settings-tabs::-webkit-scrollbar { display: none; }
 .cc-app.apk .apk-settings-tab {
-  flex: 1 0 auto;
-  min-width: max-content;
-  padding: 0 12px;
+  min-width: 0;
+  padding: 0 6px;
+  height: 36px;
   font-size: 11.2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (min-width: 560px) {
+  .cc-app.apk .apk-settings-tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 /* ---------- Modo PC experimental ---------- */

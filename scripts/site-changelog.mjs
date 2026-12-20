@@ -4,6 +4,34 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.19',
+    date: '2026-12-20',
+    es: {
+      title: 'Aviso de alarma del XT5 bloqueado',
+      summary:
+        'Con el EROBOT conectado, cuando el scooter bloqueado dispara su alarma la app lo detecta por Bluetooth, vibra, muestra una notificación y un aviso en pantalla.',
+      items: [
+        'Alarma detectada por BLE: en tres alarmas reales el byte 4 de la trama 0x21 pasó de 0 a valores de 20 a 220 mientras sonaba la alarma con el scooter bloqueado y quieto (el byte 11 subió a 1–2 en una de ellas).',
+        'Aviso en el teléfono: notificación de alta prioridad con sonido y vibración más un banner en la app («¡Alarma del XT5 detectada!»), una vez por episodio con espera de 30 s entre alarmas nuevas.',
+        'Requiere el EROBOT conectado dentro del rango Bluetooth; no distingue la causa de la alarma.',
+        'Telemetría y documentación actualizadas con los bytes de alarma en la app, el teléfono y el README/documentación ES/EN.',
+      ],
+    },
+    en: {
+      title: 'Locked XT5 alarm alert',
+      summary:
+        'With the EROBOT connected, when the locked scooter triggers its alarm the app detects it over Bluetooth, vibrates, shows a notification and an on-screen warning.',
+      items: [
+        'Alarm detected over BLE: in three real alarms byte 4 of frame 0x21 went from 0 to values from 20 to 220 while the alarm sounded with the scooter locked and still (byte 11 rose to 1–2 in one of them).',
+        'Phone alert: high-priority notification with sound and vibration plus an in-app banner (“XT5 alarm detected!”), once per episode with a 30 s wait between new alarms.',
+        'Requires the EROBOT connected within Bluetooth range; it does not distinguish the cause of the alarm.',
+        'Telemetry and documentation updated with the alarm bytes in the app, the phone and the ES/EN README/docs.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.18',
     date: '2026-12-20',
     es: {

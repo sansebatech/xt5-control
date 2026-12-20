@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.18",
-  "latestPc": "1.1.18",
+  "latest": "1.1.19",
+  "latestPc": "1.1.19",
   "releases": [
+    {
+      "version": "1.1.19",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Aviso de alarma del XT5 bloqueado: con el EROBOT conectado, cuando el scooter bloqueado hace sonar su alarma la app lo detecta por Bluetooth (trama 0x21, byte 4), vibra, muestra una notificación y un aviso en pantalla. Se avisa una vez por episodio y requiere el EROBOT dentro del rango Bluetooth.",
+      "notesEn": "Locked XT5 alarm alert: with the EROBOT connected, when the locked scooter sounds its alarm the app detects it over Bluetooth (frame 0x21, byte 4), vibrates, shows a notification and an on-screen warning. Alerts once per episode and requires the EROBOT within Bluetooth range.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11435500
+    },
     {
       "version": "1.1.18",
       "date": "2026-12-20",

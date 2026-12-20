@@ -10,6 +10,8 @@ public final class Xt5Telemetry {
     public static volatile double batteryPct = -1;
     public static volatile double speedKmh = -1;
     public static volatile double voltageV = -1;
+    public static volatile int alarmLoad = 0;
+    public static volatile int alarmExtra = 0;
     public static volatile double odometerKm = -1;
     public static volatile int mode = -1;
     public static volatile int speedLimitKmh = -1;
@@ -37,6 +39,8 @@ public final class Xt5Telemetry {
         batteryPct = -1;
         speedKmh = -1;
         voltageV = -1;
+        alarmLoad = 0;
+        alarmExtra = 0;
         odometerKm = -1;
         mode = -1;
         speedLimitKmh = -1;
@@ -85,6 +89,8 @@ public final class Xt5Telemetry {
             framesReceived += 1;
         } else if (cmd == 0x21 && data.length >= 16) {
             voltageV = (((data[3] & 0xff) << 8) | (data[2] & 0xff)) / 100.0;
+            alarmLoad = data[4] & 0xff;
+            alarmExtra = data[11] & 0xff;
             odometerKm = ((data[8] & 0xff) | ((data[9] & 0xff) << 8));
             updatedAt = System.currentTimeMillis();
             framesReceived += 1;
@@ -100,6 +106,8 @@ public final class Xt5Telemetry {
             o.put("batteryPct", batteryPct);
             o.put("speedKmh", speedKmh);
             o.put("voltageV", voltageV);
+            o.put("alarmLoad", alarmLoad);
+            o.put("alarmExtra", alarmExtra);
             o.put("odometerKm", odometerKm);
             o.put("mode", mode);
             o.put("speedLimitKmh", speedLimitKmh);

@@ -55,8 +55,12 @@ export interface Info2Frame extends BaseParsedFrame {
   kind: 'info2';
   /** Bytes 2-3 little-endian, ÷100: voltaje en V. */
   voltage: number;
+  /** Byte 4: 0 en reposo; sube durante la alarma del XT5 bloqueado (20–220 observado). */
+  alarmLoad: number;
   /** Bytes 8-9 little-endian, en km: odómetro total (coincide con la pantalla). */
   odometerKm: number;
+  /** Byte 11: 0 en reposo; en algunas alarmas subió 1, 2. */
+  alarmExtra: number;
   /** Bytes 14-15 little-endian, ÷10: valor sin explicar (386,1 en la unidad probada). */
   auxReading: number;
 }
@@ -239,7 +243,9 @@ export function parseFrame(frame: number[]): ParsedFrame {
       ...base,
       kind: 'info2',
       voltage: ((data[3] << 8) | data[2]) / 100,
+      alarmLoad: data[4] ?? 0,
       odometerKm: (data[8] ?? 0) | ((data[9] ?? 0) << 8),
+      alarmExtra: data[11] ?? 0,
       auxReading: ((data[15] << 8) | data[14]) / 10,
     };
   }

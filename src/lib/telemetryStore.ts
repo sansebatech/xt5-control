@@ -7,6 +7,10 @@ export interface TelemetrySnapshot {
   odometerKm: number | null;
   /** Bytes 14-15 de la trama 0x21 ÷10: valor sin explicar. */
   auxReading: number | null;
+  /** Byte 4 de la trama 0x21: señal de alarma del XT5 bloqueado (0 en reposo). */
+  alarmLoad: number | null;
+  /** Byte 11 de la trama 0x21: valor auxiliar observado en algunas alarmas. */
+  alarmExtra: number | null;
   mode: number | null;
   speedLimitKmh: number | null;
   temp1C: number | null;
@@ -93,6 +97,8 @@ export function createEmptySnapshot(): TelemetrySnapshot {
     voltageV: null,
     odometerKm: null,
     auxReading: null,
+    alarmLoad: null,
+    alarmExtra: null,
     mode: null,
     speedLimitKmh: null,
     temp1C: null,
@@ -211,6 +217,8 @@ export function applyTelemetryFrames(store: TelemetryStore, frames: number[][], 
       latest.voltageV = parsed.voltage;
       latest.odometerKm = parsed.odometerKm;
       latest.auxReading = parsed.auxReading;
+      latest.alarmLoad = parsed.alarmLoad;
+      latest.alarmExtra = parsed.alarmExtra;
       latest.rawInfo2 = parsed.rawHex;
     } else {
       latest.state = parsed.state;

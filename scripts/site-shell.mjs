@@ -1,11 +1,11 @@
-import path from 'node:path';
+﻿import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.18';
-export const VERSION_CODE = 20;
-export const APK_SIZE = 10_802_570;
-export const APK_SHA = 'c15bf2abb5c8f69d7981fe7d61933290c1b8504016b0b4c2f6f7e221d75e0581';
-// El .exe de escritorio quedó discontinuado; se conservan los valores históricos sin uso en el sitio.
+export const VERSION = '1.1.19';
+export const VERSION_CODE = 21;
+export const APK_SIZE = 11_435_500;
+export const APK_SHA = '56bd8062e10b52e7420c97dbfda61eb59feb309d2f0a34d579ae2fb42f52b35e';
+// El .exe de escritorio quedÃ³ discontinuado; se conservan los valores histÃ³ricos sin uso en el sitio.
 export const EXE_SIZE = 0;
 export const EXE_SHA = '';
 export const UPDATED = '2026-12-20';
@@ -63,7 +63,7 @@ export const BRAND_SVG =
 export const UI = {
   es: {
     tagline: 'Control para Vortex XT5',
-    navPrimary: 'Navegación',
+    navPrimary: 'NavegaciÃ³n',
     navApps: 'Apps y ayuda',
     nav: {
       home: 'Inicio',
@@ -73,10 +73,10 @@ export const UI = {
       changelog: 'Novedades',
       faq: 'Preguntas',
       privacy: 'Privacidad',
-      docs: 'Documentación',
+      docs: 'DocumentaciÃ³n',
       app: 'App web',
       panel: 'Panel PC',
-      more: 'Más secciones',
+      more: 'MÃ¡s secciones',
       donations: 'Donaciones',
       report: 'Reportar error',
     },
@@ -86,13 +86,13 @@ export const UI = {
     themeToDark: 'Cambiar a tema oscuro',
     themeLabelLight: 'Claro',
     themeLabelDark: 'Oscuro',
-    tabsAria: 'Pestañas abiertas',
-    tabClose: 'Cerrar pestaña {name}',
+    tabsAria: 'PestaÃ±as abiertas',
+    tabClose: 'Cerrar pestaÃ±a {name}',
     skip: 'Saltar al contenido',
-    footerIndependent: 'Proyecto independiente, sin afiliación con Vortex ni MAXWHEEL.',
+    footerIndependent: 'Proyecto independiente, sin afiliaciÃ³n con Vortex ni MAXWHEEL.',
     footerReport: 'Reportar error o sugerencia',
-    footerDesigned: 'Diseñado por SansebaTech AR',
-    versionLabel: 'Versión',
+    footerDesigned: 'DiseÃ±ado por SansebaTech AR',
+    versionLabel: 'VersiÃ³n',
     licenseLabel: 'Licencia',
     close: 'Cerrar',
     lightboxTitle: 'Captura ampliada',
@@ -118,7 +118,7 @@ export const UI = {
       report: 'Report a bug',
     },
     ctaApk: 'Download APK',
-    langSwitch: 'Español',
+    langSwitch: 'EspaÃ±ol',
     themeToLight: 'Switch to light theme',
     themeToDark: 'Switch to dark theme',
     themeLabelLight: 'Light',
@@ -128,7 +128,7 @@ export const UI = {
     skip: 'Skip to content',
     footerIndependent: 'Independent project, not affiliated with Vortex or MAXWHEEL.',
     footerReport: 'Report a bug or suggestion',
-    footerDesigned: 'Diseñado por SansebaTech AR',
+    footerDesigned: 'DiseÃ±ado por SansebaTech AR',
     versionLabel: 'Version',
     licenseLabel: 'License',
     close: 'Close',
@@ -167,7 +167,7 @@ export function relTarget(fromRoute, target, lang) {
 }
 
 export function pageMeta(key, lang) {
-  // Rellenado por los módulos de contenido; aquí solo helpers estructurales.
+  // Rellenado por los mÃ³dulos de contenido; aquÃ­ solo helpers estructurales.
   return null;
 }
 
@@ -302,11 +302,11 @@ ${content}
         <a href="${relTarget(route, 'features', lang)}" data-nav ${activeNav === 'features' ? 'aria-current="page"' : ''}>${ICONS.route}<span>${ui.nav.features}</span></a>
         <a href="${relTarget(route, 'story', lang)}" data-nav ${activeNav === 'story' ? 'aria-current="page"' : ''}>${ICONS.story}<span>${ui.nav.story}</span></a>
         <a href="${relTarget(route, 'downloads', lang)}" data-nav ${activeNav === 'downloads' ? 'aria-current="page"' : ''}>${ICONS.download}<span>${ui.nav.downloads}</span></a>
-        <button type="button" data-more-toggle aria-expanded="false" aria-controls="cc-more-sheet">${ICONS.menu}<span>${lang === 'es' ? 'Más' : 'More'}</span></button>
+        <button type="button" data-more-toggle aria-expanded="false" aria-controls="cc-more-sheet">${ICONS.menu}<span>${lang === 'es' ? 'MÃ¡s' : 'More'}</span></button>
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v${VERSION} · MIT</span>
+          <span>XT5 Control Â· v${VERSION} Â· MIT</span>
           <span>${ui.footerIndependent}</span>
         </div>
         <div class="cc-statusbar__group">
@@ -338,3 +338,4 @@ ${content}
 </html>
 `;
 }
+

@@ -4,6 +4,12 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.19] · 2026-12-20
+
+### Añadido
+- **Aviso de alarma del XT5 bloqueado:** con el EROBOT conectado, cuando el scooter bloqueado dispara su alarma, la app lo detecta por Bluetooth (trama `0x21` byte 4), vibra, muestra una notificación de alta prioridad con sonido y un aviso en pantalla («¡Alarma del XT5 detectada!»). Se avisa una vez por episodio (retención de 8 s entre tramas y espera de 30 s entre alarmas nuevas).
+- **Telemetría:** el parser expone `alarmLoad` (byte 4 de `0x21`) y `alarmExtra` (byte 11), documentados tras capturar tres alarmas reales con valores de 20 a 220 en el byte 4 mientras el scooter estaba bloqueado y quieto.
+
 ## [1.1.18] · 2026-12-20
 
 ### Añadido

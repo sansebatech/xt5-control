@@ -37,6 +37,7 @@ import { AppFooter } from './components/AppFooter';
 import { FavoriteModal } from './components/FavoriteModal';
 import { Modal } from './components/Modal';
 import { tripStopWarning } from './lib/tripCompletion';
+import { createScooterAlarmState, updateScooterAlarm } from './lib/scooterAlarm';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
@@ -504,6 +505,36 @@ export default function App() {
   const showToast = useCallback((message: string, tone: ToastState['tone'] = 'info') => {
     setToast({ id: Date.now() + Math.random(), message, tone });
   }, []);
+
+  // La alarma del XT5 bloqueado: el byte 4 de 0x21 sube mientras suena (capturado 20..220).
+  const alarmStateRef = useRef(createScooterAlarmState());
+  const [alarmAlertAt, setAlarmAlertAt] = useState<number | null>(null);
+
+  useEffect(() => {
+    const latest = telemetry.store.latest;
+    const now = Date.now();
+    const fresh = latest.updatedAt !== null && now - latest.updatedAt <= 15000;
+    const result = updateScooterAlarm(alarmStateRef.current, {
+      nowMs: now,
+      connected: telemetry.status === 'connected',
+      fresh,
+      locked: latest.locked,
+      speedKmh: latest.speedKmh,
+      alarmLoad: latest.alarmLoad,
+    });
+    alarmStateRef.current = result.state;
+    if (result.triggered) setAlarmAlertAt(now);
+  }, [telemetry.store.latest, telemetry.status]);
+
+  useEffect(() => {
+    if (!alarmAlertAt) return undefined;
+    const timer = window.setTimeout(() => setAlarmAlertAt(null), 15000);
+    return () => window.clearTimeout(timer);
+  }, [alarmAlertAt]);
+
+  useEffect(() => {
+    if (isNativeAndroid()) void Xt5Native.setAppLang({ lang: getLang() === 'en' ? 'en' : 'es' }).catch(() => undefined);
+  }, [langPref]);
 
   // Toasts emitidos por componentes hijos (por ejemplo modo estacionamiento).
   useEffect(() => {
@@ -2216,6 +2247,21 @@ export default function App() {
             document.querySelector('.cc-app') ?? document.body,
           )
         : null}
+
+      {alarmAlertAt ? (
+        <div className="alarm-alert" role="alert" aria-live="assertive">
+          <span className="alarm-alert__icon" aria-hidden="true">
+            <Icon name="warning" size={22} strokeWidth={2.4} />
+          </span>
+          <div className="alarm-alert__text">
+            <strong>{t('alarm.title')}</strong>
+            <span>{t('alarm.body')}</span>
+          </div>
+          <button type="button" className="alarm-alert__close" onClick={() => setAlarmAlertAt(null)}>
+            {t('alarm.dismiss')}
+          </button>
+        </div>
+      ) : null}
 
       <div className="toast-region" aria-live="polite" aria-atomic="true">
         {toast ? (

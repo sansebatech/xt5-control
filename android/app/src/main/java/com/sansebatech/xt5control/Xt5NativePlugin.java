@@ -1,6 +1,10 @@
 package com.sansebatech.xt5control;
 
 import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -22,6 +26,7 @@ import android.provider.Settings;
 import android.speech.tts.TextToSpeech;
 import android.view.Window;
 import android.view.WindowManager;
+import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.WindowCompat;
@@ -78,6 +83,13 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     private boolean lightRegistered = false;
     private long lastLightEmit = 0;
     private float lastLightValue = -1;
+    private static final String ALARM_CHANNEL_ID = "xt5_scooter_alarm";
+    private static final int ALARM_NOTIFICATION_ID = 4107;
+    private static final long ALARM_HOLD_MS = 8000L;
+    private static final long ALARM_COOLDOWN_MS = 30000L;
+    private boolean scooterAlarmActive = false;
+    private long scooterAlarmLastSignalAt = 0L;
+    private long scooterAlarmLastNotifyAt = 0L;
 
     // TTS local (offline). Se inicializa de forma perezosa al primer speak().
     private TextToSpeech tts = null;
@@ -651,6 +663,18 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         } catch (Exception ex) {
             call.reject("No se pudo abrir los ajustes", "SETTINGS_FAILED", ex);
         }
+    }
+
+    @PluginMethod
+    public void setAppLang(PluginCall call) {
+        String lang = call.getString("lang", "es");
+        try {
+            getContext().getSharedPreferences("xt5_alarm", Context.MODE_PRIVATE)
+                .edit()
+                .putString("lang", "en".equalsIgnoreCase(lang) ? "en" : "es")
+                .apply();
+        } catch (Exception ignored) {}
+        call.resolve();
     }
 
     @PluginMethod
@@ -1765,6 +1789,108 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         call.resolve(res);
     }
 
+    private String alarmLang() {
+        try {
+            String saved = getContext().getSharedPreferences("xt5_alarm", Context.MODE_PRIVATE)
+                .getString("lang", "");
+            if ("en".equals(saved) || "es".equals(saved)) return saved;
+        } catch (Exception ignored) {}
+        return Locale.getDefault().getLanguage().toLowerCase(Locale.US).startsWith("en") ? "en" : "es";
+    }
+
+    private void ensureAlarmChannel(Context ctx) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        try {
+            NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+            if (nm == null || nm.getNotificationChannel(ALARM_CHANNEL_ID) != null) return;
+            NotificationChannel ch = new NotificationChannel(
+                ALARM_CHANNEL_ID,
+                "Alarma del XT5",
+                NotificationManager.IMPORTANCE_HIGH
+            );
+            ch.setDescription("Avisa cuando suena la alarma del scooter bloqueado.");
+            AudioAttributes attrs = new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
+            ch.setSound(Settings.System.DEFAULT_ALARM_ALERT_URI, attrs);
+            ch.enableVibration(true);
+            ch.setVibrationPattern(new long[] { 0, 700, 350, 700, 350, 700, 350, 700 });
+            ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
+            nm.createNotificationChannel(ch);
+        } catch (Exception ignored) {}
+    }
+
+    private void notifyScooterAlarm() {
+        Context ctx = getContext();
+        boolean en = "en".equals(alarmLang());
+        try {
+            ensureAlarmChannel(ctx);
+            Intent openIntent = new Intent(ctx, MainActivity.class);
+            openIntent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent openPi = PendingIntent.getActivity(ctx, 41, openIntent, flags);
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(ctx, ALARM_CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setContentTitle(en ? "XT5 alarm detected!" : "¡Alarma del XT5 detectada!")
+                .setContentText(en ? "The locked scooter alarm is sounding. Check it." : "El scooter bloqueado está sonando. Revisalo.")
+                .setPriority(NotificationCompat.PRIORITY_MAX)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setAutoCancel(true)
+                .setContentIntent(openPi)
+                .setOnlyAlertOnce(false)
+                .setVibrate(new long[] { 0, 700, 350, 700, 350, 700, 350, 700 });
+            NotificationManagerCompat.from(ctx).notify(ALARM_NOTIFICATION_ID, builder.build());
+        } catch (Exception ex) {
+            android.util.Log.w("XT5Alarm", "No se pudo mostrar la notificación de alarma", ex);
+        }
+        try {
+            Vibrator vibrator = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator != null && vibrator.hasVibrator()) {
+                long[] pattern = new long[] { 0, 700, 350, 700, 350, 700, 350, 700 };
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
+                } else {
+                    vibrator.vibrate(pattern, -1);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+
+    /**
+     * La alarma del XT5 bloqueado se ve en la trama 0x21 byte 4 (0 en reposo, 20..220 en las
+     * alarmas capturadas). Se avisa una vez por episodio, con retencion y tiempo de espera.
+     */
+    private void handleScooterAlarmFrames(List<int[]> frames) {
+        long now = System.currentTimeMillis();
+        boolean signal = false;
+        int signalLoad = 0;
+        for (int[] frame : frames) {
+            if (frame == null || frame.length < 14) continue;
+            if ((frame[2] & 0xff) != 0x21) continue;
+            int alarmLoad = frame[9] & 0xff; // payload byte 4
+            if (alarmLoad <= 0) continue;
+            if (!Xt5Telemetry.locked) continue;
+            double speed = Xt5Telemetry.speedKmh;
+            if (speed < -0.5 || speed >= 1.0) continue;
+            signal = true;
+            signalLoad = alarmLoad;
+        }
+        boolean wasActive = scooterAlarmActive && now - scooterAlarmLastSignalAt <= ALARM_HOLD_MS;
+        if (signal) {
+            scooterAlarmLastSignalAt = now;
+            scooterAlarmActive = true;
+            if (!wasActive && (scooterAlarmLastNotifyAt == 0 || now - scooterAlarmLastNotifyAt >= ALARM_COOLDOWN_MS)) {
+                scooterAlarmLastNotifyAt = now;
+                android.util.Log.i("XT5Alarm", "Señal de alarma detectada (0x21 byte 4=" + signalLoad + ")");
+                notifyScooterAlarm();
+            }
+        } else if (scooterAlarmActive && now - scooterAlarmLastSignalAt > ALARM_HOLD_MS) {
+            scooterAlarmActive = false;
+        }
+    }
+
     @Override
     public void onFrames(List<int[]> frames) {
         try {
@@ -1777,6 +1903,9 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
             JSObject data = new JSObject();
             data.put("frames", arr);
             notifyListeners("bleFrames", data);
+        } catch (Exception ignored) {}
+        try {
+            handleScooterAlarmFrames(frames);
         } catch (Exception ignored) {}
     }
 

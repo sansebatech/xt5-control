@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> saved trips can now be deleted from the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and updating the last summary.</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> locked XT5 alarm alert. With the EROBOT connected, the app detects the alarm over Bluetooth (frame 0x21, byte 4; values from 20 to 220 captured in three real alarms), vibrates, shows a notification and an on-screen warning.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -232,8 +232,9 @@ export function docsEn(ctx) {
             <p>The app reminds you about full charge at 100 %, low battery when parking and odometer maintenance: tires every 150 km and brakes every 300 km. Log services and notes in Settings → Scooter.</p>
           </article>
           <article class="docs-card">
-            <h3>Safety</h3>
-            <p>Local log of movement alerts with the scooter locked during a trip, with vibration and an on-screen warning. The XT5 real alarm bit is not confirmed; it is motion/speed detection.</p>
+            <h3>XT5 alarm and safety</h3>
+            <p><strong>XT5 alarm alert:</strong> when the scooter is locked and the EROBOT reports its alarm in frame <code>0x21</code> (byte 4; values from 20 to 220 were captured in three real alarms), the app vibrates, shows a notification and an on-screen warning. Requires the EROBOT connected within Bluetooth range.</p>
+            <p>Also, a local log of movement alerts with the scooter locked during a trip, with vibration and an on-screen warning.</p>
           </article>
         </div>
       </section>

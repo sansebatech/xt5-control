@@ -56,6 +56,8 @@ describe('protocolo BLE del EROBOT', () => {
     expect(info2.kind).toBe('info2');
     if (info2.kind === 'info2') {
       expect(info2.voltage).toBe(52.4);
+      expect(info2.alarmLoad).toBe(0);
+      expect(info2.alarmExtra).toBe(0);
       // Captura: bytes 8-9 = 2A 00 -> 42 km (coincide con el odómetro de la pantalla).
       expect(info2.odometerKm).toBe(42);
       // Bytes 14-15 = 15 0F -> 0x0F15 = 3861 -> 386,1 (valor sin explicar).
@@ -66,6 +68,20 @@ describe('protocolo BLE del EROBOT', () => {
     expect(info3.kind).toBe('info3');
     if (info3.kind === 'info3') {
       expect(info3.state).toBe(1);
+    }
+  });
+
+  it('decodifica la señal de alarma capturada en la trama 0x21 (byte 4 y byte 11)', () => {
+    const data = [0x00, 0x00, 0xe6, 0x14, 0xdc, 0x00, 0x00, 0x00, 0x2a, 0x00, 0x00, 0x02, 0x00, 0x00, 0x15, 0x0f, 0x00, 0x00, 0x00];
+    const frame = buildFrame(0x21, data);
+    const info2 = parseFrame(frame);
+    expect(info2.kind).toBe('info2');
+    if (info2.kind === 'info2') {
+      expect(info2.voltage).toBe(53.5);
+      expect(info2.alarmLoad).toBe(220);
+      expect(info2.alarmExtra).toBe(2);
+      expect(info2.odometerKm).toBe(42);
+      expect(info2.auxReading).toBe(386.1);
     }
   });
 

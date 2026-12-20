@@ -4,7 +4,7 @@ export function docsEs(ctx) {
         <span class="kicker">Documentación · v${ctx.VERSION} · Diciembre 2026</span>
         <h1>XT5 Control: app Android con Modo PC para tu Vortex XT5</h1>
         <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Código open source (MIT) y gratuito; las donaciones son opcionales.</p>
-        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> ya se pueden borrar los viajes guardados desde el resumen del viaje, desde Salud de batería (Últimos viajes) y desde Modo PC (Viajes), con confirmación y actualizando el último resumen.</div>
+        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> aviso de alarma del XT5 bloqueado. Con el EROBOT conectado, la app detecta la alarma por Bluetooth (trama 0x21, byte 4; valores capturados de 20 a 220 en tres alarmas reales), vibra, muestra una notificación y un aviso en pantalla.</div>
         <nav class="docs-toc" aria-label="Secciones de la documentación">
           <a href="#inicio">1. Qué incluye<small>APK, Modo PC y versión web</small></a>
           <a href="#modo-pc">2. Modo PC<small>Tu teléfono como servidor para la PC</small></a>
@@ -232,8 +232,9 @@ export function docsEs(ctx) {
             <p>La app recuerda carga completa al 100 %, batería baja al estacionar y mantenimiento por odómetro: cubiertas cada 150 km y frenos cada 300 km. Podés registrar servicios y notas en Ajustes → Scooter.</p>
           </article>
           <article class="docs-card">
-            <h3>Seguridad</h3>
-            <p>Registro local de alertas de movimiento con el scooter bloqueado durante un viaje, con vibración y aviso en pantalla. El bit real de alarma del XT5 no está confirmado; es una detección por movimiento/velocidad.</p>
+            <h3>Alarma del XT5 y seguridad</h3>
+            <p><strong>Aviso de alarma del XT5:</strong> con el scooter bloqueado, cuando el EROBOT informa la alarma en la trama <code>0x21</code> (byte 4; se capturaron valores de 20 a 220 en tres alarmas reales), la app vibra, muestra una notificación y un aviso en pantalla. Requiere el EROBOT conectado dentro del rango Bluetooth.</p>
+            <p>Además, registro local de alertas de movimiento con el scooter bloqueado durante un viaje, con vibración y aviso en pantalla.</p>
           </article>
         </div>
       </section>

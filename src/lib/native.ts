@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.18';
+export const APP_VERSION = '1.1.19';
 
 export interface NativePermissions {
   granted: boolean;
@@ -26,6 +26,10 @@ export interface NativeTelemetry {
   speedKmh: number;
   voltageV: number;
   odometerKm: number;
+  /** Byte 4 de 0x21: señal de alarma del XT5 bloqueado (0 en reposo). */
+  alarmLoad?: number;
+  /** Byte 11 de 0x21: valor auxiliar observado en algunas alarmas. */
+  alarmExtra?: number;
   mode: number;
   speedLimitKmh: number;
   temp1: number;
@@ -250,6 +254,7 @@ export interface Xt5NativePlugin {
   getTripFile(options: { name: string }): Promise<{ trip: Record<string, unknown> }>;
   openBatterySettings(): Promise<{ opened: boolean }>;
   setKeepAwake(options: { enabled: boolean }): Promise<void>;
+  setAppLang(options: { lang: 'es' | 'en' }): Promise<void>;
   setSystemBars(options: { theme: 'light' | 'dark' }): Promise<void>;
   getSystemTheme(): Promise<{ theme: 'light' | 'dark' }>;
   getLaunchAction(): Promise<{ action: string | null }>;

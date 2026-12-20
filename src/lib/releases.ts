@@ -13,6 +13,26 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.19',
+    date: '2026-12-20',
+    es: {
+      title: 'Aviso de alarma del XT5 bloqueado',
+      changes: [
+        'Con el EROBOT conectado, cuando el scooter bloqueado dispara su alarma la app lo detecta por Bluetooth (byte 4 de la trama 0x21), vibra, muestra una notificación y un aviso en pantalla.',
+        'Se avisa una vez por episodio: mantiene 8 s entre tramas y espera 30 s entre alarmas nuevas; requiere el EROBOT dentro del rango Bluetooth.',
+        'Telemetría y documentación actualizadas con los bytes de alarma (0x21 byte 4 y byte 11).',
+      ],
+    },
+    en: {
+      title: 'Locked XT5 alarm alert',
+      changes: [
+        'With the EROBOT connected, when the locked scooter triggers its alarm the app detects it over Bluetooth (frame 0x21 byte 4), vibrates, shows a notification and an on-screen warning.',
+        'Alerts once per episode: holds 8 s between frames and waits 30 s between new alarms; requires the EROBOT within Bluetooth range.',
+        'Telemetry and documentation updated with the alarm bytes (0x21 byte 4 and byte 11).',
+      ],
+    },
+  },
+  {
     version: '1.1.18',
     date: '2026-12-20',
     es: {
