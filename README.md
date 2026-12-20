@@ -129,7 +129,7 @@ El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,3 MB y trae sol
 ### Actualizaciones opcionales, open source y donaciones
 
 - `src/lib/updates.ts` consulta `site/updates.json` (manifiesto con `latest` e historial de releases). La app avisa al abrir si hay versión nueva, **Ajustes → Actualizaciones opcionales** muestra versión instalada, cambios, descarga y versiones anteriores; nunca fuerza la actualización. El panel de PC muestra el mismo aviso discreto.
-- Versión actual 1.1.4 (versionCode 5). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.4`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Versión actual 1.1.4 (versionCode 6). Los enlaces de descarga del sitio apuntan a GitHub Releases (`v1.1.4`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Ajustes → Proyecto open source**, pie de la web y panel de PC muestran **alias y direcciones copiables** (botón “Copiar alias” o “Copiar dirección”): Mercado Pago `ignasanse`, AstroPay usuario/alias `isanseba` y USDT en redes Ethereum (ERC20), Polygon (MATIC) y BEP20 en `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No usan links de pago; la persona copia el alias o la dirección y transfiere desde su billetera o exchange. También hay enlaces a GitHub y a la documentación (`/docs/app.html` · `/docs/en/app.html`).
 
 ### Panel web (PWA, versión ligera) y app de escritorio para Windows (versión completa/avanzada)

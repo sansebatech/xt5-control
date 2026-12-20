@@ -130,7 +130,7 @@ The base APK **embeds no maps and no default city**: it weighs ~10.3 MB and ship
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.4 (versionCode 5). Site download links point to GitHub Releases (`v1.1.4`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.4 (versionCode 6). Site download links point to GitHub Releases (`v1.1.4`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
