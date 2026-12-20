@@ -143,6 +143,8 @@ El APK base **no incluye mapas ni ciudad por defecto**: pesa ~10,3 MB y trae sol
 
 Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https://github.com/sansebatech/vortex-xt5-telemetry) como módulo TypeScript dentro de XT5 Control. La app web y el APK comparten la misma interfaz (Garaje, Ruta, Viaje y Ajustes).
 
+**Dato del scooter:** las publicaciones de venta y la ficha comercial del Vortex XT5 Dual Pro no mencionan Bluetooth, pero la unidad probada trae un módulo `EROBOT` que transmite telemetría por Bluetooth LE en modo solo lectura. La app se conecta a ese módulo; no modifica el comportamiento del scooter.
+
 ![Garaje con el XT5 en modo demo](docs/capturas/garaje-demo.png)
 
 - **Cómo conectar**: en **Garaje** tocá **Conectar EROBOT**. En el APK usa el Bluetooth nativo del teléfono; en la web (Chrome o Edge en Android o Windows) abre el selector de Bluetooth para elegir `EROBOT`. No lo emparejes desde los ajustes del sistema: el módulo anuncia un perfil HID falso y Android puede pedir un PIN que falla. Solo un dispositivo puede estar conectado al módulo a la vez.

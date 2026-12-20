@@ -296,7 +296,7 @@ export const ES = {
         <div class="split">
           <div class="split__copy">
             <p>El tablero del XT5 muestra batería, modo y velocidad mientras lo tenés a la vista. No guarda los recorridos, no te dice si la carga alcanza para el camino que armaste y no te navega cuando te quedás sin datos.</p>
-            <p>XT5 Control empezó como una herramienta para un Vortex XT5 Dual Pro real: leer la telemetría del módulo EROBOT por Bluetooth, estimar el consumo según el peso, el terreno y el clima, y seguir una ruta con el teléfono guardado en la riñonera.</p>
+            <p>Los vendedores del scooter no mencionan que tenga Bluetooth en la ficha ni en las publicaciones de venta. El módulo EROBOT está presente igual y transmite telemetría en modo solo lectura: ese hallazgo dio origen a XT5 Control, una herramienta para un Vortex XT5 Dual Pro real que lee el estado del scooter, estima el consumo según el peso, el terreno y el clima, y sigue una ruta con el teléfono guardado en la riñonera.</p>
             <p>Es un proyecto independiente, con licencia MIT y sin cuentas ni backend. Se prueba en calle con un OPPO A53s y el scooter real, y cada limitación queda escrita en la documentación.</p>
           </div>
           <div class="split__media">
@@ -397,6 +397,7 @@ export const ES = {
             <span class="kicker">01 · Garaje y telemetría</span>
             <h2>Batería real por Bluetooth LE</h2>
             <p>El Garaje muestra el porcentaje de batería, el voltaje del pack, la autonomía estimada, el odómetro total, el modo, el límite configurado, luces, bloqueo, tracción y freno. Los datos salen de las tramas del módulo EROBOT, no de una estimación.</p>
+            <p>Los vendedores del XT5 no publican que tenga Bluetooth; en la unidad probada el módulo EROBOT está presente y transmite estas lecturas en modo solo lectura.</p>
             <p>Si el enlace se corta, la app vuelve a buscar el EROBOT sola, con espera creciente entre intentos. Podés seguir usándola sin Bluetooth para planificar rutas, o probar la demo con tramas válidas.</p>
             <ul class="feature-list">
               <li>${ctx.I.check}<span>Lectura de solo lectura, el XT5 no acepta comandos desde la app</span></li>
@@ -572,6 +573,20 @@ export const ES = {
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
+            <span class="kicker">El hallazgo</span>
+            <h2>El Bluetooth que los vendedores no mencionan</h2>
+            <p>En la ficha comercial y en las publicaciones de venta del XT5 Dual Pro se hablan de motores, batería, velocidad y autonomía, pero no se menciona Bluetooth ni telemetría. Al revisar el scooter con el teléfono apareció un módulo EROBOT que transmite tramas por Bluetooth LE.</p>
+            <p>De ahí salió todo: capturar las tramas, entender cada byte y confirmar que el canal es de solo lectura. XT5 Control no modifica el scooter, solo lee lo que el XT5 ya está emitiendo.</p>
+          </div>
+          <div class="split__media">
+            <div class="callout">${ctx.I.info}<p><b>En resumen:</b> el XT5 probado tiene Bluetooth aunque no se anuncie. El módulo se llama EROBOT y expone notificaciones BLE con batería, voltaje, odómetro, modos y estado.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
             <span class="kicker">Lo que construimos</span>
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Primero estuvo la telemetría: capturar las tramas que manda el módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se descubrió que el scooter ignora los comandos de escritura: la app solo puede leer.</p>
@@ -714,6 +729,7 @@ export const ES = {
     const qs = [
       ['¿XT5 Control funciona sin internet y sin SIM?', '<p>Sí. En el APK descargás el pack de tu ciudad o elegís una zona en el mapa (tiles, grafo y lugares). Después podés buscar, planificar, navegar y recalcular aunque estés en modo avión, con la pantalla apagada. La telemetría llega por Bluetooth y el GPS es del teléfono.</p>'],
       ['¿Sirve para otros monopatines?', '<p>No. El proyecto está hecho y probado para el Vortex XT5 Dual Pro con módulo EROBOT. El parser BLE y el modelo de consumo usan datos específicos de ese scooter, así que en otro modelo las lecturas y la autonomía no serían confiables.</p>'],
+      ['¿El XT5 tiene Bluetooth aunque los vendedores no lo mencionen?', '<p>Sí. Las publicaciones de venta y la ficha comercial del XT5 Dual Pro no mencionan Bluetooth, pero la unidad probada trae un módulo EROBOT que transmite telemetría por Bluetooth LE. XT5 Control lo lee en modo solo lectura: no envía comandos al scooter. El alcance depende de que el scooter esté encendido y cerca del teléfono.</p>'],
       ['¿Es una app oficial de Vortex?', '<p>No. XT5 Control es un proyecto independiente y open source con licencia MIT, sin afiliación con Vortex ni MAXWHEEL. Las marcas pertenecen a sus dueños. La app lee la telemetría del módulo EROBOT en modo solo lectura.</p>'],
       ['¿Cómo calcula el clima y la lluvia?', '<p>Cuando calculás una ruta, si elegís «Salir ahora» consulta el clima actual; si programás una salida hasta 7 días adelante, pide el pronóstico horario más cercano a esa hora a Open-Meteo. Con lluvia, el modelo aumenta la resistencia a la rodadura, baja la eficiencia y reduce un poco la velocidad, y muestra un aviso con la intensidad y la probabilidad.</p>'],
       ['¿Qué hace la reconexión automática del EROBOT?', '<p>Si el Bluetooth se corta mientras la app sigue abierta o hay un viaje activo, vuelve a buscar el EROBOT sola con espera creciente entre intentos. En el Garaje ves el estado «Reconectando» y podés cancelar la búsqueda cuando quieras. Si el scooter está apagado o lejos, los reintentos continúan hasta que lo canceles.</p>'],

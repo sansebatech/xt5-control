@@ -108,6 +108,20 @@
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
+            <span class="kicker">El hallazgo</span>
+            <h2>El Bluetooth que los vendedores no mencionan</h2>
+            <p>En la ficha comercial y en las publicaciones de venta del XT5 Dual Pro se hablan de motores, batería, velocidad y autonomía, pero no se menciona Bluetooth ni telemetría. Al revisar el scooter con el teléfono apareció un módulo EROBOT que transmite tramas por Bluetooth LE.</p>
+            <p>De ahí salió todo: capturar las tramas, entender cada byte y confirmar que el canal es de solo lectura. XT5 Control no modifica el scooter, solo lee lo que el XT5 ya está emitiendo.</p>
+          </div>
+          <div class="split__media">
+            <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none"/></svg><p><b>En resumen:</b> el XT5 probado tiene Bluetooth aunque no se anuncie. El módulo se llama EROBOT y expone notificaciones BLE con batería, voltaje, odómetro, modos y estado.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
             <span class="kicker">Lo que construimos</span>
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Primero estuvo la telemetría: capturar las tramas que manda el módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se descubrió que el scooter ignora los comandos de escritura: la app solo puede leer.</p>

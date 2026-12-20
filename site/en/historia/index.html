@@ -108,6 +108,20 @@
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
+            <span class="kicker">The discovery</span>
+            <h2>The Bluetooth nobody advertises</h2>
+            <p>The XT5 Dual Pro spec sheet and sales listings talk about motors, battery, speed and range, but never mention Bluetooth or telemetry. When checking the scooter with a phone, an EROBOT module appeared transmitting frames over Bluetooth LE.</p>
+            <p>Everything grew from there: capturing frames, understanding each byte and confirming the channel is read-only. XT5 Control does not change the scooter, it only reads what the XT5 is already broadcasting.</p>
+          </div>
+          <div class="split__media">
+            <div class="callout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none"/></svg><p><b>In short:</b> the tested XT5 has Bluetooth even though it is not advertised. The module is called EROBOT and exposes BLE notifications with battery, voltage, odometer, modes and status.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
             <span class="kicker">What we built</span>
             <h2>From Bluetooth frames to the full trip</h2>
             <p>Telemetry came first: capturing the frames sent by the EROBOT module and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. We also found that the scooter ignores write commands, so the app can only read.</p>

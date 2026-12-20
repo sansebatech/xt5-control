@@ -580,7 +580,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surfac
 
 /* Split editorial */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(18px, 3vw, 36px); align-items: center; }
-.split--reverse .split__media { order: 2; }
+.split--reverse .split__copy { order: 2; }
 .split__copy p { color: var(--muted); }
 .split__copy p:last-child { margin-bottom: 0; }
 .split__media { min-width: 0; }
@@ -869,7 +869,7 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; }
   .split { grid-template-columns: 1fr; }
-  .split--reverse .split__media { order: 0; }
+  .split--reverse .split__copy { order: 0; }
   .grid--3, .grid--4, .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spec-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-panel { grid-template-columns: 1fr; }
