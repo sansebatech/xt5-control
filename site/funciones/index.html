@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Funciones · XT5 Control para Vortex XT5</title>
-  <meta name="description" content="Garaje con batería real BLE, rutas con modelo físico y pronóstico por hora, grabación con pantalla apagada, reruteo offline, mapas por packs, consumo real por tramo y panel web o de escritorio." />
+  <meta name="description" content="Garaje con batería real BLE, rutas con modelo físico y pronóstico por hora, grabación con pantalla apagada, reruteo offline, mapa offline por zona, consumo real por tramo y panel web o de escritorio." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#0b0c0f" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="es_AR" />
   <meta property="og:title" content="Funciones · XT5 Control para Vortex XT5" />
-  <meta property="og:description" content="Garaje con batería real BLE, rutas con modelo físico y pronóstico por hora, grabación con pantalla apagada, reruteo offline, mapas por packs, consumo real por tramo y panel web o de escritorio." />
+  <meta property="og:description" content="Garaje con batería real BLE, rutas con modelo físico y pronóstico por hora, grabación con pantalla apagada, reruteo offline, mapa offline por zona, consumo real por tramo y panel web o de escritorio." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/funciones/" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/capturas/garaje-real.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -56,7 +56,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Versión</span><b>v1.1.5</b></div>
+          <div><span>Versión</span><b>v1.1.6</b></div>
           <div><span>Licencia</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -138,7 +138,7 @@
             <span class="kicker">03 · Viaje y reruteo</span>
             <h2>Se graba con la pantalla apagada y recalcula solo</h2>
             <p>Al tocar «Comenzar viaje», un servicio en primer plano registra GPS, velocidad, batería y voltaje. El teléfono puede ir en la riñonera: las indicaciones de giro salen por voz y vibración, y la notificación fija muestra distancia y tiempo restantes.</p>
-            <p>Si te alejás más de 28 metros durante 3 segundos en movimiento, la app confirma el desvío, vibra, habla y recalcula con A* offline sobre el pack de la ciudad o de tu zona propia. Actualiza el mapa, las paradas, la ETA y las indicaciones.</p>
+            <p>Si te alejás más de 28 metros durante 3 segundos en movimiento, la app confirma el desvío, vibra, habla y recalcula con A* offline sobre el mapa guardado de tu zona. Actualiza el mapa, las paradas, la ETA y las indicaciones.</p>
             <ul class="feature-list">
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>ETA por parada con velocidad reciente y hora real de paso</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Reruteo nativo en el servicio, no depende de la pantalla encendida</span></li>
@@ -155,10 +155,10 @@
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
-            <span class="kicker">04 · Mapas offline</span>
-            <h2>Packs por ciudad o una zona dibujada en el mapa</h2>
-            <p>El APK no incluye mapas. En Ajustes → Mapas offline ves el catálogo público y descargás el pack de una ciudad, o abrís «Elegir zona en el mapa» para marcar un encuadre con el buscador y tu ubicación. La app baja los tiles, arma el grafo de calles y guarda los lugares para buscar sin internet.</p>
-            <p>Los packs son ZIP con tiles OSM, grafo y lugares. El ruteo offline no depende de los tiles: funciona en modo avión siempre que el área esté dentro de la cobertura guardada.</p>
+            <span class="kicker">04 · Mapa offline</span>
+            <h2>Tu zona en el mapa, guardada para usar sin internet</h2>
+            <p>El APK no incluye mapas. En Ajustes → Mapas tocás «Elegir zona en el mapa»: movés el mapa, encuadrás el área donde te movés (con buscador y tu ubicación) y la app descarga las calles, los lugares y los tiles en el teléfono. Podés guardar varias zonas y elegir cuál está activa.</p>
+            <p>Cada zona guardada incluye tiles OSM, grafo de calles y lugares. El ruteo offline no depende de los tiles: funciona en modo avión siempre que el área esté dentro de la cobertura guardada.</p>
             <ul class="feature-list">
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Hasta 1200 tiles y 0,12 grados cuadrados (unos 1200 km²) con zooms adaptativos</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Tiles servidos a MapLibre con protocolo propio desde el teléfono</span></li>
@@ -259,7 +259,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.5 · MIT</span>
+          <span>XT5 Control · v1.1.6 · MIT</span>
           <span>Proyecto independiente, sin afiliación con Vortex ni MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

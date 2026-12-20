@@ -7,7 +7,6 @@ export const REPO_URL = 'https://github.com/sansebatech/xt5-control';
 export const ISSUES_URL = `${REPO_URL}/issues/new/choose`;
 export const DOCS_URL = `${PUBLIC_SITE_URL}/docs/app.html`;
 export const UPDATES_URL = `${PUBLIC_SITE_URL}/updates.json`;
-export const PACKS_CATALOG_URL = `${PUBLIC_SITE_URL}/packs/catalog.json`;
 
 export interface DonationAlias {
   id: 'mercadopago' | 'astropay' | 'usdt';

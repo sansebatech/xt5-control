@@ -10,7 +10,7 @@ function downloadBlock(ctx) {
           <article class="download-card" id="android">
             <span class="kicker">Android · v${v}</span>
             <h3>APK for Android 8 or newer</h3>
-            <p>The full phone app: real battery over Bluetooth, trips with the screen off, routes and offline maps, voice, vibration and automatic rerouting when you go off route. It ships without embedded maps: download a city pack or pick your own area on the map.</p>
+            <p>The full phone app: real battery over Bluetooth, trips with the screen off, routes and offline maps, voice, vibration and automatic rerouting when you go off route. It ships without embedded maps: pick your own area on the map and save it on your phone for offline use.</p>
             <div class="actions">
               <a class="btn btn--primary" href="${apkUrl}" data-track="descarga-apk">${ctx.I.download}Download APK v${v}</a>
               <a class="btn" href="${ctx.rel('panel')}" data-track="panel-web">Open web panel</a>
@@ -105,7 +105,7 @@ const FLOW_SVG = `
     <rect x="176" y="34" width="144" height="74" rx="10"/>
     <text class="flow-label" x="248" y="60" text-anchor="middle">Android app</text>
     <text class="flow-sub" x="248" y="76" text-anchor="middle">model · GPS · weather</text>
-    <text class="flow-sub" x="248" y="90" text-anchor="middle">offline packs · voice</text>
+    <text class="flow-sub" x="248" y="90" text-anchor="middle">offline map · voice</text>
   </g>
   <g class="flow-node">
     <rect x="382" y="38" width="128" height="66" rx="10"/>
@@ -116,7 +116,7 @@ const FLOW_SVG = `
   <g class="flow-node">
     <rect x="176" y="146" width="144" height="62" rx="10"/>
     <text class="flow-label" x="248" y="171" text-anchor="middle">Route and detours</text>
-    <text class="flow-sub" x="248" y="186" text-anchor="middle">offline A* on the pack</text>
+    <text class="flow-sub" x="248" y="186" text-anchor="middle">offline A* on saved area</text>
     <text class="flow-sub" x="248" y="199" text-anchor="middle">vibrates · speaks · reroutes</text>
   </g>
   <g class="flow-node flow-node--accent">
@@ -169,7 +169,7 @@ const FEATURES = [
     icon: 'map',
     tab: 'Trip and detours',
     title: 'Screen-off recording and automatic rerouting',
-    text: 'A foreground service keeps reading GPS and battery while the phone stays in your bag. If you move more than 28 meters away from the route for 3 seconds while moving, it vibrates, says “You are off route, recalculating” and reroutes with the native A* engine on the offline pack, respecting one-way streets and remaining stops.',
+    text: 'A foreground service keeps reading GPS and battery while the phone stays in your bag. If you move more than 28 meters away from the route for 3 seconds while moving, it vibrates, says “You are off route, recalculating” and reroutes with the native A* engine on the saved offline map, respecting one-way streets and remaining stops.',
     bullets: ['Voice and vibration cues for every turn, with street names', 'ETA per stop from recent speed and real arrival times recorded', 'Observed consumption per leg between stops in the trip summary', 'GPX and CSV export, plus shareable trip text'],
     media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Trip summary with map, stats and real consumption"><figcaption>Example summary with real consumption and plan comparison.</figcaption></figure>`,
   },
@@ -178,8 +178,8 @@ const FEATURES = [
     icon: 'map',
     tab: 'Offline maps',
     title: 'No embedded maps: you choose what to save',
-    text: 'The base APK weighs about 10.4 MB and includes no city. From Settings you download a pack from the catalog or draw an area directly on the map, like in Google Maps. The app fetches tiles and builds the street graph and places for offline search, routing and rerouting.',
-    bullets: ['Custom area up to 1200 tiles and about 1200 km² with adaptive zooms', 'OSM tiles served by a local protocol and a graph for offline routing', 'Airplane mode: map, search, planning and rerouting work without a SIM', 'Map data © OpenStreetMap contributors (ODbL)'],
+    text: 'The base APK weighs about 10.4 MB and ships without embedded maps. In Settings → Maps you draw an area directly on the map, like in Google Maps: frame the zone, name it and the app downloads tiles, streets and places for offline search, routing and rerouting.',
+    bullets: ['Area up to 1200 tiles and about 1200 km² with adaptive zooms', 'Save several areas and choose which one is active', 'Airplane mode: map, search, planning and rerouting work without a SIM', 'Map data © OpenStreetMap contributors (ODbL)'],
     media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control trip panel on PC"><figcaption>The web panel shows imported or synced trips.</figcaption></figure>`,
   },
   {
@@ -259,7 +259,7 @@ export const EN = {
           </div>
           <ul class="hero-facts">
             <li><b>Android 8+</b> · lightweight APK</li>
-            <li><b>No embedded maps</b> · packs or your own area</li>
+            <li><b>No embedded maps</b> · pick your own area</li>
             <li><b>ES / EN</b> · light, dark or system</li>
             <li><b>MIT</b> · open source</li>
           </ul>
@@ -342,6 +342,7 @@ export const EN = {
             <p>The cockpit uses the same physics model as the app: XT5 mass, usable battery, air drag, rolling resistance and efficiency. Try changing battery, weight, speed or turning on rain and watch consumption and range change.</p>
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
+              <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
               <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> hourly weather at departure time and rain penalty, with the same effect you can test here.</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
@@ -440,7 +441,7 @@ export const EN = {
             <span class="kicker">03 · Trip and rerouting</span>
             <h2>Records with the screen off and reroutes on its own</h2>
             <p>Tapping “Start trip” launches a foreground service that records GPS, speed, battery and voltage. The phone can stay in your bag: turn cues come through voice and vibration, and the fixed notification shows remaining distance and time.</p>
-            <p>If you move more than 28 meters away for 3 seconds while moving, the app confirms the detour, vibrates, speaks and reroutes with offline A* on the city pack or your custom area. It updates the map, stops, ETA and turn cues.</p>
+            <p>If you move more than 28 meters away for 3 seconds while moving, the app confirms the detour, vibrates, speaks and reroutes with offline A* on your saved area. It updates the map, stops, ETA and turn cues.</p>
             <ul class="feature-list">
               <li>${ctx.I.check}<span>ETA per stop from recent speed and real pass times</span></li>
               <li>${ctx.I.check}<span>Native rerouting inside the service, independent of the screen</span></li>
@@ -457,10 +458,10 @@ export const EN = {
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
-            <span class="kicker">04 · Offline maps</span>
-            <h2>City packs or an area drawn on the map</h2>
-            <p>The APK ships no maps. In Settings → Offline maps you see the public catalog and download a city pack, or open “Pick area on map” to frame a zone with search and your location. The app downloads tiles, builds the street graph and stores places for offline search.</p>
-            <p>Packs are ZIP files with OSM tiles, graph and places. Offline routing does not depend on tiles: it works in airplane mode as long as the area is inside the saved coverage.</p>
+            <span class="kicker">04 · Offline map</span>
+            <h2>Your area on the map, saved for offline use</h2>
+            <p>The APK ships no maps. In Settings → Maps tap “Choose area on map”: move the map, frame the zone where you ride (with search and your location) and the app downloads streets, places and tiles to your phone. You can save several areas and choose which one is active.</p>
+            <p>Each saved area includes OSM tiles, a street graph and places. Offline routing does not depend on tiles: it works in airplane mode as long as the area is inside the saved coverage.</p>
             <ul class="feature-list">
               <li>${ctx.I.check}<span>Up to 1200 tiles and 0.12 square degrees (about 1200 km²) with adaptive zooms</span></li>
               <li>${ctx.I.check}<span>Tiles served to MapLibre through a local protocol from the phone</span></li>
@@ -594,7 +595,7 @@ export const EN = {
             <span class="kicker">What we built</span>
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
-            <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline routing with downloadable packs, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
+            <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
             <p>Version ${ctx.VERSION} adds the weather forecast at departure time with a rain penalty, automatic EROBOT reconnection and observed consumption per leg between stops.</p>
           </div>
           <div class="split__media">
@@ -665,12 +666,13 @@ export const EN = {
         </div>
         <ol class="timeline">
           <li><span>v1.0.0 · 2026-12-19</span><b>First Android version</b><p>EROBOT BLE telemetry, screen-off trips, offline maps, voice, favorites and backup.</p></li>
-          <li><span>v1.1.0 · 2026-12-19</span><b>Automatic rerouting and map packs</b><p>Native A* rerouting during trips, downloadable packs without embedded maps, open source and optional updates.</p></li>
+          <li><span>v1.1.0 · 2026-12-19</span><b>Automatic rerouting and downloadable offline maps</b><p>Native A* rerouting during trips, offline maps without embedded maps, open source and optional updates.</p></li>
           <li><span>v1.1.1 · 2026-12-19</span><b>Native desktop app and expandable map</b><p>A single C# .exe for Windows, map matching light or dark theme and an expand button.</p></li>
           <li><span>v1.1.2 · 2026-12-19</span><b>Light theme, location and USDT donations</b><p>Cleaner map, automatic location, “My location” button, contrast fixes and USDT as a donation option.</p></li>
           <li><span>v1.1.3 · 2026-12-19</span><b>Experimental watch and tutorial</b><p>Parking watch service, first-run tutorial, tabbed Settings and PC panel tutorial.</p></li>
           <li><span>v1.1.4 · 2026-12-19</span><b>Field tests and independent project notice</b><p>Field checklist with CSV export, visible independence notice and web panel as the recommended option.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
+          <li><span>v1.1.5 · 2026-12-20</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>New icon, offline map without catalog and a tutorial that asks</b><p>New logo and icon, pack catalog removed (only an area picked on the map), first-run tutorial offers to save an offline map and opens the area picker, and the offline map card lists saved areas.</p></li>
         </ol>
       </section>
 
@@ -694,14 +696,15 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Hourly weather forecast at departure time with rain penalty; automatic EROBOT reconnection; observed consumption per leg between stops in the summary and recent trips in Battery health.',
+        notes: 'New app logo and icon; offline map only for an area picked on the map (pack catalog removed); first-run tutorial asks whether to save a map and opens the area picker; offline map card lists saved areas.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
+      { v: '1.1.5', date: '2026-12-20', notes: 'Hourly weather forecast at departure time with rain penalty; automatic EROBOT reconnection; observed consumption per leg between stops in the summary and recent trips in Battery health.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
       { v: '1.1.4', date: '2026-12-19', notes: 'Field tests in Settings → Data with checklist and CSV; independent project notice; recommended web panel and optional .exe.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
       { v: '1.1.3', date: '2026-12-19', notes: 'Experimental parking watch, first-run tutorial and tabbed Settings.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Windows .exe</a>' },
       { v: '1.1.2', date: '2026-12-19', notes: 'Light theme fixes, compact map markers, automatic location and USDT donations.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-desktop-1.1.2.exe">Windows .exe</a>' },
       { v: '1.1.1', date: '2026-12-19', notes: 'Native desktop app as a single .exe, theme-aware map and expandable map.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-desktop-1.1.1.exe">Windows .exe</a>' },
-      { v: '1.1.0', date: '2026-12-19', notes: 'Offline automatic rerouting during trips, downloadable map packs and open source project.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a>' },
+      { v: '1.1.0', date: '2026-12-19', notes: 'Offline automatic rerouting during trips, downloadable offline maps and open source project.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a>' },
       { v: '1.0.0', date: '2026-12-19', notes: 'First version for Android 8+ with BLE telemetry, trips, voice and backup.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk">APK</a>' },
     ];
     return `
@@ -731,15 +734,15 @@ export const EN = {
 
   faq(ctx) {
     const qs = [
-      ['Does XT5 Control work without internet and without a SIM?', '<p>Yes. In the APK you download the pack for your city or pick an area on the map (tiles, graph and places). Then you can search, plan, navigate and reroute in airplane mode with the screen off. Telemetry comes over Bluetooth and GPS comes from the phone.</p>'],
+      ['Does XT5 Control work without internet and without a SIM?', '<p>Yes. In the APK you pick an area on the map and save it on your phone (tiles, streets and places). Then you can search, plan, navigate and reroute in airplane mode with the screen off. Telemetry comes over Bluetooth and GPS comes from the phone.</p>'],
       ['Does it work with other scooters?', '<p>No. The project is built and tested for the Vortex XT5 Dual Pro with the EROBOT module. The BLE parser and consumption model use data specific to that scooter, so readings and range would not be reliable on another model.</p>'],
       ['Does the XT5 have Bluetooth even if sellers do not mention it?', '<p>Yes. XT5 Dual Pro sales listings and spec sheets do not mention Bluetooth, but the tested unit includes an EROBOT module that transmits telemetry over Bluetooth LE. XT5 Control reads it in read-only mode and sends no commands to the scooter. Range depends on the scooter being on and close to the phone.</p>'],
       ['Is this an official Vortex app?', '<p>No. XT5 Control is an independent open source project under the MIT license, not affiliated with Vortex or MAXWHEEL. Brands belong to their owners. The app reads EROBOT telemetry in read-only mode.</p>'],
       ['How does it handle weather and rain?', '<p>When calculating a route, “Leave now” uses current weather; scheduling up to 7 days ahead requests the closest hourly forecast from Open-Meteo. With rain, the model increases rolling resistance, lowers efficiency and reduces speed slightly, and shows a warning with intensity and probability.</p>'],
       ['What does EROBOT automatic reconnection do?', '<p>If Bluetooth drops while the app is open or a trip is active, it searches for the EROBOT again on its own with growing delays between attempts. The Garage shows a “Reconnecting” state and you can cancel the search whenever you want. If the scooter is off or far away, retries continue until you cancel.</p>'],
       ['What is consumption per leg?', '<p>During a planned trip, the app records battery at each stop and calculates distance, battery drop and Wh/km for that leg, in addition to total trip consumption. The summary lists each leg and Battery health keeps recent trips with their consumption.</p>'],
-      ['Does the app include a city map?', '<p>No. The base APK weighs about 10.4 MB and starts without a fixed city. To use it offline, open Settings → Offline maps and download a catalog pack or pick an area directly on the map.</p>'],
-      ['Can I use a map downloaded from Google Maps?', '<p>No. Those maps stay inside Google Maps. In XT5 Control you choose an area or download an OpenStreetMap-based pack. You can also export trips as GPX to open them in other apps.</p>'],
+      ['Does the app include maps?', '<p>No. The base APK weighs about 10.4 MB and starts without embedded maps. To use it offline, open Settings → Maps and pick the area where you ride directly on the map.</p>'],
+      ['Can I use a map downloaded from Google Maps?', '<p>No. Those maps stay inside Google Maps. In XT5 Control you pick an area on the map and the app saves what it needs (OpenStreetMap) for offline use. You can also export trips as GPX to open them in other apps.</p>'],
       ['What does the phone need?', '<p>Android 8.0 or newer (Android 10+ recommended), GPS and free storage. Reading XT5 battery needs Bluetooth; the app still plans routes without a connection. It works on any Android brand; it is not for iPhone.</p>'],
       ['Does the web version record in the background?', '<p>No. At <a href="' + ctx.rel('app') + '">/app/</a> you can plan, estimate range, see status over Web Bluetooth and export, but it does not record with the screen off or reroute on its own. For that, use the APK.</p>'],
       ['Web panel or Windows desktop app?', '<p>The web panel is the recommended option: it opens in the browser with nothing to install and imports the APK backup. The desktop app is optional and syncs trips automatically over Wi-Fi. Windows SmartScreen warns because it has no commercial signature; Downloads has the steps and SHA-256 hash.</p>'],
@@ -792,7 +795,7 @@ export const EN = {
             <ul>
               <li>Recorded trips with GPS track, battery, speed and summary, in the app internal storage.</li>
               <li>Settings, theme, language, favorites, maintenance, safety and field test state.</li>
-              <li>Downloaded map packs (tiles, graph and places) and PC sync configuration.</li>
+              <li>Saved offline map areas (tiles, graph and places) and PC sync configuration.</li>
               <li>Bluetooth frames are processed in memory and exported to CSV only when you ask.</li>
             </ul>
           </article>
@@ -816,8 +819,8 @@ export const EN = {
               <li><strong>OSRM:</strong> distance matrix to order stops.</li>
               <li><strong>Photon:</strong> address search and reverse geocoding.</li>
               <li><strong>Open-Meteo:</strong> current weather or hourly forecast for departure.</li>
-              <li><strong>Overpass:</strong> only when building a custom offline area.</li>
-              <li><strong>GitHub:</strong> optional updates, map pack downloads and issue reports.</li>
+              <li><strong>Overpass:</strong> only when saving an offline map area.</li>
+              <li><strong>GitHub:</strong> optional updates and issue reports.</li>
             </ul>
           </article>
           <article class="card">
@@ -837,7 +840,7 @@ export const EN = {
           <div class="split__copy">
             <span class="kicker">Control and deletion</span>
             <h2>You decide what is stored</h2>
-            <p>You can delete trips and packs from the app, clear app data in Android or remove trips from the web panel interface. JSON, GPX and CSV backups are created only when you export them and stay wherever you save them.</p>
+            <p>You can delete trips and offline areas from the app, clear app data in Android or remove trips from the web panel interface. JSON, GPX and CSV backups are created only when you export them and stay wherever you save them.</p>
             <p>The copyable diagnostic report includes no tokens and no exact location. The PC sync token is stored on the phone and excluded from backups.</p>
             <p>Donations happen outside the app by copying an alias or address and transferring from your wallet. XT5 Control processes no payments and never sees your financial data.</p>
           </div>

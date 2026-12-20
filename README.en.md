@@ -57,15 +57,15 @@ npm test            # model, optimizer, BRouter and BLE telemetry tests
 
 ## Open source publication
 
-The project is public under the MIT license (`LICENSE`). The static site lives in `site/` (ES/EN landing with SEO/GEO, map catalog, downloads, documentation at `docs/app.html` and `docs/en/app.html`, `robots.txt`, `sitemap.xml`, `llms.txt` and `updates.json` manifest) and is published on GitHub Pages with `.github/workflows/deploy.yml`: landing at the root, web app at `/app/` (built with `VITE_BASE=/xt5-control/app/`), packs at `/packs/` and docs at `/docs/app.html` (ES) and `/docs/en/app.html` (EN).
+The project is public under the MIT license (`LICENSE`). The static site lives in `site/` (ES/EN pages with SEO/GEO, downloads, documentation at `docs/app.html` and `docs/en/app.html`, `robots.txt`, `sitemap.xml`, `llms.txt` and `updates.json` manifest) and is published on GitHub Pages with `.github/workflows/deploy.yml`: the root at `/`, web app at `/app/` (built with `VITE_BASE=/xt5-control/app/`) and docs at `/docs/app.html` (ES) and `/docs/en/app.html` (EN).
 
 ```bash
 npm run build       # web app
-npm run build:site  # assembles dist-site/ (landing + app + docs + packs)
-node scripts/build-map-pack.mjs   # regenerates site/packs/*.zip and catalog.json from packs/<city>/
+npm run build:site  # assembles dist-site/ (pages + app + docs)
+npm run site        # regenerates pages with asset hashes and assembles the site
 ```
 
-The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.5.apk`, `xt5-control-desktop-1.1.5.exe` and previous versions).
+The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.6.apk`, `xt5-control-desktop-1.1.6.exe` and previous versions).
 
 The public site is regenerated with `node scripts/generate-site.mjs` (ES/EN pages, sitemap, `updates.json` and `llms.txt` from `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` and `scripts/site-content-en.mjs`) and assembled with `npm run build:site`. All pages share a control-center-style shell with an open tab stack and no-reload navigation in `site/app.js` while still being static, indexable HTML files.
 
@@ -88,9 +88,9 @@ Requires JDK 21 and Android SDK (platform 37.0 + build-tools 37.0.0). The APK is
 
 ### Requirements, compatibility and quick start
 
-- **Phone:** Android 8.0 (API 26) or newer, Android 10+ recommended. Works on any brand (Samsung, Motorola, Xiaomi, etc.; not iPhone). Requires GPS and an updated Android System WebView; Bluetooth LE is optional (only for XT5 telemetry). Internet is used to download maps, weather and optional updates; afterwards the pack works in airplane mode and without a SIM card. Space: ~50 MB for the app + 1–15 MB per city pack or 1–16 MB per custom area. Offline voice requires an installed TTS engine.
+- **Phone:** Android 8.0 (API 26) or newer, Android 10+ recommended. Works on any brand (Samsung, Motorola, Xiaomi, etc.; not iPhone). Requires GPS and an updated Android System WebView; Bluetooth LE is optional (only for XT5 telemetry). Internet is used to save an offline area, check weather and look for optional updates; afterwards the saved area works in airplane mode and without a SIM card. Space: ~50 MB for the app + ~1–16 MB per saved offline area. Offline voice requires an installed TTS engine.
 - **Real-world testing:** field tests (BLE, screen-off recording and rerouting) were done on an OPPO A53s running Android 12 / ColorOS 12.1. On other brands background battery management may vary: allow “unrestricted” and auto-start in Settings → Permissions and battery.
-- **Usage:** install APK → open and grant permissions → **Settings → Offline maps** (download a catalog pack or “Choose area on map”) → **Route** (origin, destination and stops; calculate) → **Start trip** (screen off; on detour it vibrates, speaks and recalculates) → **Summary** (map, battery, share/export GPX/CSV) → **Settings → Data and backup → Create backup** to take trips to the PC panel. Full guide in `docs/app.html` (ES) and `docs/en/app.html` (EN), and at `/docs/app.html` · `/docs/en/app.html`.
+- **Usage:** install APK → open and grant permissions → the first-run tutorial asks **“Want to save an offline map?”**; if you accept it opens the area picker on the map (also available in **Settings → Maps → Choose area on map**) → **Route** (origin, destination and stops; calculate) → **Start trip** (screen off; on detour it vibrates, speaks and recalculates) → **Summary** (map, battery, share/export GPX/CSV) → **Settings → Data and backup → Create backup** to take trips to the PC panel. Full guide in `docs/app.html` (ES) and `docs/en/app.html` (EN), and at `/docs/app.html` · `/docs/en/app.html`.
 
 ### Language, voice, favorites, ETA and backup (APK)
 
@@ -101,44 +101,42 @@ Requires JDK 21 and Android SDK (platform 37.0 + build-tools 37.0.0). The APK is
 - **Battery health and maintenance**: `src/lib/batteryHealth.ts` computes weighted real average consumption, equivalent range (648 usable Wh ÷ Wh/km), per-trip trend and estimated pack health from voltage sag under load (explicitly labeled as an estimate). `src/lib/maintenance.ts` (`xt5.maintenance.v1`) stores services/notes and reminds tire pressure every 150 km and brakes every 300 km based on the BLE odometer.
 - **Share trips and backup**: in Summary, “Share” builds a trip text (`shareText` in APK, `navigator.share`/clipboard on web) and “Export GPX/CSV” uses `saveTextFile` in APK or a blob download on web. In Settings, “Create backup” generates `xt5control-backup-YYYYMMDD.json` with version, date, native trips (with track), favorites, settings, maintenance, safety, theme/language/voice (excludes the PC sync token). “Restore backup” validates version and restores preferences/places; native trips in the file are listed but cannot be rewritten from the app (plugin exposes no import).
 - **Minimum battery reserve**: preference from 5 to 40 % (default 15 %) in Settings. If final battery falls below it, a `below-reserve` warning appears and offline results include a “Savings” block comparing D 15 km/h, 25 km/h limiter and the current cap.
-- **Diagnostics and support**: Settings shows a monospaced report (app/Android, permissions, BLE, GPS/last trip, offline mode, offline pack, saved trips, voice and last errors in `xt5.lastErrors.v1`) with Copy/Share buttons. No tokens or exact location included.
+- **Diagnostics and support**: Settings shows a monospaced report (app/Android, permissions, BLE, GPS/last trip, offline mode, offline map, saved trips, voice and last errors in `xt5.lastErrors.v1`) with Copy/Share buttons. No tokens or exact location included.
 - **Safety**: local `xt5.safety.v1` log when `lockedMoveCount` increases during a trip: alert vibration, notice in Active Trip and list in Settings. Visible disclaimer: the real XT5 alarm bit is not confirmed; this is movement/speed detection while locked.
 - **New `localStorage` keys**: `xt5.lang`, `xt5.favorites.v1`, `xt5.activePlan.v1`, `xt5.maintenance.v1`, `xt5.safety.v1`, `xt5.voiceEnabled`, `xt5.vibrateTurns`, `xt5.voiceUnavailable`, `xt5.lastErrors.v1`, `xt5.lastOdometer`. `xt5.home` stays synced with Home and existing `scootermaps.*` keys are kept.
 
-### Offline maps: catalog packs or custom area picked on the map (no embedded maps)
+### Offline map: pick an area on the map (no catalog, no embedded maps)
 
-The base APK **embeds no maps and no default city**: it weighs ~10.3 MB and ships only the app. It starts on a general view of Argentina (or your location) and works in any city using the online planner; for offline use, **Settings → Offline maps** shows the public catalog (`/packs/catalog.json`, metadata only) and lets you download the city pack you want (ZIP with raster OSM tiles, `graph.json`, `places.json` and `meta.json`), update it, switch the active pack or delete it. Download and extraction are native (`HttpURLConnection` + `ZipInputStream`) into `files/maps/<id>/`; tiles are served to MapLibre via the `xt5pack://` protocol through the native bridge, and the native trip router reads the active pack's graph.
+The base APK **embeds no maps, catalog or default city**: it weighs ~10.3 MB and ships only the app. It starts on a general view of Argentina (or your location) and works for online planning anywhere; to work offline, in **Settings → Maps** tap **“Choose area on map”**, frame the area and the app downloads OSM raster tiles, `graph.json`, `places.json` and `meta.json` into `files/maps/zona-<id>/`. You can save several areas, switch the active one or delete them. Tiles are served to MapLibre via the `xt5pack://` protocol through the native bridge, and the native trip router reads the active area graph.
 
 - Physics-based range/route planning calibrated for the XT5 (48 V 15 Ah, 1600 W dual motor, 32 kg).
-- **Custom area on the map (like Google Maps):** in Settings → Offline maps, “Choose area on map” opens a MapLibre picker with city/place search and a “My location” button. The visible frame defines the bbox; estimated tiles, km², MB and max zoom are shown. Limits: adaptive 11–16 zoom levels, up to 1200 tiles and 0.12 deg² (~1200 km²). In large areas the highest zooms are dropped (16, then 15…) until within budget, keeping streets, places and routing. On confirm, the app queries streets and places from Overpass (`overpass-api.de` via GET with retries), builds `graph.json`/`places.json` in the browser in the same format as catalog packs (`src/lib/customZone.ts`) and calls the native `saveCustomMapPack` plugin, which downloads PNG tiles with User-Agent, 2 threads, rate limit and retries, writes `pack.json`/`meta.json` and saves the pack in `files/maps/zona-<id>/` (progress via `getCustomMapPackProgress`). It becomes active and supports offline search, routing and rerouting just like catalog packs.
+- **First run:** on first launch, the tutorial asks **“Want to save an offline map?”**. Choosing “Choose area on map” closes the tutorial and opens the picker; choosing “Not now” leaves it available in Settings → Maps. `ApkOfflineMapCard` replaced the old pack catalog card.
+- **Area picker (like Google Maps):** `ApkCustomZoneModal` opens MapLibre with place search, a “My location” button and automatic centering on the current location when GPS is available. The visible frame defines the bbox; estimated tiles, km², MB and max zoom are shown. Limits: adaptive 11–16 zoom levels, up to 1200 tiles and 0.12 deg² (~1200 km²). In large areas the highest zooms are dropped (16, then 15…) until within budget, keeping streets, places and routing. On confirm, the app queries streets and places from Overpass (`overpass-api.de` via GET with retries), builds `graph.json`/`places.json` (`src/lib/customZone.ts`) and calls the native `saveCustomMapPack` plugin, which downloads PNG tiles with User-Agent, 2 threads, rate limit and retries, writes `pack.json`/`meta.json` and saves the area in `files/maps/zona-<id>/` (progress via `getCustomMapPackProgress`). It becomes active and supports offline search, routing and rerouting.
 - **Custom area tests:** `src/lib/customZone.test.ts` verifies tiles, limits, Overpass queries, graph/places building and id generation; real device large-area testing is still pending.
-
-- Published example packs are listed in `site/packs/catalog.json`. Data © OpenStreetMap contributors (ODbL).
-- Sources and generation: `scripts/build-offline-pack.mjs` downloads OSM/Overpass/tiles for any city from `--id`, `--bbox` and optional `--urban-bbox` into `packs/<id>/`; `scripts/build-map-pack.mjs` builds the ZIP, JSON copies and catalog.
-  - New city: `node scripts/build-offline-pack.mjs --id <city> --name "City and surroundings" --region "Province, Country" --bbox minLon,minLat,maxLon,maxLat [--urban-bbox ...]` then `node scripts/build-map-pack.mjs <city>` (or `npm run packs` for all). `--skip-tiles`/`--skip-graph` regenerate only part of it and `--help` lists all options.
+- **Data:** © OpenStreetMap contributors (ODbL). Download needs internet; afterwards it works without a SIM.
 - On the web, graph and places are stored in `localStorage` for basic offline routing; full offline tiles live in the APK.
-- In offline mode the calculation uses the XT5 physical model over the active pack streets, without real slopes (0 m elevation). Outside coverage it shows the active pack error.
-- With no SIM, no Wi‑Fi and airplane mode on: map, search, route calculation and **automatic in-trip rerouting** use only the downloaded pack.
+- In offline mode the calculation uses the XT5 physical model over the active area streets, without real slopes (0 m elevation). Outside coverage it shows the matching error.
+- With no SIM, no Wi‑Fi and airplane mode on: map, search, route calculation and **automatic in-trip rerouting** use only the saved area.
 
 ### Automatic rerouting during trips
 
 - Tapping **Start trip** with a planned route sends the native service `routeGeometry`, `stops` (name, kind, coordinates and `atM`), `preference` and planned average speed.
 - The foreground service (`Xt5TripService`) projects every GPS fix onto the active polyline. If lateral distance exceeds 28 m for 3 consecutive seconds while moving (ignores stopped/traffic lights, GPS accuracy > 45 m and a 10 s initial grace period), it confirms a detour or missed street.
 - Immediate notice: alert vibration pattern + offline voice “Te desviaste, recalculando” / “You're off route, recalculating” + updated fixed notification.
-- `Xt5OfflineRouter` (pure Java inside the APK, JUnit-tested) runs A* over the active pack graph respecting one-way streets, with pedestrian access ≤ 120 m, chaining the current position to remaining stops and destination. It computes geometry, distance, `atM` per stop and turn cues with street names.
+- `Xt5OfflineRouter` (pure Java inside the APK, JUnit-tested) runs A* over the active offline area graph respecting one-way streets, with pedestrian access ≤ 120 m, chaining the current position to remaining stops and destination. It computes geometry, distance, `atM` per stop and turn cues with street names.
 - On completion it replaces geometry, cues, stops, `plannedDistanceM` (traveled distance + new distance) and `plannedDurationS`; updates per-stop ETA, remaining distance and notification; exposes `routeGeometry`, `routeStops`, `rerouteCount`, `offRoute`, `rerouting` in `getTrip()`. The Active Trip screen draws the active route SVG map and shows the recalculated-route notice. If it fails (no pack or outside coverage), it warns once with a 15 s cooldown and keeps the previous route.
 - Tests: `src/lib/reroute.test.ts` simulates tracks following the route, missing a turn, turning the wrong way, stopped with GPS drift and offline rerouting with stops; `Xt5OfflineRouterTest.java` tests the native router, one-way streets and a real example pack.
 
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.5 (versionCode 7). Site download links point to GitHub Releases (`v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.6 (versionCode 8). Site download links point to GitHub Releases (`v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.5.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.6.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 
@@ -219,7 +217,7 @@ Reference calibration with 75 kg rider, 5 kg luggage, 20 °C, no wind, flat asph
 
 ### Legal limit (reference)
 
-The app **has no fixed city or preloaded maps**: the online map starts showing Argentina and you can plan anywhere using public services. To use it offline, download a pack or choose a custom area from Settings → Offline maps. In the City of Buenos Aires, **Law 6164** sets a maximum of **25 km/h and 500 W** for electric scooters; shown for reference only. The XT5 declares 1600 W and 50 km/h. The app lets you calculate with 25, 35 or 50 km/h caps, but does not decide for you and does not replace current local regulations: check your municipality's rules. Wear a helmet, use lights and ride at an appropriate pace.
+The app **has no fixed city or preloaded maps**: the online map starts showing Argentina and you can plan anywhere using public services. To use it offline, choose an area on the map from Settings → Maps. In the City of Buenos Aires, **Law 6164** sets a maximum of **25 km/h and 500 W** for electric scooters; shown for reference only. The XT5 declares 1600 W and 50 km/h. The app lets you calculate with 25, 35 or 50 km/h caps, but does not decide for you and does not replace current local regulations: check your municipality's rules. Wear a helmet, use lights and ride at an appropriate pace.
 
 ## Structure
 
@@ -244,7 +242,7 @@ src/
       ApkGarage.tsx       Garage: real battery, cells, statuses and favorites
       ApkTrip.tsx         Active trip, ETA per stop, summary and export
       ApkSettings.tsx     Settings: theme, language, reserve, voice, backup, diagnostics, maps
-      ApkMapPacksCard.tsx / ApkCustomZoneModal.tsx
+      ApkOfflineMapCard.tsx / ApkCustomZoneModal.tsx
       ApkBatteryCard.tsx / ApkMaintenance* / ApkSafetyCard.tsx
   lib/
     scooter.ts            Physical model, leg grouping and alerts
@@ -266,7 +264,7 @@ src/
 
 ## Tests
 
-- `npm test` runs 127 tests in 23 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, rain, multi-stop, optimal order), weather and departure time (`weather.test.ts`: current weather, nearest hourly forecast, rain intensity, departure sanitizing), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`) plus parking watch preferences (`watch.test.ts`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack, and the experimental watch logic `Xt5WatchLogic` (unlock, disconnect, voltage drop, battery and RSSI).
+- `npm test` runs 121 tests in 22 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, rain, multi-stop, optimal order), weather and departure time (`weather.test.ts`: current weather, nearest hourly forecast, rain intensity, departure sanitizing), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places), field tests (`fieldTests.test.ts`) and parking watch preferences (`watch.test.ts`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack, and the experimental watch logic `Xt5WatchLogic` (unlock, disconnect, voltage drop, battery and RSSI).
 - The full flow was tested with real Chrome: search, keyboard selection, calculation, alternatives, tabs, tooltip, save, GPX, settings, example and map picking. The smoke script used during development is not part of the bundle.
 - The current interface (Garage, Route, Trip and Settings, the same on web and APK) was checked in real Chrome on desktop (1440×900) and mobile (360×800), in dark and light themes, with the demo, route planner, example summary, settings and diagnostics, with no console errors or horizontal overflow.
 
@@ -274,7 +272,7 @@ src/
 
 - BRouter is a bicycle router: it does not know local scooter restrictions or legal speed limits per street. Avenue warnings and the legal limit are guidance only.
 - The hourly forecast covers up to 7 days and requires a connection; offline calculations use 20 °C and no wind. The rain penalty is a physical approximation, not a measurement.
-- Turn-by-turn navigation and automatic rerouting work with the active city pack (in the APK); outside its coverage the previous route is kept and a warning is shown. To share the route in other apps you can also export GPX.
+- Turn-by-turn navigation and automatic rerouting work with the active saved offline area (in the APK); outside its coverage the previous route is kept and a warning is shown. To share the route in other apps you can also export GPX.
 - BRouter routing does not account for real traffic light timing; we use an average wait. At rush hour it may fall short.
 - Range is a physical estimate; real battery condition, tire pressure and riding style can change it significantly.
 - BLE telemetry is only available in Chrome/Edge (Android or Windows) and is read-only. The EROBOT protocol was reverse-engineered: some raw fields may vary between units. Battery arrives in 1 % steps and odometer in 0.1 km, so observed consumption is approximate.
@@ -291,8 +289,8 @@ src/
 2. **Close the pending physical tests on the OPPO:** large custom area (~20×20 km, ~40 km range) with offline routing; real detour with the screen off (vibration, voice “You're off route, recalculating”, notification, ETA and map); parking watch with the real scooter (unlock and 2–3 quiet alarms to confirm the voltage-drop heuristic and tune the threshold).
 3. **Measurable low-power mode:** reduce GPS/BLE frequency when stopped or outside an active trip and measure phone drain with `batterystats`; document the real savings.
 4. **Windows distribution:** sign the `.exe` with an Authenticode code-signing certificate (EV/OV or Microsoft Trusted Signing if eligible) to remove the SmartScreen warning; the web panel is the recommended option today.
-5. **Cities and SEO:** add cities to the pack catalog when the user provides them (`scripts/build-offline-pack.mjs` + `scripts/build-map-pack.mjs`); add the Google Search Console verification code and submit the sitemap.
-6. **Optional:** stops with programmable charging time; own or serverless backend for BRouter/OSRM; Google Search Console verification; more site sections or images when they add value.
+5. **SEO:** add the Google Search Console verification code and submit the sitemap.
+6. **Optional:** stops with programmable charging time; own or serverless backend for BRouter/OSRM; rename saved offline areas; warn when the online map is used without any saved offline area.
 
 ## Reporting bugs and suggestions
 

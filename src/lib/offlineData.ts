@@ -1,5 +1,14 @@
 import { PlannerError } from '../types';
-import { cacheMapPackText, clearPackMemoryCache, getActivePackIdSync, getCachedCatalog, getPackCachedTextSync, listInstalledMapPacks, readMapPackText, type MapPackInfo } from './mapPacks';
+import {
+  cacheMapPackText,
+  clearPackMemoryCache,
+  getActivePackIdSync,
+  getPackCachedTextSync,
+  getTestMetaOverride,
+  listInstalledMapPacks,
+  readMapPackText,
+  type MapPackInfo,
+} from './mapPacks';
 import { isNativeAndroid } from './native';
 import { resolvePublicUrl } from './site';
 import { setActiveCoverage } from './offlineMode';
@@ -40,13 +49,10 @@ function assetUrl(relativePath: string): string {
 let graphPromise: Promise<OfflineGraphData> | null = null;
 let placesPromise: Promise<OfflinePlacesData> | null = null;
 
-function findPack(id: string): MapPackInfo | undefined {
-  const catalog = getCachedCatalog();
-  return catalog?.packs.find((pack) => pack.id === id);
-}
-
-/** Busca el pack activo o, si no hay id guardado, el primer pack instalado. Sin ciudades fijas. */
+/** Busca la zona offline activa o, si no hay id guardado, la primera guardada en el teléfono. */
 async function resolveActivePack(): Promise<MapPackInfo> {
+  const test = getTestMetaOverride();
+  if (test) return test;
   let id = getActivePackIdSync();
   if (!id) {
     const installed = await listInstalledMapPacks();
@@ -54,12 +60,10 @@ async function resolveActivePack(): Promise<MapPackInfo> {
   }
   if (!id) {
     throw new PlannerError(
-      'No hay un pack de mapas descargado. Abrí Ajustes → Mapas offline y descargá el de tu ciudad para usar el modo sin conexión.',
+      'No hay un mapa offline guardado. Abrí Ajustes → Mapas y elegí una zona en el mapa para usar sin conexión.',
       'offline_no_pack',
     );
   }
-  const fromCatalog = findPack(id);
-  if (fromCatalog) return fromCatalog;
   const raw = await readMapPackText(id, 'pack.json');
   if (raw) {
     try {
@@ -74,10 +78,8 @@ async function resolveActivePack(): Promise<MapPackInfo> {
           updatedAt: parsed.updatedAt || '',
           sizeBytes: Number(parsed.sizeBytes) || 0,
           attribution: parsed.attribution || '© OpenStreetMap contributors',
-          url: parsed.url || `packs/${id}.zip`,
-          routingUrl: parsed.routingUrl || `packs/${id}/graph.json`,
-          placesUrl: parsed.placesUrl || `packs/${id}/places.json`,
-          metaUrl: parsed.metaUrl || `packs/${id}/meta.json`,
+          routingUrl: parsed.routingUrl,
+          placesUrl: parsed.placesUrl,
           notes: parsed.notes,
         };
       }
@@ -86,15 +88,14 @@ async function resolveActivePack(): Promise<MapPackInfo> {
     }
   }
   throw new PlannerError(
-    'No se encontró la información del pack de mapas activo. Volvé a descargarlo desde Ajustes → Mapas offline.',
+    'No se encontró la información del mapa offline guardado. Volvé a elegir la zona desde Ajustes → Mapas.',
     'offline_asset',
   );
 }
 
-async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | 'places.json', urlField: 'routingUrl' | 'placesUrl'): Promise<T> {
+async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | 'places.json'): Promise<T> {
   setActiveCoverage({ title: pack.name.replace(/ y alrededores$/i, '') || pack.name, bbox: pack.bbox });
 
-  // 1) Pack descargado (APK nativo o caché del navegador).
   if (isNativeAndroid()) {
     const text = await readMapPackText(pack.id, fileName);
     if (text) {
@@ -105,7 +106,7 @@ async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | '
       }
     }
     throw new PlannerError(
-      `No hay un pack de mapas descargado para ${pack.name}. Abrí Ajustes → Mapas offline y descargalo (funciona sin internet después).`,
+      `No se encontró el mapa offline de ${pack.name}. Abrí Ajustes → Mapas y elegí la zona de nuevo.`,
       'offline_asset',
     );
   }
@@ -117,22 +118,20 @@ async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | '
       // ignorar caché corrupta
     }
   }
-
-  // 2) Navegador sin caché: descargamos el JSON del pack (y lo guardamos para la próxima).
-  const relative = (pack[urlField] || `packs/${pack.id}/${fileName}`).replace(/^\//, '');
-  const url = resolvePublicUrl(relative);
+  // Respaldo web (caché local o pruebas): JSON de la zona activa.
+  const relative = ((fileName === 'graph.json' ? pack.routingUrl : pack.placesUrl) || `packs/${pack.id}/${fileName}`).replace(/^\//, '');
   let response: Response;
   try {
-    response = await fetch(url);
+    response = await fetch(resolvePublicUrl(relative));
   } catch {
     throw new PlannerError(
-      `No pudimos descargar el mapa offline de ${pack.name}. Descargá el pack desde Ajustes → Mapas offline o conectate a internet.`,
+      `No se encontró el mapa offline de ${pack.name}. Elegí una zona en Ajustes → Mapas o conectate a internet.`,
       'offline_asset',
     );
   }
   if (!response.ok) {
     throw new PlannerError(
-      `No pudimos descargar el mapa offline de ${pack.name} (${response.status}). Reintentá desde Ajustes → Mapas offline.`,
+      `No se encontró el mapa offline de ${pack.name}. Elegí la zona de nuevo desde Ajustes → Mapas.`,
       'offline_asset',
     );
   }
@@ -144,7 +143,7 @@ async function loadPackResource<T>(pack: MapPackInfo, fileName: 'graph.json' | '
 export function loadOfflineGraph(): Promise<OfflineGraphData> {
   if (!graphPromise) {
     graphPromise = resolveActivePack()
-      .then((pack) => loadPackResource<OfflineGraphData>(pack, 'graph.json', 'routingUrl'))
+      .then((pack) => loadPackResource<OfflineGraphData>(pack, 'graph.json'))
       .catch((error) => {
         graphPromise = null;
         throw error;
@@ -156,7 +155,7 @@ export function loadOfflineGraph(): Promise<OfflineGraphData> {
 export function loadOfflinePlaces(): Promise<OfflinePlacesData> {
   if (!placesPromise) {
     placesPromise = resolveActivePack()
-      .then((pack) => loadPackResource<OfflinePlacesData>(pack, 'places.json', 'placesUrl'))
+      .then((pack) => loadPackResource<OfflinePlacesData>(pack, 'places.json'))
       .catch((error) => {
         placesPromise = null;
         throw error;

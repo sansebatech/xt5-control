@@ -1,7 +1,7 @@
 {
   "name": "xt5-control",
   "private": true,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "type": "module",
   "description": "App open source para Vortex XT5: telemetría BLE, viajes, mapas offline por packs y reruteo automático.",
   "scripts": {
@@ -10,8 +10,6 @@
     "build:site": "node scripts/build-site.mjs",
     "site": "node scripts/generate-site.mjs && node scripts/build-site.mjs",
     "site:pages": "node scripts/generate-site.mjs",
-    "packs": "node scripts/build-map-pack.mjs",
-    "pack:build": "node scripts/build-offline-pack.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

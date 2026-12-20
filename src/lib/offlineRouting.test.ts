@@ -4,7 +4,7 @@ import type { PlanResult, PreferredPreference, Waypoint } from '../types';
 import { PlannerError } from '../types';
 import type { OfflineGraphData } from './offlineData';
 import { resetOfflineDataCache } from './offlineData';
-import { resetMapPackCacheForTests, setMapPackTestOverrides, type MapPackCatalog } from './mapPacks';
+import { resetMapPackCacheForTests, setMapPackTestOverrides, type MapPackInfo } from './mapPacks';
 import { setActiveCoverage } from './offlineMode';
 import {
   optimizeOfflineOrder,
@@ -51,29 +51,22 @@ const SETTINGS = {
   useWeather: false,
 };
 
-const TEST_PACK_CATALOG: MapPackCatalog = {
+const TEST_PACK: MapPackInfo = {
+  id: 'tandil',
+  name: 'Tandil y alrededores',
+  region: 'Buenos Aires, Argentina',
+  bbox: { minLon: -59.25, minLat: -37.4, maxLon: -59.02, maxLat: -37.25 },
   version: 1,
   updatedAt: '2026-12-19',
-  packs: [
-    {
-      id: 'tandil',
-      name: 'Tandil y alrededores',
-      region: 'Buenos Aires, Argentina',
-      bbox: { minLon: -59.25, minLat: -37.4, maxLon: -59.02, maxLat: -37.25 },
-      version: 1,
-      updatedAt: '2026-12-19',
-      sizeBytes: 12251539,
-      attribution: '© OpenStreetMap contributors',
-      url: 'packs/tandil.zip',
-      routingUrl: 'packs/tandil/graph.json',
-      placesUrl: 'packs/tandil/places.json',
-    },
-  ],
+  sizeBytes: 12251539,
+  attribution: '© OpenStreetMap contributors',
+  routingUrl: 'packs/tandil/graph.json',
+  placesUrl: 'packs/tandil/places.json',
 };
 
 beforeEach(() => {
-  setMapPackTestOverrides({ catalog: TEST_PACK_CATALOG, activeId: 'tandil' });
-  setActiveCoverage({ title: 'Tandil', bbox: TEST_PACK_CATALOG.packs[0].bbox });
+  setMapPackTestOverrides({ meta: TEST_PACK, activeId: 'tandil' });
+  setActiveCoverage({ title: 'Tandil', bbox: TEST_PACK.bbox });
 });
 
 afterEach(() => {

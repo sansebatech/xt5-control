@@ -1,0 +1,266 @@
+import { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { DOCS_URL, DONATION_ALIASES, REPO_URL } from '../../lib/site';
+import { APP_VERSION, Xt5Native, isNativeAndroid } from '../../lib/native';
+import { copyToClipboard } from '../../lib/fileOps';
+import {
+  deleteMapPack,
+  listInstalledMapPacks,
+  readMapPackText,
+  setActiveMapPack,
+} from '../../lib/mapPacks';
+import { t } from '../../lib/i18n';
+import { ApkCustomZoneModal } from './ApkCustomZoneModal';
+
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '—';
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
+
+interface SavedZone {
+  id: string;
+  name: string;
+  region: string;
+  sizeBytes: number;
+  installedAt: number;
+  active: boolean;
+}
+
+interface ApkOfflineMapCardProps {
+  onPacksChanged: () => void;
+}
+
+export function ApkOfflineMapCard({ onPacksChanged }: ApkOfflineMapCardProps) {
+  const native = isNativeAndroid();
+  const [zones, setZones] = useState<SavedZone[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [copiedAlias, setCopiedAlias] = useState<string | null>(null);
+  const [zoneOpen, setZoneOpen] = useState(false);
+
+  const copyAlias = async (id: string, alias: string) => {
+    const ok = await copyToClipboard(alias);
+    if (ok) {
+      setCopiedAlias(id);
+      window.setTimeout(() => setCopiedAlias((current) => (current === id ? null : current)), 2200);
+    } else {
+      setError(t('about.aliasCopyError'));
+    }
+  };
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const installed = await listInstalledMapPacks();
+      const enriched = await Promise.all(
+        installed.map(async (pack) => {
+          let meta: { name?: string; region?: string } | null = null;
+          const raw = await readMapPackText(pack.id, 'pack.json');
+          if (raw) {
+            try {
+              meta = JSON.parse(raw) as { name?: string; region?: string };
+            } catch {
+              meta = null;
+            }
+          }
+          return {
+            id: pack.id,
+            name: meta?.name || t('packs.zoneFallbackName'),
+            region: meta?.region || '',
+            sizeBytes: pack.sizeBytes || 0,
+            installedAt: pack.installedAt || 0,
+            active: Boolean(pack.active),
+          };
+        }),
+      );
+      enriched.sort((a, b) => Number(b.active) - Number(a.active) || b.installedAt - a.installedAt);
+      setZones(enriched);
+    } catch {
+      setError(t('packs.loadError'));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+    const onPackChange = () => void refresh();
+    window.addEventListener('xt5-pack-change', onPackChange);
+    return () => window.removeEventListener('xt5-pack-change', onPackChange);
+  }, [refresh]);
+
+  const handleDelete = async (zone: SavedZone) => {
+    setBusyId(zone.id);
+    setMessage(null);
+    setError(null);
+    try {
+      await deleteMapPack(zone.id);
+      setMessage(t('packs.deleted', { name: zone.name }));
+      await refresh();
+      onPacksChanged();
+    } catch (err) {
+      setError(t('packs.deleteError', { detail: err instanceof Error ? err.message : '' }));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleActivate = async (zone: SavedZone) => {
+    setBusyId(zone.id);
+    setMessage(null);
+    setError(null);
+    try {
+      await setActiveMapPack(zone.id);
+      setMessage(t('packs.activated', { name: zone.name }));
+      await refresh();
+      onPacksChanged();
+    } catch {
+      setError(t('packs.activateError'));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const openExternal = (url: string) => {
+    if (native) void Xt5Native.openUrl({ url }).catch(() => undefined);
+    else window.open(url, '_blank', 'noopener');
+  };
+
+  return (
+    <section className="apk-settings-card" id="apk-maps-card">
+      <div className="apk-settings-card__head">
+        <h3>{t('packs.title')}</h3>
+      </div>
+      <p className="apk-settings-hint">{t('packs.lead')}</p>
+      <div className="apk-zone-cta">
+        <div>
+          <b>{t('packs.zoneCtaTitle')}</b>
+          <small>{t('packs.zoneCtaDesc')}</small>
+        </div>
+        <button
+          type="button"
+          className="apk-btn apk-btn--primary apk-btn--small"
+          disabled={!native}
+          onClick={() => {
+            setMessage(null);
+            setError(null);
+            setZoneOpen(true);
+          }}
+          title={native ? undefined : t('packs.zoneNativeOnly')}
+        >
+          {t('packs.zoneOpen')}
+        </button>
+      </div>
+      {!native ? <p className="apk-settings-hint">{t('packs.zoneNativeOnly')}</p> : null}
+      {loading ? <p className="apk-settings-hint">{t('packs.loading')}</p> : null}
+      {!loading && zones.length === 0 ? <p className="apk-settings-hint">{t('packs.empty')}</p> : null}
+      {zones.length > 0 ? (
+        <ul className="apk-pack-list">
+          {zones.map((zone) => {
+            const busy = busyId === zone.id;
+            const meta = [zone.region, formatBytes(zone.sizeBytes)].filter(Boolean).join(' · ');
+            return (
+              <li key={zone.id} className={`apk-pack ${zone.active ? 'is-active' : ''}`}>
+                <div className="apk-pack__head">
+                  <b>{zone.name}</b>
+                  <span className="apk-pack__badge">
+                    {zone.active ? t('packs.active') : t('packs.installed')}
+                  </span>
+                </div>
+                {meta ? <small>{meta}</small> : null}
+                <div className="apk-pack__actions">
+                  {!zone.active ? (
+                    <button
+                      type="button"
+                      className="apk-btn apk-btn--primary apk-btn--small"
+                      disabled={busy}
+                      onClick={() => void handleActivate(zone)}
+                    >
+                      {t('packs.activate')}
+                    </button>
+                  ) : null}
+                  <button
+                    type="button"
+                    className="apk-btn apk-btn--line apk-btn--small"
+                    disabled={busy}
+                    onClick={() => void handleDelete(zone)}
+                  >
+                    {t('packs.delete')}
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+      <p className="apk-settings-hint">{t('packs.attribution')}</p>
+      {message ? <p className="apk-settings-hint" role="status">{message}</p> : null}
+      {error ? <p className="apk-form-error" role="alert">{error}</p> : null}
+      {zoneOpen
+        ? createPortal(
+            <ApkCustomZoneModal
+              onClose={() => setZoneOpen(false)}
+              onCreated={(res) => {
+                setZoneOpen(false);
+                void (async () => {
+                  setMessage(t('packs.zoneCreated', { name: res.name, size: formatBytes(res.sizeBytes) }));
+                  await refresh();
+                  onPacksChanged();
+                })();
+              }}
+            />,
+            document.querySelector('.cc-app') ?? document.body,
+          )
+        : null}
+
+      <section className="apk-settings-card apk-about" id="apk-about-card">
+        <h3>{t('about.title')}</h3>
+        <p className="apk-settings-hint">{t('about.lead', { version: APP_VERSION })}</p>
+        <p className="apk-settings-hint">{t('about.openSource')}</p>
+        <p className="apk-settings-hint apk-settings-hint--warn">{t('about.independent')}</p>
+        <div className="apk-about-actions">
+          <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => openExternal(REPO_URL)}>
+            {t('about.repo')}
+          </button>
+          <button type="button" className="apk-btn apk-btn--line apk-btn--small" onClick={() => openExternal(DOCS_URL)}>
+            {t('about.docs')}
+          </button>
+        </div>
+        <div className="apk-donate" id="apk-donate">
+          <h4>{t('about.donateTitle')}</h4>
+          <p className="apk-settings-hint">{t('about.donateHint')}</p>
+          <ul className="apk-alias-list">
+            {DONATION_ALIASES.map((item) => (
+              <li key={item.id} className={`apk-alias ${item.address ? 'is-address' : ''}`}>
+                <span className="apk-alias__info">
+                  <b>{item.provider}</b>
+                  <small>
+                    {item.id === 'usdt'
+                      ? t('about.usdtHint')
+                      : item.id === 'astropay'
+                        ? t('about.astropayHint')
+                        : item.hint || t('about.aliasLabel')}
+                  </small>
+                </span>
+                <code className={`apk-alias__value ${item.address ? 'is-long' : ''}`}>{item.alias}</code>
+                <button
+                  type="button"
+                  className="apk-btn apk-btn--primary apk-btn--small"
+                  onClick={() => void copyAlias(item.id, item.alias)}
+                >
+                  {copiedAlias === item.id
+                    ? t(item.address ? 'about.addressCopied' : 'about.aliasCopied')
+                    : t(item.address ? 'about.copyAddress' : 'about.copyAlias')}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="apk-settings-hint">{t('about.donateWalletNote')}</p>
+        </div>
+      </section>
+    </section>
+  );
+}

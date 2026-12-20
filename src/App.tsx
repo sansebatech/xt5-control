@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type {
   MarkerSpec,
   PlaceSuggestion,
@@ -26,6 +27,7 @@ import { ApkGarage } from './components/apk/ApkGarage';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
 import { ApkTutorialModal } from './components/apk/ApkTutorialModal';
+import { ApkCustomZoneModal } from './components/apk/ApkCustomZoneModal';
 import { loadTutorialDone, markTutorialDone } from './lib/tutorial';
 import { AppFooter } from './components/AppFooter';
 import { FavoriteModal } from './components/FavoriteModal';
@@ -82,6 +84,12 @@ import {
   type SafetyEvent,
 } from './lib/safety';
 import { speakText, vibrateNative } from './lib/voice';
+
+function formatBytesShort(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '';
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.round(bytes / 1024)} KB`;
+}
 
 const MAX_WAYPOINTS = 10;
 /** Centro neutro de Argentina: la app no asume ninguna ciudad. */
@@ -285,6 +293,7 @@ export default function App() {
   const [pickIndex, setPickIndex] = useState<number | null>(null);
   const [activeModal, setActiveModal] = useState<ModalState>(null);
   const [tutorialOpen, setTutorialOpen] = useState(() => !loadTutorialDone());
+  const [offlineZoneOpen, setOfflineZoneOpen] = useState(false);
   const [section, setSection] = useState<SectionKey>('estado');
   const [toast, setToast] = useState<ToastState | null>(null);
   const [offlineForced, setOfflineForcedState] = useState(() => isOfflineForced());
@@ -1613,7 +1622,36 @@ export default function App() {
         />
       ) : null}
 
-      {tutorialOpen ? <ApkTutorialModal onClose={closeTutorial} /> : null}
+      {tutorialOpen ? (
+        <ApkTutorialModal
+          onClose={closeTutorial}
+          onOpenOfflineZone={
+            isNativeAndroid()
+              ? () => {
+                  closeTutorial();
+                  setOfflineZoneOpen(true);
+                }
+              : undefined
+          }
+        />
+      ) : null}
+
+      {offlineZoneOpen
+        ? createPortal(
+            <ApkCustomZoneModal
+              onClose={() => setOfflineZoneOpen(false)}
+              onCreated={(res) => {
+                setOfflineZoneOpen(false);
+                const size = formatBytesShort(res.sizeBytes);
+                showToast(
+                  size ? t('packs.zoneCreated', { name: res.name, size }) : t('packs.downloaded', { name: res.name, size: size || '—' }),
+                  'success',
+                );
+              }}
+            />,
+            document.querySelector('.cc-app') ?? document.body,
+          )
+        : null}
 
       <div className="toast-region" aria-live="polite" aria-atomic="true">
         {toast ? (

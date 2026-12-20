@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.5</title>
-  <meta name="description" content="XT5 Control 1.1.5 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
+  <title>Documentation · XT5 Control 1.1.6</title>
+  <meta name="description" content="XT5 Control 1.1.6 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, offline map for an area picked on the map, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.5 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.6 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
       <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
-      <div class="note"><strong>What's new in 1.1.5:</strong> hourly weather forecast at the chosen departure time (up to 7 days ahead) with a rain penalty on consumption, efficiency and speed; automatic EROBOT reconnection with growing delays on Android and web; observed consumption per leg between stops in the trip summary and recent trips with Wh/km in Battery health. The 1.1.4 improvements remain: field tests with checklist and CSV, independent-project notice, recommended web panel and optional .exe.</div>
+      <div class="note"><strong>What's new in 1.1.6:</strong> new app logo and icon; the map pack catalog was removed and offline maps are now saved only by picking an area on the map; the first-run tutorial asks “Want to save an offline map?” and opens the area picker if you accept; the Offline map card lists saved areas and lets you activate or delete them. The 1.1.5 improvements remain (hourly weather and rain, automatic EROBOT reconnection, consumption per leg) as well as 1.1.4.</div>
     </section>
 
     <section>
@@ -132,8 +132,8 @@
             <li><strong>Android 8.0 (API 26) or newer</strong>, Android 10+ recommended. Works on any brand (Samsung, Motorola, Xiaomi, etc.); not for iPhone.</li>
             <li>Updated Android System WebView (updated through Play Store).</li>
             <li>GPS to plan and record trips; <strong>Bluetooth LE optional</strong> to read XT5 telemetry (EROBOT). Without BLE it still works as a planner and GPS navigator.</li>
-            <li>Internet is only needed for the initial map download, weather and optional updates. Afterwards the downloaded pack works in airplane mode and without a SIM card.</li>
-            <li>Free space: ~50 MB for the app, ~1–15 MB per city pack and ~1–16 MB per custom area (up to 1200 tiles).</li>
+            <li>Internet is only needed to save an offline area, check weather and look for optional updates. Afterwards the saved area works in airplane mode and without a SIM card.</li>
+            <li>Free space: ~50 MB for the app and ~1-16 MB per saved offline area (up to 1200 tiles).</li>
             <li>Permissions: location (GPS and BLE on Android 8–11), nearby devices (Android 12+), notifications. Optional offline voice: a Spanish or English TTS engine installed on the phone.</li>
             <li><strong>Real-world testing:</strong> development and field tests (BLE, screen-off recording, detour and rerouting) were done on an OPPO A53s running Android 12 / ColorOS 12.1. Background battery management may vary on other phones: allow “unrestricted” in Settings → Permissions and battery.</li>
           </ul>
@@ -163,19 +163,19 @@
           </ul>
         </article>
         <article class="card">
-          <h3>2. Offline maps (catalog or custom area)</h3>
+          <h3>2. Offline map (pick an area on the map)</h3>
           <ul>
-            <li>Go to <strong>Settings → Offline maps</strong>. Tap <strong>Download</strong> on an available catalog pack or <strong>Choose area on map</strong>.</li>
-            <li>In “Choose area”: search for a city/neighborhood/address, tap “My location” or pan the map; the frame marks what will be saved. The limit is up to 1200 tiles and ~1200 km² (for longer rides, zoom out and frame the whole area; in large areas tiles are saved up to zoom 15/14 and streets/routing remain available). If the area is too big, zoom in.</li>
+            <li>On first launch the tutorial asks whether you want to save an offline map; if you accept, it opens the area picker right away. You can also do it from <strong>Settings → Maps</strong> → <strong>Choose area on map</strong>.</li>
+            <li>In the picker: search for a city/neighborhood/address, tap “My location” or pan the map; the frame marks what will be saved. The limit is up to 1200 tiles and ~1200 km² (for longer rides, zoom out and frame the whole area; in large areas tiles are saved up to zoom 15/14 and streets/routing remain available). If the area is too big, zoom in.</li>
             <li>Enter a name and tap <strong>Save offline area</strong>. The app requests streets and places from OpenStreetMap (Overpass) and downloads the tiles; it takes tens of seconds depending on the area and internet connection. It only needs a connection for this step.</li>
-            <li>The pack stays on the phone and becomes active. You can delete it, download others or switch the active pack; the base APK does not embed maps.</li>
+            <li>The area stays on the phone and becomes active. You can save several areas, switch the active one or delete them; the base APK embeds no maps and no city catalog.</li>
           </ul>
         </article>
         <article class="card">
           <h3>3. Plan and ride</h3>
           <ul>
-            <li>In <strong>Route</strong>, enter origin and destination (or several stops), choose a preference and tap <strong>Calculate</strong>. Without internet it uses the active pack; with internet it can query BRouter/OSRM.</li>
-            <li>To navigate offline, enable <strong>Settings → Always use offline maps</strong> or simply turn on airplane mode once the pack is downloaded.</li>
+            <li>In <strong>Route</strong>, enter origin and destination (or several stops), choose a preference and tap <strong>Calculate</strong>. Without internet it uses the saved offline area; with internet it can query BRouter/OSRM.</li>
+            <li>To navigate offline, enable <strong>Settings → Always use offline maps</strong> or simply turn on airplane mode once the area is saved.</li>
             <li>With the XT5 nearby, tap “Connect EROBOT” in <strong>Garage</strong> to see real battery, voltage, mode and odometer (read-only).</li>
             <li>In the result, tap <strong>Start trip</strong>. You can put the phone in your waist bag with the screen off: the foreground service records GPS and battery and shows a fixed notification. If you deviate more than 28 m for 3 s while moving, it vibrates, speaks a warning and recalculates the offline route.</li>
             <li>When finished, <strong>Summary</strong> shows map, statistics, battery and stops; you can share text or export GPX/CSV. In <strong>Settings → Data and backup</strong>, create a JSON backup (includes native trips with track) for the PC panel.</li>
@@ -208,9 +208,9 @@
           <h3>What it does when detected</h3>
           <ul>
             <li>Alert vibration and offline voice: “Te desviaste, recalculando” / “You're off route, recalculating”.</li>
-            <li>Recalculates with A* over the pack graph from the current position to the remaining stops and destination, respecting one-way streets.</li>
+            <li>Recalculates with A* over the saved offline area graph from the current position to the remaining stops and destination, respecting one-way streets.</li>
             <li>Updates map geometry, stop and destination ETA, voice/vibration cues and the fixed notification.</li>
-            <li>If there is no route (outside coverage or no pack), it warns once and keeps the previous route with a cooldown to avoid repeating.</li>
+            <li>If there is no route (outside coverage or no saved area), it warns once and keeps the previous route with a cooldown to avoid repeating.</li>
           </ul>
         </article>
       </div>
@@ -221,31 +221,31 @@ Result:      plannedDistanceM, plannedDurationS, turnCues, stops.atM, routeGeome
     </section>
 
     <section>
-      <h2>Offline maps: city packs or custom area picked on the map</h2>
-      <p class="lead">The base APK embeds no maps and no default city: it starts on a general view of Argentina. Every pack contains OSM tiles, street graph and places in the same format and is installed in <code>files/maps/&lt;id&gt;/</code>, whether downloaded from the catalog or generated on the phone from an area selected on the map.</p>
+      <h2>Offline map: pick an area on the map</h2>
+      <p class="lead">The base APK embeds no maps and no city catalog: it starts on a general view of Argentina. In Settings → Maps you pick an area on the map and the app downloads OSM tiles, street graph and places into <code>files/maps/zona-&lt;id&gt;/</code>.</p>
       <div class="grid">
         <article class="card">
           <h3>In the APK</h3>
           <ul>
-            <li><strong>Settings → Offline maps</strong>: catalog, download, update, activate or delete packs.</li>
-            <li><strong>Choose area on map</strong>: pan/zoom the map (with a city search box or “My location”); the visible frame is saved with streets, places and tiles. Limits: up to 1200 tiles and ~1200 km² (~0.12 deg²); in large areas fewer zoom levels are saved automatically (for example up to 15/14 instead of 16) to keep size reasonable, without losing streets, places or routing.</li>
-            <li>Catalog ZIP download and custom-area tile download are both native (HttpURLConnection + retries/User-Agent; the custom area uses Overpass for streets and places and downloads the tiles on the phone).</li>
+            <li><strong>Settings → Maps</strong>: <strong>Choose area on map</strong>, view saved areas, switch the active one or delete them.</li>
+            <li><strong>Choose area on map</strong>: pan/zoom the map (with a place search box or “My location”); the visible frame is saved with streets, places and tiles. Limits: up to 1200 tiles and ~1200 km² (~0.12 deg²); in large areas fewer zoom levels are saved automatically (for example up to 15/14 instead of 16) to keep size reasonable, without losing streets, places or routing.</li>
+            <li>Download is native (HttpURLConnection + retries/User-Agent; Overpass for streets and places and tile download on the phone).</li>
             <li>Tiles are served to MapLibre via the <code>xt5pack://</code> protocol through the native bridge.</li>
-            <li>The active pack (catalog or custom area) is used for offline search, planning and in-trip rerouting.</li>
-            <li>Offline: map, search, calculation and rerouting remain available with the downloaded pack.</li>
+            <li>The active area is used for offline search, planning and in-trip rerouting.</li>
+            <li>Offline: map, search, calculation and rerouting remain available with the saved area.</li>
           </ul>
         </article>
         <article class="card">
-          <h3>Catalog and generation</h3>
+          <h3>First run</h3>
           <ul>
-            <li>Public catalog: <code>packs/catalog.json</code> (site: <code>/packs/catalog.json</code>).</li>
-            <li><code>scripts/build-offline-pack.mjs --id &lt;city&gt; --bbox minLon,minLat,maxLon,maxLat</code> generates tiles, graph and places into <code>packs/&lt;id&gt;/</code>.</li>
-            <li><code>scripts/build-map-pack.mjs</code> builds the ZIP, JSON copies and catalog.</li>
-            <li>To add another city: run the generator with <code>--id</code>, <code>--name</code>, <code>--region</code>, <code>--bbox</code> and optional <code>--urban-bbox</code>, then <code>build-map-pack.mjs &lt;id&gt;</code>.</li>
+            <li>On first launch, the tutorial asks: <strong>“Want to save an offline map?”</strong></li>
+            <li>If you choose <strong>Choose area on map</strong>, the tutorial closes and the area picker opens to download the map right away.</li>
+            <li>If you choose <strong>Not now</strong>, you can save the area later from Settings → Maps.</li>
+            <li>The APK does not download maps by city or use a catalog: all offline maps come from the area you pick.</li>
           </ul>
         </article>
       </div>
-      <p class="note">Street, place and tile data © OpenStreetMap contributors (ODbL). The initial download requires internet; afterwards it works in airplane mode. Offline maps from Google Maps or other apps cannot be imported (private storage and terms of use); the alternative is “Choose area on map” or the catalog packs, and exporting GPX for other apps.</p>
+      <p class="note">Street, place and tile data © OpenStreetMap contributors (ODbL). The initial download requires internet; afterwards it works in airplane mode. Offline maps from Google Maps or other apps cannot be imported (private storage and terms of use); the alternative is “Choose area on map” and exporting GPX for other apps.</p>
     </section>
 
     <section>

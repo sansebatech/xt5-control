@@ -26,7 +26,7 @@
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/capturas/garaje-real.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XT5 Control","operatingSystem":"Android 8+, Windows","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.5","datePublished":"2026-12-19","dateModified":"2026-12-20","inLanguage":["es-AR","en"],"license":"https://opensource.org/license/mit","isAccessibleForFree":true,"downloadUrl":"https://sansebatech.github.io/xt5-control/descargas/","installUrl":"https://sansebatech.github.io/xt5-control/descargas/","description":"App Android gratuita y open source para el Vortex XT5 Dual Pro: batería real por Bluetooth, viajes con la pantalla apagada, rutas con clima, mapas offline, reruteo automático y panel web o de escritorio.","featureList":["Telemetría Bluetooth LE EROBOT de solo lectura","Pronóstico por hora a la hora de salida y penalización por lluvia","Reconexión automática del EROBOT","Grabación de viajes con pantalla apagada","Packs de mapas offline o zona propia","Reruteo automático offline","Consumo real por viaje y por tramo","Panel web PWA y app opcional para Windows"],"author":{"@type":"Organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"ARS"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XT5 Control","operatingSystem":"Android 8+, Windows","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.6","datePublished":"2026-12-19","dateModified":"2026-12-20","inLanguage":["es-AR","en"],"license":"https://opensource.org/license/mit","isAccessibleForFree":true,"downloadUrl":"https://sansebatech.github.io/xt5-control/descargas/","installUrl":"https://sansebatech.github.io/xt5-control/descargas/","description":"App Android gratuita y open source para el Vortex XT5 Dual Pro: batería real por Bluetooth, viajes con la pantalla apagada, rutas con clima, mapas offline, reruteo automático y panel web o de escritorio.","featureList":["Telemetría Bluetooth LE EROBOT de solo lectura","Pronóstico por hora a la hora de salida y penalización por lluvia","Reconexión automática del EROBOT","Grabación de viajes con pantalla apagada","Mapa offline por zona elegida en el mapa","Reruteo automático offline","Consumo real por viaje y por tramo","Panel web PWA y app opcional para Windows"],"author":{"@type":"Organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"ARS"}}</script>
   <script src="./app.js?v=3822baa2" defer></script>
   <script src="./analytics-config.js?v=ab69d2bc" defer></script>
   <script src="./analytics.js?v=7242d5f8" defer></script>
@@ -56,7 +56,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Versión</span><b>v1.1.5</b></div>
+          <div><span>Versión</span><b>v1.1.6</b></div>
           <div><span>Licencia</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -98,7 +98,7 @@
           </div>
           <ul class="hero-facts">
             <li><b>Android 8+</b> · APK liviano</li>
-            <li><b>Sin mapas embebidos</b> · packs o zona propia</li>
+            <li><b>Sin mapas embebidos</b> · elegís tu zona</li>
             <li><b>ES / EN</b> · claro, oscuro o sistema</li>
             <li><b>MIT</b> · código abierto</li>
           </ul>
@@ -122,7 +122,7 @@
               </div>
             </div>
           </div>
-          <div class="hero-stage__foot"><span>Captura real de la app en modo demo. La captura sigue el tema del sitio.</span><span>v1.1.5</span></div>
+          <div class="hero-stage__foot"><span>Captura real de la app en modo demo. La captura sigue el tema del sitio.</span><span>v1.1.6</span></div>
         </div>
       </section>
 
@@ -159,7 +159,7 @@
     <rect x="176" y="34" width="144" height="74" rx="10"/>
     <text class="flow-label" x="248" y="60" text-anchor="middle">App Android</text>
     <text class="flow-sub" x="248" y="76" text-anchor="middle">modelo · GPS · clima</text>
-    <text class="flow-sub" x="248" y="90" text-anchor="middle">packs offline · voz</text>
+    <text class="flow-sub" x="248" y="90" text-anchor="middle">mapa offline · voz</text>
   </g>
   <g class="flow-node">
     <rect x="382" y="38" width="128" height="66" rx="10"/>
@@ -170,7 +170,7 @@
   <g class="flow-node">
     <rect x="176" y="146" width="144" height="62" rx="10"/>
     <text class="flow-label" x="248" y="171" text-anchor="middle">Ruta y desvíos</text>
-    <text class="flow-sub" x="248" y="186" text-anchor="middle">A* offline en el pack</text>
+    <text class="flow-sub" x="248" y="186" text-anchor="middle">A* offline en la zona</text>
     <text class="flow-sub" x="248" y="199" text-anchor="middle">vibra · habla · recalcula</text>
   </g>
   <g class="flow-node flow-node--accent">
@@ -220,7 +220,7 @@
       <div class="feature-panel" id="ft-panel-viaje" role="tabpanel" aria-labelledby="ft-tab-viaje" hidden>
         <div class="split__copy">
           <h3>Grabación con la pantalla apagada y reruteo solo</h3>
-          <p>El servicio en primer plano sigue tomando GPS y batería con el teléfono guardado. Si te alejás más de 28 metros de la ruta durante 3 segundos en movimiento, vibra, dice «Te desviaste, recalculando» y recalcula con el motor A* nativo sobre el pack offline, respetando sentidos únicos y las paradas que faltan.</p>
+          <p>El servicio en primer plano sigue tomando GPS y batería con el teléfono guardado. Si te alejás más de 28 metros de la ruta durante 3 segundos en movimiento, vibra, dice «Te desviaste, recalculando» y recalcula con el motor A* nativo sobre el mapa offline guardado, respetando sentidos únicos y las paradas que faltan.</p>
           <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Indicaciones por voz y vibración para cada giro, con nombre de calle</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>ETA por parada con velocidad reciente y llegada real registrada</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Consumo real por tramo entre paradas en el resumen del viaje</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Exportación GPX y CSV, y texto para compartir</span></li></ul>
         </div>
         <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="./capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con mapa, estadísticas y consumo real"><figcaption>Resumen de ejemplo con consumo real y comparación con el plan.</figcaption></figure></div>
@@ -228,8 +228,8 @@
       <div class="feature-panel" id="ft-panel-mapas" role="tabpanel" aria-labelledby="ft-tab-mapas" hidden>
         <div class="split__copy">
           <h3>Sin mapas embebidos: elegís qué guardar</h3>
-          <p>El APK base pesa unos 10,4 MB y no trae ninguna ciudad. Desde Ajustes descargás un pack del catálogo o marcás una zona directamente en el mapa, como en Google Maps. La app baja los tiles y arma el grafo de calles y lugares para buscar, calcular y rerutear sin conexión.</p>
-          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Zona propia de hasta 1200 tiles y unos 1200 km² con zooms adaptativos</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Tiles OSM servidos con protocolo propio y grafo para ruteo offline</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Modo avión: mapa, búsqueda, planificación y reruteo funcionan sin SIM</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Datos © OpenStreetMap contributors (ODbL)</span></li></ul>
+          <p>El APK base pesa unos 10,4 MB y no trae mapas embebidos. Desde Ajustes → Mapas marcás una zona directamente en el mapa, como en Google Maps: movés el encuadre, elegís el nombre y la app descarga los tiles, las calles y los lugares de ese lugar para buscar, calcular y rerutear sin conexión.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Zona de hasta 1200 tiles y unos 1200 km² con zooms adaptativos</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Podés guardar varias zonas y elegir cuál queda activa</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Modo avión: mapa, búsqueda, planificación y reruteo funcionan sin SIM</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Datos © OpenStreetMap contributors (ODbL)</span></li></ul>
         </div>
         <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="./capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="Panel de viajes de XT5 Control en la PC"><figcaption>El panel web muestra los viajes importados o sincronizados.</figcaption></figure></div>
       </div>
@@ -349,7 +349,8 @@
             <p>El cockpit usa el mismo modelo físico que la app: peso del XT5, batería útil, resistencia del aire, rodadura y eficiencia. Probá cambiar la batería, el peso, la velocidad o activar lluvia y mirá cómo cambian el consumo y la autonomía.</p>
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17.5a4 4 0 0 1-.4-8 5.4 5.4 0 0 1 10.5 1.3A3.4 3.4 0 0 1 16.8 17.5z"/><path d="M9 13.5l2 2 3.5-3.6"/></svg><span><b>Novedad v1.1.5:</b> clima por hora a la hora de salida y penalización por lluvia, con el mismo efecto que probás acá.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17.5a4 4 0 0 1-.4-8 5.4 5.4 0 0 1 10.5 1.3A3.4 3.4 0 0 1 16.8 17.5z"/><path d="M9 13.5l2 2 3.5-3.6"/></svg><span><b>Novedad v1.1.6:</b> clima por hora a la hora de salida y penalización por lluvia, con el mismo efecto que probás acá.</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="16" height="8" rx="1.8"/><path d="M21 10.5v3"/><path d="M6.5 10.5h6v3h-6z" fill="currentColor" stroke="none"/></svg><span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -403,7 +404,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.1.5 · MIT</span>
+          <span>XT5 Control · v1.1.6 · MIT</span>
           <span>Proyecto independiente, sin afiliación con Vortex ni MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

@@ -10,7 +10,7 @@ function downloadBlock(ctx) {
           <article class="download-card" id="android">
             <span class="kicker">Android · v${v}</span>
             <h3>APK para Android 8 o superior</h3>
-            <p>La app completa para el teléfono: batería real por Bluetooth, viajes con la pantalla apagada, rutas y mapas offline, voz, vibración y reruteo automático si te desviás. No trae mapas embebidos: descargás un pack de ciudad o elegís tu propia zona en el mapa.</p>
+            <p>La app completa para el teléfono: batería real por Bluetooth, viajes con la pantalla apagada, rutas y mapas offline, voz, vibración y reruteo automático si te desviás. No trae mapas embebidos: elegís tu propia zona en el mapa y la guardás en el teléfono para usar sin conexión.</p>
             <div class="actions">
               <a class="btn btn--primary" href="${apkUrl}" data-track="descarga-apk">${ctx.I.download}Descargar APK v${v}</a>
               <a class="btn" href="${ctx.rel('panel')}" data-track="panel-web">Abrir panel web</a>
@@ -105,7 +105,7 @@ const FLOW_SVG = `
     <rect x="176" y="34" width="144" height="74" rx="10"/>
     <text class="flow-label" x="248" y="60" text-anchor="middle">App Android</text>
     <text class="flow-sub" x="248" y="76" text-anchor="middle">modelo · GPS · clima</text>
-    <text class="flow-sub" x="248" y="90" text-anchor="middle">packs offline · voz</text>
+    <text class="flow-sub" x="248" y="90" text-anchor="middle">mapa offline · voz</text>
   </g>
   <g class="flow-node">
     <rect x="382" y="38" width="128" height="66" rx="10"/>
@@ -116,7 +116,7 @@ const FLOW_SVG = `
   <g class="flow-node">
     <rect x="176" y="146" width="144" height="62" rx="10"/>
     <text class="flow-label" x="248" y="171" text-anchor="middle">Ruta y desvíos</text>
-    <text class="flow-sub" x="248" y="186" text-anchor="middle">A* offline en el pack</text>
+    <text class="flow-sub" x="248" y="186" text-anchor="middle">A* offline en la zona</text>
     <text class="flow-sub" x="248" y="199" text-anchor="middle">vibra · habla · recalcula</text>
   </g>
   <g class="flow-node flow-node--accent">
@@ -169,7 +169,7 @@ const FEATURES = [
     icon: 'map',
     tab: 'Viaje y desvíos',
     title: 'Grabación con la pantalla apagada y reruteo solo',
-    text: 'El servicio en primer plano sigue tomando GPS y batería con el teléfono guardado. Si te alejás más de 28 metros de la ruta durante 3 segundos en movimiento, vibra, dice «Te desviaste, recalculando» y recalcula con el motor A* nativo sobre el pack offline, respetando sentidos únicos y las paradas que faltan.',
+    text: 'El servicio en primer plano sigue tomando GPS y batería con el teléfono guardado. Si te alejás más de 28 metros de la ruta durante 3 segundos en movimiento, vibra, dice «Te desviaste, recalculando» y recalcula con el motor A* nativo sobre el mapa offline guardado, respetando sentidos únicos y las paradas que faltan.',
     bullets: ['Indicaciones por voz y vibración para cada giro, con nombre de calle', 'ETA por parada con velocidad reciente y llegada real registrada', 'Consumo real por tramo entre paradas en el resumen del viaje', 'Exportación GPX y CSV, y texto para compartir'],
     media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con mapa, estadísticas y consumo real"><figcaption>Resumen de ejemplo con consumo real y comparación con el plan.</figcaption></figure>`,
   },
@@ -178,8 +178,8 @@ const FEATURES = [
     icon: 'map',
     tab: 'Mapas offline',
     title: 'Sin mapas embebidos: elegís qué guardar',
-    text: 'El APK base pesa unos 10,4 MB y no trae ninguna ciudad. Desde Ajustes descargás un pack del catálogo o marcás una zona directamente en el mapa, como en Google Maps. La app baja los tiles y arma el grafo de calles y lugares para buscar, calcular y rerutear sin conexión.',
-    bullets: ['Zona propia de hasta 1200 tiles y unos 1200 km² con zooms adaptativos', 'Tiles OSM servidos con protocolo propio y grafo para ruteo offline', 'Modo avión: mapa, búsqueda, planificación y reruteo funcionan sin SIM', 'Datos © OpenStreetMap contributors (ODbL)'],
+    text: 'El APK base pesa unos 10,4 MB y no trae mapas embebidos. Desde Ajustes → Mapas marcás una zona directamente en el mapa, como en Google Maps: movés el encuadre, elegís el nombre y la app descarga los tiles, las calles y los lugares de ese lugar para buscar, calcular y rerutear sin conexión.',
+    bullets: ['Zona de hasta 1200 tiles y unos 1200 km² con zooms adaptativos', 'Podés guardar varias zonas y elegir cuál queda activa', 'Modo avión: mapa, búsqueda, planificación y reruteo funcionan sin SIM', 'Datos © OpenStreetMap contributors (ODbL)'],
     media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="Panel de viajes de XT5 Control en la PC"><figcaption>El panel web muestra los viajes importados o sincronizados.</figcaption></figure>`,
   },
   {
@@ -259,7 +259,7 @@ export const ES = {
           </div>
           <ul class="hero-facts">
             <li><b>Android 8+</b> · APK liviano</li>
-            <li><b>Sin mapas embebidos</b> · packs o zona propia</li>
+            <li><b>Sin mapas embebidos</b> · elegís tu zona</li>
             <li><b>ES / EN</b> · claro, oscuro o sistema</li>
             <li><b>MIT</b> · código abierto</li>
           </ul>
@@ -342,6 +342,7 @@ export const ES = {
             <p>El cockpit usa el mismo modelo físico que la app: peso del XT5, batería útil, resistencia del aire, rodadura y eficiencia. Probá cambiar la batería, el peso, la velocidad o activar lluvia y mirá cómo cambian el consumo y la autonomía.</p>
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
+              <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
               <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> clima por hora a la hora de salida y penalización por lluvia, con el mismo efecto que probás acá.</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
@@ -440,7 +441,7 @@ export const ES = {
             <span class="kicker">03 · Viaje y reruteo</span>
             <h2>Se graba con la pantalla apagada y recalcula solo</h2>
             <p>Al tocar «Comenzar viaje», un servicio en primer plano registra GPS, velocidad, batería y voltaje. El teléfono puede ir en la riñonera: las indicaciones de giro salen por voz y vibración, y la notificación fija muestra distancia y tiempo restantes.</p>
-            <p>Si te alejás más de 28 metros durante 3 segundos en movimiento, la app confirma el desvío, vibra, habla y recalcula con A* offline sobre el pack de la ciudad o de tu zona propia. Actualiza el mapa, las paradas, la ETA y las indicaciones.</p>
+            <p>Si te alejás más de 28 metros durante 3 segundos en movimiento, la app confirma el desvío, vibra, habla y recalcula con A* offline sobre el mapa guardado de tu zona. Actualiza el mapa, las paradas, la ETA y las indicaciones.</p>
             <ul class="feature-list">
               <li>${ctx.I.check}<span>ETA por parada con velocidad reciente y hora real de paso</span></li>
               <li>${ctx.I.check}<span>Reruteo nativo en el servicio, no depende de la pantalla encendida</span></li>
@@ -457,10 +458,10 @@ export const ES = {
       <section data-reveal>
         <div class="split split--reverse">
           <div class="split__copy">
-            <span class="kicker">04 · Mapas offline</span>
-            <h2>Packs por ciudad o una zona dibujada en el mapa</h2>
-            <p>El APK no incluye mapas. En Ajustes → Mapas offline ves el catálogo público y descargás el pack de una ciudad, o abrís «Elegir zona en el mapa» para marcar un encuadre con el buscador y tu ubicación. La app baja los tiles, arma el grafo de calles y guarda los lugares para buscar sin internet.</p>
-            <p>Los packs son ZIP con tiles OSM, grafo y lugares. El ruteo offline no depende de los tiles: funciona en modo avión siempre que el área esté dentro de la cobertura guardada.</p>
+            <span class="kicker">04 · Mapa offline</span>
+            <h2>Tu zona en el mapa, guardada para usar sin internet</h2>
+            <p>El APK no incluye mapas. En Ajustes → Mapas tocás «Elegir zona en el mapa»: movés el mapa, encuadrás el área donde te movés (con buscador y tu ubicación) y la app descarga las calles, los lugares y los tiles en el teléfono. Podés guardar varias zonas y elegir cuál está activa.</p>
+            <p>Cada zona guardada incluye tiles OSM, grafo de calles y lugares. El ruteo offline no depende de los tiles: funciona en modo avión siempre que el área esté dentro de la cobertura guardada.</p>
             <ul class="feature-list">
               <li>${ctx.I.check}<span>Hasta 1200 tiles y 0,12 grados cuadrados (unos 1200 km²) con zooms adaptativos</span></li>
               <li>${ctx.I.check}<span>Tiles servidos a MapLibre con protocolo propio desde el teléfono</span></li>
@@ -594,7 +595,7 @@ export const ES = {
             <span class="kicker">Lo que construimos</span>
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
-            <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el ruteo offline con packs descargables, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
+            <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el mapa offline por zona elegida en el mapa, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
             <p>La versión ${ctx.VERSION} suma el pronóstico del clima a la hora de salida con penalización por lluvia, la reconexión automática del EROBOT y el registro de consumo real por tramo entre paradas.</p>
           </div>
           <div class="split__media">
@@ -665,12 +666,13 @@ export const ES = {
         </div>
         <ol class="timeline">
           <li><span>v1.0.0 · 2026-12-19</span><b>Primera versión para Android</b><p>Telemetría BLE EROBOT, viajes con pantalla apagada, mapas offline, voz, favoritos y respaldo.</p></li>
-          <li><span>v1.1.0 · 2026-12-19</span><b>Reruteo automático y mapas por packs</b><p>A* nativo para recalcular en viaje, packs descargables sin mapas embebidos, app open source y actualizaciones opcionales.</p></li>
+          <li><span>v1.1.0 · 2026-12-19</span><b>Reruteo automático y mapas offline descargables</b><p>A* nativo para recalcular en viaje, mapas offline sin mapas embebidos, app open source y actualizaciones opcionales.</p></li>
           <li><span>v1.1.1 · 2026-12-19</span><b>App de escritorio nativa y mapa ampliable</b><p>Un solo .exe en C# para Windows, mapa según tema claro u oscuro y botón para ampliarlo.</p></li>
           <li><span>v1.1.2 · 2026-12-19</span><b>Tema claro, ubicación y donaciones USDT</b><p>Mapa más despejado, ubicación automática, botón «Mi ubicación», correcciones de contraste y USDT como donación.</p></li>
           <li><span>v1.1.3 · 2026-12-19</span><b>Vigilancia experimental y tutorial</b><p>Servicio de vigilancia al estacionar, tutorial de primer uso, Ajustes por pestañas y tutorial del panel de PC.</p></li>
           <li><span>v1.1.4 · 2026-12-19</span><b>Pruebas de campo y proyecto independiente</b><p>Checklist de campo con exportación CSV, aviso de independencia visible y panel web como opción recomendada.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Clima por hora, reconexión y consumo por tramo</b><p>Pronóstico a la hora de salida con penalización por lluvia, reconexión automática del EROBOT y Wh/km por tramo en el resumen.</p></li>
+          <li><span>v1.1.5 · 2026-12-20</span><b>Clima por hora, reconexión y consumo por tramo</b><p>Pronóstico a la hora de salida con penalización por lluvia, reconexión automática del EROBOT y Wh/km por tramo en el resumen.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Nuevo icono, mapa offline sin catálogo y tutorial que pregunta</b><p>Logo e icono nuevos, se quitó el catálogo de packs (solo zona elegida en el mapa), el tutorial de primer uso ofrece guardar un mapa offline y abre el selector de zona, y la tarjeta de mapa offline muestra las zonas guardadas.</p></li>
         </ol>
       </section>
 
@@ -694,14 +696,15 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.',
+        notes: 'Nuevo logo e icono de la app; mapa offline solo por zona elegida en el mapa (sin catálogo de packs); el tutorial de primer uso pregunta si querés guardar un mapa y abre el selector de zona; tarjeta de mapa offline con zonas guardadas.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
+      { v: '1.1.5', date: '2026-12-20', notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
       { v: '1.1.4', date: '2026-12-19', notes: 'Pruebas de campo en Ajustes → Datos con checklist y CSV; aviso de proyecto independiente; panel web recomendado y .exe opcional.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
       { v: '1.1.3', date: '2026-12-19', notes: 'Vigilancia experimental al estacionar, tutorial de primer uso y Ajustes por pestañas.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Windows .exe</a>' },
       { v: '1.1.2', date: '2026-12-19', notes: 'Tema claro corregido, mapa con marcadores compactos, ubicación automática y donaciones USDT.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-desktop-1.1.2.exe">Windows .exe</a>' },
       { v: '1.1.1', date: '2026-12-19', notes: 'App de escritorio nativa en un .exe, mapa según tema y mapa ampliable.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-desktop-1.1.1.exe">Windows .exe</a>' },
-      { v: '1.1.0', date: '2026-12-19', notes: 'Reruteo automático offline en viaje, mapas por packs descargables y proyecto open source.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a>' },
+      { v: '1.1.0', date: '2026-12-19', notes: 'Reruteo automático offline en viaje, mapas offline descargables y proyecto open source.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a>' },
       { v: '1.0.0', date: '2026-12-19', notes: 'Primera versión para Android 8+ con telemetría BLE, viajes, voz y respaldo.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk">APK</a>' },
     ];
     return `
@@ -731,15 +734,15 @@ export const ES = {
 
   faq(ctx) {
     const qs = [
-      ['¿XT5 Control funciona sin internet y sin SIM?', '<p>Sí. En el APK descargás el pack de tu ciudad o elegís una zona en el mapa (tiles, grafo y lugares). Después podés buscar, planificar, navegar y recalcular aunque estés en modo avión, con la pantalla apagada. La telemetría llega por Bluetooth y el GPS es del teléfono.</p>'],
+      ['¿XT5 Control funciona sin internet y sin SIM?', '<p>Sí. En el APK elegís una zona en el mapa y la guardás en el teléfono (tiles, calles y lugares). Después podés buscar, planificar, navegar y recalcular aunque estés en modo avión, con la pantalla apagada. La telemetría llega por Bluetooth y el GPS es del teléfono.</p>'],
       ['¿Sirve para otros monopatines?', '<p>No. El proyecto está hecho y probado para el Vortex XT5 Dual Pro con módulo EROBOT. El parser BLE y el modelo de consumo usan datos específicos de ese scooter, así que en otro modelo las lecturas y la autonomía no serían confiables.</p>'],
       ['¿El XT5 tiene Bluetooth aunque los vendedores no lo mencionen?', '<p>Sí. Las publicaciones de venta y la ficha comercial del XT5 Dual Pro no mencionan Bluetooth, pero la unidad probada trae un módulo EROBOT que transmite telemetría por Bluetooth LE. XT5 Control lo lee en modo solo lectura: no envía comandos al scooter. El alcance depende de que el scooter esté encendido y cerca del teléfono.</p>'],
       ['¿Es una app oficial de Vortex?', '<p>No. XT5 Control es un proyecto independiente y open source con licencia MIT, sin afiliación con Vortex ni MAXWHEEL. Las marcas pertenecen a sus dueños. La app lee la telemetría del módulo EROBOT en modo solo lectura.</p>'],
       ['¿Cómo calcula el clima y la lluvia?', '<p>Cuando calculás una ruta, si elegís «Salir ahora» consulta el clima actual; si programás una salida hasta 7 días adelante, pide el pronóstico horario más cercano a esa hora a Open-Meteo. Con lluvia, el modelo aumenta la resistencia a la rodadura, baja la eficiencia y reduce un poco la velocidad, y muestra un aviso con la intensidad y la probabilidad.</p>'],
       ['¿Qué hace la reconexión automática del EROBOT?', '<p>Si el Bluetooth se corta mientras la app sigue abierta o hay un viaje activo, vuelve a buscar el EROBOT sola con espera creciente entre intentos. En el Garaje ves el estado «Reconectando» y podés cancelar la búsqueda cuando quieras. Si el scooter está apagado o lejos, los reintentos continúan hasta que lo canceles.</p>'],
       ['¿Qué es el consumo por tramo?', '<p>Durante un viaje planificado, la app registra la batería al pasar cada parada y calcula distancia, caída de batería y Wh/km de ese tramo, además del consumo total del viaje. En el resumen ves cada tramo y en Salud de batería quedan los últimos viajes con su consumo.</p>'],
-      ['¿La app viene con el mapa de alguna ciudad?', '<p>No. El APK base pesa unos 10,4 MB y arranca sin ciudad fija. Para usar sin internet, entrá a Ajustes → Mapas offline y descargá un pack del catálogo o elegí un área directamente en el mapa.</p>'],
-      ['¿Puedo usar un mapa que descargué en Google Maps?', '<p>No. Esos mapas quedan dentro de Google Maps. En XT5 Control elegís una zona o descargás un pack basado en OpenStreetMap. También podés exportar tus recorridos en GPX para abrirlos en otras apps.</p>'],
+      ['¿La app viene con mapas?', '<p>No. El APK base pesa unos 10,4 MB y arranca sin mapas embebidos. Para usar sin internet, entrá a Ajustes → Mapas y elegí la zona donde te movés directamente en el mapa.</p>'],
+      ['¿Puedo usar un mapa que descargué en Google Maps?', '<p>No. Esos mapas quedan dentro de Google Maps. En XT5 Control elegís una zona en el mapa y la app guarda lo necesario (OpenStreetMap) para usarla sin conexión. También podés exportar tus recorridos en GPX para abrirlos en otras apps.</p>'],
       ['¿Qué necesita el teléfono?', '<p>Android 8.0 o superior (recomendado Android 10+), GPS y espacio libre. Para leer la batería del XT5 hace falta Bluetooth; la app igual sirve para planificar rutas sin conectarse. Funciona en cualquier marca de Android; no es para iPhone.</p>'],
       ['¿La versión web graba en segundo plano?', '<p>No. En <a href="' + ctx.rel('app') + '">/app/</a> podés planificar, calcular autonomía, ver el estado con Web Bluetooth y exportar, pero no graba con la pantalla apagada ni recalcula sola. Para eso está el APK.</p>'],
       ['¿Panel web o app de escritorio para Windows?', '<p>El panel web es la opción recomendada: se abre en el navegador sin instalar nada e importás el respaldo del APK. La app de escritorio es opcional y sirve para sincronizar los viajes automáticamente por Wi‑Fi. Windows SmartScreen avisa porque no tiene firma comercial; en Descargas están los pasos y el hash SHA-256.</p>'],
@@ -792,7 +795,7 @@ export const ES = {
             <ul>
               <li>Viajes grabados con track GPS, batería, velocidad y resumen, en el almacenamiento interno de la app.</li>
               <li>Ajustes, tema, idioma, favoritos, mantenimiento, seguridad y estado de las pruebas de campo.</li>
-              <li>Packs de mapas descargados (tiles, grafo y lugares) y configuración de sincronización con la PC.</li>
+              <li>Zonas de mapa offline guardadas (tiles, grafo y lugares) y configuración de sincronización con la PC.</li>
               <li>Las tramas Bluetooth se procesan en memoria y se pueden exportar a CSV solo si vos lo pedís.</li>
             </ul>
           </article>
@@ -816,8 +819,8 @@ export const ES = {
               <li><strong>OSRM:</strong> matriz de distancias para ordenar paradas.</li>
               <li><strong>Photon:</strong> búsqueda de direcciones y geocodificación inversa.</li>
               <li><strong>Open-Meteo:</strong> clima actual o pronóstico por hora para la salida.</li>
-              <li><strong>Overpass:</strong> solo al armar una zona offline personalizada.</li>
-              <li><strong>GitHub:</strong> actualizaciones opcionales, descarga de packs y reportes de Issues.</li>
+              <li><strong>Overpass:</strong> solo al guardar una zona de mapa offline.</li>
+              <li><strong>GitHub:</strong> actualizaciones opcionales y reportes de Issues.</li>
             </ul>
           </article>
           <article class="card">
@@ -837,7 +840,7 @@ export const ES = {
           <div class="split__copy">
             <span class="kicker">Control y borrado</span>
             <h2>Vos decidís qué se guarda</h2>
-            <p>Podés borrar viajes y packs desde la app, limpiar los datos de la app en Android o borrar los viajes del panel web desde la propia interfaz. Los respaldos JSON, GPX y CSV se generan solo cuando los exportás y quedan donde vos los guardes.</p>
+            <p>Podés borrar viajes y zonas offline desde la app, limpiar los datos de la app en Android o borrar los viajes del panel web desde la propia interfaz. Los respaldos JSON, GPX y CSV se generan solo cuando los exportás y quedan donde vos los guardes.</p>
             <p>El diagnóstico copiable no incluye tokens ni ubicación exacta. El token de sincronización con la PC se guarda en el teléfono y se excluye de los respaldos.</p>
             <p>Las donaciones se hacen por fuera de la app, copiando un alias o una dirección y transfiriendo desde tu billetera. XT5 Control no procesa pagos ni ve tus datos financieros.</p>
           </div>

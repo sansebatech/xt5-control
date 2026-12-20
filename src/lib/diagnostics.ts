@@ -100,7 +100,7 @@ export function buildSupportReport(input: SupportReportInput): string {
   if (input.offlinePack) {
     const pack = input.offlinePack;
     lines.push(
-      `${en ? 'Offline pack' : 'Pack offline'}: ${en ? 'tiles' : 'tiles'} ${mark(pack.tiles)} · ${en ? 'graph' : 'grafo'} ${mark(pack.graph)} · ${en ? 'places' : 'lugares'} ${mark(pack.places)}`,
+      `${en ? 'Offline map' : 'Mapa offline'}: ${en ? 'tiles' : 'tiles'} ${mark(pack.tiles)} · ${en ? 'graph' : 'grafo'} ${mark(pack.graph)} · ${en ? 'places' : 'lugares'} ${mark(pack.places)}`,
     );
   }
   const sizeKb = input.tripsBytes !== undefined && input.tripsBytes > 0 ? ` (${(input.tripsBytes / 1024).toFixed(1)} KB)` : '';

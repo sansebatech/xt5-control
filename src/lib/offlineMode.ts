@@ -111,9 +111,9 @@ export function isWithinActiveCoverage(lon: number, lat: number, marginDeg = 0.0
 export function offlineCoverageErrorMessage(): string {
   const title = activeCoverage.title;
   if (title) {
-    return `Fuera de cobertura offline de ${title}. El pack descargado cubre esa zona; elegí puntos dentro de la cobertura, descargá otro pack o conectate a internet.`;
+    return `Fuera de cobertura del mapa offline de ${title}. Elegí puntos dentro de la zona guardada, descargá otra zona o conectate a internet.`;
   }
-  return 'Fuera de cobertura del pack de mapas descargado. Elegí puntos dentro de la zona cubierta, descargá otro pack o conectate a internet.';
+  return 'Fuera de cobertura del mapa offline guardado. Elegí puntos dentro de la zona guardada, descargá otra zona o conectate a internet.';
 }
 
 export function loadHome(): HomeLocation | null {

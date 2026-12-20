@@ -4,24 +4,32 @@ import { Icon, type IconName } from '../Icons';
 import { Modal } from '../Modal';
 
 interface TutorialStep {
+  id: string;
   icon: IconName;
   title: string;
   body: string;
 }
 
 const STEPS: TutorialStep[] = [
-  { icon: 'gauge', title: 'tutorial.garage.title', body: 'tutorial.garage.body' },
-  { icon: 'route', title: 'tutorial.route.title', body: 'tutorial.route.body' },
-  { icon: 'clock', title: 'tutorial.trip.title', body: 'tutorial.trip.body' },
-  { icon: 'download', title: 'tutorial.offline.title', body: 'tutorial.offline.body' },
-  { icon: 'settings', title: 'tutorial.settings.title', body: 'tutorial.settings.body' },
-  { icon: 'battery', title: 'tutorial.pc.title', body: 'tutorial.pc.body' },
+  { id: 'garage', icon: 'gauge', title: 'tutorial.garage.title', body: 'tutorial.garage.body' },
+  { id: 'route', icon: 'route', title: 'tutorial.route.title', body: 'tutorial.route.body' },
+  { id: 'trip', icon: 'clock', title: 'tutorial.trip.title', body: 'tutorial.trip.body' },
+  { id: 'offline', icon: 'download', title: 'tutorial.offline.title', body: 'tutorial.offline.body' },
+  { id: 'settings', icon: 'settings', title: 'tutorial.settings.title', body: 'tutorial.settings.body' },
+  { id: 'pc', icon: 'battery', title: 'tutorial.pc.title', body: 'tutorial.pc.body' },
 ];
 
-export function ApkTutorialModal({ onClose }: { onClose: () => void }) {
+interface ApkTutorialModalProps {
+  onClose: () => void;
+  /** En el APK: cierra el tutorial y abre el selector de zona para el mapa offline. */
+  onOpenOfflineZone?: () => void;
+}
+
+export function ApkTutorialModal({ onClose, onOpenOfflineZone }: ApkTutorialModalProps) {
   const [index, setIndex] = useState(0);
   const step = STEPS[index];
   const last = index === STEPS.length - 1;
+  const offlineStep = step.id === 'offline' && Boolean(onOpenOfflineZone);
 
   return (
     <Modal
@@ -35,14 +43,34 @@ export function ApkTutorialModal({ onClose }: { onClose: () => void }) {
               {t('tutorial.back')}
             </button>
           ) : null}
-          <button
-            type="button"
-            className="btn btn--primary"
-            data-autofocus
-            onClick={() => (last ? onClose() : setIndex((value) => value + 1))}
-          >
-            {last ? t('tutorial.done') : t('tutorial.next')}
-          </button>
+          {offlineStep ? (
+            <>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                onClick={() => setIndex((value) => value + 1)}
+              >
+                {t('tutorial.offline.later')}
+              </button>
+              <button
+                type="button"
+                className="btn btn--primary"
+                data-autofocus
+                onClick={onOpenOfflineZone}
+              >
+                {t('tutorial.offline.choose')}
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary"
+              data-autofocus
+              onClick={() => (last ? onClose() : setIndex((value) => value + 1))}
+            >
+              {last ? t('tutorial.done') : t('tutorial.next')}
+            </button>
+          )}
         </>
       }
     >
@@ -52,6 +80,9 @@ export function ApkTutorialModal({ onClose }: { onClose: () => void }) {
         </span>
         <h3>{t(step.title)}</h3>
         <p>{t(step.body)}</p>
+        {step.id === 'offline' && !onOpenOfflineZone ? (
+          <p className="tutorial-step__hint">{t('tutorial.offline.webNote')}</p>
+        ) : null}
         {last ? <p className="tutorial-step__hint">{t('tutorial.reopenHint')}</p> : null}
       </div>
       <div className="tutorial-dots" aria-hidden="true">

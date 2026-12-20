@@ -5,7 +5,7 @@ import type { ThemeMode } from '../../hooks/useNative';
 import type { ScooterSettings } from '../../types';
 import { loadPcSyncConfig, normalizePcUrl, savePcSyncConfig, syncTripsToPc } from '../../lib/pcSync';
 import { t, type LangPref } from '../../lib/i18n';
-import { ApkMapPacksCard } from './ApkMapPacksCard';
+import { ApkOfflineMapCard } from './ApkOfflineMapCard';
 import { ApkUpdatesCard } from './ApkUpdatesCard';
 import { reservePctOf, MIN_RESERVE_PCT, MAX_RESERVE_PCT } from '../../lib/reserve';
 import type { FavoritePlace } from '../../lib/places';
@@ -645,7 +645,7 @@ export function ApkSettings({
 
       {tab === 'general' ? <ApkUpdatesCard /> : null}
 
-      {tab === 'maps' ? <ApkMapPacksCard onPacksChanged={() => void refreshStatus()} /> : null}
+      {tab === 'maps' ? <ApkOfflineMapCard onPacksChanged={() => void refreshStatus()} /> : null}
 
       {tab === 'data' ? (
         <ApkDiagnosticsCard
