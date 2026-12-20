@@ -16,6 +16,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.os.VibratorManager;
 import android.provider.Settings;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -101,9 +102,32 @@ public final class Xt5AlarmController {
         return PendingIntent.getBroadcast(ctx, 42, silence, flags);
     }
 
+    private static Vibrator getVibrator(Context ctx) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                VibratorManager vm = (VibratorManager) ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) return vm.getDefaultVibrator();
+            } catch (Exception ignored) {}
+        }
+        return (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+    }
+
+    private static void cancelVibration(Context ctx) {
+        try {
+            Vibrator vibrator = getVibrator(ctx);
+            if (vibrator != null) vibrator.cancel();
+        } catch (Exception ignored) {}
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            try {
+                VibratorManager vm = (VibratorManager) ctx.getSystemService(Context.VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) vm.cancel();
+            } catch (Exception ignored) {}
+        }
+    }
+
     private static void vibrateOnce(Context ctx, long[] pattern) {
         try {
-            Vibrator vibrator = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            Vibrator vibrator = getVibrator(ctx);
             if (vibrator == null || !vibrator.hasVibrator()) return;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
@@ -142,7 +166,7 @@ public final class Xt5AlarmController {
         sirenActive = true;
         startSirenSound(ctx);
         try {
-            Vibrator vibrator = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
+            Vibrator vibrator = getVibrator(ctx);
             if (vibrator != null && vibrator.hasVibrator()) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     vibrator.vibrate(VibrationEffect.createWaveform(VIBRATE_PATTERN, 0));
@@ -224,8 +248,7 @@ public final class Xt5AlarmController {
             if (sirenHandler != null && sirenStopTask != null) sirenHandler.removeCallbacks(sirenStopTask);
             sirenHandler = null;
             sirenStopTask = null;
-            Vibrator vibrator = (Vibrator) ctx.getSystemService(Context.VIBRATOR_SERVICE);
-            if (vibrator != null) vibrator.cancel();
+            cancelVibration(ctx);
         } catch (Exception ignored) {}
         sirenActive = false;
         try {

@@ -1,10 +1,10 @@
 ﻿import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.20';
-export const VERSION_CODE = 22;
-export const APK_SIZE = 10_805_762;
-export const APK_SHA = '39cb853b5c7bef2990f7294772a76ab56025e3d5a3d63b8b806e365dcf62583a';
+export const VERSION = '1.1.21';
+export const VERSION_CODE = 23;
+export const APK_SIZE = 10_805_958;
+export const APK_SHA = '95f8b66531f78ded42385664cb91802553c73c5e4eb22d31c7847fed53fec278';
 // El .exe de escritorio quedÃ³ discontinuado; se conservan los valores histÃ³ricos sin uso en el sitio.
 export const EXE_SIZE = 0;
 export const EXE_SHA = '';
@@ -338,5 +338,6 @@ ${content}
 </html>
 `;
 }
+
 
 

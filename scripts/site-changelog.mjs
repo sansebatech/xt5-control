@@ -4,6 +4,28 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.21',
+    date: '2026-12-20',
+    es: {
+      title: 'Arreglo de vibración de la sirena',
+      summary: 'Al tocar «Silenciar» o desactivar la sirena ahora se detiene también la vibración repetida en Android 12+ (VibratorManager).',
+      items: [
+        'La sirena de alarma cancela sonido y vibración al tocar «Silenciar», al tocar el cartel de la app o al desactivar la opción en Ajustes.',
+        'Se usa VibratorManager en Android 12+ para asegurar la cancelación también en equipos OPPO/ColorOS.',
+      ],
+    },
+    en: {
+      title: 'Siren vibration fix',
+      summary: 'Tapping “Silence” or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager).',
+      items: [
+        'The alarm siren cancels sound and vibration when tapping “Silence”, tapping the in-app banner or turning the option off in Settings.',
+        'Uses VibratorManager on Android 12+ to ensure cancellation on OPPO/ColorOS devices too.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.20',
     date: '2026-12-20',
     es: {

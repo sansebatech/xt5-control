@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> in <strong>Settings → Scooter → Scooter alerts</strong> you can enable the alarm siren until silenced, the connection-lost alert for the scooter (vibration and notification; no alert on manual disconnect) and test the alert.</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> alarm siren fix: tapping “Silence” or turning it off also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>

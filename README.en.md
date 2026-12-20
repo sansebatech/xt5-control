@@ -71,7 +71,7 @@ npm run build:site  # assembles dist-site/ (pages + app + docs)
 npm run site        # regenerates pages with asset hashes and assembles the site
 ```
 
-The web app runs locally with `npm run dev`; the main distribution is the **Android APK with its built-in PC mode**. Download links on the site point to GitHub Releases (`xt5-control-1.1.20.apk` and previous versions). The former desktop `.exe` is discontinued.
+The web app runs locally with `npm run dev`; the main distribution is the **Android APK with its built-in PC mode**. Download links on the site point to GitHub Releases (`xt5-control-1.1.21.apk` and previous versions). The former desktop `.exe` is discontinued.
 
 The public site is regenerated with `node scripts/generate-site.mjs` (ES/EN pages, sitemap, `updates.json` and `llms.txt` from `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` and `scripts/site-content-en.mjs`) and assembled with `npm run build:site`. All pages share a control-center-style shell with an open tab stack and no-reload navigation in `site/app.js` while still being static, indexable HTML files.
 
@@ -145,7 +145,7 @@ The base APK **embeds no maps, catalog or default city**: it weighs ~11 MB and s
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update.
-- Current version 1.1.20 (versionCode 22). Site download links point to GitHub Releases (`v1.1.20`, `v1.1.19`, `v1.1.18`, `v1.1.17`, `v1.1.16`, `v1.1.15`, `v1.1.14`, `v1.1.13`, `v1.1.12`, `v1.1.11`, `v1.1.10`, `v1.1.9`, `v1.1.8`, `v1.1.7`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.21 (versionCode 23). Site download links point to GitHub Releases (`v1.1.21`, `v1.1.20`, `v1.1.19`, `v1.1.18`, `v1.1.17`, `v1.1.16`, `v1.1.15`, `v1.1.14`, `v1.1.13`, `v1.1.12`, `v1.1.11`, `v1.1.10`, `v1.1.9`, `v1.1.8`, `v1.1.7`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and documentation show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### PC mode: the PC as a bigger screen (served by your phone)

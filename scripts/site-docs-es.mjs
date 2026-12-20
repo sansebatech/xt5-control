@@ -4,7 +4,7 @@ export function docsEs(ctx) {
         <span class="kicker">Documentación · v${ctx.VERSION} · Diciembre 2026</span>
         <h1>XT5 Control: app Android con Modo PC para tu Vortex XT5</h1>
         <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Código open source (MIT) y gratuito; las donaciones son opcionales.</p>
-        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> en <strong>Ajustes → Scooter → Avisos del scooter</strong> podés activar la sirena de alarma hasta silenciar, el aviso de pérdida de conexión con el scooter (vibración y notificación; no avisa al desconectar a mano) y probar el aviso.</div>
+        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> corrección de la sirena de alarma: al tocar «Silenciar» o desactivarla se detiene también la vibración repetida en Android 12+ (probado en OPPO/ColorOS).</div>
         <nav class="docs-toc" aria-label="Secciones de la documentación">
           <a href="#inicio">1. Qué incluye<small>APK, Modo PC y versión web</small></a>
           <a href="#modo-pc">2. Modo PC<small>Tu teléfono como servidor para la PC</small></a>

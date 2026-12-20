@@ -357,7 +357,7 @@ export const EN = {
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
-              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> in Settings → Scooter → Scooter alerts you can enable the alarm siren until silenced and the vibration/notification alert when the scooter connection is lost (no alert on manual disconnect).</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> the alarm siren now also cancels the repeating vibration when you tap Silence or turn it off (Android 12+ / OPPO ColorOS).</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
@@ -627,7 +627,7 @@ export const EN = {
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version ${ctx.VERSION} adds the optional alarm siren until silenced, the connection-lost alert for the scooter (notification and vibration, no alert on manual disconnect) and a <strong>Scooter alerts</strong> card in Settings → Scooter.</p>
+            <p>Version ${ctx.VERSION} fixes the alarm siren so tapping “Silence” or turning it off also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">${FLOW_SVG}</div>
@@ -755,7 +755,8 @@ export const EN = {
           <li><span>v1.1.17 · 2026-12-20</span><b>Fallback location, updated tutorial and integrated documentation</b><p>If high-accuracy GPS does not respond, My location and the planner use a fallback reading; the tutorial and Settings leave the old .exe mentions behind and the site cleans up documentation navigation.</p></li>
           <li><span>v1.1.18 · 2026-12-20</span><b>Delete saved trips</b><p>Delete button in the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and last-summary refresh.</p></li>
           <li><span>v1.1.19 · 2026-12-20</span><b>Locked XT5 alarm alert</b><p>With the EROBOT connected, the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, shows a notification and an on-screen warning; the alarm byte is documented in telemetry.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Optional siren and connection-lost alert</b><p>Settings → Scooter → Scooter alerts: alarm siren until silenced, vibration and notification when Bluetooth is lost (no alert on manual disconnect) and alert test.</p></li>
+          <li><span>v1.1.20 · 2026-12-20</span><b>Optional siren and connection-lost alert</b><p>Settings → Scooter → Scooter alerts: alarm siren until silenced, vibration and notification when Bluetooth is lost (no alert on manual disconnect) and alert test.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Siren vibration fix</b><p>Tapping Silence or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager; tested on OPPO/ColorOS).</p></li>
         </ol>
       </section>
 
@@ -779,9 +780,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Optional alarm siren until silenced, connection-lost alert for the scooter and a Scooter alerts card in Settings.`,
+        notes: `Alarm siren fix: tapping Silence or turning it off now also stops the repeating vibration on Android 12+.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.20', date: '2026-12-20', notes: 'Optional alarm siren until silenced, connection-lost alert for the scooter and a Scooter alerts card in Settings.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.19', date: '2026-12-20', notes: 'Locked XT5 alarm alert: the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, notifies and shows an on-screen warning.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.18', date: '2026-12-20', notes: 'Saved trips can now be deleted from the summary, Battery health and PC mode, with confirmation.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.17', date: '2026-12-20', notes: 'Fallback location when GPS has no fresh fix, tutorial final step updated to PC mode, fixed English numbers and site documentation integrated into the menu.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.17/xt5-control-1.1.17.apk" data-track="descarga-apk">APK</a>' },

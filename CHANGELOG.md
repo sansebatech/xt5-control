@@ -4,6 +4,11 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.21] · 2026-12-20
+
+### Corregido
+- **Sirena de alarma:** al tocar «Silenciar» (o desactivar la sirena en Ajustes) ahora se detiene también la vibración repetida en Android 12+ usando `VibratorManager`/`Vibrator.cancel()`; antes en el OPPO la vibración podía seguir activa después de silenciar el sonido.
+
 ## [1.1.20] · 2026-12-20
 
 ### Añadido

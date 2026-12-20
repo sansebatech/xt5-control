@@ -13,6 +13,24 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.21',
+    date: '2026-12-20',
+    es: {
+      title: 'Arreglo de vibración de la sirena',
+      changes: [
+        'Al tocar «Silenciar» o desactivar la sirena se detiene también la vibración repetida (VibratorManager en Android 12+).',
+        'Probado en OPPO/ColorOS con la sirena de prueba.',
+      ],
+    },
+    en: {
+      title: 'Siren vibration fix',
+      changes: [
+        'Tapping “Silence” or turning the siren off now also stops the repeating vibration (VibratorManager on Android 12+).',
+        'Tested on OPPO/ColorOS with the test siren.',
+      ],
+    },
+  },
+  {
     version: '1.1.20',
     date: '2026-12-20',
     es: {

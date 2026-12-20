@@ -45,6 +45,7 @@ export function ApkAlarmCard() {
     const next = saveAlarmAlertPrefs({ ...prefs, [key]: value });
     setPrefs(next);
     void Xt5Native.setAlarmAlertPrefs({ siren: next.siren, notifyLost: next.notifyLost }).catch(() => undefined);
+    if (key === 'siren' && !value) void Xt5Native.stopAlarmSiren().catch(() => undefined);
     setTestMsg(null);
   };
 
