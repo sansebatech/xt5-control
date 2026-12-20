@@ -4,6 +4,30 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.15',
+    date: '2026-12-20',
+    es: {
+      title: 'Aviso de actualización más prolijo',
+      summary:
+        'El aviso de actualización ya no parte una oración en varios puntos naranjas por mayúsculas internas como «Mi ubicación» o «Modo PC».',
+      items: [
+        'Las notas de `updates.json` se separan solo en fin de oración o punto y coma, no en mayúsculas internas.',
+        'Aplica igual en español e inglés; el popup de novedades muestra un ítem por oración o viñeta.',
+      ],
+    },
+    en: {
+      title: 'Cleaner update notice',
+      summary:
+        'The update notice no longer splits a sentence into several orange bullets at mid-sentence capitals like “My location” or “PC mode”.',
+      items: [
+        'Notes from `updates.json` are split only at sentence ends or semicolons, not at mid-sentence capitals.',
+        'Same behavior in Spanish and English; the update popup shows one item per sentence or bullet.',
+      ],
+    },
+    hasExe: true,
+    hasApk: true,
+  },
+  {
     version: '1.1.14',
     date: '2026-12-20',
     es: {

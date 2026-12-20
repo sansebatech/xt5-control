@@ -4,6 +4,11 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.15] · 2026-12-20
+
+### Corregido
+- **Aviso de actualización (ES/EN):** el texto de novedades de `updates.json` se partía en varios ítems por mayúsculas internas («Mi ubicación», «Modo PC», «My location»), mostrando un punto naranja por frase cortada. Ahora solo se corta en fin de oración o punto y coma, así que cada oración/viñeta queda como un solo ítem.
+
 ## [1.1.14] · 2026-12-20
 
 ### Corregido

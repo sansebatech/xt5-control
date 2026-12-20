@@ -13,6 +13,24 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.15',
+    date: '2026-12-20',
+    es: {
+      title: 'Aviso de actualización más prolijo',
+      changes: [
+        'El aviso de actualización ya no corta una misma oración en varios puntos naranjas por mayúsculas internas («Mi ubicación», «Modo PC»).',
+        'Mismo arreglo en español e inglés.',
+      ],
+    },
+    en: {
+      title: 'Cleaner update notice',
+      changes: [
+        'The update notice no longer splits one sentence into several orange bullets at mid-sentence capitals (“My location”, “PC mode”).',
+        'Same fix in Spanish and English.',
+      ],
+    },
+  },
+  {
     version: '1.1.14',
     date: '2026-12-20',
     es: {
@@ -376,8 +394,10 @@ export function getReleaseChanges(version: string, lang: ReleaseLang): string[] 
 /** Si no hay ficha local (versión más nueva publicada después), usa las notas del manifiesto. */
 export function releaseChangesFromNotes(notes: string | null | undefined): string[] {
   if (!notes || !notes.trim()) return [];
+  // Solo cortar en fin de oración real (punto/signo + espacio + mayúscula), no en
+  // mayúsculas internas como «Mi ubicación» o «Modo PC».
   return notes
-    .split(/\s*[;\n]\s*|\s+(?=[A-ZÁÉÍÓÚÑ][^.]*?\.)/)
+    .split(/\s*[;\n]\s*|(?<=[.!?])\s+(?=[A-ZÁÉÍÓÚÑ¡¿])/)
     .map((part) => part.replace(/^\s*[-•]\s*/, '').trim())
     .filter(Boolean);
 }

@@ -56,6 +56,19 @@ describe('releases / what’s new', () => {
     expect(releaseChangesFromNotes(null)).toEqual([]);
   });
 
+  it('no corta en mayúsculas internas como «Mi ubicación», «Modo PC» o «My location»', () => {
+    const es = releaseChangesFromNotes(
+      'Mapa del Modo PC centrado en tu ubicación con botón Mi ubicación, corrección de la franja negra en el detalle de viajes y capturas/sitio actualizados.',
+    );
+    expect(es).toHaveLength(1);
+    const en = releaseChangesFromNotes(
+      'PC mode map centered on your location with a My location button, fixed black strip in trip details and updated screenshots/site.',
+    );
+    expect(en).toHaveLength(1);
+    const multi = releaseChangesFromNotes('Primera oración con Modo PC. Segunda oración con Mi ubicación.');
+    expect(multi).toHaveLength(2);
+  });
+
   it('muestra novedades si la versión vista es distinta y guarda la nueva', () => {
     expect(shouldShowWhatsNew(null, '1.1.9')).toBe(true);
     expect(shouldShowWhatsNew('1.1.8', '1.1.9')).toBe(true);

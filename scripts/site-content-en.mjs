@@ -761,7 +761,7 @@ export const EN = {
           <li><span>v1.1.11 · 2026-12-20</span><b>Background PC mode, trips planned from the PC and guided tutorial</b><p>Foreground PC mode without QR (address and code), plan trips and repeat past trips from the PC, initial weight and luggage setup, guided tutorial starting with EROBOT connection, emblem loading screen and fixed English new-version notice.</p></li>
           <li><span>v1.1.12 · 2026-12-20</span><b>Free map, PC mode map and M/Brake+M shortcuts</b><p>Interactive Map tab, Leaflet map in PC mode to pick A/B/C points and view trips, M/Brake+M shortcuts, limiter/zero start/cruise/units states and clearer tutorial.</p></li>
           <li><span>v1.1.13 · 2026-12-20</span><b>OSM maps and cleaner PC mode page layout</b><p>Public OpenStreetMap tiles with no API key, single-column planner and fewer empty gaps between cards.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>PC mode map centered on your location</b><p>Automatic centering on the phone/browser location and My location button on both maps; fixed black strip in trip details; new smaller screenshots.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Cleaner update notice</b><p>Update notes no longer split into several orange bullets at mid-sentence capitals like “My location” or “PC mode”; same in Spanish and English.</p></li>
         </ol>
       </section>
 
@@ -785,7 +785,7 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'PC mode map centered on your location with a My location button, fixed black strip in trip details and updated screenshots/site.',
+        notes: 'Update notice: each sentence or bullet is shown as a single item, without splitting on mid-sentence capitals (like “My location” or “PC mode”), in Spanish and English.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
       { v: '1.1.10', date: '2026-12-20', notes: 'Experimental section with PC mode to open a web panel from the PC without installing an .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip, faster offline map download and a clear connection status chip.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-desktop-1.1.10.exe" data-track="descarga-pc">Windows .exe</a>` },

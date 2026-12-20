@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.14",
-  "latestPc": "1.1.14",
+  "latest": "1.1.15",
+  "latestPc": "1.1.15",
   "releases": [
+    {
+      "version": "1.1.15",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Aviso de actualización: cada oración o viñeta se muestra como un solo ítem, sin cortar en mayúsculas internas (como «Mi ubicación» o «Modo PC»), en español e inglés.",
+      "notesEn": "Update notice: each sentence or bullet is shown as a single item, without splitting on mid-sentence capitals (like “My location” or “PC mode”), in Spanish and English.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10797314
+    },
     {
       "version": "1.1.14",
       "date": "2026-12-20",
