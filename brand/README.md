@@ -2,9 +2,9 @@
 
 ## Concepto
 
-Un monopatín eléctrico lateral, simple y reconocible a 32 px: dos ruedas todoterreno de 11 pulgadas, plataforma con la batería en naranja y manillar con puño naranja. Se lee como scooter y como batería al mismo tiempo, sin depender de texto ni de una marca ajena.
+Un monopatín eléctrico lateral simple y reconocible a 24–32 px, acompañado por un arco de velocímetro naranja con dos marcas y un pin de ubicación. Resume las tres ideas de la app: monopatín, tablero/telemetría y ubicación/navegación. Se lee sin depender de texto ni de una marca ajena.
 
-- **Forma:** trazos gruesos con extremos redondeados, dentro de un cuadrado oscuro con esquinas amplias. El dibujo ocupa el 70 % del ancho útil para sobrevivir a máscaras circulares y cuadradas de Android.
+- **Forma:** trazos gruesos con extremos redondeados, dentro de un cuadrado oscuro con esquinas amplias. El dibujo principal queda dentro de la zona segura del icono adaptativo de Android.
 - **Colores:** fondo `#0B0C0E`, trazo claro `#F4EFE6`, acento naranja `#FF6A1A`, borde sutil `#2B303A`. Sin degradados ni sombras.
 - **Tipografía de marca:** Oxanium para títulos y cifras (tablero), DM Sans para textos (web y app).
 - **Usos:** icono de app (Android adaptativo, PWA y favicon), marca del header en app y sitio, pie del panel de PC y documentos.
@@ -14,14 +14,15 @@ Un monopatín eléctrico lateral, simple y reconocible a 32 px: dos ruedas todot
 | Archivo | Uso |
 |---|---|
 | `logo.svg` | Icono completo sobre cuadrado oscuro (512×512). |
-| `logo-mark.svg` | Solo el monopatín, transparente, para fondos oscuros. |
-| `logo-foreground.svg` | Capa frontal para icono adaptativo de Android (glifo centrado al 62 % para la zona segura). |
+| `logo-mark.svg` | Solo el monopatín + velocímetro + pin, transparente, para fondos oscuros. |
+| `logo-foreground.svg` | Capa frontal para icono adaptativo de Android (glifo centrado al 80 % para la zona segura). |
 | `logo-round.svg` | Variante circular para lanzadores antiguos o avatares. |
 
-Los PNG derivados viven en `site/assets/` (favicon y PWA), `public/` (app web) y `android/app/src/main/res/mipmap-*` (lanzador Android).
+Los PNG derivados viven en `site/assets/` (favicon y PWA), `public/` (app web), `site/assets/icon-*.png`, `android/app/src/main/res/mipmap-*` (lanzador Android) y las pantallas de inicio `drawable*/splash.png`.
 
 ## Reglas rápidas
 
 - Área libre mínima alrededor del icono: 12 % del lado.
 - No cambiar los colores, no agregar texto dentro del icono y no deformar el dibujo.
-- Por debajo de 24 px usar la versión simplificada de `favicon.svg` (sin círculos internos de los ejes).
+- Para tamaños menores a 24 px usar el favicon simplificado (`site/assets/favicon.svg`).
+- El emblema completo con el wordmark “XT5 CONTROL” (ilustración de marca) se usa en piezas grandes (sitio, README, presentaciones), no como icono de lanzador.

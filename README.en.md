@@ -65,7 +65,7 @@ npm run build:site  # assembles dist-site/ (pages + app + docs)
 npm run site        # regenerates pages with asset hashes and assembles the site
 ```
 
-The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.7.apk`, `xt5-control-desktop-1.1.7.exe` and previous versions).
+The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.8.apk`, `xt5-control-desktop-1.1.8.exe` and previous versions).
 
 The public site is regenerated with `node scripts/generate-site.mjs` (ES/EN pages, sitemap, `updates.json` and `llms.txt` from `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` and `scripts/site-content-en.mjs`) and assembled with `npm run build:site`. All pages share a control-center-style shell with an open tab stack and no-reload navigation in `site/app.js` while still being static, indexable HTML files.
 
@@ -139,13 +139,13 @@ The base APK **embeds no maps, catalog or default city**: it weighs ~10.3 MB and
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.7 (versionCode 9). Site download links point to GitHub Releases (`v1.1.7`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.8 (versionCode 10). Site download links point to GitHub Releases (`v1.1.8`, `v1.1.6`, `v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.7.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.8.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 

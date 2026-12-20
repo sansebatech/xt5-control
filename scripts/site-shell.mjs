@@ -1,11 +1,11 @@
 import path from 'node:path';
 
 export const SITE = 'https://sansebatech.github.io/xt5-control';
-export const VERSION = '1.1.7';
-export const APK_SIZE = 10_396_208;
-export const APK_SHA = '5f8db6d8a41a03d6de4a55a1c5394a0ce4527b33cac042c8a9aad9e3eeb39b77';
-export const EXE_SIZE = 135_680;
-export const EXE_SHA = '37b09dc9e6040c45c5ab68c0e35c3bc1016376dbef576104a62598a0688d531e';
+export const VERSION = '1.1.8';
+export const APK_SIZE = 10_657_156;
+export const APK_SHA = '7af3b37ff9884bd0f85fbd2b58a0972a6a1650bd16d17d4d9b924a544cf6914d';
+export const EXE_SIZE = 136_192;
+export const EXE_SHA = 'a9e7a853aa99ced812a4928a13f62779b5bb8b31649eb31bbb71411a6f46222b';
 export const UPDATED = '2026-12-20';
 
 export const ROUTES = {
@@ -50,7 +50,7 @@ export const ICONS = {
 };
 
 export const BRAND_SVG =
-  '<svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="#2B303A" stroke-width="10"/><g stroke-linecap="round" stroke-linejoin="round"><circle cx="150" cy="338" r="58" stroke="#F4EFE6" stroke-width="32"/><circle cx="362" cy="338" r="58" stroke="#F4EFE6" stroke-width="32"/><path d="M186 330H310" stroke="#FF6A1A" stroke-width="32"/><path d="M300 326L356 142" stroke="#F4EFE6" stroke-width="32"/><path d="M322 136H408" stroke="#F4EFE6" stroke-width="32"/></g><circle cx="150" cy="338" r="10" fill="#F4EFE6"/><circle cx="362" cy="338" r="10" fill="#F4EFE6"/><circle cx="408" cy="136" r="17" fill="#FF6A1A"/></svg>';
+  '<svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2B303A" stroke-width="8"/><path d="M 108 230 A 142 142 0 0 1 317 139" fill="none" stroke="#FF6A1A" stroke-width="28" stroke-linecap="round"/><g stroke="#F4EFE6" stroke-width="10" stroke-linecap="round"><line x1="246" y1="142" x2="246" y2="156"/><line x1="196" y1="160" x2="204" y2="171"/></g><g><circle cx="174" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="338" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="174" cy="338" r="9" fill="#FF6A1A"/><circle cx="338" cy="338" r="9" fill="#FF6A1A"/><rect x="188" y="314" width="138" height="24" rx="12" fill="#FF6A1A"/><path d="M 208 318 L 178 198" fill="none" stroke="#F4EFE6" stroke-width="24" stroke-linecap="round"/><path d="M 134 192 H 220" fill="none" stroke="#F4EFE6" stroke-width="22" stroke-linecap="round"/></g><path d="M 380 124 a 30 30 0 0 1 30 30 c 0 21 -30 64 -30 64 s -30 -43 -30 -64 a 30 30 0 0 1 30 -30 z" fill="#FF6A1A"/><circle cx="380" cy="154" r="10" fill="#0B0C0E"/></svg>';
 
 export const UI = {
   es: {

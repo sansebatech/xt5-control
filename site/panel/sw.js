@@ -1,4 +1,4 @@
-const CACHE = 'xt5-panel-v5';
+const CACHE = 'xt5-panel-v6';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', '../assets/favicon.svg', '../assets/icon-192.png'];
 
 self.addEventListener('install', (event) => {

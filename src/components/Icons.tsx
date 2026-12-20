@@ -322,17 +322,26 @@ export function BrandMark({ size = 34 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 512 512" fill="none" aria-hidden="true" focusable="false">
       <rect width="512" height="512" rx="116" fill="#0B0C0E" />
-      <rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="#2B303A" strokeWidth="10" />
-      <g strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="150" cy="338" r="58" stroke="#F4EFE6" strokeWidth="32" />
-        <circle cx="362" cy="338" r="58" stroke="#F4EFE6" strokeWidth="32" />
-        <path d="M186 330H310" stroke="#FF6A1A" strokeWidth="32" />
-        <path d="M300 326L356 142" stroke="#F4EFE6" strokeWidth="32" />
-        <path d="M322 136H408" stroke="#F4EFE6" strokeWidth="32" />
+      <rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2B303A" strokeWidth="8" />
+      <path d="M 108 230 A 142 142 0 0 1 317 139" fill="none" stroke="#FF6A1A" strokeWidth="28" strokeLinecap="round" />
+      <g stroke="#F4EFE6" strokeWidth="10" strokeLinecap="round">
+        <line x1="246" y1="142" x2="246" y2="156" />
+        <line x1="196" y1="160" x2="204" y2="171" />
       </g>
-      <circle cx="150" cy="338" r="10" fill="#F4EFE6" />
-      <circle cx="362" cy="338" r="10" fill="#F4EFE6" />
-      <circle cx="408" cy="136" r="17" fill="#FF6A1A" />
+      <g>
+        <circle cx="174" cy="338" r="38" fill="none" stroke="#F4EFE6" strokeWidth="20" />
+        <circle cx="338" cy="338" r="38" fill="none" stroke="#F4EFE6" strokeWidth="20" />
+        <circle cx="174" cy="338" r="9" fill="#FF6A1A" />
+        <circle cx="338" cy="338" r="9" fill="#FF6A1A" />
+        <rect x="188" y="314" width="138" height="24" rx="12" fill="#FF6A1A" />
+        <path d="M 208 318 L 178 198" fill="none" stroke="#F4EFE6" strokeWidth="24" strokeLinecap="round" />
+        <path d="M 134 192 H 220" fill="none" stroke="#F4EFE6" strokeWidth="22" strokeLinecap="round" />
+      </g>
+      <path
+        d="M 380 124 a 30 30 0 0 1 30 30 c 0 21 -30 64 -30 64 s -30 -43 -30 -64 a 30 30 0 0 1 30 -30 z"
+        fill="#FF6A1A"
+      />
+      <circle cx="380" cy="154" r="10" fill="#0B0C0E" />
     </svg>
   );
 }

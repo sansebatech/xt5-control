@@ -18,7 +18,7 @@ function downloadBlock(ctx) {
             </div>
             <div class="download-meta">
               <span>${fmt(ctx.APK_SIZE)} bytes</span>
-              <span>versionCode 9</span>
+              <span>versionCode 10</span>
               <span>Android 8+</span>
             </div>
             <p class="download-count" data-download-count="apk" hidden></p>
@@ -672,7 +672,8 @@ export const EN = {
           <li><span>v1.1.3 · 2026-12-19</span><b>Experimental watch and tutorial</b><p>Parking watch service, first-run tutorial, tabbed Settings and PC panel tutorial.</p></li>
           <li><span>v1.1.4 · 2026-12-19</span><b>Field tests and independent project notice</b><p>Field checklist with CSV export, visible independence notice and web panel as the recommended option.</p></li>
           <li><span>v1.1.5 · 2026-12-20</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Parking mode, calibration and low power</b><p>Save where you left the scooter with high-accuracy GPS and plan the return; rename offline areas and see their date and coverage; range calibration from real trips; low power mode; export all trips and import trips from backup; battery and maintenance reminders.</p></li>
+          <li><span>v1.1.7 · 2026-12-20</span><b>Parking mode, calibration and low power</b><p>Parking mode with high-accuracy GPS and return planning; range calibration from real trips and CSV; adaptive GPS/BLE low power; rename offline areas; export and import trips; reminders.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>New vector app icon</b><p>Electric scooter, speedometer arc and location pin designed in code: Android adaptive launcher icon, PWA, favicon, header and splash.</p></li>
         </ol>
       </section>
 
@@ -696,9 +697,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: 'Parking mode with high-accuracy GPS, map marker and return planning; range calibration from real trips and CSV; adaptive GPS/BLE low power; rename offline areas with date and coverage; warning when no offline area is saved; export all trips and import trips from backup; battery and maintenance reminders.',
+        notes: 'New vector app icon (scooter + speedometer arc + location pin) across Android launcher, PWA, favicon, header and splash. Keeps the 1.1.7 improvements: parking mode, range calibration, low power, renameable offline areas, all-trip export/import and reminders.',
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Web panel</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
       },
+      { v: '1.1.7', date: '2026-12-20', notes: 'Parking mode, range calibration from real trips/CSV, adaptive GPS/BLE low power, rename offline areas, offline-area warning, all-trip export and backup trip import, battery and maintenance reminders.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-desktop-1.1.7.exe" data-track="descarga-pc">Windows .exe</a>` },
       { v: '1.1.6', date: '2026-12-20', notes: 'New logo and icon; offline map only for an area picked on the map (no catalog); tutorial asks and opens the area picker.', links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-desktop-1.1.6.exe" data-track="descarga-pc">Windows .exe</a>` },
   { v: '1.1.5', date: '2026-12-20', notes: 'Hourly weather forecast at departure time with rain penalty; automatic EROBOT reconnection; observed consumption per leg between stops in the summary and recent trips in Battery health.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe">Windows .exe</a>' },
       { v: '1.1.4', date: '2026-12-19', notes: 'Field tests in Settings → Data with checklist and CSV; independent project notice; recommended web panel and optional .exe.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
