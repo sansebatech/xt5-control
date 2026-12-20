@@ -13,6 +13,26 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.22',
+    date: '2026-12-20',
+    es: {
+      title: 'Ajustes de la sirena y avisos de giro para Amazfit Band 7',
+      changes: [
+        'Ajustes → Scooter → Avisos del scooter: la sirena permite elegir si suena y/o vibra, cuánto dura (15 s, 30 s, 1 min o 2 min) y detenerla con «Detener sirena».',
+        'Indicaciones de giro en Amazfit Band 7 (experimental): 1 aviso para izquierda, 2 para derecha y 3 para llegada, con botones para probar cada una.',
+        'El ajuste «Vibrar en giros» ahora se aplica de verdad al iniciar un viaje.',
+      ],
+    },
+    en: {
+      title: 'Siren settings and turn alerts for Amazfit Band 7',
+      changes: [
+        'Settings → Scooter → Scooter alerts: the siren lets you choose whether it sounds and/or vibrates, how long it lasts (15 s, 30 s, 1 min or 2 min) and stop it with “Stop siren”.',
+        'Turn directions on Amazfit Band 7 (experimental): 1 alert for left, 2 for right and 3 for arrival, with buttons to test each one.',
+        'The “Vibrate on turns” setting is now actually applied when starting a trip.',
+      ],
+    },
+  },
+  {
     version: '1.1.21',
     date: '2026-12-20',
     es: {

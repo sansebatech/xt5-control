@@ -58,6 +58,7 @@ public class Xt5TripService extends Service {
     public static final String EXTRA_PREFERENCE = "preference";
     public static final String EXTRA_PLANNED_SPEED = "plannedAvgSpeedKmh";
     public static final String EXTRA_LOW_POWER = "lowPower";
+    public static final String EXTRA_VIBRATE_TURNS = "vibrateTurns";
     public static final String EXTRA_DISCARD = "discard";
 
     private static final String CHANNEL_ID = "xt5_trip";
@@ -124,6 +125,8 @@ public class Xt5TripService extends Service {
     private boolean[] turnNearFired = new boolean[0];
     private boolean arrivedCue = false;
     private android.os.Vibrator vibrator = null;
+    private boolean vibrateTurns = true;
+    private boolean bandTurns = false;
 
     // Ventana móvil de velocidades recientes (últimos 30 s, sin ceros) para ETA en vivo.
     private final ArrayDeque<Long> speedWindowTimes = new ArrayDeque<>();
@@ -287,6 +290,12 @@ public class Xt5TripService extends Service {
             arrivedCue = false;
         }
         vibrator = (android.os.Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        vibrateTurns = intent.getBooleanExtra(EXTRA_VIBRATE_TURNS, true);
+        try {
+            bandTurns = getSharedPreferences("xt5_alarm", MODE_PRIVATE).getBoolean("band_turns", false);
+        } catch (Exception ignored) {
+            bandTurns = false;
+        }
         String rawLang = intent.getStringExtra(EXTRA_LANG);
         voiceLang = "en".equalsIgnoreCase(rawLang) ? "en" : "es";
         voiceEnabled = intent.getBooleanExtra(EXTRA_VOICE_ENABLED, false);
@@ -1051,15 +1060,21 @@ public class Xt5TripService extends Service {
                 announceVoice(turnPhrase(dir, name, false));
             }
 
-            if (vibrator != null && !turnFired[i]
+            if (!turnFired[i]
                 && distanceM >= atM - 55 && distanceM <= atM + 120) {
                 turnFired[i] = true;
-                buzz(dir);
+                if (vibrateTurns && vibrator != null && vibrator.hasVibrator()) buzz(dir);
+                if (bandTurns && !selfTest) {
+                    Xt5AlarmController.showTurnAlert(this, dir, name, "en".equalsIgnoreCase(voiceLang));
+                }
             }
         }
         if (!arrivedCue && plannedDistanceM > 80 && distanceM >= plannedDistanceM - 35) {
             arrivedCue = true;
-            if (vibrator != null) buzz("arrive");
+            if (vibrateTurns && vibrator != null && vibrator.hasVibrator()) buzz("arrive");
+            if (bandTurns && !selfTest) {
+                Xt5AlarmController.showArrivalAlert(this, "en".equalsIgnoreCase(voiceLang));
+            }
             if (voiceEnabled && !selfTest) {
                 announceVoice("en".equalsIgnoreCase(voiceLang) ? "You have arrived" : "Llegaste al destino");
             }
@@ -1458,6 +1473,9 @@ public class Xt5TripService extends Service {
         }
         gpsStarted = false;
         shutdownVoice();
+        try {
+            Xt5AlarmController.cancelTurnNotifications(this);
+        } catch (Exception ignored) {}
         releaseWakeLock();
         try {
             Xt5BleClient.get(this).setTripActive(false);

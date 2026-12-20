@@ -18,6 +18,7 @@ export const BACKUP_STORAGE_KEYS = [
   'xt5.maintenance.v1',
   'xt5.voiceEnabled',
   'xt5.vibrateTurns',
+  'xt5.alarmAlert.v1',
   'xt5.activePlan.v1',
   'xt5.lastOdometer',
   'xt5.safety.v1',

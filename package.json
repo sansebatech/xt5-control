@@ -1,7 +1,7 @@
 {
   "name": "xt5-control",
   "private": true,
-  "version": "1.1.21",
+  "version": "1.1.22",
   "type": "module",
   "description": "App open source para Vortex XT5: telemetría BLE, viajes, mapas offline por packs y reruteo automático.",
   "scripts": {

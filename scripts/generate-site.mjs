@@ -318,11 +318,21 @@ const updates = {
       version: VERSION,
       date: UPDATED,
       channel: 'android',
-      notes: 'Corrección de la sirena de alarma: al tocar Silenciar o desactivar la sirena se detiene también la vibración repetida (VibratorManager en Android 12+).',
-      notesEn: 'Alarm siren fix: tapping Silence or turning the siren off now also stops the repeating vibration (VibratorManager on Android 12+).',
+      notes: 'Ajustes de la sirena de alarma (sonido y/o vibración, duración de 15 s a 2 min, detener la sirena) y avisos de giro experimentales para Amazfit Band 7 con Zepp: 1 notificación izquierda, 2 derecha y 3 llegada. El ajuste «Vibrar en giros» ahora se aplica en el viaje.',
+      notesEn: 'Alarm siren settings (sound and/or vibration, duration from 15 s to 2 min, stop the siren) and experimental turn alerts for Amazfit Band 7 with Zepp: 1 notification for left, 2 for right and 3 for arrival. The “Vibrate on turns” setting is now applied during trips.',
       url: `https://github.com/sansebatech/xt5-control/releases/download/v${VERSION}/xt5-control-${VERSION}.apk`,
       pageUrl: `${SITE}/descargas/`,
       sizeBytes: APK_SIZE,
+    },
+    {
+      version: '1.1.21',
+      date: '2026-12-20',
+      channel: 'android',
+      notes: 'Corrección de la sirena de alarma: al tocar Silenciar o desactivar la sirena se detiene también la vibración repetida (VibratorManager en Android 12+).',
+      notesEn: 'Alarm siren fix: tapping Silence or turning the siren off now also stops the repeating vibration (VibratorManager on Android 12+).',
+      url: 'https://github.com/sansebatech/xt5-control/releases/download/v1.1.21/xt5-control-1.1.21.apk',
+      pageUrl: `${SITE}/descargas/`,
+      sizeBytes: 10805958,
     },
     {
       version: '1.1.20',
@@ -565,6 +575,7 @@ const llms = `# XT5 Control
 - First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT.
 - Free Map tab: full-screen interactive map to pan and zoom around and recenter on your location anytime, including while stopped or during a trip; works with the active offline area.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
+- XT5 alarm alert and optional siren with configurable sound/vibration/duration (Settings → Scooter → Scooter alerts); experimental turn directions on Amazfit Band 7 through Zepp notifications (1 left / 2 right / 3 arrival).
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.
 - Map data © OpenStreetMap contributors (ODbL).

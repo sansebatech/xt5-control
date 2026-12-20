@@ -4,6 +4,34 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.22',
+    date: '2026-12-20',
+    es: {
+      title: 'Ajustes de la sirena y avisos de giro para Amazfit Band 7',
+      summary:
+        'La sirena de alarma ahora permite elegir sonido, vibración y duración, y se suma una opción experimental para recibir las indicaciones de giro en la Amazfit Band 7 mediante notificaciones para Zepp.',
+      items: [
+        'Ajustes → Scooter → Avisos del scooter: la sirena se puede configurar para que suene y/o vibre, durar 15 s, 30 s, 1 min o 2 min, y detenerse con «Detener sirena», «Silenciar» en la notificación o el cartel rojo, desactivándola o al terminar la duración.',
+        'Indicaciones de giro en Amazfit Band 7 (experimental): publica notificaciones silenciosas para Zepp con 1 aviso para giro a la izquierda, 2 para giro a la derecha y 3 para llegada, con botones para probar cada una.',
+        'El ajuste «Vibrar en giros» ahora se aplica de verdad al iniciar un viaje.',
+        'Probado en teléfono real con la sirena (solo vibración a los 15 s, solo sonido y detención) y los avisos 1/2/3; falta probar con la band física y confirmar en Zepp.',
+      ],
+    },
+    en: {
+      title: 'Siren settings and turn alerts for Amazfit Band 7',
+      summary:
+        'The alarm siren now lets you choose sound, vibration and duration, and an experimental option delivers turn directions to the Amazfit Band 7 through Zepp notifications.',
+      items: [
+        'Settings → Scooter → Scooter alerts: the siren can be set to sound and/or vibrate, last 15 s, 30 s, 1 min or 2 min, and stop with “Stop siren”, “Silence” in the notification or red banner, turning it off or when the duration ends.',
+        'Turn directions on Amazfit Band 7 (experimental): posts silent notifications for Zepp with 1 alert for left turns, 2 for right turns and 3 for arrival, with buttons to test each one.',
+        'The “Vibrate on turns” setting is now actually applied when starting a trip.',
+        'Tested on a real phone with the siren (vibration-only stopping at 15 s, sound-only and stop) and the 1/2/3 alerts; still pending testing with the physical band and confirming in Zepp.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.21',
     date: '2026-12-20',
     es: {

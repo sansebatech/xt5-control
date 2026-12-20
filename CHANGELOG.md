@@ -4,6 +4,18 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.22] · 2026-12-20
+
+### Añadido
+- **Ajustes de la sirena de alarma:** en **Ajustes → Scooter → Avisos del scooter** ahora se puede elegir si la sirena **suena** y/o **vibra**, cuánto dura (**15 s, 30 s, 1 min o 2 min**) y detenerla con **Detener sirena** además de «Silenciar» en la notificación o en el cartel rojo de la app, desactivar la sirena o esperar a que termine la duración.
+- **Indicaciones de giro en Amazfit Band 7 (experimental):** opción para que la app publique notificaciones silenciosas que Zepp reenvía a la band: **1 aviso** para giro a la izquierda, **2 avisos** separados para giro a la derecha y **3 avisos** para llegada al destino. Incluye botones **Probar giro izquierda**, **Probar giro derecha** y **Probar llegada**, y explicación de cómo habilitar XT5 Control en las notificaciones de Zepp.
+
+### Corregido
+- **Vibrar en giros:** el ajuste de Ajustes → Voz y vibración ahora se aplica de verdad al iniciar un viaje; antes el teléfono vibraba siempre en cada giro.
+
+### Probado
+- En teléfono real (OPPO Android 12): sirena solo vibración que se detiene sola a los 15 s sin sonido, sirena solo sonido con `MediaPlayer` en bucle detenida con **Detener sirena**, ajustes persistidos y avisos de giro/llegada con 1, 2 y 3 notificaciones espaciadas. Falta probar con la Amazfit Band 7 física y confirmar la recepción en Zepp.
+
 ## [1.1.21] · 2026-12-20
 
 ### Corregido

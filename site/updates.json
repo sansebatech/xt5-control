@@ -1,7 +1,17 @@
 {
-  "latest": "1.1.21",
-  "latestPc": "1.1.21",
+  "latest": "1.1.22",
+  "latestPc": "1.1.22",
   "releases": [
+    {
+      "version": "1.1.22",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Ajustes de la sirena de alarma (sonido y/o vibración, duración de 15 s a 2 min, detener la sirena) y avisos de giro experimentales para Amazfit Band 7 con Zepp: 1 notificación izquierda, 2 derecha y 3 llegada. El ajuste «Vibrar en giros» ahora se aplica en el viaje.",
+      "notesEn": "Alarm siren settings (sound and/or vibration, duration from 15 s to 2 min, stop the siren) and experimental turn alerts for Amazfit Band 7 with Zepp: 1 notification for left, 2 for right and 3 for arrival. The “Vibrate on turns” setting is now applied during trips.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.22/xt5-control-1.1.22.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11443484
+    },
     {
       "version": "1.1.21",
       "date": "2026-12-20",

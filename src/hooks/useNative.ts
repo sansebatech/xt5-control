@@ -19,6 +19,7 @@ export interface StartTripParams {
   routeName?: string;
   turns?: string;
   voiceEnabled?: boolean;
+  vibrateTurns?: boolean;
   lang?: 'es' | 'en';
   routeGeometry?: Array<[number, number]>;
   stops?: NativeStartStop[];
@@ -82,6 +83,7 @@ export function useNativeTrip() {
           routeName: params.routeName ?? '',
           turns: params.turns ?? '[]',
           voiceEnabled: params.voiceEnabled,
+          vibrateTurns: params.vibrateTurns,
           lang: params.lang,
           routeGeometry: params.routeGeometry,
           stops: params.stops,

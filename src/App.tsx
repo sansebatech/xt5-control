@@ -38,7 +38,7 @@ import { FavoriteModal } from './components/FavoriteModal';
 import { Modal } from './components/Modal';
 import { tripStopWarning } from './lib/tripCompletion';
 import { createScooterAlarmState, updateScooterAlarm } from './lib/scooterAlarm';
-import { loadAlarmAlertPrefs } from './lib/alarmPrefs';
+import { loadAlarmAlertPrefs, toNativeAlarmPrefs } from './lib/alarmPrefs';
 import { BrandMark, Icon, type IconName } from './components/Icons';
 import { useTelemetry } from './hooks/useTelemetry';
 import { useAmbientTheme, useNativeTrip } from './hooks/useNative';
@@ -535,9 +535,8 @@ export default function App() {
 
   useEffect(() => {
     if (!isNativeAndroid()) return;
-    const prefs = loadAlarmAlertPrefs();
     void Xt5Native.setAppLang({ lang: getLang() === 'en' ? 'en' : 'es' }).catch(() => undefined);
-    void Xt5Native.setAlarmAlertPrefs({ siren: prefs.siren, notifyLost: prefs.notifyLost }).catch(() => undefined);
+    void Xt5Native.setAlarmAlertPrefs(toNativeAlarmPrefs(loadAlarmAlertPrefs())).catch(() => undefined);
   }, [langPref]);
 
   // Toasts emitidos por componentes hijos (por ejemplo modo estacionamiento).
@@ -1475,6 +1474,7 @@ export default function App() {
     const ok = await apkTrip.startTrip({
       routeName: t('garage.freeTrip'),
       voiceEnabled,
+      vibrateTurns,
       lang: getLang(),
       lowPower: loadLowPowerPrefs().enabled,
     });
@@ -1505,6 +1505,7 @@ export default function App() {
       routeName: result.title || t('plan.planReady'),
       turns: JSON.stringify(turns),
       voiceEnabled,
+      vibrateTurns,
       lang: getLang(),
       routeGeometry,
       stops: nativeStops.map((stop) => ({ name: stop.name, kind: stop.kind, lat: stop.lat, lon: stop.lon, atM: stop.atM })),
@@ -1602,6 +1603,9 @@ export default function App() {
     bumpLang((value) => value + 1);
     setVoiceEnabledState(loadVoiceEnabled());
     setVibrateTurnsState(loadVibrateTurns());
+    if (isNativeAndroid()) {
+      void Xt5Native.setAlarmAlertPrefs(toNativeAlarmPrefs(loadAlarmAlertPrefs())).catch(() => undefined);
+    }
     setActivePlan(loadActivePlan());
     setParking(loadParking());
     void refreshOfflineZones();

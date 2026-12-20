@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>VersiÃ³n</span><b>v1.1.21</b></div>
+          <div><span>VersiÃ³n</span><b>v1.1.22</b></div>
           <div><span>Licencia</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -168,7 +168,7 @@
             <h2>De las tramas Bluetooth al viaje completo</h2>
             <p>Con el dispositivo identificado, lo siguiente fue leer qué mandaba el scooter: capturar las tramas del módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se comprobó que el XT5 ignora los comandos de escritura: la app solo puede leer.</p>
             <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador para viajes propios, el mapa offline por zona elegida en el mapa, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, el registro de consumo y salud de batería, la vigilancia experimental al estacionar y el panel para PC.</p>
-            <p>La versión 1.1.21 corrige la sirena de alarma para que al tocar «Silenciar» o desactivar la sirena se detenga también la vibración repetida en Android 12+ (probado en OPPO/ColorOS).</p>
+            <p>La versión 1.1.22 corrige la sirena de alarma para que al tocar «Silenciar» o desactivar la sirena se detenga también la vibración repetida en Android 12+ (probado en OPPO/ColorOS).</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -352,6 +352,7 @@
           <li><span>v1.1.19 · 2026-12-20</span><b>Aviso de alarma del XT5 bloqueado</b><p>Con el EROBOT conectado, la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, muestra una notificación y un aviso en pantalla; también documenta el byte de alarma en la telemetría.</p></li>
           <li><span>v1.1.20 · 2026-12-20</span><b>Sirena opcional y aviso de pérdida de conexión</b><p>Ajustes → Scooter → Avisos del scooter: sirena de alarma hasta silenciar, aviso con vibración y notificación si se pierde el Bluetooth (no avisa si desconectás a mano) y prueba del aviso.</p></li>
           <li><span>v1.1.21 · 2026-12-20</span><b>Arreglo de vibración de la sirena</b><p>Al tocar Silenciar o desactivar la sirena ahora se detiene también la vibración repetida en Android 12+ (VibratorManager; probado en OPPO/ColorOS).</p></li>
+          <li><span>v1.1.22 · 2026-12-20</span><b>Ajustes de la sirena y avisos de giro para Amazfit Band 7</b><p>La sirena permite elegir sonido y/o vibración y duración (15 s a 2 min) y detenerla; se suma una opción experimental que envía notificaciones a Zepp para la band (1 izquierda, 2 derecha, 3 llegada) y «Vibrar en giros» se aplica en el viaje.</p></li>
         </ol>
       </section>
 
@@ -380,7 +381,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control Â· v1.1.21 Â· MIT</span>
+          <span>XT5 Control Â· v1.1.22 Â· MIT</span>
           <span>Proyecto independiente, sin afiliaciÃ³n con Vortex ni MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

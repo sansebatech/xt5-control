@@ -1,7 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import type { PlannedTrip } from './plannedTrips';
 
-export const APP_VERSION = '1.1.21';
+export const APP_VERSION = '1.1.22';
 
 export interface NativePermissions {
   granted: boolean;
@@ -234,6 +234,7 @@ export interface Xt5NativePlugin {
     selfTest?: boolean;
     turns?: string;
     voiceEnabled?: boolean;
+    vibrateTurns?: boolean;
     lang?: 'es' | 'en';
     routeGeometry?: Array<[number, number]>;
     stops?: NativeStartStop[];
@@ -255,10 +256,18 @@ export interface Xt5NativePlugin {
   openBatterySettings(): Promise<{ opened: boolean }>;
   setKeepAwake(options: { enabled: boolean }): Promise<void>;
   setAppLang(options: { lang: 'es' | 'en' }): Promise<void>;
-  setAlarmAlertPrefs(options: { siren: boolean; notifyLost: boolean }): Promise<void>;
+  setAlarmAlertPrefs(options: {
+    siren: boolean;
+    sirenSound: boolean;
+    sirenVibrate: boolean;
+    sirenDurationS: number;
+    bandTurns: boolean;
+    notifyLost: boolean;
+  }): Promise<void>;
   stopAlarmSiren(): Promise<void>;
   testAlarmAlert(options?: { siren?: boolean }): Promise<void>;
   testLostAlert(): Promise<void>;
+  testTurnAlert(options: { dir: 'L' | 'R' | 'A' }): Promise<void>;
   setSystemBars(options: { theme: 'light' | 'dark' }): Promise<void>;
   getSystemTheme(): Promise<{ theme: 'light' | 'dark' }>;
   getLaunchAction(): Promise<{ action: string | null }>;

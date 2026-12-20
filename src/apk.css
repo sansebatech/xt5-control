@@ -2962,6 +2962,47 @@
 .apk-watch-toggle.is-disabled { opacity: 0.6; cursor: default; }
 .apk-watch-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 11px; }
 .apk-watch-actions .apk-btn { flex: 1 1 140px; width: auto; }
+.apk-alarm-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 2px;
+  padding: 8px;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-surface);
+}
+.apk-alarm-sub > .apk-btn { align-self: flex-start; }
+.apk-alarm-duration {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 11px;
+  border: 1px solid var(--ap-line);
+  border-radius: 11px;
+  background: var(--ap-surface-2);
+}
+.apk-alarm-duration > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.apk-alarm-duration b { font-size: 12px; font-weight: 700; color: var(--ap-ink); }
+.apk-alarm-duration small { font-size: 10px; line-height: 1.4; color: var(--ap-muted); }
+.apk-alarm-select {
+  flex: none;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 9px;
+  background: var(--ap-bg);
+  color: var(--ap-ink);
+  font-size: 12px;
+}
+.apk-alarm-stop { margin: 0; font-size: 10.5px; line-height: 1.45; color: var(--ap-muted); }
+.apk-alarm-stop b { color: var(--ap-ink); }
+.apk-alarm-band {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ap-line);
+}
+.apk-alarm-band h4 { margin: 0; font-size: 12.5px; font-weight: 700; color: var(--ap-ink); }
 .apk-watch-events-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
 .apk-watch-events-head h4 { margin: 0; font-size: 12.5px; }
 .apk-watch-events { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }

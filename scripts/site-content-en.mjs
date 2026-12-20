@@ -357,7 +357,7 @@ export const EN = {
             <p class="fine">It estimates flat asphalt with no wind and no traffic lights. The app adds slopes, traffic lights, road surface and the real weather at departure time.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Offline map without catalogs:</b> on first launch the tutorial asks if you want to save a map and takes you to pick the area on the map.</span></li>
-              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> the alarm siren now also cancels the repeating vibration when you tap Silence or turn it off (Android 12+ / OPPO ColorOS).</span></li>
+              <li>${ctx.I.cloud}<span><b>New in v${ctx.VERSION}:</b> the alarm siren now lets you choose sound and/or vibration and duration (15 s to 2 min), and adds experimental turn alerts for the Amazfit Band 7 with Zepp (1 alert left, 2 right, 3 arrival).</span></li>
               <li>${ctx.I.gauge}<span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, it searches for the scooter again with growing delays and shows “Reconnecting”.</span></li>
               <li>${ctx.I.battery}<span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
             </ul>
@@ -756,7 +756,8 @@ export const EN = {
           <li><span>v1.1.18 · 2026-12-20</span><b>Delete saved trips</b><p>Delete button in the trip summary, Battery health (Latest trips) and PC mode (Trips), with confirmation and last-summary refresh.</p></li>
           <li><span>v1.1.19 · 2026-12-20</span><b>Locked XT5 alarm alert</b><p>With the EROBOT connected, the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, shows a notification and an on-screen warning; the alarm byte is documented in telemetry.</p></li>
           <li><span>v1.1.20 · 2026-12-20</span><b>Optional siren and connection-lost alert</b><p>Settings → Scooter → Scooter alerts: alarm siren until silenced, vibration and notification when Bluetooth is lost (no alert on manual disconnect) and alert test.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Siren vibration fix</b><p>Tapping Silence or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager; tested on OPPO/ColorOS).</p></li>
+          <li><span>v1.1.21 · 2026-12-20</span><b>Siren vibration fix</b><p>Tapping Silence or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager; tested on OPPO/ColorOS).</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Siren settings and turn alerts for Amazfit Band 7</b><p>The siren lets you choose sound and/or vibration and duration (15 s to 2 min) and stop it; an experimental option sends notifications to Zepp for the band (1 left, 2 right, 3 arrival) and “Vibrate on turns” is applied during trips.</p></li>
         </ol>
       </section>
 
@@ -780,9 +781,10 @@ export const EN = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Alarm siren fix: tapping Silence or turning it off now also stops the repeating vibration on Android 12+.`,
+        notes: `Siren settings (sound and/or vibration, duration from 15 s to 2 min, stop it) and experimental turn alerts for Amazfit Band 7 with Zepp: 1 notification left, 2 right and 3 arrival; “Vibrate on turns” is now applied during trips.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.21', date: '2026-12-20', notes: 'Alarm siren fix: tapping Silence or turning it off now also stops the repeating vibration on Android 12+.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.21/xt5-control-1.1.21.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.20', date: '2026-12-20', notes: 'Optional alarm siren until silenced, connection-lost alert for the scooter and a Scooter alerts card in Settings.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.19', date: '2026-12-20', notes: 'Locked XT5 alarm alert: the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, notifies and shows an on-screen warning.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.18', date: '2026-12-20', notes: 'Saved trips can now be deleted from the summary, Battery health and PC mode, with confirmation.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk">APK</a>' },

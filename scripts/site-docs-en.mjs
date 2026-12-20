@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> alarm siren fix: tapping “Silence” or turning it off also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> the alarm siren now lets you choose sound and/or vibration and duration (15 s, 30 s, 1 min or 2 min) and stop it with “Stop siren”; an experimental option delivers turn directions to the Amazfit Band 7 through Zepp (1 notification left, 2 right, 3 arrival) and “Vibrate on turns” is now applied during trips.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -233,7 +233,8 @@ export function docsEn(ctx) {
           </article>
           <article class="docs-card">
             <h3>XT5 alarm and safety</h3>
-            <p><strong>XT5 alarm alert:</strong> when the scooter is locked and the EROBOT reports its alarm in frame <code>0x21</code> (byte 4; values from 20 to 220 were captured in three real alarms), the app vibrates, shows a notification and an on-screen warning. Requires the EROBOT connected within Bluetooth range. In <strong>Settings → Scooter → Scooter alerts</strong> you can enable the <strong>siren</strong> (repeats sound and vibration until you tap “Silence” or up to 2 minutes), the <strong>connection-lost alert</strong> (notification and vibration; no alert when you disconnect manually with Disconnect EROBOT) and test the alert.</p>
+            <p><strong>XT5 alarm alert:</strong> when the scooter is locked and the EROBOT reports its alarm in frame <code>0x21</code> (byte 4; values from 20 to 220 were captured in three real alarms), the app vibrates, shows a notification and an on-screen warning. Requires the EROBOT connected within Bluetooth range. In <strong>Settings → Scooter → Scooter alerts</strong> you can enable the <strong>siren</strong> and choose whether it sounds and/or vibrates and how long it lasts (15 s, 30 s, 1 min or 2 min); it stops with “Silence” in the notification or red banner, with “Stop siren” in Settings, by turning the siren off or when the duration ends. There are also the <strong>connection-lost alert</strong> (notification and vibration; no alert when you disconnect manually with Disconnect EROBOT) and the test alert button.</p>
+            <p><strong>Turn directions on Amazfit Band 7 (experimental):</strong> the band does not let third-party apps vibrate with custom patterns, but Zepp forwards phone notifications. With <strong>Turn alerts on the band</strong> enabled, the app posts silent notifications so the band vibrates differently: <strong>1 alert</strong> for a left turn, <strong>2 separate alerts</strong> for a right turn and <strong>3 alerts</strong> for arrival. Buttons are included to test left, right and arrival, and XT5 Control must be allowed in Zepp notifications on the phone.</p>
             <p>Also, a local log of movement alerts with the scooter locked during a trip, with vibration and an on-screen warning.</p>
           </article>
         </div>

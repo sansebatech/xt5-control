@@ -4,7 +4,7 @@
 
 ## Key facts
 - Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin) with built-in PC mode: the phone runs a local Wi-Fi server and the PC opens the app in Chrome, Edge or Firefox, with nothing to install. A limited web version also exists at https://sansebatech.github.io/xt5-control/app/.
-- Version: 1.1.21 (2026-12-20).
+- Version: 1.1.22 (2026-12-20).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Pages (ES/EN): https://sansebatech.github.io/xt5-control/ · https://sansebatech.github.io/xt5-control/funciones/ · https://sansebatech.github.io/xt5-control/historia/ · https://sansebatech.github.io/xt5-control/descargas/ · https://sansebatech.github.io/xt5-control/novedades/ · https://sansebatech.github.io/xt5-control/donaciones/ · https://sansebatech.github.io/xt5-control/preguntas/ · https://sansebatech.github.io/xt5-control/privacidad/ · https://sansebatech.github.io/xt5-control/en/ · https://sansebatech.github.io/xt5-control/en/funciones/ · https://sansebatech.github.io/xt5-control/en/historia/ · https://sansebatech.github.io/xt5-control/en/descargas/ · https://sansebatech.github.io/xt5-control/en/changelog/ · https://sansebatech.github.io/xt5-control/en/donaciones/ · https://sansebatech.github.io/xt5-control/en/preguntas/ · https://sansebatech.github.io/xt5-control/en/privacidad/
@@ -26,6 +26,7 @@
 - First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT.
 - Free Map tab: full-screen interactive map to pan and zoom around and recenter on your location anytime, including while stopped or during a trip; works with the active offline area.
 - Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
+- XT5 alarm alert and optional siren with configurable sound/vibration/duration (Settings → Scooter → Scooter alerts); experimental turn directions on Amazfit Band 7 through Zepp notifications (1 left / 2 right / 3 arrival).
 - Optional updates via public JSON manifest (updates.json); never forced.
 - Languages: Spanish and English. Data stays on device; no accounts or backend.
 - Map data © OpenStreetMap contributors (ODbL).

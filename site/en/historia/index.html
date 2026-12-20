@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.1.21</b></div>
+          <div><span>Version</span><b>v1.1.22</b></div>
           <div><span>License</span><b>MIT</b></div>
         </div>
         <div class="cc-rail-links">
@@ -168,7 +168,7 @@
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version 1.1.21 fixes the alarm siren so tapping “Silence” or turning it off also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</p>
+            <p>Version 1.1.22 fixes the alarm siren so tapping “Silence” or turning it off also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -352,6 +352,7 @@
           <li><span>v1.1.19 · 2026-12-20</span><b>Locked XT5 alarm alert</b><p>With the EROBOT connected, the app detects the alarm over Bluetooth (0x21 byte 4), vibrates, shows a notification and an on-screen warning; the alarm byte is documented in telemetry.</p></li>
           <li><span>v1.1.20 · 2026-12-20</span><b>Optional siren and connection-lost alert</b><p>Settings → Scooter → Scooter alerts: alarm siren until silenced, vibration and notification when Bluetooth is lost (no alert on manual disconnect) and alert test.</p></li>
           <li><span>v1.1.21 · 2026-12-20</span><b>Siren vibration fix</b><p>Tapping Silence or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager; tested on OPPO/ColorOS).</p></li>
+          <li><span>v1.1.22 · 2026-12-20</span><b>Siren settings and turn alerts for Amazfit Band 7</b><p>The siren lets you choose sound and/or vibration and duration (15 s to 2 min) and stop it; an experimental option sends notifications to Zepp for the band (1 left, 2 right, 3 arrival) and “Vibrate on turns” is applied during trips.</p></li>
         </ol>
       </section>
 
@@ -380,7 +381,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control Â· v1.1.21 Â· MIT</span>
+          <span>XT5 Control Â· v1.1.22 Â· MIT</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

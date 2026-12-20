@@ -357,7 +357,7 @@ export const ES = {
             <p class="fine">Es una estimación en asfalto plano, sin viento ni semáforos. La app suma pendientes, semáforos, superficie y el clima real a la hora de salida.</p>
             <ul class="feature-list">
               <li>${ctx.I.map}<span><b>Mapa offline sin catálogos:</b> al abrir la app por primera vez el tutorial te pregunta si querés guardar un mapa y te lleva a elegir la zona en el mapa.</span></li>
-              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> la sirena de alarma ahora también cancela la vibración repetida al tocar Silenciar o desactivarla (Android 12+ / OPPO ColorOS).</span></li>
+              <li>${ctx.I.cloud}<span><b>Novedad v${ctx.VERSION}:</b> la sirena de alarma ahora permite elegir sonido y/o vibración y duración (15 s a 2 min), y suma avisos de giro experimentales para la Amazfit Band 7 con Zepp (1 aviso izquierda, 2 derecha, 3 llegada).</span></li>
               <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, busca el scooter de nuevo con reintentos crecientes y muestra «Reconectando».</span></li>
               <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
             </ul>
@@ -756,7 +756,8 @@ export const ES = {
           <li><span>v1.1.18 · 2026-12-20</span><b>Borrar viajes guardados</b><p>Botón para borrar viajes desde el resumen, desde Salud de batería (Últimos viajes) y desde Modo PC (Viajes), con confirmación y actualización del último resumen.</p></li>
           <li><span>v1.1.19 · 2026-12-20</span><b>Aviso de alarma del XT5 bloqueado</b><p>Con el EROBOT conectado, la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, muestra una notificación y un aviso en pantalla; también documenta el byte de alarma en la telemetría.</p></li>
           <li><span>v1.1.20 · 2026-12-20</span><b>Sirena opcional y aviso de pérdida de conexión</b><p>Ajustes → Scooter → Avisos del scooter: sirena de alarma hasta silenciar, aviso con vibración y notificación si se pierde el Bluetooth (no avisa si desconectás a mano) y prueba del aviso.</p></li>
-          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Arreglo de vibración de la sirena</b><p>Al tocar Silenciar o desactivar la sirena ahora se detiene también la vibración repetida en Android 12+ (VibratorManager; probado en OPPO/ColorOS).</p></li>
+          <li><span>v1.1.21 · 2026-12-20</span><b>Arreglo de vibración de la sirena</b><p>Al tocar Silenciar o desactivar la sirena ahora se detiene también la vibración repetida en Android 12+ (VibratorManager; probado en OPPO/ColorOS).</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Ajustes de la sirena y avisos de giro para Amazfit Band 7</b><p>La sirena permite elegir sonido y/o vibración y duración (15 s a 2 min) y detenerla; se suma una opción experimental que envía notificaciones a Zepp para la band (1 izquierda, 2 derecha, 3 llegada) y «Vibrar en giros» se aplica en el viaje.</p></li>
         </ol>
       </section>
 
@@ -780,9 +781,10 @@ export const ES = {
       {
         v: ctx.VERSION,
         date: ctx.UPDATED,
-        notes: `Arreglo de la sirena de alarma: al tocar Silenciar o desactivarla se detiene también la vibración repetida en Android 12+.`,
+        notes: `Ajustes de la sirena (sonido y/o vibración, duración de 15 s a 2 min, detenerla) y avisos de giro experimentales para Amazfit Band 7 con Zepp: 1 notificación izquierda, 2 derecha y 3 llegada; «Vibrar en giros» ahora se aplica en el viaje.`,
         links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a>`,
       },
+      { v: '1.1.21', date: '2026-12-20', notes: 'Arreglo de la sirena de alarma: al tocar Silenciar o desactivarla se detiene también la vibración repetida en Android 12+.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.21/xt5-control-1.1.21.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.20', date: '2026-12-20', notes: 'Sirena de alarma opcional hasta silenciar, aviso de pérdida de conexión con el scooter y tarjeta Avisos del scooter en Ajustes.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.19', date: '2026-12-20', notes: 'Aviso de alarma del XT5 bloqueado: la app detecta la alarma por Bluetooth (0x21 byte 4), vibra, notifica y muestra un aviso en pantalla.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk">APK</a>' },
       { v: '1.1.18', date: '2026-12-20', notes: 'Ya se pueden borrar los viajes guardados desde el resumen, desde Salud de batería y desde el Modo PC, con confirmación.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk">APK</a>' },

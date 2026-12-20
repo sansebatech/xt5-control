@@ -85,6 +85,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     private float lastLightValue = -1;
     private static final long ALARM_HOLD_MS = 8000L;
     private static final long ALARM_COOLDOWN_MS = 30000L;
+    private static final int DEFAULT_SIREN_DURATION_S = 120;
     private boolean scooterAlarmActive = false;
     private long scooterAlarmLastSignalAt = 0L;
     private long scooterAlarmLastNotifyAt = 0L;
@@ -315,6 +316,7 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
         intent.putExtra(Xt5TripService.EXTRA_TURNS, turns != null ? turns : "[]");
         intent.putExtra(Xt5TripService.EXTRA_SELF_TEST, Boolean.TRUE.equals(call.getBoolean("selfTest", false)));
         intent.putExtra(Xt5TripService.EXTRA_VOICE_ENABLED, Boolean.TRUE.equals(call.getBoolean("voiceEnabled", false)));
+        intent.putExtra(Xt5TripService.EXTRA_VIBRATE_TURNS, !Boolean.FALSE.equals(call.getBoolean("vibrateTurns", true)));
         String lang = call.getString("lang", "es");
         intent.putExtra(Xt5TripService.EXTRA_LANG, "en".equalsIgnoreCase(lang) ? "en" : "es");
         try {
@@ -683,14 +685,33 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     @PluginMethod
     public void setAlarmAlertPrefs(PluginCall call) {
         boolean siren = Boolean.TRUE.equals(call.getBoolean("siren", false));
+        boolean sirenSound = !Boolean.FALSE.equals(call.getBoolean("sirenSound", true));
+        boolean sirenVibrate = !Boolean.FALSE.equals(call.getBoolean("sirenVibrate", true));
+        boolean bandTurns = Boolean.TRUE.equals(call.getBoolean("bandTurns", false));
         boolean notifyLost = !Boolean.FALSE.equals(call.getBoolean("notifyLost", true));
+        int durationS = DEFAULT_SIREN_DURATION_S;
+        try {
+            Integer raw = call.getInt("sirenDurationS", DEFAULT_SIREN_DURATION_S);
+            if (raw != null) durationS = raw;
+        } catch (Exception ignored) {}
+        if (durationS < 5) durationS = DEFAULT_SIREN_DURATION_S;
+        if (durationS > 300) durationS = 300;
         try {
             getContext().getSharedPreferences("xt5_alarm", Context.MODE_PRIVATE)
                 .edit()
                 .putBoolean("siren", siren)
+                .putBoolean("siren_sound", sirenSound)
+                .putBoolean("siren_vibrate", sirenVibrate)
+                .putInt("siren_duration_s", durationS)
+                .putBoolean("band_turns", bandTurns)
                 .putBoolean("notify_lost", notifyLost)
                 .apply();
         } catch (Exception ignored) {}
+        if (!siren) {
+            try {
+                Xt5AlarmController.stop(getContext());
+            } catch (Exception ignored) {}
+        }
         call.resolve();
     }
 
@@ -735,6 +756,19 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     public void testLostAlert(PluginCall call) {
         try {
             Xt5AlarmController.notifyConnectionLost(getContext(), "en".equals(alarmLang()));
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void testTurnAlert(PluginCall call) {
+        String dir = call.getString("dir", "L");
+        try {
+            if ("A".equalsIgnoreCase(dir)) {
+                Xt5AlarmController.showArrivalAlert(getContext(), "en".equals(alarmLang()));
+            } else {
+                Xt5AlarmController.showTurnAlert(getContext(), "R".equalsIgnoreCase(dir) ? "R" : "L", "", "en".equals(alarmLang()));
+            }
         } catch (Exception ignored) {}
         call.resolve();
     }
