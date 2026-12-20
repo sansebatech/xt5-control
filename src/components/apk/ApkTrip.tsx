@@ -88,6 +88,30 @@ const PREVIEW_SUMMARY: NativeTripSummary = {
   plannedDurationS: 1268,
   plannedEndBatteryPct: 74,
   trackPoints: PREVIEW_TRACK.length,
+  legs: [
+    {
+      index: 0,
+      name: 'Parada 1',
+      kind: 'stop',
+      distanceM: 2300,
+      durationS: 640,
+      startBatteryPct: 87,
+      endBatteryPct: 79,
+      batteryUsedPct: 8,
+      consumptionWhKm: 22.5,
+    },
+    {
+      index: 1,
+      name: 'Destino',
+      kind: 'end',
+      distanceM: 2600,
+      durationS: 628,
+      startBatteryPct: 79,
+      endBatteryPct: 74,
+      batteryUsedPct: 5,
+      consumptionWhKm: 12.5,
+    },
+  ],
 };
 
 const PREVIEW_LIVE: NativeTripLive = {
@@ -723,6 +747,29 @@ export function ApkTrip({
           {s.endedAt ? (
             <small>{t('summary.finalEtaReal', { time: formatEtaClock(s.endedAt) })}</small>
           ) : null}
+        </div>
+      ) : null}
+
+      {Array.isArray(s.legs) && s.legs.length > 0 ? (
+        <div className="apk-summary-stops apk-summary-legs">
+          <span className="apk-kicker">{t('summary.legsTitle')}</span>
+          <ul>
+            {s.legs.map((leg, index) => {
+              const km = (leg.distanceM || 0) / 1000;
+              const wh = typeof leg.consumptionWhKm === 'number' && leg.consumptionWhKm > 0 ? leg.consumptionWhKm : null;
+              const used = typeof leg.batteryUsedPct === 'number' && leg.batteryUsedPct > 0 ? leg.batteryUsedPct : 0;
+              return (
+                <li key={`leg-${leg.index ?? index}`}>
+                  <span>{leg.name || t('summary.legFallback', { n: index + 1 })}</span>
+                  <b>
+                    {wh !== null
+                      ? t('summary.legMeta', { km: nf1.format(km), wh: nf1.format(wh), used: nf1.format(used) })
+                      : `${nf1.format(km)} km${used > 0 ? ` · −${nf1.format(used)} %` : ''}`}
+                  </b>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       ) : null}
 

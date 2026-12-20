@@ -1,0 +1,839 @@
+function downloadBlock(ctx) {
+  const v = ctx.VERSION;
+  const apkUrl = `https://github.com/sansebatech/xt5-control/releases/download/v${v}/xt5-control-${v}.apk`;
+  const exeUrl = `https://github.com/sansebatech/xt5-control/releases/download/v${v}/xt5-control-desktop-${v}.exe`;
+  const fmt = (n) => n.toLocaleString('es-AR');
+  return `
+        <div class="download-grid">
+          <article class="download-card" id="android">
+            <span class="kicker">Android · v${v}</span>
+            <h3>APK para Android 8 o superior</h3>
+            <p>La app completa para el teléfono: batería real por Bluetooth, viajes con la pantalla apagada, rutas y mapas offline, voz, vibración y reruteo automático si te desviás. No trae mapas embebidos: descargás un pack de ciudad o elegís tu propia zona en el mapa.</p>
+            <div class="actions">
+              <a class="btn btn--primary" href="${apkUrl}" data-track="descarga-apk">${ctx.I.download}Descargar APK v${v}</a>
+              <a class="btn" href="${ctx.rel('panel')}" data-track="panel-web">Abrir panel web</a>
+              <a class="btn btn--ghost" href="${ctx.rel('app')}">Probar la app web</a>
+            </div>
+            <div class="download-meta">
+              <span>${fmt(ctx.APK_SIZE)} bytes</span>
+              <span>versionCode 7</span>
+              <span>Android 8+</span>
+            </div>
+            <p class="download-count" data-download-count="apk" hidden></p>
+            <p class="fine">SHA-256: <code>${ctx.APK_SHA}</code></p>
+            <p class="fine">Si el navegador bloquea la descarga, entrá a <a href="https://github.com/sansebatech/xt5-control/releases" target="_blank" rel="noopener">Releases de GitHub</a>. Al instalar, habilitá «instalar apps desconocidas» para el navegador o gestor de archivos. La app pide permiso de ubicación, Bluetooth y notificaciones; podés negar Bluetooth y usarla igual para planificar rutas.</p>
+          </article>
+          <div class="download-card" id="pc">
+            <span class="kicker">PC · dos opciones</span>
+            <h3>Panel web recomendado o app de escritorio opcional</h3>
+            <p><strong>El panel web es la opción rápida:</strong> se abre en cualquier navegador actualizado sin instalar nada. Arrastrás o elegís el respaldo que exporta la app (o viajes JSON sueltos) y ves mapa, estadísticas, consumo, tendencia y salud estimada; podés exportar GPX, CSV o un respaldo propio. Funciona como PWA y guarda los datos en el navegador.</p>
+            <div class="actions">
+              <a class="btn btn--primary" href="${ctx.rel('panel')}" data-track="panel-web">${ctx.I.panel}Abrir panel web (sin instalar)</a>
+              <a class="btn" href="${ctx.rel('docs')}">Ver guía paso a paso</a>
+            </div>
+            <div class="win-option">
+              <h4>App de escritorio para Windows (.exe opcional)</h4>
+              <p>Un solo archivo que se instala solo en tu usuario, crea el acceso directo, queda en la bandeja y sincroniza los viajes por Wi‑Fi desde el APK. Guarda los datos en <code>%LOCALAPPDATA%\\XT5 Control\\datos\\viajes</code>. No incluye Node ni scripts ocultos.</p>
+              <div class="actions">
+                <a class="btn" href="${exeUrl}" data-track="descarga-pc">${ctx.I.desktop}Descargar app para Windows v${v}</a>
+                <a class="btn btn--ghost" href="${ctx.repo}" target="_blank" rel="noopener" data-track="github">Código fuente</a>
+              </div>
+              <p class="download-count" data-download-count="pc" hidden></p>
+            </div>
+            <div class="smart-note">
+              <h4>¿Windows muestra «Windows protected your PC»?</h4>
+              <p>Es el aviso normal de SmartScreen para una app nueva que todavía no tiene firma comercial. <strong>No es un virus:</strong> el archivo pasa por Defender sin detecciones y podés verificar su SHA-256 antes de abrirlo. El panel web evita el aviso por completo.</p>
+              <ol>
+                <li>Tocá <strong>Más información</strong>.</li>
+                <li>Tocá <strong>Ejecutar de todas formas</strong>.</li>
+                <li>Opcional: en PowerShell corré <code>Get-FileHash .\\xt5-control-desktop-${v}.exe -Algorithm SHA256</code>. Tiene que coincidir con <code class="smart-hash">${ctx.EXE_SHA}</code>.</li>
+              </ol>
+              <p>Si preferís no instalar nada, abrí el <a href="${ctx.rel('panel')}"><strong>panel web</strong></a>.</p>
+            </div>
+          </div>
+        </div>
+  `;
+}
+
+function donateBlock(ctx) {
+  return `
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">Donaciones voluntarias</span>
+            <h2>Gratis, sin cuentas ni suscripciones</h2>
+            <p>XT5 Control se mantiene con donaciones voluntarias. Si te sirve, copiá un alias o una dirección y transferí desde tu billetera o exchange. No hay links de pago ni cobros dentro de la app.</p>
+            <p class="fine">El proyecto es independiente y no está afiliado a Vortex ni MAXWHEEL. Las marcas pertenecen a sus dueños.</p>
+          </div>
+          <div class="donate-list" id="donar">
+            <div class="alias-item">
+              <span class="alias-info"><b>Mercado Pago</b><small>Alias</small></span>
+              <code class="alias-value">ignasanse</code>
+              <button class="alias-copy" type="button" data-copy-alias="ignasanse" data-label="Copiar alias" data-copied="Copiado ✓">Copiar alias</button>
+            </div>
+            <div class="alias-item">
+              <span class="alias-info"><b>AstroPay</b><small>Usuario y alias</small></span>
+              <code class="alias-value">isanseba</code>
+              <button class="alias-copy" type="button" data-copy-alias="isanseba" data-label="Copiar alias" data-copied="Copiado ✓">Copiar alias</button>
+            </div>
+            <div class="alias-item">
+              <span class="alias-info"><b>USDT</b><small>Ethereum (ERC20), Polygon (MATIC) y BEP20</small></span>
+              <code class="alias-value is-address">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code>
+              <button class="alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80" data-label="Copiar dirección" data-copied="Dirección copiada ✓">Copiar dirección</button>
+            </div>
+          </div>
+        </div>
+  `;
+}
+
+const FLOW_SVG = `
+<svg viewBox="0 0 520 250" role="img" aria-label="Flujo de datos: el monopatín envía telemetría por Bluetooth al teléfono, la app la combina con GPS y clima, y los viajes pasan al panel de la PC">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6a1a"/></marker>
+  </defs>
+  <path class="flow-link" d="M112 70 H176" marker-end="url(#arrow)"/>
+  <path class="flow-link" d="M320 70 H382" marker-end="url(#arrow)"/>
+  <path class="flow-link" d="M236 104 V146" marker-end="url(#arrow)"/>
+  <path class="flow-link" d="M300 174 H382" marker-end="url(#arrow)"/>
+  <g class="flow-node flow-node--accent">
+    <rect x="10" y="42" width="102" height="58" rx="10"/>
+    <text class="flow-label" x="61" y="67" text-anchor="middle">XT5 + EROBOT</text>
+    <text class="flow-sub" x="61" y="83" text-anchor="middle">BLE solo lectura</text>
+  </g>
+  <g class="flow-node">
+    <rect x="176" y="34" width="144" height="74" rx="10"/>
+    <text class="flow-label" x="248" y="60" text-anchor="middle">App Android</text>
+    <text class="flow-sub" x="248" y="76" text-anchor="middle">modelo · GPS · clima</text>
+    <text class="flow-sub" x="248" y="90" text-anchor="middle">packs offline · voz</text>
+  </g>
+  <g class="flow-node">
+    <rect x="382" y="38" width="128" height="66" rx="10"/>
+    <text class="flow-label" x="446" y="63" text-anchor="middle">Viaje y resumen</text>
+    <text class="flow-sub" x="446" y="79" text-anchor="middle">track · batería · Wh/km</text>
+    <text class="flow-sub" x="446" y="92" text-anchor="middle">GPX · CSV · respaldo</text>
+  </g>
+  <g class="flow-node">
+    <rect x="176" y="146" width="144" height="62" rx="10"/>
+    <text class="flow-label" x="248" y="171" text-anchor="middle">Ruta y desvíos</text>
+    <text class="flow-sub" x="248" y="186" text-anchor="middle">A* offline en el pack</text>
+    <text class="flow-sub" x="248" y="199" text-anchor="middle">vibra · habla · recalcula</text>
+  </g>
+  <g class="flow-node flow-node--accent">
+    <rect x="382" y="146" width="128" height="62" rx="10"/>
+    <text class="flow-label" x="446" y="171" text-anchor="middle">Panel web / PC</text>
+    <text class="flow-sub" x="446" y="186" text-anchor="middle">mapa · KPIs · tendencia</text>
+    <text class="flow-sub" x="446" y="199" text-anchor="middle">sin cuentas ni backend</text>
+  </g>
+</svg>`;
+
+const SCOOTER_SVG = `
+<svg viewBox="0 0 420 220" role="img" aria-label="Ilustración lateral de un monopatín eléctrico con dos motores, cubiertas anchas y batería en la plataforma">
+  <rect x="4" y="4" width="412" height="212" rx="18" fill="none" stroke="currentColor" stroke-opacity=".18"/>
+  <line x1="20" y1="188" x2="400" y2="188" stroke="currentColor" stroke-opacity=".22" stroke-dasharray="14 10"/>
+  <circle cx="96" cy="160" r="32" fill="none" stroke="currentColor" stroke-width="7"/>
+  <circle cx="96" cy="160" r="13" fill="none" stroke="#ff6a1a" stroke-width="5"/>
+  <circle cx="324" cy="160" r="32" fill="none" stroke="currentColor" stroke-width="7"/>
+  <circle cx="324" cy="160" r="13" fill="none" stroke="#ff6a1a" stroke-width="5"/>
+  <path d="M96 160 L150 152 H286 L324 160" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="146" y="140" width="144" height="18" rx="8" fill="#ff6a1a" fill-opacity=".2" stroke="#ff6a1a" stroke-width="2"/>
+  <path d="M286 152 L262 62" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+  <path d="M238 58 H286" stroke="#ff6a1a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="238" cy="58" r="4" fill="currentColor"/>
+  <path d="M262 86 L286 92" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+  <rect x="168" y="128" width="78" height="8" rx="3" fill="currentColor" fill-opacity=".28"/>
+  <text x="210" y="36" text-anchor="middle" font-family="Oxanium, sans-serif" font-size="13" fill="currentColor" opacity=".7">48 V · 15 Ah · 2 × 800 W</text>
+</svg>`;
+
+const FEATURES = [
+  {
+    id: 'garaje',
+    icon: 'gauge',
+    tab: 'Garaje',
+    title: 'Batería y estado reales, sin adivinar',
+    text: 'La app se conecta al módulo EROBOT por Bluetooth LE y muestra lo que está transmitiendo el XT5: porcentaje de batería, voltaje del pack de 48 V, odómetro, luces, bloqueo, tracción delantera o dual, freno, modo y límite. Si se corta el enlace, vuelve a buscar el scooter sola mientras la conexión siga activa.',
+    bullets: ['Lectura de solo lectura: el XT5 no recibe comandos de la app', 'Modo demo con tramas válidas para probar sin el scooter cerca', 'Reconexión automática con espera creciente en Android y en la web', 'Conectá, desconectá o cancelá la reconexión desde el Garaje'],
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="Garaje de XT5 Control con batería real del 99 por ciento"><figcaption>Garaje conectado al EROBOT real.</figcaption></figure>`,
+  },
+  {
+    id: 'ruta',
+    icon: 'route',
+    tab: 'Ruta y clima',
+    title: 'Rutas calculadas para el consumo del XT5',
+    text: 'El planificador usa un modelo físico del XT5 Dual Pro: masa del scooter, peso del conductor y equipaje, eficiencia, aerodinámica, rodadura, pendientes suavizadas, semáforos, cruces y superficie. Calcula tiempo, batería de llegada, reserva mínima y cuánto cargar si falta energía. Podés elegir prioridad equilibrada, rápida, segura o de autonomía, y hasta cuatro alternativas.',
+    bullets: ['Pronóstico por hora a la hora de salida que elijas, hasta 7 días', 'Penalización por lluvia en consumo, eficiencia y velocidad', 'Avisos de lluvia, reserva baja, pendientes, escaleras, ripio y avenidas', 'Varios puntos con optimización de orden y vuelta al inicio'],
+    media: `<figure class="frame-shot"><img src="${'{ASSET}'}capturas/ajustes.png" width="300" height="650" loading="lazy" alt="Ajustes de XT5 Control por pestañas" style="max-height:280px;object-fit:cover;object-position:top"><figcaption>Ajustes en pestañas: General, Scooter, Mapas y Datos.</figcaption></figure>`,
+  },
+  {
+    id: 'viaje',
+    icon: 'map',
+    tab: 'Viaje y desvíos',
+    title: 'Grabación con la pantalla apagada y reruteo solo',
+    text: 'El servicio en primer plano sigue tomando GPS y batería con el teléfono guardado. Si te alejás más de 28 metros de la ruta durante 3 segundos en movimiento, vibra, dice «Te desviaste, recalculando» y recalcula con el motor A* nativo sobre el pack offline, respetando sentidos únicos y las paradas que faltan.',
+    bullets: ['Indicaciones por voz y vibración para cada giro, con nombre de calle', 'ETA por parada con velocidad reciente y llegada real registrada', 'Consumo real por tramo entre paradas en el resumen del viaje', 'Exportación GPX y CSV, y texto para compartir'],
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con mapa, estadísticas y consumo real"><figcaption>Resumen de ejemplo con consumo real y comparación con el plan.</figcaption></figure>`,
+  },
+  {
+    id: 'mapas',
+    icon: 'map',
+    tab: 'Mapas offline',
+    title: 'Sin mapas embebidos: elegís qué guardar',
+    text: 'El APK base pesa unos 10,4 MB y no trae ninguna ciudad. Desde Ajustes descargás un pack del catálogo o marcás una zona directamente en el mapa, como en Google Maps. La app baja los tiles y arma el grafo de calles y lugares para buscar, calcular y rerutear sin conexión.',
+    bullets: ['Zona propia de hasta 1200 tiles y unos 1200 km² con zooms adaptativos', 'Tiles OSM servidos con protocolo propio y grafo para ruteo offline', 'Modo avión: mapa, búsqueda, planificación y reruteo funcionan sin SIM', 'Datos © OpenStreetMap contributors (ODbL)'],
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="Panel de viajes de XT5 Control en la PC"><figcaption>El panel web muestra los viajes importados o sincronizados.</figcaption></figure>`,
+  },
+  {
+    id: 'consumo',
+    icon: 'battery',
+    tab: 'Consumo real',
+    title: 'Cuánto gasta de verdad y cómo está la batería',
+    text: 'Cada viaje con batería real deja su consumo en Wh/km. La app calcula el promedio ponderado por distancia, la autonomía equivalente con 648 Wh útiles y una salud estimada del pack a partir de la caída de voltaje bajo carga. Los tramos entre paradas quedan registrados con su propio consumo.',
+    bullets: ['Últimos viajes con kilómetros, Wh/km y caída de batería', 'Pruebas de campo con checklist de validación y exportación CSV', 'Recordatorios de mantenimiento por odómetro: cubiertas y frenos', 'Respaldo JSON y diagnóstico sin tokens ni ubicación exacta'],
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Resumen de viaje con consumo real en Wh/km"><figcaption>Consumo real y avance por tramos.</figcaption></figure>`,
+  },
+  {
+    id: 'panel',
+    icon: 'panel',
+    tab: 'Panel y PC',
+    title: 'Tus viajes en el navegador o en Windows',
+    text: 'El panel web es una PWA liviana y bilingüe que guarda los viajes en IndexedDB. Acepta respaldos del APK, de la PC o viajes sueltos, dibuja el recorrido, muestra KPIs, gráficos de velocidad y batería, paradas, tendencia y salud del pack, y exporta GPX, CSV o respaldo. La app de escritorio agrega sincronización automática por Wi-Fi.',
+    bullets: ['Panel web recomendado: cero instalación y cero avisos de Windows', 'App de escritorio opcional en un solo .exe sin Node ni VBS', 'Sincronización por Wi-Fi con la misma red que el teléfono', 'Bugs y sugerencias por GitHub Issues desde la app y el sitio'],
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="Panel web de XT5 Control con el mapa de un viaje"><figcaption>Panel web con mapa, estadísticas y exportación.</figcaption></figure>`,
+  },
+];
+
+function featureTabs(ctx) {
+  const tabs = FEATURES.map((f, i) => {
+    const media = f.media.replaceAll('{ASSET}', ctx.prefix);
+    return {
+      ...f,
+      media,
+      tabHtml: `<button class="feature-tab" type="button" role="tab" id="ft-tab-${f.id}" aria-controls="ft-panel-${f.id}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}">${ctx.I[f.icon]}<span>${f.tab}</span></button>`,
+      panelHtml: `<div class="feature-panel" id="ft-panel-${f.id}" role="tabpanel" aria-labelledby="ft-tab-${f.id}" ${i === 0 ? '' : 'hidden'}>
+        <div class="split__copy">
+          <h3>${f.title}</h3>
+          <p>${f.text}</p>
+          <ul class="feature-list">${f.bullets.map((b) => `<li>${ctx.I.check}<span>${b}</span></li>`).join('')}</ul>
+        </div>
+        <div class="split__media">${media}</div>
+      </div>`,
+    };
+  });
+  return `
+      <div class="feature-tabs" role="tablist" aria-label="Funciones principales">
+        ${tabs.map((t) => t.tabHtml).join('\n        ')}
+      </div>
+      ${tabs.map((t) => t.panelHtml).join('\n      ')}
+  `;
+}
+
+function gallery(ctx) {
+  const shots = [
+    { src: 'capturas/garaje-real.png', title: 'Garaje conectado', caption: 'Batería real, voltaje y autonomía estimada.', wide: false },
+    { src: 'capturas/resumen-ejemplo.png', title: 'Resumen de viaje', caption: 'Mapa del recorrido, tiempos, batería y consumo real.', wide: false },
+    { src: 'capturas/ajustes.png', title: 'Ajustes', caption: 'Tema, idioma, reserva, voz, respaldo y mapas.', wide: false },
+    { src: 'capturas/pc-panel.png', title: 'Panel web / PC', caption: 'Viajes importados o sincronizados, listos para exportar.', wide: true },
+  ];
+  return shots
+    .map(
+      (s) => `<button class="shot-card ${s.wide ? 'shot-card--wide' : ''}" type="button" data-lightbox-src="${ctx.asset(s.src)}" data-lightbox-caption="${s.title}: ${s.caption}">
+        <img src="${ctx.asset(s.src)}" width="${s.wide ? 600 : 300}" height="${s.wide ? 400 : 650}" loading="lazy" decoding="async" alt="${s.title}: ${s.caption}">
+        <span><b>${s.title}</b>${s.caption}</span>
+      </button>`,
+    )
+    .join('\n        ');
+}
+
+export const ES = {
+  home(ctx) {
+    return `
+      <section class="hero">
+        <div>
+          <span class="kicker">App open source para Vortex XT5 Dual Pro</span>
+          <h1>Tu XT5, con batería real y rutas que no dependen de internet.</h1>
+          <p class="lead">XT5 Control lee la batería y el estado de tu monopatín por Bluetooth, graba cada salida con la pantalla apagada, calcula si llegás con la carga que tenés y recalcula el camino si te desviás. Usa mapas descargados en el teléfono y no necesita cuentas ni servidores propios.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK para Android</a>
+            <a class="btn" href="${ctx.rel('panel')}" data-track="panel-web">Abrir panel web</a>
+            <a class="btn btn--ghost" href="${ctx.rel('app')}">Probar la app web</a>
+          </div>
+          <ul class="hero-facts">
+            <li><b>Android 8+</b> · APK liviano</li>
+            <li><b>Sin mapas embebidos</b> · packs o zona propia</li>
+            <li><b>ES / EN</b> · claro, oscuro o sistema</li>
+            <li><b>MIT</b> · código abierto</li>
+          </ul>
+        </div>
+        <div class="hero-stage" aria-label="Vista del garaje de la app">
+          <div class="hero-stage__grid">
+            <div class="hero-phone">
+              <img src="${ctx.asset('capturas/garaje-dark.png')}" data-img-dark="${ctx.asset('capturas/garaje-dark.png')}" data-img-light="${ctx.asset('capturas/garaje-light.png')}" width="250" height="556" fetchpriority="high" alt="Garaje de XT5 Control en modo demo con 87 % de batería y 52,96 V">
+            </div>
+            <div class="hero-readouts">
+              <div class="readout readout--accent"><span>Batería real</span><b>87 %</b><small>lectura BLE del EROBOT</small></div>
+              <div class="readout"><span>Voltaje del pack</span><b>52,96 V</b><small>48 V nominales</small></div>
+              <div class="readout"><span>Viaje</span><b>Pantalla apagada</b><small>GPS y batería en segundo plano</small></div>
+              <div class="route-mini" aria-hidden="true">
+                <svg viewBox="0 0 260 74">
+                  <path class="route-mini__path" d="M14 58 C46 58 46 18 88 20 S132 62 172 52 S220 22 246 16"/>
+                  <circle class="route-mini__dot" cx="14" cy="58" r="5"/>
+                  <circle class="route-mini__dot" cx="88" cy="20" r="4"/>
+                  <circle class="route-mini__dot route-mini__dot--end" cx="246" cy="16" r="5"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="hero-stage__foot"><span>Captura real de la app en modo demo. La captura sigue el tema del sitio.</span><span>v${ctx.VERSION}</span></div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Por qué existe</span>
+            <h2>El display del XT5 te dice lo justo. La app cubre el resto.</h2>
+          </div>
+          <a class="btn btn--small btn--ghost" href="${ctx.rel('story')}" data-nav>Leer la historia completa</a>
+        </div>
+        <div class="split">
+          <div class="split__copy">
+            <p>El tablero del XT5 muestra batería, modo y velocidad mientras lo tenés a la vista. No guarda los recorridos, no te dice si la carga alcanza para el camino que armaste y no te navega cuando te quedás sin datos.</p>
+            <p>XT5 Control empezó como una herramienta para un Vortex XT5 Dual Pro real: leer la telemetría del módulo EROBOT por Bluetooth, estimar el consumo según el peso, el terreno y el clima, y seguir una ruta con el teléfono guardado en la riñonera.</p>
+            <p>Es un proyecto independiente, con licencia MIT y sin cuentas ni backend. Se prueba en calle con un OPPO A53s y el scooter real, y cada limitación queda escrita en la documentación.</p>
+          </div>
+          <div class="split__media">
+            <div class="flow-diagram">${FLOW_SVG}</div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Qué hace</span>
+            <h2>Seis partes que trabajan juntas</h2>
+          </div>
+          <a class="btn btn--small btn--ghost" href="${ctx.rel('features')}" data-nav>Ver todas las funciones</a>
+        </div>
+        ${featureTabs(ctx)}
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Capturas reales</span>
+            <h2>Así se ve la app en el teléfono y en la PC</h2>
+          </div>
+          <p>Tocá una captura para verla más grande.</p>
+        </div>
+        <div class="gallery">
+        ${gallery(ctx)}
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__media">
+            <div class="frame-shot"><img src="${ctx.asset('assets/hero-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Ciclista urbano en monopatín eléctrico al atardecer"><figcaption>Imagen ilustrativa generada para el sitio.</figcaption></div>
+          </div>
+          <div class="split__copy">
+            <span class="kicker">Últimos cambios · v${ctx.VERSION}</span>
+            <h2>Pronóstico, reconexión y consumo por tramo</h2>
+            <p>La versión ${ctx.VERSION} agrega tres cosas que salieron de usar la app en calle:</p>
+            <ul class="feature-list">
+              <li>${ctx.I.cloud}<span><b>Clima a la hora de salida:</b> elegís «Salir ahora» o una hora futura y la app pide el pronóstico por hora. Con lluvia sube el consumo y baja un poco la velocidad, con aviso incluido.</span></li>
+              <li>${ctx.I.gauge}<span><b>Reconexión automática del EROBOT:</b> si se corta el Bluetooth, la app busca el scooter de nuevo con reintentos crecientes y muestra el estado «Reconectando».</span></li>
+              <li>${ctx.I.battery}<span><b>Consumo real por tramo:</b> el resumen guarda batería, distancia y Wh/km entre paradas, y Salud de batería lista los últimos viajes.</span></li>
+            </ul>
+            <div class="actions"><a class="btn btn--small" href="${ctx.rel('downloads')}" data-nav>Ver descargas y versiones anteriores</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="grid grid--3">
+          <article class="card">
+            <span class="card-tag">Sin cuentas</span>
+            <h3>Tus datos quedan en tu teléfono</h3>
+            <p>No hay registro ni servidor propio. Los viajes, favoritos y ajustes viven en el dispositivo y en los respaldos que exportás vos.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">Probado en calle</span>
+            <h3>Un OPPO A53s y un XT5 reales</h3>
+            <p>Las tramas Bluetooth se capturaron del scooter, igual que el bloqueo, los modos y la caída de tensión. Lo que falta probar está anotado como pendiente.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">Comunidad</span>
+            <h3>Código abierto y reportes simples</h3>
+            <p>Licencia MIT en GitHub. Podés reportar un error o sugerencia desde Ajustes → Diagnóstico y soporte o con los formularios de Issues.</p>
+          </article>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="cta-band">
+          <div>
+            <h2>Probalo con tu XT5</h2>
+            <p>Descargá el APK, guardá tu zona en Mapas offline y salí con el teléfono en la riñonera. En la web podés planificar y abrir el panel sin instalar nada.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
+            <a class="btn" href="${ctx.rel('features')}" data-nav>Ver funciones</a>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  features(ctx) {
+    return `
+      <div class="page-head">
+        <span class="kicker">Funciones</span>
+        <h1>Todo lo que hace XT5 Control, explicado sin vueltas</h1>
+        <p class="lead">La app está pensada para un solo monopatín: el Vortex XT5 Dual Pro con módulo EROBOT. Cada función nace de una necesidad concreta de salir a andar y volver con datos útiles.</p>
+      </div>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">01 · Garaje y telemetría</span>
+            <h2>Batería real por Bluetooth LE</h2>
+            <p>El Garaje muestra el porcentaje de batería, el voltaje del pack, la autonomía estimada, el odómetro total, el modo, el límite configurado, luces, bloqueo, tracción y freno. Los datos salen de las tramas del módulo EROBOT, no de una estimación.</p>
+            <p>Si el enlace se corta, la app vuelve a buscar el EROBOT sola, con espera creciente entre intentos. Podés seguir usándola sin Bluetooth para planificar rutas, o probar la demo con tramas válidas.</p>
+            <ul class="feature-list">
+              <li>${ctx.I.check}<span>Lectura de solo lectura, el XT5 no acepta comandos desde la app</span></li>
+              <li>${ctx.I.check}<span>Reconexión automática en Android y en la web (Web Bluetooth)</span></li>
+              <li>${ctx.I.check}<span>Mapeo confirmado en vivo: modos, bloqueo, luces, freno, motor delantero y odómetro</span></li>
+            </ul>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/garaje-real.png')}" width="300" height="650" loading="lazy" alt="Garaje con batería real del XT5"><figcaption>Garaje conectado a un XT5 real.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split split--reverse">
+          <div class="split__copy">
+            <span class="kicker">02 · Ruta, clima y autonomía</span>
+            <h2>Un modelo físico ajustado al XT5</h2>
+            <p>El cálculo usa la masa del scooter (32 kg) más tu peso y equipaje, la eficiencia del motor, la resistencia del aire, la rodadura, las pendientes suavizadas del terreno, las esperas de semáforos y cruces y el tipo de superficie. Podés comparar hasta cuatro alternativas con prioridades distintas.</p>
+            <p>El clima se consulta a la hora de salida que elijas. Si salís ahora, toma la condición actual; si programás la salida hasta 7 días adelante, pide el pronóstico horario más cercano. La lluvia aumenta la resistencia a la rodadura un 22 %, resta hasta un 8 % de eficiencia y baja hasta un 7 % la velocidad, según la intensidad.</p>
+            <ul class="feature-list">
+              <li>${ctx.I.cloud}<span>Pronóstico por hora, probabilidad de lluvia y aviso cuando hay agua en el camino</span></li>
+              <li>${ctx.I.route}<span>Alternativas equilibrada, rápida, segura y de autonomía</span></li>
+              <li>${ctx.I.battery}<span>Reserva mínima configurable, alertas de batería y minutos de carga estimados</span></li>
+              <li>${ctx.I.check}<span>Varios puntos con optimización de orden y vuelta al inicio</span></li>
+            </ul>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot"><img src="${ctx.asset('capturas/ajustes.png')}" width="300" height="650" loading="lazy" alt="Ajustes de la app con reserva de batería y voz"><figcaption>Ajustes por pestañas y reserva de batería.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">03 · Viaje y reruteo</span>
+            <h2>Se graba con la pantalla apagada y recalcula solo</h2>
+            <p>Al tocar «Comenzar viaje», un servicio en primer plano registra GPS, velocidad, batería y voltaje. El teléfono puede ir en la riñonera: las indicaciones de giro salen por voz y vibración, y la notificación fija muestra distancia y tiempo restantes.</p>
+            <p>Si te alejás más de 28 metros durante 3 segundos en movimiento, la app confirma el desvío, vibra, habla y recalcula con A* offline sobre el pack de la ciudad o de tu zona propia. Actualiza el mapa, las paradas, la ETA y las indicaciones.</p>
+            <ul class="feature-list">
+              <li>${ctx.I.check}<span>ETA por parada con velocidad reciente y hora real de paso</span></li>
+              <li>${ctx.I.check}<span>Reruteo nativo en el servicio, no depende de la pantalla encendida</span></li>
+              <li>${ctx.I.check}<span>Resumen con mapa, gráfico de velocidad y batería, plan vs. real y consumo</span></li>
+              <li>${ctx.I.check}<span>Exportación GPX y CSV, y texto para compartir el viaje</span></li>
+            </ul>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/resumen-ejemplo.png')}" width="300" height="650" loading="lazy" alt="Resumen de viaje con consumo real"><figcaption>Resumen de ejemplo con consumo real y paradas.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split split--reverse">
+          <div class="split__copy">
+            <span class="kicker">04 · Mapas offline</span>
+            <h2>Packs por ciudad o una zona dibujada en el mapa</h2>
+            <p>El APK no incluye mapas. En Ajustes → Mapas offline ves el catálogo público y descargás el pack de una ciudad, o abrís «Elegir zona en el mapa» para marcar un encuadre con el buscador y tu ubicación. La app baja los tiles, arma el grafo de calles y guarda los lugares para buscar sin internet.</p>
+            <p>Los packs son ZIP con tiles OSM, grafo y lugares. El ruteo offline no depende de los tiles: funciona en modo avión siempre que el área esté dentro de la cobertura guardada.</p>
+            <ul class="feature-list">
+              <li>${ctx.I.check}<span>Hasta 1200 tiles y 0,12 grados cuadrados (unos 1200 km²) con zooms adaptativos</span></li>
+              <li>${ctx.I.check}<span>Tiles servidos a MapLibre con protocolo propio desde el teléfono</span></li>
+              <li>${ctx.I.check}<span>Buscar, calcular, viajar y rerutear sin SIM ni Wi‑Fi</span></li>
+              <li>${ctx.I.check}<span>Datos © OpenStreetMap contributors (ODbL)</span></li>
+            </ul>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/pc-panel.png')}" width="600" height="400" loading="lazy" alt="Panel de viajes en PC"><figcaption>El panel web complementa al APK en la computadora.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">05 · Consumo y batería</span>
+            <h2>Wh/km reales, por viaje y por tramo</h2>
+            <p>Cada viaje con batería real calcula su consumo observado. El resumen del viaje guarda cada tramo entre paradas con distancia, batería desde y hasta, caída porcentual y Wh/km. En Salud de batería ves el promedio ponderado, la autonomía equivalente y los últimos viajes con su consumo.</p>
+            <p>La salud del pack es una estimación conservadora a partir de la caída de voltaje bajo carga, no una medición de capacidad. La app lo aclara en pantalla y la ficha técnica explica el criterio.</p>
+            <ul class="feature-list">
+              <li>${ctx.I.battery}<span>Consumo promedio ponderado por distancia y autonomía equivalente con 648 Wh útiles</span></li>
+              <li>${ctx.I.check}<span>Pruebas de campo con checklist de 6 validaciones y exportación CSV de viajes</span></li>
+              <li>${ctx.I.check}<span>Mantenimiento por odómetro: cubiertas cada 150 km y frenos cada 300 km</span></li>
+              <li>${ctx.I.check}<span>Respaldo JSON, diagnóstico copiable y reporte de errores a GitHub</span></li>
+            </ul>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--phone"><img src="${ctx.asset('capturas/resumen-ejemplo.png')}" width="300" height="650" loading="lazy" alt="Resumen con consumo real en Wh/km"><figcaption>Consumo real en el resumen del viaje.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split split--reverse">
+          <div class="split__copy">
+            <span class="kicker">06 · Panel web y app de escritorio</span>
+            <h2>Los viajes pasan a la compu sin cuentas</h2>
+            <p>El panel web se abre en cualquier navegador actualizado y funciona como PWA. Importás el respaldo del APK, respaldos de la PC o viajes JSON sueltos. Muestra el recorrido, KPIs, gráficos, paradas, salud estimada del pack, tendencia y exportaciones.</p>
+            <p>La app de escritorio para Windows es opcional: un único .exe C# se autoinstala, queda en la bandeja y sincroniza por Wi‑Fi cuando el teléfono está en la misma red. El panel web sigue siendo la opción recomendada porque no tiene instalación ni avisos de SmartScreen.</p>
+            <ul class="feature-list">
+              <li>${ctx.I.check}<span>Datos guardados en IndexedDB del navegador o en la PC</span></li>
+              <li>${ctx.I.check}<span>Exportación GPX, CSV y respaldo propio</span></li>
+              <li>${ctx.I.check}<span>Sincronización Wi‑Fi con código del panel y botón de reintento</span></li>
+            </ul>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--wide"><img src="${ctx.asset('capturas/pc-panel.png')}" width="600" height="400" loading="lazy" alt="Panel web de viajes"><figcaption>Panel web con mapa, métricas y tendencia.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Ficha y límites</span>
+            <h2>Lo que conviene saber antes de confiar en el cálculo</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Dato</th><th>Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Monopatín</td><td>Vortex XT5 Dual Pro: 2 motores de 800 W, batería de 48 V y 15 Ah (720 Wh), 32 kg, ruedas de 11 pulgadas, hasta 50 km/h</td></tr>
+              <tr><td>Batería útil del modelo</td><td>720 Wh × 90 % × salud estimada × factor de temperatura</td></tr>
+              <tr><td>Consumo de referencia</td><td>Unos 13,7 Wh/km a 25 km/h en asfalto plano, 20 °C y sin viento; la autonomía cae cerca de 20 km a 50 km/h</td></tr>
+              <tr><td>Clima</td><td>Open-Meteo actual o pronóstico horario hasta 7 días adelante; la lluvia penaliza el consumo y la velocidad</td></tr>
+              <tr><td>Limitaciones</td><td>BRouter es un router ciclista y no conoce prohibiciones locales. El ruteo offline asume relieve plano. La salud del pack es estimada. La vigilancia al estacionar es experimental.</td></tr>
+              <tr><td>Pruebas</td><td>127 pruebas TypeScript en 23 archivos y pruebas Java del router y la vigilancia</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">La app no reemplaza la normativa de tu ciudad. En CABA, la Ley 6164 fija 25 km/h y 500 W como máximo para monopatines eléctricos. Usá casco, luces y el ritmo que corresponda.</p>
+      </section>
+
+      <section data-reveal>
+        <div class="cta-band">
+          <div>
+            <h2>¿Querés ver cómo se usa?</h2>
+            <p>La documentación explica instalación, permisos, mapas offline, pruebas de campo y compilación desde el código fuente.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
+            <a class="btn" href="${ctx.rel('docs')}">Abrir documentación</a>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  story(ctx) {
+    return `
+      <div class="page-head">
+        <span class="kicker">Historia</span>
+        <h1>Por qué existe XT5 Control</h1>
+        <p class="lead">Nació de usar todos los días un Vortex XT5 Dual Pro y querer saber lo que el display no dice. No es una app oficial ni un producto de Vortex: es una herramienta independiente, abierta, hecha alrededor de un scooter concreto.</p>
+      </div>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">El problema</span>
+            <h2>El tablero muestra el presente, no el viaje</h2>
+            <p>El XT5 te da batería, modo y velocidad cuando lo mirás. Pero cuando salís con el teléfono guardado y sin datos, aparecen las preguntas: ¿alcanza la carga para ir y volver?, ¿cuánto gasté en el último recorrido?, ¿cómo vuelvo si me equivoco de calle?, ¿era 15 % de batería lo que dejó el viaje o se perdió algo con el frío?</p>
+            <p>Las apps de mapas genéricas no conocen el consumo de este monopatín, no leen su batería real y dependen de internet. El display tampoco guarda un historial. XT5 Control junta esas piezas en una sola app para Android, con panel web para la computadora.</p>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Persona andando en monopatín eléctrico al atardecer en la ciudad"><figcaption>Imagen ilustrativa generada para el sitio.</figcaption></figure>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split split--reverse">
+          <div class="split__copy">
+            <span class="kicker">Lo que construimos</span>
+            <h2>De las tramas Bluetooth al viaje completo</h2>
+            <p>Primero estuvo la telemetría: capturar las tramas que manda el módulo EROBOT y entender qué significaba cada byte. Se confirmaron en vivo la batería, el voltaje, el odómetro, los modos, las luces, el freno, la tracción y el bit de bloqueo. También se descubrió que el scooter ignora los comandos de escritura: la app solo puede leer.</p>
+            <p>Después vino el modelo físico del XT5, calibrado con la ficha técnica y las salidas reales. Sobre eso se armó el planificador, el ruteo offline con packs descargables, el servicio de viaje con pantalla apagada, la voz, el reruteo automático con A*, la vigilancia experimental al estacionar y el panel para PC.</p>
+            <p>La versión ${ctx.VERSION} suma el pronóstico del clima a la hora de salida con penalización por lluvia, la reconexión automática del EROBOT y el registro de consumo real por tramo entre paradas.</p>
+          </div>
+          <div class="split__media">
+            <div class="flow-diagram">${FLOW_SVG}</div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Cómo se probó</span>
+            <h2>Un XT5 real y un OPPO A53s</h2>
+            <p>Lo que está confirmado salió de pruebas con el scooter y el teléfono, no de suposiciones.</p>
+          </div>
+        </div>
+        <div class="grid grid--2">
+          <article class="card">
+            <span class="card-tag">Confirmado en calle</span>
+            <h3>Telemetría y grabación</h3>
+            <ul>
+              <li>Mapeo BLE contrastado contra la pantalla del XT5: batería, odómetro, modos y bloqueo NFC.</li>
+              <li>Viaje libre grabado con pantalla apagada y sincronizado a la PC.</li>
+              <li>Servicio en primer plano, notificación fija, alertas por voz y vibración.</li>
+              <li>Zona personalizada descargada desde el mapa en el teléfono.</li>
+              <li>Vigilancia al estacionar: alerta por desconexión y botón de prueba con banner y vibración.</li>
+              <li>En la prueba con alarma real no apareció una trama oficial de alarma. Se registró una caída breve de tensión (53,9 a 53,5 V) como heurística, por eso la función sigue marcada como experimental.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-tag">Pendiente u honesto</span>
+            <h3>Lo que todavía falta validar</h3>
+            <ul>
+              <li>Prueba física de desvío con pantalla apagada en calle (vibración, voz, notificación, ETA y mapa).</li>
+              <li>Zona personalizada grande de unos 20 por 20 km con ruteo offline.</li>
+              <li>Confirmar la caída de tensión con dos o tres alarmas quieto y ajustar el umbral.</li>
+              <li>Calibrar la autonomía con 10 a 20 viajes reales exportados desde Pruebas de campo.</li>
+              <li>Firmar el .exe con un certificado Authenticode para quitar el aviso de SmartScreen.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">Independiente y abierto</span>
+            <h2>Sin afiliación, sin backend, con licencia MIT</h2>
+            <p>XT5 Control no está afiliado a Vortex ni a MAXWHEEL. Las marcas pertenecen a sus dueños. La app lee la telemetría del módulo EROBOT en modo solo lectura y no modifica el comportamiento del scooter.</p>
+            <p>El código está publicado en <a href="${ctx.repo}" target="_blank" rel="noopener">GitHub</a> bajo licencia MIT. No hay cuentas ni servidores propios: los datos quedan en el teléfono y en la PC. Se sostiene con donaciones voluntarias por alias o dirección.</p>
+            <div class="actions">
+              <a class="btn btn--small" href="${ctx.repo}" target="_blank" rel="noopener" data-track="github">${ctx.I.github}Ver el repositorio</a>
+              <a class="btn btn--small btn--ghost" href="${ctx.rel('privacy')}" data-nav>Leer sobre privacidad</a>
+            </div>
+          </div>
+          <div class="split__media">
+            <div class="panel flow-diagram" style="padding:18px">${SCOOTER_SVG}</div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Línea de versiones</span>
+            <h2>Lo que se publicó hasta hoy</h2>
+          </div>
+        </div>
+        <ol class="timeline">
+          <li><span>v1.0.0 · 2026-12-19</span><b>Primera versión para Android</b><p>Telemetría BLE EROBOT, viajes con pantalla apagada, mapas offline, voz, favoritos y respaldo.</p></li>
+          <li><span>v1.1.0 · 2026-12-19</span><b>Reruteo automático y mapas por packs</b><p>A* nativo para recalcular en viaje, packs descargables sin mapas embebidos, app open source y actualizaciones opcionales.</p></li>
+          <li><span>v1.1.1 · 2026-12-19</span><b>App de escritorio nativa y mapa ampliable</b><p>Un solo .exe en C# para Windows, mapa según tema claro u oscuro y botón para ampliarlo.</p></li>
+          <li><span>v1.1.2 · 2026-12-19</span><b>Tema claro, ubicación y donaciones USDT</b><p>Mapa más despejado, ubicación automática, botón «Mi ubicación», correcciones de contraste y USDT como donación.</p></li>
+          <li><span>v1.1.3 · 2026-12-19</span><b>Vigilancia experimental y tutorial</b><p>Servicio de vigilancia al estacionar, tutorial de primer uso, Ajustes por pestañas y tutorial del panel de PC.</p></li>
+          <li><span>v1.1.4 · 2026-12-19</span><b>Pruebas de campo y proyecto independiente</b><p>Checklist de campo con exportación CSV, aviso de independencia visible y panel web como opción recomendada.</p></li>
+          <li><span>v${ctx.VERSION} · ${ctx.UPDATED}</span><b>Clima por hora, reconexión y consumo por tramo</b><p>Pronóstico a la hora de salida con penalización por lluvia, reconexión automática del EROBOT y Wh/km por tramo en el resumen.</p></li>
+        </ol>
+      </section>
+
+      <section data-reveal>
+        <div class="cta-band">
+          <div>
+            <h2>Seguí la historia desde el código</h2>
+            <p>Los cambios, pendientes y decisiones técnicas están en el repositorio. También podés reportar un error o sugerencia.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
+            <a class="btn" href="${ctx.repo}" target="_blank" rel="noopener" data-track="github">${ctx.I.github}GitHub</a>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  downloads(ctx) {
+    const rows = [
+      {
+        v: ctx.VERSION,
+        date: ctx.UPDATED,
+        notes: 'Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.',
+        links: `<a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-${ctx.VERSION}.apk" data-track="descarga-apk">APK</a> · <a href="${ctx.rel('panel')}" data-track="panel-web">Panel web</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v${ctx.VERSION}/xt5-control-desktop-${ctx.VERSION}.exe" data-track="descarga-pc">Windows .exe</a>`,
+      },
+      { v: '1.1.4', date: '2026-12-19', notes: 'Pruebas de campo en Ajustes → Datos con checklist y CSV; aviso de proyecto independiente; panel web recomendado y .exe opcional.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-desktop-1.1.4.exe">Windows .exe</a>' },
+      { v: '1.1.3', date: '2026-12-19', notes: 'Vigilancia experimental al estacionar, tutorial de primer uso y Ajustes por pestañas.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-desktop-1.1.3.exe">Windows .exe</a>' },
+      { v: '1.1.2', date: '2026-12-19', notes: 'Tema claro corregido, mapa con marcadores compactos, ubicación automática y donaciones USDT.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-desktop-1.1.2.exe">Windows .exe</a>' },
+      { v: '1.1.1', date: '2026-12-19', notes: 'App de escritorio nativa en un .exe, mapa según tema y mapa ampliable.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk">APK</a> · <a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-desktop-1.1.1.exe">Windows .exe</a>' },
+      { v: '1.1.0', date: '2026-12-19', notes: 'Reruteo automático offline en viaje, mapas por packs descargables y proyecto open source.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk">APK</a>' },
+      { v: '1.0.0', date: '2026-12-19', notes: 'Primera versión para Android 8+ con telemetría BLE, viajes, voz y respaldo.', links: '<a href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk">APK</a>' },
+    ];
+    return `
+      <div class="page-head">
+        <span class="kicker">Descargas</span>
+        <h1>XT5 Control para Android y PC</h1>
+        <p class="lead">Aplicación gratuita y open source. Las actualizaciones son opcionales: la app te avisa cuando hay una versión nueva, pero podés seguir con la que tenés o instalar una anterior.</p>
+      </div>
+      ${downloadBlock(ctx)}
+      <section data-reveal>
+        <h2>Versiones anteriores</h2>
+        <p class="lead" style="margin-bottom:14px">Cada versión publicada queda disponible en GitHub Releases.</p>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Versión</th><th>Fecha</th><th>Cambios</th><th>Descarga</th></tr></thead>
+            <tbody>
+              ${rows.map((r) => `<tr><td><strong>${r.v}</strong></td><td>${r.date}</td><td>${r.notes}</td><td>${r.links}</td></tr>`).join('\n              ')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section data-reveal>
+        ${donateBlock(ctx)}
+      </section>
+    `;
+  },
+
+  faq(ctx) {
+    const qs = [
+      ['¿XT5 Control funciona sin internet y sin SIM?', '<p>Sí. En el APK descargás el pack de tu ciudad o elegís una zona en el mapa (tiles, grafo y lugares). Después podés buscar, planificar, navegar y recalcular aunque estés en modo avión, con la pantalla apagada. La telemetría llega por Bluetooth y el GPS es del teléfono.</p>'],
+      ['¿Sirve para otros monopatines?', '<p>No. El proyecto está hecho y probado para el Vortex XT5 Dual Pro con módulo EROBOT. El parser BLE y el modelo de consumo usan datos específicos de ese scooter, así que en otro modelo las lecturas y la autonomía no serían confiables.</p>'],
+      ['¿Es una app oficial de Vortex?', '<p>No. XT5 Control es un proyecto independiente y open source con licencia MIT, sin afiliación con Vortex ni MAXWHEEL. Las marcas pertenecen a sus dueños. La app lee la telemetría del módulo EROBOT en modo solo lectura.</p>'],
+      ['¿Cómo calcula el clima y la lluvia?', '<p>Cuando calculás una ruta, si elegís «Salir ahora» consulta el clima actual; si programás una salida hasta 7 días adelante, pide el pronóstico horario más cercano a esa hora a Open-Meteo. Con lluvia, el modelo aumenta la resistencia a la rodadura, baja la eficiencia y reduce un poco la velocidad, y muestra un aviso con la intensidad y la probabilidad.</p>'],
+      ['¿Qué hace la reconexión automática del EROBOT?', '<p>Si el Bluetooth se corta mientras la app sigue abierta o hay un viaje activo, vuelve a buscar el EROBOT sola con espera creciente entre intentos. En el Garaje ves el estado «Reconectando» y podés cancelar la búsqueda cuando quieras. Si el scooter está apagado o lejos, los reintentos continúan hasta que lo canceles.</p>'],
+      ['¿Qué es el consumo por tramo?', '<p>Durante un viaje planificado, la app registra la batería al pasar cada parada y calcula distancia, caída de batería y Wh/km de ese tramo, además del consumo total del viaje. En el resumen ves cada tramo y en Salud de batería quedan los últimos viajes con su consumo.</p>'],
+      ['¿La app viene con el mapa de alguna ciudad?', '<p>No. El APK base pesa unos 10,4 MB y arranca sin ciudad fija. Para usar sin internet, entrá a Ajustes → Mapas offline y descargá un pack del catálogo o elegí un área directamente en el mapa.</p>'],
+      ['¿Puedo usar un mapa que descargué en Google Maps?', '<p>No. Esos mapas quedan dentro de Google Maps. En XT5 Control elegís una zona o descargás un pack basado en OpenStreetMap. También podés exportar tus recorridos en GPX para abrirlos en otras apps.</p>'],
+      ['¿Qué necesita el teléfono?', '<p>Android 8.0 o superior (recomendado Android 10+), GPS y espacio libre. Para leer la batería del XT5 hace falta Bluetooth; la app igual sirve para planificar rutas sin conectarse. Funciona en cualquier marca de Android; no es para iPhone.</p>'],
+      ['¿La versión web graba en segundo plano?', '<p>No. En <a href="' + ctx.rel('app') + '">/app/</a> podés planificar, calcular autonomía, ver el estado con Web Bluetooth y exportar, pero no graba con la pantalla apagada ni recalcula sola. Para eso está el APK.</p>'],
+      ['¿Panel web o app de escritorio para Windows?', '<p>El panel web es la opción recomendada: se abre en el navegador sin instalar nada e importás el respaldo del APK. La app de escritorio es opcional y sirve para sincronizar los viajes automáticamente por Wi‑Fi. Windows SmartScreen avisa porque no tiene firma comercial; en Descargas están los pasos y el hash SHA-256.</p>'],
+      ['¿Por qué Windows SmartScreen muestra un aviso?', '<p>Porque el .exe no está firmado con un certificado comercial. No es un virus: el archivo se escanea con Defender y se publica su SHA-256 para verificarlo. Si preferís evitar el aviso, usá el panel web.</p>'],
+      ['¿Las actualizaciones son obligatorias?', '<p>No. La app consulta un manifiesto público y te avisa si hay una versión nueva, pero siempre podés seguir con la que tenés o descargar una versión anterior desde esta página.</p>'],
+      ['¿Dónde quedan mis datos?', '<p>En tu teléfono y en tu PC. No hay backend ni cuentas propias. Los respaldos se exportan a mano en JSON, GPX o CSV. El sitio usa analíticas sin cookies y el contador de descargas consulta la API pública de GitHub. El detalle está en la página de <a href="' + ctx.rel('privacy') + '">Privacidad</a>.</p>'],
+      ['¿Cómo reporto un error o mando una sugerencia?', '<p>Desde la app: Ajustes → Datos → Diagnóstico y soporte → Reportar error o sugerencia. En la web: el enlace del pie de página o los formularios de <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a>. Contá qué pasó y, si podés, adjuntá el informe de diagnóstico (no incluye tokens ni tu ubicación exacta).</p>'],
+      ['¿Cómo se financia el proyecto?', '<p>Con donaciones voluntarias por alias o dirección: Mercado Pago, AstroPay o USDT. No hay funciones pagas, publicidad ni cobros dentro de la app. Los alias están en <a href="' + ctx.rel('downloads') + '#donar" data-nav>Descargas</a>.</p>'],
+    ];
+    return `
+      <div class="page-head">
+        <span class="kicker">Preguntas frecuentes</span>
+        <h1>Lo necesario antes de descargar</h1>
+        <p class="lead">Respuestas concretas sobre el APK, los mapas offline, el clima, la reconexión, el panel para PC y el proyecto.</p>
+      </div>
+      <div class="faq">
+        ${qs.map(([q, a], i) => `<details class="q" ${i === 0 ? 'open' : ''}><summary>${q}</summary><div class="q-body">${a}</div></details>`).join('\n        ')}
+      </div>
+      <section data-reveal>
+        <div class="cta-band">
+          <div>
+            <h2>¿Tenés otra duda?</h2>
+            <p>Escribinos con el formulario de GitHub Issues o revisá la documentación completa.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="${ctx.rel('downloads')}#android" data-nav>${ctx.I.download}Descargar APK</a>
+            <a class="btn" href="${ctx.rel('docs')}">Abrir documentación</a>
+          </div>
+        </div>
+      </section>
+    `;
+  },
+
+  privacy(ctx) {
+    return `
+      <div class="page-head">
+        <span class="kicker">Privacidad</span>
+        <h1>Qué datos usa XT5 Control y adónde van</h1>
+        <p class="lead">La app funciona sin cuentas ni servidores propios. Esta página resume qué se guarda en tu dispositivo, qué permisos pide y qué servicios externos se consultan cuando hay internet.</p>
+      </div>
+      <div class="callout">
+        ${ctx.I.shield}
+        <p><b>Resumen:</b> los viajes, favoritos, ajustes y respaldos quedan en tu teléfono o en tu PC. El sitio no usa cookies de publicidad y sus analíticas son sin cookies.</p>
+      </div>
+      <section data-reveal>
+        <div class="grid grid--2">
+          <article class="card">
+            <span class="card-tag">En el teléfono</span>
+            <h3>Qué guarda el APK</h3>
+            <ul>
+              <li>Viajes grabados con track GPS, batería, velocidad y resumen, en el almacenamiento interno de la app.</li>
+              <li>Ajustes, tema, idioma, favoritos, mantenimiento, seguridad y estado de las pruebas de campo.</li>
+              <li>Packs de mapas descargados (tiles, grafo y lugares) y configuración de sincronización con la PC.</li>
+              <li>Las tramas Bluetooth se procesan en memoria y se pueden exportar a CSV solo si vos lo pedís.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-tag">Permisos</span>
+            <h3>Para qué pide cada permiso</h3>
+            <ul>
+              <li><strong>Ubicación:</strong> grabar el recorrido, calcular rutas desde tu posición y mostrar el mapa.</li>
+              <li><strong>Bluetooth / dispositivos cercanos:</strong> leer la telemetría del EROBOT y mantener la vigilancia al estacionar.</li>
+              <li><strong>Notificaciones:</strong> mostrar el servicio de viaje en primer plano, avisos de giro, desvío y alertas.</li>
+              <li><strong>Batería sin restricciones:</strong> opcional, para que Android no corte el viaje en segundo plano.</li>
+              <li><strong>Cámara:</strong> solo si usás una función que lea un código QR; no se sube ninguna foto.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-tag">Servicios online</span>
+            <h3>Qué se consulta cuando hay internet</h3>
+            <ul>
+              <li><strong>OpenFreeMap y OpenStreetMap:</strong> mapa base online; los datos de mapas son © OpenStreetMap contributors (ODbL).</li>
+              <li><strong>BRouter:</strong> trazado de rutas online y elevación aproximada.</li>
+              <li><strong>OSRM:</strong> matriz de distancias para ordenar paradas.</li>
+              <li><strong>Photon:</strong> búsqueda de direcciones y geocodificación inversa.</li>
+              <li><strong>Open-Meteo:</strong> clima actual o pronóstico por hora para la salida.</li>
+              <li><strong>Overpass:</strong> solo al armar una zona offline personalizada.</li>
+              <li><strong>GitHub:</strong> actualizaciones opcionales, descarga de packs y reportes de Issues.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <span class="card-tag">Sitio web</span>
+            <h3>Qué mide la web pública</h3>
+            <ul>
+              <li><strong>GoatCounter:</strong> visitas y clics en eventos (descarga de APK, descarga de PC, panel web, GitHub, docs), sin cookies ni datos personales.</li>
+              <li><strong>Contador de descargas:</strong> consulta la API pública de GitHub Releases desde tu navegador con caché de 10 minutos.</li>
+              <li><strong>GitHub Pages:</strong> aloja el sitio y puede registrar registros de servidor estándar según su propia política.</li>
+              <li>El panel web guarda los viajes en IndexedDB del navegador; no los envía a ningún servidor.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+      <section data-reveal>
+        <div class="split">
+          <div class="split__copy">
+            <span class="kicker">Control y borrado</span>
+            <h2>Vos decidís qué se guarda</h2>
+            <p>Podés borrar viajes y packs desde la app, limpiar los datos de la app en Android o borrar los viajes del panel web desde la propia interfaz. Los respaldos JSON, GPX y CSV se generan solo cuando los exportás y quedan donde vos los guardes.</p>
+            <p>El diagnóstico copiable no incluye tokens ni ubicación exacta. El token de sincronización con la PC se guarda en el teléfono y se excluye de los respaldos.</p>
+            <p>Las donaciones se hacen por fuera de la app, copiando un alias o una dirección y transfiriendo desde tu billetera. XT5 Control no procesa pagos ni ve tus datos financieros.</p>
+          </div>
+          <div class="split__media">
+            <div class="panel">
+              <h3>Contacto y reclamos</h3>
+              <p class="muted">Para consultas de privacidad o para pedir que se corrija información del proyecto, escribí por GitHub Issues.</p>
+              <div class="actions">
+                <a class="btn btn--small" href="${ctx.rel('issues')}" target="_blank" rel="noopener">Abrir GitHub Issues</a>
+                <a class="btn btn--small btn--ghost" href="${ctx.repo}" target="_blank" rel="noopener" data-track="github">Ver código fuente</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <p class="fine">Última actualización: ${ctx.UPDATED}. XT5 Control es un proyecto independiente sin afiliación con Vortex ni MAXWHEEL.</p>
+    `;
+  },
+};

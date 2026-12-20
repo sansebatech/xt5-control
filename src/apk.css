@@ -3071,3 +3071,71 @@
   line-height: 1.35;
   box-shadow: 0 10px 24px -16px rgba(0, 0, 0, 0.4);
 }
+
+/* Hora de salida y pronóstico (planificador) */
+.departure-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.departure-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.departure-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.departure-pill.is-on {
+  background: var(--cc-orange);
+  color: #1a0c04;
+}
+.departure-pill:focus-within {
+  outline: 2px solid var(--cc-orange);
+  outline-offset: 2px;
+}
+.departure-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.departure-input {
+  flex: 1 1 170px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+}
+.departure-input:focus {
+  outline: 2px solid var(--cc-orange);
+  outline-offset: 1px;
+}
+.departure-hint {
+  margin: 0;
+}
+
+.apk-connect-box .apk-connect-hint {
+  margin: 8px 0 0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--ap-dim);
+}

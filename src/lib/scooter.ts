@@ -17,6 +17,7 @@ import type {
   WeatherUsed,
 } from '../types';
 import type { RawRoute, RawSegment } from './brouter';
+import { wetnessFromWeather } from './weather';
 
 /** Reserva mínima de batería (5–40 %); por defecto MODEL.reservePct (15 %). */
 function clampReservePct(value: unknown): number {
@@ -60,6 +61,10 @@ export const MODEL = {
   smoothingSigmaM: 80,
   eventClusterM: 35,
   slopeOverMaxDeg: 20,
+  /** Penalización por lluvia (multiplicada por la intensidad 0–1). */
+  rainCrrFactor: 0.22,
+  rainSpeedFactor: 0.07,
+  rainEfficiencyLoss: 0.08,
 } as const;
 
 const G = 9.81;
@@ -347,11 +352,26 @@ export function buildRouteOption(input: BuildOptionInput): RouteOption {
   }
 
   const tempC = weather.temperatureC;
+  const wetness = Math.min(
+    1,
+    Math.max(
+      0,
+      typeof weather.wetness === 'number'
+        ? weather.wetness
+        : wetnessFromWeather({
+            precipitationMm: weather.precipitationMm,
+            precipitationProbabilityPct: weather.precipitationProbabilityPct,
+          }),
+    ),
+  );
   const totalMass = XT5_SPECS.scooterMassKg + settings.riderKg + settings.cargoKg;
   const usableWh = XT5_SPECS.nominalWh * MODEL.usableFraction * (settings.batteryHealthPct / 100) * capacityFactor(tempC);
   const rho = airDensity(tempC);
-  const crr = MODEL.crr * coldRollingFactor(tempC);
-  const maxMechW = XT5_SPECS.motorPowerW * MODEL.efficiency;
+  // Con lluvia sube la resistencia a la rodadura, el agua resta eficiencia y se maneja más despacio.
+  const crr = MODEL.crr * coldRollingFactor(tempC) * (1 + MODEL.rainCrrFactor * wetness);
+  const efficiency = MODEL.efficiency * (1 - MODEL.rainEfficiencyLoss * wetness);
+  const wetSpeedFactor = 1 - MODEL.rainSpeedFactor * wetness;
+  const maxMechW = XT5_SPECS.motorPowerW * efficiency;
   const windMps = weather.windSpeedKmh / 3.6;
   const windFromDeg = weather.windDirectionDeg;
 
@@ -424,6 +444,7 @@ export function buildRouteOption(input: BuildOptionInput): RouteOption {
       let baseSpeed = baseSpeedForWay(way, settings.speedCapKmh) * surfaceFactor(way.surface) * smoothnessFactor(rawSeg.wayTags);
       if (way.road === 'cycleway' && way.surface === 'unknown') baseSpeed *= 0.95;
       if (way.road === 'track' && !rawSeg.wayTags.tracktype) baseSpeed *= 0.9;
+      if (wetness > 0 && way.road !== 'steps' && way.road !== 'ferry') baseSpeed *= wetSpeedFactor;
       baseSpeed = Math.max(2.5, baseSpeed);
 
       const geom = rawSeg.geometry.length > 0 ? rawSeg.geometry : [raw.geometry[0]];
@@ -489,10 +510,10 @@ export function buildRouteOption(input: BuildOptionInput): RouteOption {
         energyWh = (MODEL.auxPowerW * movingTimeS) / 3600;
       } else {
         const mechJ = Math.max(0, resistance(speedMs) * distanceM);
-        const motorWh = mechJ / MODEL.efficiency / 3600;
+        const motorWh = mechJ / efficiency / 3600;
         const auxWh = (MODEL.auxPowerW * movingTimeS) / 3600;
         const stopWh = effect
-          ? ((0.5 * totalMass * speedMs * speedMs) / MODEL.efficiency / 3600) * effect.stopEnergyFactor
+          ? ((0.5 * totalMass * speedMs * speedMs) / efficiency / 3600) * effect.stopEnergyFactor
           : 0;
         energyWh = motorWh + auxWh + stopWh;
       }
@@ -624,6 +645,8 @@ export function buildRouteOption(input: BuildOptionInput): RouteOption {
     stepsM,
     trunkM,
     motorwayM,
+    rainWetness: wetness,
+    rainProbabilityPct: weather.precipitationProbabilityPct ?? 0,
   });
 
   return {
@@ -734,8 +757,21 @@ function buildWarnings(args: {
   stepsM: number;
   trunkM: number;
   motorwayM: number;
+  rainWetness: number;
+  rainProbabilityPct: number;
 }): RouteWarning[] {
   const warnings: RouteWarning[] = [];
+
+  if (args.rainWetness >= 0.2) {
+    const pct = Math.round(args.rainWetness * 100);
+    warnings.push({
+      id: 'rain',
+      severity: 'warning',
+      title: 'Lluvia prevista',
+      detail: `Hay lluvia o llovizna prevista (intensidad ${pct} %${args.rainProbabilityPct > 0 ? `, probabilidad ${Math.round(args.rainProbabilityPct)} %` : ''}). El consumo sube por el agua en el piso y se maneja más despacio. Llevá casco, ropa visible y dejá margen extra.`,
+      data: { wetness: pct, prob: Math.round(args.rainProbabilityPct) },
+    });
+  }
 
   if (args.batteryEndPct < 0) {
     let detail: string;

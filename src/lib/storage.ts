@@ -1,5 +1,6 @@
 import type { PlanDraft, SavedTrip, ScooterSettings } from '../types';
 import { DEFAULT_RESERVE_PCT, clampReservePct } from './reserve';
+import { sanitizeDepartureAt } from './weather';
 
 const DRAFT_KEY = 'scootermaps.draft.v1';
 const SETTINGS_KEY = 'scootermaps.settings.v1';
@@ -47,6 +48,7 @@ export function loadSettings(): ScooterSettings {
     batteryHealthPct: clampNumber(stored.batteryHealthPct, 60, 100, DEFAULT_SETTINGS.batteryHealthPct),
     useWeather: stored.useWeather !== false,
     reservePct: clampReservePct(stored.reservePct ?? DEFAULT_RESERVE_PCT),
+    departureAt: sanitizeDepartureAt(stored.departureAt),
   };
 }
 

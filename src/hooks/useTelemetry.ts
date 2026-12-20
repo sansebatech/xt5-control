@@ -16,7 +16,7 @@ import {
   type DemoRideState,
 } from '../lib/telemetryDemo';
 
-export type TelemetryStatus = 'unsupported' | 'disconnected' | 'connecting' | 'connected' | 'error';
+export type TelemetryStatus = 'unsupported' | 'disconnected' | 'connecting' | 'reconnecting' | 'connected' | 'error';
 
 export interface TelemetryController {
   status: TelemetryStatus;
@@ -40,6 +40,10 @@ export interface TelemetryController {
 const LIVE_FRESHNESS_MS = 20_000;
 const MAX_RX_BUFFER = 4096;
 const RX_BUFFER_KEEP = 2048;
+const WEB_RECONNECT_BASE_MS = 1200;
+const WEB_RECONNECT_MAX_MS = 12_000;
+const NATIVE_RETRY_BASE_MS = 3000;
+const NATIVE_RETRY_MAX_MS = 20_000;
 
 function bluetoothAvailable(): boolean {
   return typeof navigator !== 'undefined' && Boolean(navigator.bluetooth);
@@ -76,6 +80,13 @@ export function useTelemetry(): TelemetryController {
   const demoRideRef = useRef<DemoRideState>(createDemoRide());
   const demoTimerRef = useRef<number | null>(null);
   const demoRef = useRef(false);
+  /** true mientras el usuario quiere estar conectado (permite reconectar solo). */
+  const wantRef = useRef(false);
+  const webReconnectTimerRef = useRef<number | null>(null);
+  const webReconnectAttemptRef = useRef(0);
+  const nativeRetryTimerRef = useRef<number | null>(null);
+  const nativeRetryAttemptRef = useRef(0);
+  const handleNotificationRef = useRef<(event: Event) => void>(() => undefined);
 
   const ingestFrames = useCallback((frames: number[][]) => {
     if (frames.length === 0) return;
@@ -101,6 +112,7 @@ export function useTelemetry(): TelemetryController {
     },
     [ingestFrames],
   );
+  handleNotificationRef.current = handleNotification;
 
   const stopDemoTimer = useCallback(() => {
     if (demoTimerRef.current !== null) {
@@ -109,7 +121,22 @@ export function useTelemetry(): TelemetryController {
     }
   }, []);
 
-  const detachDevice = useCallback(() => {
+  const clearWebReconnectTimer = useCallback(() => {
+    if (webReconnectTimerRef.current !== null) {
+      window.clearTimeout(webReconnectTimerRef.current);
+      webReconnectTimerRef.current = null;
+    }
+  }, []);
+
+  const clearNativeRetryTimer = useCallback(() => {
+    if (nativeRetryTimerRef.current !== null) {
+      window.clearTimeout(nativeRetryTimerRef.current);
+      nativeRetryTimerRef.current = null;
+    }
+  }, []);
+
+  /** Suelta la característica de notificaciones (sin tocar el dispositivo recordado). */
+  const detachCharacteristic = useCallback(() => {
     const characteristic = characteristicRef.current;
     const notifyHandler = notifyHandlerRef.current;
     if (characteristic) {
@@ -126,6 +153,14 @@ export function useTelemetry(): TelemetryController {
         // Si ya está desconectado, no hace falta frenar notificaciones.
       }
     }
+    characteristicRef.current = null;
+    notifyHandlerRef.current = null;
+    rxBufferRef.current = [];
+  }, []);
+
+  /** Suelta todo lo de Web Bluetooth, incluido el dispositivo recordado. */
+  const detachDevice = useCallback(() => {
+    detachCharacteristic();
     const device = deviceRef.current;
     const disconnectHandler = disconnectHandlerRef.current;
     if (device && disconnectHandler) {
@@ -135,38 +170,102 @@ export function useTelemetry(): TelemetryController {
         // Ignorar.
       }
     }
-    characteristicRef.current = null;
     deviceRef.current = null;
     disconnectHandlerRef.current = null;
-    notifyHandlerRef.current = null;
-    rxBufferRef.current = [];
-  }, []);
+  }, [detachCharacteristic]);
+
+  const scheduleNativeRetry = useCallback(() => {
+    if (isNativeAndroid() === false || !wantRef.current || demoRef.current) return;
+    clearNativeRetryTimer();
+    const attempt = nativeRetryAttemptRef.current;
+    const delay = Math.min(NATIVE_RETRY_MAX_MS, NATIVE_RETRY_BASE_MS * 2 ** Math.min(attempt, 4));
+    nativeRetryAttemptRef.current = attempt + 1;
+    if (!isNativeAndroid()) return;
+    nativeRetryTimerRef.current = window.setTimeout(() => {
+      nativeRetryTimerRef.current = null;
+      if (!wantRef.current || demoRef.current) return;
+      void Xt5Native.connect({ scanAll: false }).catch(() => {
+        scheduleNativeRetry();
+      });
+    }, delay);
+  }, [clearNativeRetryTimer]);
+
+  const scheduleWebReconnect = useCallback(() => {
+    const device = deviceRef.current;
+    if (!wantRef.current || demoRef.current || !device?.gatt) return;
+    clearWebReconnectTimer();
+    const attempt = webReconnectAttemptRef.current;
+    const delay = Math.min(WEB_RECONNECT_MAX_MS, WEB_RECONNECT_BASE_MS * 2 ** Math.min(attempt, 4));
+    webReconnectAttemptRef.current = attempt + 1;
+    setStatus('reconnecting');
+    webReconnectTimerRef.current = window.setTimeout(() => {
+      webReconnectTimerRef.current = null;
+      const current = deviceRef.current;
+      if (!wantRef.current || demoRef.current || !current?.gatt) return;
+      void (async () => {
+        try {
+          const server = await current.gatt!.connect();
+          const service = await server.getPrimaryService(SERVICE_UUID);
+          const characteristic = await service.getCharacteristic(NOTIFY_UUID);
+          if (!wantRef.current || deviceRef.current !== current) {
+            try {
+              current.gatt!.disconnect();
+            } catch {
+              // Ignorar.
+            }
+            return;
+          }
+          characteristicRef.current = characteristic;
+          rxBufferRef.current = [];
+          notifyHandlerRef.current = handleNotificationRef.current;
+          characteristic.addEventListener('characteristicvaluechanged', handleNotificationRef.current);
+          await characteristic.startNotifications();
+          webReconnectAttemptRef.current = 0;
+          setDeviceName(current.name || EROBOT_NAME_PREFIX);
+          setError(null);
+          setStatus('connected');
+        } catch {
+          detachCharacteristic();
+          if (wantRef.current && !demoRef.current && deviceRef.current === current) {
+            scheduleWebReconnect();
+          }
+        }
+      })();
+    }, delay);
+  }, [clearWebReconnectTimer, detachCharacteristic]);
 
   const connectInternal = useCallback(
     async (showAll: boolean) => {
       if (isNativeAndroid()) {
         stopDemoTimer();
+        clearNativeRetryTimer();
         demoRef.current = false;
         setDemo(false);
         setError(null);
-        setDeviceName(null);
         setStatus('connecting');
+        wantRef.current = true;
         try {
           const perm = await Xt5Native.ensurePermissions();
           if (!perm.granted) {
+            wantRef.current = false;
             setError(t('ble.errorPermissions'));
             setStatus('error');
             return;
           }
           if (!perm.bluetoothEnabled) {
+            wantRef.current = false;
             setError(t('ble.errorBluetoothOff'));
             setStatus('error');
             return;
           }
+          setDeviceName(null);
+          nativeRetryAttemptRef.current = 0;
           await Xt5Native.connect({ scanAll: showAll });
         } catch (err) {
           setError(errorMessage(err));
           setStatus('error');
+          // Falló el arranque de la conexión: reintentamos solos con espera creciente.
+          scheduleNativeRetry();
         }
         return;
       }
@@ -180,7 +279,9 @@ export function useTelemetry(): TelemetryController {
       // Si había una demo o una conexión previa, se cierran antes de abrir el selector.
       stopDemoTimer();
       demoRef.current = false;
-        setDemo(false);
+      setDemo(false);
+      wantRef.current = false;
+      clearWebReconnectTimer();
       const previous = deviceRef.current;
       detachDevice();
       if (previous?.gatt?.connected) {
@@ -194,6 +295,7 @@ export function useTelemetry(): TelemetryController {
       setError(null);
       setDeviceName(null);
       setStatus('connecting');
+      webReconnectAttemptRef.current = 0;
 
       try {
         const options: RequestDeviceOptions = showAll
@@ -201,18 +303,20 @@ export function useTelemetry(): TelemetryController {
           : { filters: [{ namePrefix: EROBOT_NAME_PREFIX }], optionalServices: [SERVICE_UUID] };
         const selected = await bluetooth.requestDevice(options);
         deviceRef.current = selected;
+        wantRef.current = true;
 
         const handleGattDisconnected = () => {
           if (deviceRef.current !== selected) return;
-          characteristicRef.current = null;
-          deviceRef.current = null;
-          disconnectHandlerRef.current = null;
-          notifyHandlerRef.current = null;
-          rxBufferRef.current = [];
-          setDeviceName(null);
-          demoRef.current = false;
-        setDemo(false);
-          setStatus('disconnected');
+          // Se cayó la conexión: olvidamos la característica pero seguimos intentando solos.
+          detachCharacteristic();
+          if (!wantRef.current || demoRef.current) {
+            setDeviceName(null);
+            setStatus('disconnected');
+            return;
+          }
+          setDeviceName(selected.name || EROBOT_NAME_PREFIX);
+          webReconnectAttemptRef.current = 0;
+          scheduleWebReconnect();
         };
         disconnectHandlerRef.current = handleGattDisconnected;
         selected.addEventListener('gattserverdisconnected', handleGattDisconnected);
@@ -230,15 +334,12 @@ export function useTelemetry(): TelemetryController {
         setDeviceName(selected.name || EROBOT_NAME_PREFIX);
         demoRef.current = false;
         setDemo(false);
+        setError(null);
         setStatus('connected');
       } catch (err) {
+        wantRef.current = false;
+        clearWebReconnectTimer();
         const name = err && typeof err === 'object' && 'name' in err ? (err as { name?: string }).name : undefined;
-        if (name === 'NotFoundError') {
-          // El usuario cerró el diálogo o no eligió dispositivo: no es un error.
-          setDeviceName(null);
-          setStatus('disconnected');
-          return;
-        }
         const failed = deviceRef.current;
         detachDevice();
         if (failed?.gatt?.connected) {
@@ -248,6 +349,12 @@ export function useTelemetry(): TelemetryController {
             // Ignorar.
           }
         }
+        if (name === 'NotFoundError') {
+          // El usuario cerró el diálogo o no eligió dispositivo: no es un error.
+          setDeviceName(null);
+          setStatus('disconnected');
+          return;
+        }
         setDeviceName(null);
         demoRef.current = false;
         setDemo(false);
@@ -255,7 +362,16 @@ export function useTelemetry(): TelemetryController {
         setStatus('error');
       }
     },
-    [detachDevice, handleNotification, stopDemoTimer],
+    [
+      clearNativeRetryTimer,
+      clearWebReconnectTimer,
+      detachCharacteristic,
+      detachDevice,
+      handleNotification,
+      scheduleNativeRetry,
+      scheduleWebReconnect,
+      stopDemoTimer,
+    ],
   );
 
   const connect = useCallback(() => {
@@ -268,12 +384,15 @@ export function useTelemetry(): TelemetryController {
 
   const disconnect = useCallback(() => {
     stopDemoTimer();
+    wantRef.current = false;
+    clearWebReconnectTimer();
+    clearNativeRetryTimer();
     if (isNativeAndroid()) {
       if (!demo) {
         void Xt5Native.disconnect().catch(() => undefined);
       }
       demoRef.current = false;
-        setDemo(false);
+      setDemo(false);
       setDeviceName(null);
       setError(null);
       setStatus('disconnected');
@@ -289,14 +408,17 @@ export function useTelemetry(): TelemetryController {
       }
     }
     demoRef.current = false;
-        setDemo(false);
+    setDemo(false);
     setDeviceName(null);
     setError(null);
     setStatus(isNativeAndroid() ? 'disconnected' : bluetoothAvailable() ? 'disconnected' : 'unsupported');
-  }, [detachDevice, demo, stopDemoTimer]);
+  }, [clearNativeRetryTimer, clearWebReconnectTimer, detachDevice, demo, stopDemoTimer]);
 
   const startDemo = useCallback(() => {
     stopDemoTimer();
+    clearWebReconnectTimer();
+    clearNativeRetryTimer();
+    wantRef.current = false;
     demoRef.current = true;
     if (isNativeAndroid()) {
       void Xt5Native.disconnect().catch(() => undefined);
@@ -326,7 +448,7 @@ export function useTelemetry(): TelemetryController {
     };
     emitDemoFrames();
     demoTimerRef.current = window.setInterval(emitDemoFrames, DEMO_TICK_MS);
-  }, [detachDevice, ingestFrames, stopDemoTimer]);
+  }, [clearNativeRetryTimer, clearWebReconnectTimer, detachDevice, ingestFrames, stopDemoTimer]);
 
   const clear = useCallback(() => {
     setStore(createEmptyStore());
@@ -381,18 +503,30 @@ export function useTelemetry(): TelemetryController {
           if (disposed || demoRef.current) return;
           const data = raw as NativeBleStatus;
           if (data.status === 'connected') {
+            nativeRetryAttemptRef.current = 0;
+            clearNativeRetryTimer();
             setDeviceName(data.deviceName || 'EROBOT');
             demoRef.current = false;
-        setDemo(false);
+            setDemo(false);
             setError(null);
             setStatus('connected');
+          } else if (data.status === 'reconnecting' || data.status === 'connecting' || data.status === 'scanning') {
+            setDeviceName(data.deviceName || null);
+            // El cliente nativo reintenta solo; desde JS solo mostramos el estado.
+            setStatus(data.status === 'connecting' || data.status === 'scanning' ? 'connecting' : 'reconnecting');
           } else if (data.status === 'error') {
             setError(data.error || t('ble.errorConnection'));
             setDeviceName(null);
             setStatus('error');
+            if (wantRef.current) scheduleNativeRetry();
           } else if (data.status === 'disconnected') {
             setDeviceName(null);
+            setError(null);
             setStatus('disconnected');
+            if (wantRef.current) {
+              setStatus('reconnecting');
+              scheduleNativeRetry();
+            }
           } else {
             setDeviceName(data.deviceName || null);
             setStatus('connecting');
@@ -405,6 +539,9 @@ export function useTelemetry(): TelemetryController {
         if (st.ble.status === 'connected') {
           setDeviceName(st.ble.deviceName || 'EROBOT');
           setStatus('connected');
+        } else if (st.ble.status === 'reconnecting') {
+          setDeviceName(st.ble.deviceName || null);
+          setStatus('reconnecting');
         } else if (st.ble.status === 'error') {
           setError(st.ble.error || t('ble.errorConnection'));
           setStatus('error');
@@ -418,12 +555,15 @@ export function useTelemetry(): TelemetryController {
       disposed = true;
       handles.forEach((h) => void h.remove().catch(() => undefined));
     };
-  }, [ingestFrames]);
+  }, [clearNativeRetryTimer, ingestFrames, scheduleNativeRetry]);
 
   // Al desmontar la app se corta la conexión y la demo.
   useEffect(() => {
     return () => {
       stopDemoTimer();
+      clearWebReconnectTimer();
+      clearNativeRetryTimer();
+      wantRef.current = false;
       if (isNativeAndroid()) return;
       const current = deviceRef.current;
       detachDevice();
@@ -435,7 +575,7 @@ export function useTelemetry(): TelemetryController {
         }
       }
     };
-  }, [detachDevice, stopDemoTimer]);
+  }, [clearNativeRetryTimer, clearWebReconnectTimer, detachDevice, stopDemoTimer]);
 
   const lastUpdate = store.latest.updatedAt;
   const fresh = status === 'connected' && lastUpdate !== null && nowMs - lastUpdate <= LIVE_FRESHNESS_MS;

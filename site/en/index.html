@@ -3,191 +3,380 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>XT5 Control · Open source app and offline navigation for Vortex XT5</title>
-  <meta name="description" content="XT5 Control is the free Android app for your Vortex XT5 Dual Pro: see real battery, record rides, plan routes and use maps without internet. PC panel included." />
-  <meta name="keywords" content="Vortex XT5, XT5 Control, electric scooter, Android app, BLE telemetry, EROBOT, offline maps, offline navigation, open source" />
+  <title>XT5 Control · Open source app and control center for Vortex XT5</title>
+  <meta name="description" content="XT5 Control reads your Vortex XT5 Dual Pro real battery over Bluetooth, records trips with the screen off, estimates range with weather and rain, uses offline maps and reroutes if you go off course. Android app, web panel and MIT open source." />
+  <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#0c0d0f" />
+  <meta name="theme-color" content="#0b0c0f" />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/en/" />
-  <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/en/" />
+  <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/" />
   <link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" href="../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
   <link rel="stylesheet" href="../styles.css" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="XT5 Control · The open source app for your Vortex XT5" />
-  <meta property="og:description" content="See your XT5 real battery over Bluetooth, record rides with the screen off, use maps without internet and view your trips on your PC." />
+  <meta property="og:title" content="XT5 Control · Open source app and control center for Vortex XT5" />
+  <meta property="og:description" content="XT5 Control reads your Vortex XT5 Dual Pro real battery over Bluetooth, records trips with the screen off, estimates range with weather and rain, uses offline maps and reroutes if you go off course. Android app, web panel and MIT open source." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/en/" />
-  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/capturas/garaje-real.png" />
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "XT5 Control",
-    "operatingSystem": "Android 8+, Windows",
-    "applicationCategory": "UtilitiesApplication",
-    "softwareVersion": "1.1.4",
-    "license": "https://opensource.org/license/mit",
-    "isAccessibleForFree": true,
-    "inLanguage": ["es-AR", "en"],
-    "description": "Free Android app for the Vortex XT5 Dual Pro: real battery over Bluetooth, ride recording with the screen off, maps without internet, a warning and recalculation if you go off route, and a PC panel.",
-    "author": { "@type": "Organization", "name": "SansebaTech AR", "url": "https://ar.sansebatech.com" }
-  }
-  </script>
+  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/hero-ride.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"XT5 Control","operatingSystem":"Android 8+, Windows","applicationCategory":"UtilitiesApplication","softwareVersion":"1.1.5","datePublished":"2026-12-19","dateModified":"2026-12-20","inLanguage":["es-AR","en"],"license":"https://opensource.org/license/mit","isAccessibleForFree":true,"downloadUrl":"https://sansebatech.github.io/xt5-control/en/descargas/","installUrl":"https://sansebatech.github.io/xt5-control/en/descargas/","description":"Free open source Android app for the Vortex XT5 Dual Pro: real battery over Bluetooth, screen-off trips, weather-aware routes, offline maps, automatic rerouting and a web or desktop panel.","featureList":["Read-only EROBOT Bluetooth LE telemetry","Hourly forecast at departure time and rain penalty","Automatic EROBOT reconnection","Screen-off trip recording","Offline map packs or custom area","Offline automatic rerouting","Real consumption per trip and per leg","PWA web panel and optional Windows app"],"author":{"@type":"Organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com"},"offers":{"@type":"Offer","price":"0","priceCurrency":"ARS"}}</script>
   <script src="../app.js" defer></script>
   <script src="../analytics-config.js" defer></script>
   <script src="../analytics.js" defer></script>
 </head>
-<body>
-  <a class="skip" href="#content">Skip to content</a>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="./" aria-label="XT5 Control home">
-        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5" />
-          <path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round" />
-          <circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6" />
-          <circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4" />
-        </svg>
-        XT5 Control
+<body data-page="home" data-lang="en" data-route="/en/">
+  <a class="skip" href="#contenido">Skip to content</a>
+  <div class="cc-shell">
+    <aside class="cc-rail" aria-label="Navigation">
+      <a class="cc-brand" href="./" data-nav>
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5"/><path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round"/><circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6"/><circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4"/></svg>
+        <span class="cc-brand__text"><strong>XT5 Control</strong><small>Control for Vortex XT5</small></span>
       </a>
-      <nav class="nav" aria-label="Primary">
-        <a href="descargas/">Downloads</a>
-        <a href="../docs/en/app.html">Docs</a>
-        <a href="../app/">Open app</a>
-        <a class="github-link" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub: source code" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
-        <a class="lang" href="../" lang="es-AR">ES</a>
-        <button class="theme-btn" type="button" data-theme-toggle>☀ Light</button>
-        <a class="cta" href="descargas/">Download APK</a>
+      <nav class="cc-nav-group" aria-label="Navigation">
+        <span class="cc-nav-group__label">Navigation</span>
+        <a class="cc-nav-link" href="./" data-nav aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span>Home</span></a>
+        <a class="cc-nav-link" href="funciones/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg><span>Features</span></a>
+        <a class="cc-nav-link" href="historia/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8.5h5M9 12h5"/></svg><span>Story</span></a>
+        <a class="cc-nav-link" href="descargas/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>Downloads</span></a>
+        <a class="cc-nav-link" href="preguntas/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg><span>FAQ</span></a>
+        <a class="cc-nav-link" href="privacidad/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6.1z"/><path d="M9 12l2.1 2.1L15.2 10"/></svg><span>Privacy</span></a>
       </nav>
-    </div>
-  </header>
-  <main id="content">
-    <section class="hero wrap">
-      <div>
-        <p class="kicker">Open source · Android + web panel</p>
-        <h1>Your Vortex XT5, with real battery data and rides that work without internet.</h1>
-        <p class="lead"><strong>XT5 Control</strong> shows your XT5 real battery, records every ride even with the phone in your pocket, and helps you find your way without internet. If you take a wrong turn, it warns you and recalculates the route.</p>
-        <ul class="chips">
-          <li>Real battery and status</li>
-          <li>Works with the screen off</li>
-          <li>Maps without internet</li>
-          <li>Warns you if you go off route</li>
-          <li>Voice and vibration</li>
-          <li>Free and open source</li>
-        </ul>
-        <div class="actions">
-          <a class="btn btn--primary" href="descargas/">Download Android APK</a>
-          <a class="btn" href="../panel/">Open web panel</a>
-          <a class="btn btn--ghost donate" href="#donar">Donate (alias)</a>
+      <nav class="cc-nav-group" aria-label="Apps and help">
+        <span class="cc-nav-group__label">Apps and help</span>
+        <a class="cc-nav-link" href="../docs/en/app.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l4 4V20h-12z"/><path d="M14.5 3.5V8h4"/><path d="M9 12h6M9 15.5h6"/></svg><span>Documentation</span></a>
+        <a class="cc-nav-link" href="../app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 17.5h3"/></svg><span>Web app</span><span class="cc-nav-tag">web</span></a>
+        <a class="cc-nav-link" href="../panel/" data-track="panel-web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="1.6"/><path d="M8.5 20h7M12 16.5V20"/></svg><span>PC panel</span><span class="cc-nav-tag">PWA</span></a>
+      </nav>
+      <div class="cc-rail-foot">
+        <div class="cc-rail-readout">
+          <div><span>Version</span><b>v1.1.5</b></div>
+          <div><span>License</span><b>MIT</b></div>
+        </div>
+        <div class="cc-rail-links">
+          <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github">GitHub</a>
+          <a href="descargas/#donar" data-nav>Donations</a>
+          <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug</a>
         </div>
       </div>
-      <div>
-        <div class="hero-visual">
-          <img src="../capturas/garaje-dark.png" data-img-dark="../capturas/garaje-dark.png" data-img-light="../capturas/garaje-light.png" width="250" height="556" fetchpriority="high" alt="XT5 Control garage in demo mode with 87% battery, 52.96 V and estimated range" />
+    </aside>
+    <div class="cc-workspace">
+      <header class="cc-topbar">
+        <a class="cc-topbar__brand" href="./" data-nav><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x=".75" y=".75" width="38.5" height="38.5" rx="11" fill="#0B0C0E" stroke="#2B303A" stroke-width="1.5"/><path d="M9 27.5c0-6.4 5.3-7.6 11.2-7.6 5.2 0 10.2-1.3 10.2-6.4" stroke="#FF6A1A" stroke-width="4.6" stroke-linecap="round"/><circle cx="9" cy="27.5" r="3.7" fill="#F4EFE6"/><circle cx="30.4" cy="13.5" r="3.7" fill="#FF6A1A" stroke="#0B0C0E" stroke-width="1.4"/></svg>XT5 Control</a>
+        <div class="cc-crumbs" aria-hidden="true"><span>XT5 Control</span><span class="sep">/</span><strong data-crumb>Home</strong></div>
+        <div class="cc-topbar__spacer"></div>
+        <div class="cc-topbar__actions">
+          <a class="cc-lang-btn" href=".." hreflang="es-AR" lang="es-AR" data-nav aria-label="Español" title="Español">ES</a>
+          <button class="cc-icon-btn cc-theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" data-label-light="Light" data-label-dark="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A7.8 7.8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg><span>Light</span></button>
+          <a class="cc-icon-btn cc-topbar__gh" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
+          <a class="cc-cta-btn" href="descargas/#android" data-nav>Download APK</a>
         </div>
-        <p class="hero-note">The app in demo mode: battery, voltage and estimated range. The capture follows the site's dark or light theme.</p>
+      </header>
+      <div class="cc-tabstrip" role="tablist" aria-label="Open tabs" data-tabstrip>
+        <div class="cc-tab is-active"><a href="./" data-nav aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span>Home</span></a></div>
       </div>
-    </section>
-    <section>
-      <div class="wrap">
-        <p class="kicker">What it does</p>
-        <h2>Simpler for your rides</h2>
-        <div class="grid grid--3" style="margin-top:24px">
-          <article class="card"><span class="num">01 · STATUS</span><h3>See how your XT5 is doing</h3><p>Battery, speed, mode, lights and lock status in real time on your phone. You can also try the demo without the scooter nearby.</p></article>
-          <article class="card"><span class="num">02 · ROUTE</span><h3>Plan where you are going</h3><p>Choose your destination and stops. The app tells you how long it takes and how much battery you will have left, using your weight, weather and terrain.</p></article>
-          <article class="card"><span class="num">03 · RIDE</span><h3>Record every ride</h3><p>Even if you put the phone in your bag or turn the screen off, the app keeps recording your route, battery and speed.</p></article>
-          <article class="card"><span class="num">04 · NO INTERNET</span><h3>Use it where there is no signal</h3><p>Download the area where you ride and use it without data or Wi-Fi. You can also pick an area directly on the map and save it to your phone.</p></article>
-          <article class="card"><span class="num">05 · WRONG TURN</span><h3>If you miss a street, it helps</h3><p>It vibrates, tells you by voice and recalculates the route. You do not need to look at the screen while riding.</p></article>
-          <article class="card"><span class="num">06 · ON YOUR PC</span><h3>See your rides on your computer</h3><p>Open the panel in your browser with nothing to install, or use the full Windows version. See the map, stats and battery for every ride.</p></article>
-        </div>
-      </div>
-    </section>
-    <section>
-      <div class="wrap">
-        <p class="kicker">Real captures</p>
-        <h2>This is how it looks on your phone</h2>
-        <div class="shot-grid" style="margin-top:24px">
-          <figure class="shot">
-            <img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" decoding="async" alt="XT5 Control garage with 99% real battery" />
-            <figcaption><b>Connected garage</b>Real battery, voltage and estimated range.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="../capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" decoding="async" alt="Example trip summary with map, metrics and real consumption" />
-            <figcaption><b>Trip summary</b>Route map, times, battery and consumption.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" decoding="async" alt="XT5 Control settings with theme, language, battery reserve and voice" />
-            <figcaption><b>Settings</b>Theme, language, reserve, voice, backup and offline maps.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="XT5 Control web trip panel showing a ride" />
-            <figcaption><b>Web / PC panel</b>Imported or synced trips, ready to export.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-    <section>
-      <div class="wrap">
-        <p class="kicker">How it works</p>
-        <h2>Made for the street, not just for looking at the screen</h2>
-        <div class="steps" style="margin-top:24px">
-          <article class="step"><h3>Plan your ride</h3><p>Choose where you are going and any stops you need. The app estimates time and battery use.</p></article>
-          <article class="step"><h3>Put the phone away</h3><p>Tap Start trip and put it in your bag. The app keeps working with the screen off.</p></article>
-          <article class="step"><h3>If you go off route, it warns you</h3><p>It vibrates and speaks to let you know you missed a street. You do not need to look at the screen.</p></article>
-          <article class="step"><h3>Get back on track</h3><p>The app recalculates the route by itself, updates the map and tells you how far is left.</p></article>
-        </div>
-      </div>
-    </section>
-    <section>
-      <div class="wrap">
-        <div class="grid grid--2">
-          <div class="card">
-            <span class="num">OPEN SOURCE</span>
-            <h3>Truly open source</h3>
-            <p>The code is published on <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub</a> under the MIT license. You can review it, use it or contribute whenever you want.</p>
-            <ul><li>No backend, no accounts</li><li>Data stays on your phone and PC</li><li>Map data © OpenStreetMap contributors (ODbL)</li></ul>
+      <div class="cc-loadbar" data-loadbar aria-hidden="true"></div>
+      <main class="cc-stage" id="contenido" tabindex="-1" data-stage>
+        <div class="cc-view-stack" data-view-stack>
+          <div class="cc-view" data-view="home">
+
+      <section class="hero">
+        <div>
+          <span class="kicker">Open source app for Vortex XT5 Dual Pro</span>
+          <h1>Your XT5, with real battery data and routes that work without internet.</h1>
+          <p class="lead">XT5 Control reads your scooter battery and status over Bluetooth, records every ride with the screen off, estimates whether you can arrive with the charge you have, and reroutes if you go off course. It uses maps stored on the phone and needs no accounts or own servers.</p>
+          <div class="actions">
+            <a class="btn btn--primary" href="descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Download APK for Android</a>
+            <a class="btn" href="../panel/" data-track="panel-web">Open web panel</a>
+            <a class="btn btn--ghost" href="../app/">Try the web app</a>
           </div>
-          <div class="card" id="donar">
-            <span class="num">SUSTAINABILITY</span>
-            <h3>Free, supported by optional donations</h3>
-            <p>XT5 Control has no paid tiers. If it helps you, you can support maintenance, map packs and real-device testing by copying an alias or address and transferring from your wallet (Mercado Pago, AstroPay or USDT).</p>
-            <div class="donate-aliases">
-              <div class="alias-item">
-                <span class="alias-info"><b>Mercado Pago</b><small>Alias</small></span>
-                <code class="alias-value">ignasanse</code>
-                <button class="alias-copy" type="button" data-copy-alias="ignasanse" data-label="Copy alias" data-copied="Copied ✓">Copy alias</button>
-              </div>
-              <div class="alias-item">
-                <span class="alias-info"><b>AstroPay</b><small>User and alias</small></span>
-                <code class="alias-value">isanseba</code>
-                <button class="alias-copy" type="button" data-copy-alias="isanseba" data-label="Copy alias" data-copied="Copied ✓">Copy alias</button>
-              </div>
-              <div class="alias-item">
-                <span class="alias-info"><b>USDT</b><small>Networks: Ethereum (ERC20), Polygon (MATIC) and BEP20</small></span>
-                <code class="alias-value is-address">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code>
-                <button class="alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80" data-label="Copy address" data-copied="Address copied ✓">Copy address</button>
+          <ul class="hero-facts">
+            <li><b>Android 8+</b> · lightweight APK</li>
+            <li><b>No embedded maps</b> · packs or your own area</li>
+            <li><b>ES / EN</b> · light, dark or system</li>
+            <li><b>MIT</b> · open source</li>
+          </ul>
+        </div>
+        <div class="hero-stage" aria-label="App garage view">
+          <div class="hero-stage__grid">
+            <div class="hero-phone">
+              <img src="../capturas/garaje-dark.png" data-img-dark="../capturas/garaje-dark.png" data-img-light="../capturas/garaje-light.png" width="250" height="556" fetchpriority="high" alt="XT5 Control garage in demo mode with 87% battery and 52.96 V">
+            </div>
+            <div class="hero-readouts">
+              <div class="readout readout--accent"><span>Real battery</span><b>87%</b><small>EROBOT BLE reading</small></div>
+              <div class="readout"><span>Pack voltage</span><b>52.96 V</b><small>48 V nominal</small></div>
+              <div class="readout"><span>Trip</span><b>Screen off</b><small>GPS and battery in the background</small></div>
+              <div class="route-mini" aria-hidden="true">
+                <svg viewBox="0 0 260 74">
+                  <path class="route-mini__path" d="M14 58 C46 58 46 18 88 20 S132 62 172 52 S220 22 246 16"/>
+                  <circle class="route-mini__dot" cx="14" cy="58" r="5"/>
+                  <circle class="route-mini__dot" cx="88" cy="20" r="4"/>
+                  <circle class="route-mini__dot route-mini__dot--end" cx="246" cy="16" r="5"/>
+                </svg>
               </div>
             </div>
-            <p class="donate-note">Copy the alias or address, open your wallet or exchange and send a voluntary transfer. No payment links or subscriptions.</p>
-            <div class="actions">
-              <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">View on GitHub</a>
-              <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>
-            </div>
+          </div>
+          <div class="hero-stage__foot"><span>Real capture of the app in demo mode. The capture follows the site theme.</span><span>v1.1.5</span></div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Why it exists</span>
+            <h2>The XT5 display tells the present. The app covers the rest.</h2>
+          </div>
+          <a class="btn btn--small btn--ghost" href="historia/" data-nav>Read the full story</a>
+        </div>
+        <div class="split">
+          <div class="split__copy">
+            <p>The XT5 dashboard shows battery, mode and speed while you look at it. It does not keep your rides, does not tell you whether the remaining charge covers the route you planned, and does not navigate when your data runs out.</p>
+            <p>XT5 Control started as a tool for a real Vortex XT5 Dual Pro: reading telemetry from the EROBOT module over Bluetooth, estimating consumption from weight, terrain and weather, and following a route with the phone in your waist bag.</p>
+            <p>It is an independent project under the MIT license with no accounts or backend. It is tested on the street with an OPPO A53s and the real scooter, and every limitation is documented.</p>
+          </div>
+          <div class="split__media">
+            <div class="flow-diagram">
+<svg viewBox="0 0 520 250" role="img" aria-label="Data flow: the scooter sends telemetry over Bluetooth to the phone, the app combines it with GPS and weather, and trips move to the PC panel">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff6a1a"/></marker>
+  </defs>
+  <path class="flow-link" d="M112 70 H176" marker-end="url(#arrow)"/>
+  <path class="flow-link" d="M320 70 H382" marker-end="url(#arrow)"/>
+  <path class="flow-link" d="M236 104 V146" marker-end="url(#arrow)"/>
+  <path class="flow-link" d="M300 174 H382" marker-end="url(#arrow)"/>
+  <g class="flow-node flow-node--accent">
+    <rect x="10" y="42" width="102" height="58" rx="10"/>
+    <text class="flow-label" x="61" y="67" text-anchor="middle">XT5 + EROBOT</text>
+    <text class="flow-sub" x="61" y="83" text-anchor="middle">read-only BLE</text>
+  </g>
+  <g class="flow-node">
+    <rect x="176" y="34" width="144" height="74" rx="10"/>
+    <text class="flow-label" x="248" y="60" text-anchor="middle">Android app</text>
+    <text class="flow-sub" x="248" y="76" text-anchor="middle">model · GPS · weather</text>
+    <text class="flow-sub" x="248" y="90" text-anchor="middle">offline packs · voice</text>
+  </g>
+  <g class="flow-node">
+    <rect x="382" y="38" width="128" height="66" rx="10"/>
+    <text class="flow-label" x="446" y="63" text-anchor="middle">Trip and summary</text>
+    <text class="flow-sub" x="446" y="79" text-anchor="middle">track · battery · Wh/km</text>
+    <text class="flow-sub" x="446" y="92" text-anchor="middle">GPX · CSV · backup</text>
+  </g>
+  <g class="flow-node">
+    <rect x="176" y="146" width="144" height="62" rx="10"/>
+    <text class="flow-label" x="248" y="171" text-anchor="middle">Route and detours</text>
+    <text class="flow-sub" x="248" y="186" text-anchor="middle">offline A* on the pack</text>
+    <text class="flow-sub" x="248" y="199" text-anchor="middle">vibrates · speaks · reroutes</text>
+  </g>
+  <g class="flow-node flow-node--accent">
+    <rect x="382" y="146" width="128" height="62" rx="10"/>
+    <text class="flow-label" x="446" y="171" text-anchor="middle">Web / PC panel</text>
+    <text class="flow-sub" x="446" y="186" text-anchor="middle">map · KPIs · trend</text>
+    <text class="flow-sub" x="446" y="199" text-anchor="middle">no accounts or backend</text>
+  </g>
+</svg></div>
           </div>
         </div>
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">What it does</span>
+            <h2>Six parts working together</h2>
+          </div>
+          <a class="btn btn--small btn--ghost" href="funciones/" data-nav>See all features</a>
+        </div>
+        
+      <div class="feature-tabs" role="tablist" aria-label="Main features">
+        <button class="feature-tab" type="button" role="tab" id="ft-tab-garaje" aria-controls="ft-panel-garaje" aria-selected="true" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span>Garage</span></button>
+        <button class="feature-tab" type="button" role="tab" id="ft-tab-ruta" aria-controls="ft-panel-ruta" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg><span>Route and weather</span></button>
+        <button class="feature-tab" type="button" role="tab" id="ft-tab-viaje" aria-controls="ft-panel-viaje" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Trip and detours</span></button>
+        <button class="feature-tab" type="button" role="tab" id="ft-tab-mapas" aria-controls="ft-panel-mapas" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l5-2 6 2 5-2v13l-5 2-6-2-5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Offline maps</span></button>
+        <button class="feature-tab" type="button" role="tab" id="ft-tab-consumo" aria-controls="ft-panel-consumo" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="16" height="8" rx="1.8"/><path d="M21 10.5v3"/><path d="M6.5 10.5h6v3h-6z" fill="currentColor" stroke="none"/></svg><span>Real consumption</span></button>
+        <button class="feature-tab" type="button" role="tab" id="ft-tab-panel" aria-controls="ft-panel-panel" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="1.6"/><path d="M8.5 20h7M12 16.5V20"/></svg><span>Panel and PC</span></button>
       </div>
-    </section>
-  </main>
-  <footer class="site-footer">
-    <div class="wrap">
-      <span>XT5 Control · Open source project for Vortex XT5 Dual Pro · Maps © OpenStreetMap contributors (ODbL).</span>
-      <span>Independent project, not official or affiliated with Vortex or MAXWHEEL. Brands belong to their owners.</span>
-      <span>Developed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a></span>
-      <span><a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a></span>
+      <div class="feature-panel" id="ft-panel-garaje" role="tabpanel" aria-labelledby="ft-tab-garaje" >
+        <div class="split__copy">
+          <h3>Real battery and status, nothing guessed</h3>
+          <p>The app connects to the EROBOT module over Bluetooth LE and shows what the XT5 is transmitting: battery percentage, 48 V pack voltage, odometer, lights, lock, front or dual motor, brake, mode and speed limit. If the link drops, it looks for the scooter again on its own while the connection is still wanted.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Read-only: the XT5 receives no commands from the app</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Demo mode with valid frames to test without the scooter nearby</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Automatic reconnection with growing delays on Android and on the web</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Connect, disconnect or cancel reconnection from the Garage</span></li></ul>
+        </div>
+        <div class="split__media"><figure class="frame-shot frame-shot--phone"><img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with 99% real battery"><figcaption>Garage connected to a real EROBOT.</figcaption></figure></div>
+      </div>
+      <div class="feature-panel" id="ft-panel-ruta" role="tabpanel" aria-labelledby="ft-tab-ruta" hidden>
+        <div class="split__copy">
+          <h3>Routes built around XT5 consumption</h3>
+          <p>The planner uses a physical model of the XT5 Dual Pro: scooter mass, rider and cargo weight, efficiency, aerodynamics, rolling resistance, smoothed slopes, traffic lights, crossings and surface. It estimates time, arrival battery, minimum reserve and charging time if energy is short. Choose balanced, fast, safe or range priority, with up to four alternatives.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Hourly forecast at the departure time you choose, up to 7 days ahead</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Rain penalty on consumption, efficiency and speed</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Warnings for rain, low reserve, slopes, stairs, rough surface and avenues</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Multiple stops with order optimization and return to start</span></li></ul>
+        </div>
+        <div class="split__media"><figure class="frame-shot"><img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" alt="XT5 Control settings tabs" style="max-height:280px;object-fit:cover;object-position:top"><figcaption>Settings tabs: General, Scooter, Maps and Data.</figcaption></figure></div>
+      </div>
+      <div class="feature-panel" id="ft-panel-viaje" role="tabpanel" aria-labelledby="ft-tab-viaje" hidden>
+        <div class="split__copy">
+          <h3>Screen-off recording and automatic rerouting</h3>
+          <p>A foreground service keeps reading GPS and battery while the phone stays in your bag. If you move more than 28 meters away from the route for 3 seconds while moving, it vibrates, says “You are off route, recalculating” and reroutes with the native A* engine on the offline pack, respecting one-way streets and remaining stops.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Voice and vibration cues for every turn, with street names</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>ETA per stop from recent speed and real arrival times recorded</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Observed consumption per leg between stops in the trip summary</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>GPX and CSV export, plus shareable trip text</span></li></ul>
+        </div>
+        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Trip summary with map, stats and real consumption"><figcaption>Example summary with real consumption and plan comparison.</figcaption></figure></div>
+      </div>
+      <div class="feature-panel" id="ft-panel-mapas" role="tabpanel" aria-labelledby="ft-tab-mapas" hidden>
+        <div class="split__copy">
+          <h3>No embedded maps: you choose what to save</h3>
+          <p>The base APK weighs about 10.4 MB and includes no city. From Settings you download a pack from the catalog or draw an area directly on the map, like in Google Maps. The app fetches tiles and builds the street graph and places for offline search, routing and rerouting.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Custom area up to 1200 tiles and about 1200 km² with adaptive zooms</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>OSM tiles served by a local protocol and a graph for offline routing</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Airplane mode: map, search, planning and rerouting work without a SIM</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Map data © OpenStreetMap contributors (ODbL)</span></li></ul>
+        </div>
+        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control trip panel on PC"><figcaption>The web panel shows imported or synced trips.</figcaption></figure></div>
+      </div>
+      <div class="feature-panel" id="ft-panel-consumo" role="tabpanel" aria-labelledby="ft-tab-consumo" hidden>
+        <div class="split__copy">
+          <h3>How much it really uses and how the battery is doing</h3>
+          <p>Every trip with real battery data records its Wh/km consumption. The app computes a distance-weighted average, the equivalent range from 648 usable Wh and a conservative pack health estimate from voltage sag under load. Each leg between stops is stored with its own consumption.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Latest trips with kilometers, Wh/km and battery drop</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Field tests with a validation checklist and CSV export</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Odometer maintenance reminders for tires and brakes</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>JSON backup and diagnostic report without tokens or exact location</span></li></ul>
+        </div>
+        <div class="split__media"><figure class="frame-shot frame-shot--phone"><img src="../capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" alt="Trip summary with real Wh/km consumption"><figcaption>Real consumption and leg progress.</figcaption></figure></div>
+      </div>
+      <div class="feature-panel" id="ft-panel-panel" role="tabpanel" aria-labelledby="ft-tab-panel" hidden>
+        <div class="split__copy">
+          <h3>Your trips in the browser or on Windows</h3>
+          <p>The web panel is a lightweight bilingual PWA that keeps trips in IndexedDB. It accepts APK backups, old PC backups or standalone trips, draws the route, shows KPIs, speed and battery charts, stops, trend and pack health, and exports GPX, CSV or a backup. The desktop app adds automatic Wi-Fi sync.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Recommended web panel: no install and no Windows warnings</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Optional desktop app as one .exe with no Node or VBS</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Wi-Fi sync on the same network as the phone</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Bugs and suggestions through GitHub Issues from the app and the site</span></li></ul>
+        </div>
+        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control web panel with a trip map"><figcaption>Web panel with map, stats and export.</figcaption></figure></div>
+      </div>
+  
+      </section>
+
+      <section data-reveal>
+        <div class="section-head">
+          <div>
+            <span class="kicker">Real captures</span>
+            <h2>This is how the app looks on the phone and on the PC</h2>
+          </div>
+          <p>Click a capture to enlarge it.</p>
+        </div>
+        <div class="gallery">
+        <button class="shot-card " type="button" data-lightbox-src="../capturas/garaje-real.png" data-lightbox-caption="Connected garage: Real battery, voltage and estimated range.">
+        <img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" decoding="async" alt="Connected garage: Real battery, voltage and estimated range.">
+        <span><b>Connected garage</b>Real battery, voltage and estimated range.</span>
+      </button>
+        <button class="shot-card " type="button" data-lightbox-src="../capturas/resumen-ejemplo.png" data-lightbox-caption="Trip summary: Route map, times, battery and real consumption.">
+        <img src="../capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" decoding="async" alt="Trip summary: Route map, times, battery and real consumption.">
+        <span><b>Trip summary</b>Route map, times, battery and real consumption.</span>
+      </button>
+        <button class="shot-card " type="button" data-lightbox-src="../capturas/ajustes.png" data-lightbox-caption="Settings: Theme, language, reserve, voice, backup and maps.">
+        <img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" decoding="async" alt="Settings: Theme, language, reserve, voice, backup and maps.">
+        <span><b>Settings</b>Theme, language, reserve, voice, backup and maps.</span>
+      </button>
+        <button class="shot-card shot-card--wide" type="button" data-lightbox-src="../capturas/pc-panel.png" data-lightbox-caption="Web / PC panel: Imported or synced trips, ready to export.">
+        <img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="Web / PC panel: Imported or synced trips, ready to export.">
+        <span><b>Web / PC panel</b>Imported or synced trips, ready to export.</span>
+      </button>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="split">
+          <div class="split__media">
+            <div class="frame-shot"><img src="../assets/hero-ride.jpg" width="1344" height="768" loading="lazy" decoding="async" alt="Urban rider on an electric scooter at dusk"><figcaption>Illustrative image generated for this site.</figcaption></div>
+          </div>
+          <div class="split__copy">
+            <span class="kicker">Latest changes · v1.1.5</span>
+            <h2>Forecast, reconnection and consumption per leg</h2>
+            <p>Version 1.1.5 adds three things that came from using the app on the street:</p>
+            <ul class="feature-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17.5a4 4 0 0 1-.4-8 5.4 5.4 0 0 1 10.5 1.3A3.4 3.4 0 0 1 16.8 17.5z"/><path d="M9 13.5l2 2 3.5-3.6"/></svg><span><b>Weather at departure time:</b> choose “Leave now” or a future time and the app requests the hourly forecast. With rain, consumption rises and speed drops slightly, with a warning included.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span><b>Automatic EROBOT reconnection:</b> if Bluetooth drops, the app searches for the scooter again with growing delays and shows a “Reconnecting” state.</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="16" height="8" rx="1.8"/><path d="M21 10.5v3"/><path d="M6.5 10.5h6v3h-6z" fill="currentColor" stroke="none"/></svg><span><b>Observed consumption per leg:</b> the summary stores battery, distance and Wh/km between stops, and Battery health lists recent trips.</span></li>
+            </ul>
+            <div class="actions"><a class="btn btn--small" href="descargas/" data-nav>See downloads and previous versions</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="grid grid--3">
+          <article class="card">
+            <span class="card-tag">No accounts</span>
+            <h3>Your data stays on your phone</h3>
+            <p>There is no sign-up and no own server. Trips, favorites and settings live on the device and in the backups you export yourself.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">Tested on the street</span>
+            <h3>A real OPPO A53s and a real XT5</h3>
+            <p>Bluetooth frames were captured from the scooter, along with lock state, modes and voltage drop. Whatever still needs testing is listed as pending.</p>
+          </article>
+          <article class="card">
+            <span class="card-tag">Community</span>
+            <h3>Open source and simple reports</h3>
+            <p>MIT license on GitHub. Report a bug or suggestion from Settings → Diagnostics and support or with the GitHub issue forms.</p>
+          </article>
+        </div>
+      </section>
+
+      <section data-reveal>
+        <div class="cta-band">
+          <div>
+            <h2>Try it with your XT5</h2>
+            <p>Download the APK, save your area in Offline maps and head out with the phone in your bag. On the web you can plan and open the panel without installing anything.</p>
+          </div>
+          <div class="actions">
+            <a class="btn btn--primary" href="descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Download APK</a>
+            <a class="btn" href="funciones/" data-nav>View features</a>
+          </div>
+        </div>
+      </section>
+    
+          </div>
+        </div>
+      </main>
+      <nav class="cc-mobile-dock" aria-label="Navigation">
+        <a href="./" data-nav aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span>Home</span></a>
+        <a href="funciones/" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg><span>Features</span></a>
+        <a href="historia/" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8.5h5M9 12h5"/></svg><span>Story</span></a>
+        <a href="descargas/" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>Downloads</span></a>
+        <button type="button" data-more-toggle aria-expanded="false" aria-controls="cc-more-sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg><span>More</span></button>
+      </nav>
+      <footer class="cc-statusbar">
+        <div class="cc-statusbar__group">
+          <span>XT5 Control · v1.1.5 · MIT</span>
+          <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
+        </div>
+        <div class="cc-statusbar__group">
+          <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>
+          <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">Diseñado por SansebaTech AR</a>
+        </div>
+      </footer>
     </div>
-  </footer>
+  </div>
+  <div class="cc-more-sheet" id="cc-more-sheet" data-more-sheet hidden>
+    <div class="cc-more-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="cc-more-title">
+      <div class="cc-more-sheet__head">
+        <strong id="cc-more-title">Sections and apps</strong>
+        <button class="cc-icon-btn" type="button" data-more-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="cc-more-sheet__grid">
+        <a href="preguntas/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg>FAQ</a>
+        <a href="privacidad/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6.1z"/><path d="M9 12l2.1 2.1L15.2 10"/></svg>Privacy</a>
+        <a href="../docs/en/app.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l4 4V20h-12z"/><path d="M14.5 3.5V8h4"/><path d="M9 12h6M9 15.5h6"/></svg>Documentation</a>
+        <a href="../app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 17.5h3"/></svg>Web app</a>
+        <a href="../panel/" data-track="panel-web"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="12" rx="1.6"/><path d="M8.5 20h7M12 16.5V20"/></svg>PC panel</a>
+        <a href="descargas/#donar" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Donations</a>
+        <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>GitHub</a>
+        <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none"/></svg>Report a bug</a>
+      </div>
+    </div>
+  </div>
+  <dialog class="lightbox" data-lightbox aria-label="Enlarged screenshot">
+    <img src="" alt="" data-lightbox-img />
+    <div class="lightbox__bar">
+      <span data-lightbox-caption></span>
+      <button class="btn btn--small" type="button" data-lightbox-close>Close</button>
+    </div>
+  </dialog>
 </body>
 </html>

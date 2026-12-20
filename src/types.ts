@@ -43,6 +43,8 @@ export interface ScooterSettings {
   useWeather: boolean;
   /** Reserva mínima de batería al llegar (5–40 %, por defecto 15 %). */
   reservePct?: number;
+  /** Hora de salida programada (epoch ms). null/undefined = salir ahora. */
+  departureAt?: number | null;
 }
 
 export interface Waypoint {
@@ -69,13 +71,24 @@ export interface WeatherSnapshot {
   precipitationMm: number;
   weatherCode: number;
   fetchedAt: number;
+  /** Probabilidad de lluvia (%) de la hora consultada. */
+  precipitationProbabilityPct?: number;
+  /** Momento (epoch ms) al que corresponde el dato: ahora o la hora pronosticada. */
+  forecastFor?: number;
+  /** true cuando el dato viene del pronóstico por hora y no de la condición actual. */
+  isForecast?: boolean;
 }
 
 export interface WeatherUsed {
   temperatureC: number;
   windSpeedKmh: number;
   windDirectionDeg: number;
-  source: 'live' | 'assumed';
+  source: 'live' | 'forecast' | 'assumed';
+  precipitationMm?: number;
+  precipitationProbabilityPct?: number;
+  /** Intensidad de lluvia normalizada 0–1 que usa el modelo (0 = seco). */
+  wetness?: number;
+  forecastFor?: number | null;
 }
 
 export interface PlanSnapshot {

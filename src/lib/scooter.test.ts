@@ -179,4 +179,34 @@ describe('modelo del Vortex XT5', () => {
     expect(option.roughShare).toBeGreaterThan(0.3);
     expect(option.warnings.some((w) => w.id === 'rough-surface')).toBe(true);
   });
+
+  it('con lluvia sube el consumo, baja la velocidad y agrega el aviso de lluvia', () => {
+    const route = makeRoute([{ dist: 2000, highway: 'residential' }]);
+    const opts = {
+      legMetas: meta,
+      preference: 'balanced' as const,
+      alternativeIdx: 0,
+      settings: baseSettings,
+      rawRoutes: [route],
+    };
+    const dry = buildRouteOption({ ...opts, weather: stillWeather });
+    const wet = buildRouteOption({
+      ...opts,
+      weather: {
+        temperatureC: 20,
+        windSpeedKmh: 0,
+        windDirectionDeg: 0,
+        source: 'forecast',
+        precipitationMm: 3,
+        precipitationProbabilityPct: 85,
+        wetness: 0.8,
+        forecastFor: Date.now() + 3_600_000,
+      },
+    });
+    expect(wet.energyWh).toBeGreaterThan(dry.energyWh * 1.05);
+    expect(wet.avgMovingSpeedKmh).toBeLessThan(dry.avgMovingSpeedKmh);
+    expect(wet.timeS).toBeGreaterThan(dry.timeS);
+    expect(wet.warnings.some((w) => w.id === 'rain')).toBe(true);
+    expect(dry.warnings.some((w) => w.id === 'rain')).toBe(false);
+  });
 });

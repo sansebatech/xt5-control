@@ -150,6 +150,12 @@ public class Xt5TripService extends Service {
 
     private final List<RouteStop> routeStops = new ArrayList<>();
     private int remainingStopIndex = 0;
+    // Consumo real registrado por tramo (entre paradas alcanzadas).
+    private final List<JSONObject> tripLegs = new ArrayList<>();
+    private double legStartM = 0;
+    private long legStartAtMs = 0;
+    private double legStartBatteryPct = -1;
+    private int legNumber = 0;
     private double[] routeLon = new double[0];
     private double[] routeLat = new double[0];
     private double[] routeCum = new double[0];
@@ -277,6 +283,10 @@ public class Xt5TripService extends Service {
         startedElapsed = SystemClock.elapsedRealtime();
         lastTickElapsed = startedElapsed;
         running = true;
+        legStartAtMs = startedAt;
+        legStartM = 0;
+        legNumber = 0;
+        legStartBatteryPct = -1;
 
         try {
             String rawGeometry = intent.getStringExtra(EXTRA_ROUTE_GEOMETRY);
@@ -314,6 +324,7 @@ public class Xt5TripService extends Service {
             startVoltageV = Xt5Telemetry.voltageV;
             currentVoltageV = Xt5Telemetry.voltageV;
             if (startVoltageV > 0) minVoltageV = startVoltageV;
+            if (startBatteryPct > 0) legStartBatteryPct = startBatteryPct;
         }
         try {
             Xt5BleClient.get(this).setKeepAlive(true);
@@ -379,6 +390,11 @@ public class Xt5TripService extends Service {
         routeStartDistM = 0;
         routeStops.clear();
         remainingStopIndex = 0;
+        tripLegs.clear();
+        legStartM = 0;
+        legStartAtMs = 0;
+        legStartBatteryPct = -1;
+        legNumber = 0;
         routeGraceUntilElapsed = 0;
         offRouteSinceElapsed = 0;
         lastDeviationElapsed = 0;
@@ -568,6 +584,7 @@ public class Xt5TripService extends Service {
                 double distStop = Xt5OfflineRouter.haversineM(lon, lat, stop.lon, stop.lat);
                 boolean reached = distStop <= 35.0 || (onRoute && stop.absAtM > 0 && progressAbs >= stop.absAtM + 30.0 && distStop <= 220.0);
                 if (!reached) break;
+                recordLeg(stop, nowMs);
                 remainingStopIndex += 1;
                 publishRouteState();
             }
@@ -869,6 +886,7 @@ public class Xt5TripService extends Service {
         if (bleFresh) {
             if (Xt5Telemetry.batteryPct >= 0) {
                 if (startBatteryPct < 0) startBatteryPct = Xt5Telemetry.batteryPct;
+                if (legStartBatteryPct <= 0 && startBatteryPct > 0) legStartBatteryPct = startBatteryPct;
                 currentBatteryPct = Xt5Telemetry.batteryPct;
             }
             if (Xt5Telemetry.voltageV > 0) {
@@ -1269,8 +1287,84 @@ public class Xt5TripService extends Service {
             o.put("rerouteCount", rerouteCount);
             o.put("lastRerouteAt", lastRerouteAt);
             o.put("plannedDistanceMAtEnd", plannedDistanceM);
+            JSONArray legsJson = new JSONArray();
+            for (JSONObject leg : tripLegs) legsJson.put(leg);
+            double tailM = Math.max(0, distanceM - legStartM);
+            if (tailM >= 30 || tripLegs.isEmpty()) {
+                String tailName = !routeStops.isEmpty()
+                    ? routeStops.get(routeStops.size() - 1).name
+                    : (routeName != null && !routeName.isEmpty() ? routeName : "");
+                legsJson.put(makeLeg(
+                    legNumber,
+                    tailName,
+                    "end",
+                    legStartM,
+                    distanceM,
+                    legStartAtMs > 0 ? legStartAtMs : startedAt,
+                    legStartBatteryPct,
+                    currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct,
+                    now
+                ));
+            }
+            o.put("legs", legsJson);
         } catch (Exception ignored) {}
         return o;
+    }
+
+    /** Guarda el tramo consumido hasta una parada alcanzada (nombre, distancia, batería y Wh/km). */
+    private void recordLeg(RouteStop stop, long nowMs) {
+        try {
+            double endBattery = currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct;
+            JSONObject leg = makeLeg(
+                legNumber,
+                stop != null && stop.name != null ? stop.name : "",
+                stop != null && stop.kind != null ? stop.kind : "stop",
+                legStartM,
+                distanceM,
+                legStartAtMs > 0 ? legStartAtMs : startedAt,
+                legStartBatteryPct,
+                endBattery,
+                nowMs
+            );
+            tripLegs.add(leg);
+            legNumber += 1;
+            legStartM = distanceM;
+            legStartAtMs = nowMs;
+            if (endBattery > 0) legStartBatteryPct = endBattery;
+        } catch (Exception ignored) {}
+    }
+
+    private static JSONObject makeLeg(
+        int index,
+        String name,
+        String kind,
+        double startM,
+        double endM,
+        long startAtMs,
+        double startBattery,
+        double endBattery,
+        long endAtMs
+    ) {
+        JSONObject leg = new JSONObject();
+        try {
+            double distM = Math.max(0, endM - startM);
+            leg.put("index", index);
+            leg.put("name", name != null ? name : "");
+            leg.put("kind", kind != null ? kind : "stop");
+            leg.put("distanceM", Math.round(distM * 10) / 10.0);
+            leg.put("durationS", Math.max(0, (endAtMs - startAtMs) / 1000.0));
+            leg.put("startBatteryPct", startBattery > 0 ? startBattery : JSONObject.NULL);
+            leg.put("endBatteryPct", endBattery > 0 ? endBattery : JSONObject.NULL);
+            double used = startBattery > 0 && endBattery > 0 ? Math.max(0, startBattery - endBattery) : -1;
+            leg.put("batteryUsedPct", used >= 0 ? used : JSONObject.NULL);
+            double whKm = -1;
+            if (used > 0 && distM >= 50) {
+                whKm = ((used / 100.0) * USABLE_WH) / (distM / 1000.0);
+            }
+            leg.put("consumptionWhKm", whKm > 0 ? Math.round(whKm * 100) / 100.0 : JSONObject.NULL);
+            leg.put("endedAt", endAtMs);
+        } catch (Exception ignored) {}
+        return leg;
     }
 
     private void saveTripFiles(JSONObject summary) {

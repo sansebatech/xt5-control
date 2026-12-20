@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentación · XT5 Control 1.1.4</title>
-  <meta name="description" content="Documentación de XT5 Control 1.1.4: APK Android, telemetría BLE, reruteo automático offline, packs de mapas por ciudad o zona propia, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, pruebas de campo, actualizaciones opcionales y proyecto open source independiente." />
+  <title>Documentación · XT5 Control 1.1.5</title>
+  <meta name="description" content="Documentación de XT5 Control 1.1.5: APK Android, telemetría BLE, pronóstico por hora y lluvia, reconexión automática del EROBOT, consumo por tramo, reruteo automático offline, packs de mapas por ciudad o zona propia, panel web para PC, app de escritorio para Windows, vigilancia experimental al estacionar, pruebas de campo, actualizaciones opcionales y proyecto open source independiente." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentación · v1.1.4 · Diciembre 2026</p>
+      <p class="kicker">Documentación · v1.1.5 · Diciembre 2026</p>
       <h1>XT5 Control: app Android + panel web para tu Vortex XT5</h1>
       <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Todo el código es open source (MIT) y gratuito; las donaciones (Mercado Pago, AstroPay o USDT) son opcionales.</p>
-      <div class="note"><strong>Novedades 1.1.4:</strong> pruebas de campo en Ajustes → Datos con checklist de validación real (BLE, pantalla apagada, desvío/reruteo, zona offline grande, alarma quieta, sincronización PC) y exportación CSV de viajes reales para calibrar la autonomía; aviso de proyecto independiente (no afiliado a Vortex/MAXWHEEL) en app, web, docs y README; vigilancia experimental al estacionar; mapa compacto con ubicación automática; tema claro corregido; app de escritorio .exe opcional y panel web recomendado; donaciones USDT.</div>
+      <div class="note"><strong>Novedades 1.1.5:</strong> pronóstico del clima por hora a la hora de salida (hasta 7 días) con penalización por lluvia en consumo, eficiencia y velocidad; reconexión automática del EROBOT con espera creciente en Android y web; consumo real por tramo entre paradas en el resumen del viaje y últimos viajes con Wh/km en Salud de batería. Se mantienen las mejoras de 1.1.4: pruebas de campo con checklist y CSV, aviso de proyecto independiente, panel web recomendado y .exe opcional.</div>
     </section>
 
     <section>
@@ -103,9 +103,10 @@
           <ul>
             <li>Telemetría BLE real del módulo EROBOT: batería, voltaje, velocidad, odómetro, modo, luces, bloqueo, freno y motor delantero.</li>
             <li>Garaje con chips de lugares frecuentes y autonomía.</li>
-            <li>Planificador físico del XT5 (peso, clima, pendientes, semáforos, superficies) con tres alternativas.</li>
+            <li>Planificador físico del XT5 (peso, clima, pendientes, semáforos, superficies) con tres alternativas; hora de salida «Ahora» o programada con pronóstico por hora y penalización por lluvia.</li>
+            <li>Reconexión automática del EROBOT si se corta el Bluetooth, con estado «Reconectando» y cancelación manual.</li>
             <li>Viaje en curso con GPS 1 Hz en primer plano, batería real, ETA por parada, voz y vibración para giros y llegada.</li>
-            <li>Resumen con mapa del track, stats, gráfico, comparación con el plan, compartir y export GPX/CSV.</li>
+            <li>Resumen con mapa del track, stats, gráfico, comparación con el plan, consumo real por tramo entre paradas, compartir y export GPX/CSV.</li>
             <li>Idioma español/inglés, tema sistema/claro/oscuro, favoritos, salud de batería, mantenimiento, seguridad, respaldo JSON y diagnóstico.</li>
             <li><strong>Vigilancia experimental al estacionar</strong> (Ajustes → Vigilancia al estacionar): mantiene el Bluetooth activo con la pantalla apagada y avisa al teléfono si el scooter se desbloquea, se aleja/pierde conexión o si detecta una posible alarma por caída brusca de tensión. El XT5 no manda un evento oficial de alarma; es una función experimental.</li>
           </ul>

@@ -41,6 +41,8 @@ public final class Xt5BleClient {
     private static final String EROBOT_PREFIX = "EROBOT";
     private static final int MAX_RX_BUFFER = 4096;
     private static final int RX_KEEP = 2048;
+    private static final long RECONNECT_BASE_MS = 2000;
+    private static final long RECONNECT_MAX_MS = 15000;
 
     private static Xt5BleClient instance;
 
@@ -70,6 +72,7 @@ public final class Xt5BleClient {
     private boolean scanAll = false;
     private Runnable scanTimeout;
     private Runnable reconnectRunnable;
+    private long reconnectDelayMs = RECONNECT_BASE_MS;
 
     private Xt5BleClient(Context context) {
         this.appContext = context;
@@ -148,6 +151,7 @@ public final class Xt5BleClient {
             return;
         }
         error = null;
+        reconnectDelayMs = RECONNECT_BASE_MS;
         closeGatt();
         cancelReconnect();
         startScan();
@@ -156,6 +160,7 @@ public final class Xt5BleClient {
     public void disconnect() {
         wantConnected = false;
         keepAlive = false;
+        reconnectDelayMs = RECONNECT_BASE_MS;
         cancelScan();
         cancelReconnect();
         closeGatt();
@@ -225,8 +230,9 @@ public final class Xt5BleClient {
             if (scanning) {
                 cancelScan();
                 if (keepAlive && wantConnected) {
-                    setStatus("scanning", null);
-                    mainHandler.postDelayed(this::startScan, 1500);
+                    // Reintento automático con espera creciente mientras el usuario quiera estar conectado.
+                    setStatus("reconnecting", null);
+                    scheduleReconnect();
                 } else {
                     setStatus("error", "No se encontró el EROBOT. Revisá que el scooter esté encendido y cerca.");
                 }
@@ -313,6 +319,9 @@ public final class Xt5BleClient {
     private void scheduleReconnect() {
         if (!keepAlive || !wantConnected) return;
         cancelReconnect();
+        final long delay = reconnectDelayMs;
+        reconnectDelayMs = Math.min(RECONNECT_MAX_MS, reconnectDelayMs * 2);
+        if (!"reconnecting".equals(status)) setStatus("reconnecting", null);
         reconnectRunnable = () -> {
             reconnectRunnable = null;
             if (keepAlive && wantConnected && !"connected".equals(status) && !scanning) {
@@ -323,7 +332,7 @@ public final class Xt5BleClient {
                 }
             }
         };
-        mainHandler.postDelayed(reconnectRunnable, 2500);
+        mainHandler.postDelayed(reconnectRunnable, delay);
     }
 
     private final BluetoothGattCallback gattCallback = new BluetoothGattCallback() {
@@ -381,6 +390,7 @@ public final class Xt5BleClient {
                     g.writeDescriptor(cccd);
                 } else {
                     connecting = false;
+                    reconnectDelayMs = RECONNECT_BASE_MS;
                     setStatus("connected", null);
                 }
             } catch (Exception ex) {
@@ -394,6 +404,7 @@ public final class Xt5BleClient {
             if (statusCode == BluetoothGatt.GATT_SUCCESS) {
                 connecting = false;
                 error = null;
+                reconnectDelayMs = RECONNECT_BASE_MS;
                 setStatus("connected", null);
             } else {
                 failConnection("El EROBOT rechazó la suscripción de datos.");

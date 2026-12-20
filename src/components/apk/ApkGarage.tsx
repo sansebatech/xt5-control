@@ -48,6 +48,8 @@ export function ApkGarage({
   const { latest, diagnostics } = telemetry.store;
   const connected = telemetry.status === 'connected';
   const connecting = telemetry.status === 'connecting';
+  const reconnecting = telemetry.status === 'reconnecting';
+  const busy = connecting || reconnecting;
   const demo = telemetry.demo;
   const prefs = useMemo(() => loadTelemetryPrefs(), []);
   const batteryPct = latest.battery;
@@ -74,7 +76,9 @@ export function ApkGarage({
       : t('garage.stateLive')
     : connecting
       ? t('garage.stateConnecting')
-      : t('garage.stateOffline');
+      : reconnecting
+        ? t('garage.stateReconnecting')
+        : t('garage.stateOffline');
   const updatedText = hasReading ? t('garage.updatedAt', { time: formatTime(latest.updatedAt!) }) : t('garage.noReadings');
 
   const tellRows = [
@@ -106,7 +110,7 @@ export function ApkGarage({
 
   const home = favorites.find((fav) => fav.kind === 'home') ?? null;
   const sortedFavorites = home ? [home, ...favorites.filter((fav) => fav.id !== home.id)] : favorites;
-  const busy = goingToId !== null;
+  const goingBusy = goingToId !== null;
   const iconFor = (fav: FavoritePlace) => (fav.kind === 'home' ? 'home' : fav.kind === 'work' ? 'briefcase' : 'pin');
 
   return (
@@ -152,29 +156,40 @@ export function ApkGarage({
       {!connected ? (
         <div className="apk-connect-box">
           <p>
-            {connecting
-              ? t('garage.connectingMsg')
-              : telemetry.error
-                ? telemetry.error
-                : t('garage.connectHint')}
+            {reconnecting
+              ? t('garage.reconnectingMsg')
+              : connecting
+                ? t('garage.connectingMsg')
+                : telemetry.error
+                  ? telemetry.error
+                  : t('garage.connectHint')}
           </p>
           <div className="apk-connect-actions">
             <button
               type="button"
               className="apk-btn apk-btn--primary"
               onClick={telemetry.connect}
-              disabled={connecting || !telemetry.supported}
+              disabled={busy || !telemetry.supported}
             >
-              {connecting
-                ? t('garage.connectingShort')
-                : telemetry.status === 'error'
-                  ? t('garage.reconnect')
-                  : t('garage.connect')}
+              {reconnecting
+                ? t('garage.reconnectingShort')
+                : connecting
+                  ? t('garage.connectingShort')
+                  : telemetry.status === 'error'
+                    ? t('garage.reconnect')
+                    : t('garage.connect')}
             </button>
-            <button type="button" className="apk-btn apk-btn--line" onClick={telemetry.startDemo} disabled={connecting}>
-              {t('garage.tryDemo')}
-            </button>
+            {reconnecting ? (
+              <button type="button" className="apk-btn apk-btn--line" onClick={telemetry.disconnect}>
+                {t('garage.cancelReconnect')}
+              </button>
+            ) : (
+              <button type="button" className="apk-btn apk-btn--line" onClick={telemetry.startDemo} disabled={busy}>
+                {t('garage.tryDemo')}
+              </button>
+            )}
           </div>
+          <p className="apk-connect-hint">{t('garage.autoReconnectHint')}</p>
         </div>
       ) : (
         <div className="apk-connected-actions">
@@ -270,7 +285,7 @@ export function ApkGarage({
                   key={fav.id}
                   type="button"
                   className={`apk-fav-chip ${fav.kind === 'home' ? 'is-home' : ''} ${goingToId === fav.id ? 'is-busy' : ''}`}
-                  disabled={tripActive || busy}
+                  disabled={tripActive || goingBusy}
                   aria-label={
                     fav.kind === 'home' ? t('fav.goHome') : t('fav.goTo', { label: fav.label })
                   }
@@ -296,7 +311,7 @@ export function ApkGarage({
               <button
                 type="button"
                 className="apk-fav-chip apk-fav-add"
-                disabled={tripActive || busy}
+                disabled={tripActive || goingBusy}
                 onClick={() => onAddFavorite('custom')}
               >
                 <span className="apk-fav-chip__icon" aria-hidden="true">
@@ -317,7 +332,7 @@ export function ApkGarage({
               type="button"
               className="apk-btn apk-btn--ink apk-btn--small"
               onClick={() => onAddFavorite('home')}
-              disabled={tripActive || busy}
+              disabled={tripActive || goingBusy}
             >
               {t('fav.add')}
             </button>

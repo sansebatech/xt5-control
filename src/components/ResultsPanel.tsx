@@ -160,6 +160,11 @@ function localizeWarning(
       return { title: title('res.warnAvenuesTitle'), detail: detail('res.warnAvenuesDetail', { pct: d.pct ?? 0 }) };
     case 'avenues-some':
       return { title: title('res.warnAvenuesSomeTitle'), detail: detail('res.warnAvenuesSomeDetail', { pct: d.pct ?? 0 }) };
+    case 'rain':
+      return {
+        title: title('res.warnRainTitle'),
+        detail: detail('res.warnRainDetail', { pct: d.wetness ?? 0, prob: d.prob ?? 0 }),
+      };
     default:
       return { title: warning.title, detail: warning.detail };
   }
@@ -221,16 +226,38 @@ export function ResultsPanel({
   const timeText = formatDuration(option.timeS);
   const timeIsLong = timeText.length > 7;
 
-  const weatherText =
-    result.weatherUsed.source === 'live'
-      ? t('res.weatherLive', {
-          temp: formatTemperature(result.weatherUsed.temperatureC),
-          wind: Math.round(result.weatherUsed.windSpeedKmh),
-          dir: compassLabel(result.weatherUsed.windDirectionDeg),
+  const usedWeather = result.weatherUsed;
+  const rainProb = Math.round(usedWeather.precipitationProbabilityPct ?? 0);
+  const rainSuffix =
+    usedWeather.source !== 'assumed' && (rainProb >= 20 || (usedWeather.wetness ?? 0) > 0)
+      ? ` · ${t('res.rainProb', { prob: rainProb })}`
+      : '';
+  const forecastTime =
+    usedWeather.source === 'forecast' && usedWeather.forecastFor
+      ? new Date(usedWeather.forecastFor).toLocaleString(undefined, {
+          weekday: 'short',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
         })
-      : result.settings.useWeather
-        ? t('res.weatherAssumed')
-        : t('res.weatherOff');
+      : '';
+  const weatherText =
+    usedWeather.source === 'forecast'
+      ? `${t('res.weatherForecast', {
+          time: forecastTime,
+          temp: formatTemperature(usedWeather.temperatureC),
+          wind: Math.round(usedWeather.windSpeedKmh),
+          dir: compassLabel(usedWeather.windDirectionDeg),
+        })}${rainSuffix}`
+      : usedWeather.source === 'live'
+        ? `${t('res.weatherLive', {
+            temp: formatTemperature(usedWeather.temperatureC),
+            wind: Math.round(usedWeather.windSpeedKmh),
+            dir: compassLabel(usedWeather.windDirectionDeg),
+          })}${rainSuffix}`
+        : result.settings.useWeather
+          ? t('res.weatherAssumed')
+          : t('res.weatherOff');
 
   const batteryDetail = feasible
     ? t('res.batteryDetail', { start: settingsBattery(result), used: batteryUsed })

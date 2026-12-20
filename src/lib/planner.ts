@@ -17,6 +17,7 @@ import { optimizeOfflineOrder, routeOfflineLeg } from './offlineRouting';
 import { isOfflineRequested } from './offlineMode';
 import { t } from './i18n';
 import { buildRouteOption, type LegMeta } from './scooter';
+import { wetnessFromWeather } from './weather';
 
 export interface PlanRequest {
   waypoints: Waypoint[];
@@ -285,9 +286,26 @@ export async function planTrip(request: PlanRequest): Promise<PlanResult> {
           temperatureC: weather.temperatureC,
           windSpeedKmh: weather.windSpeedKmh,
           windDirectionDeg: weather.windDirectionDeg,
-          source: 'live',
+          precipitationMm: weather.precipitationMm,
+          precipitationProbabilityPct: weather.precipitationProbabilityPct ?? 0,
+          wetness: wetnessFromWeather({
+            precipitationMm: weather.precipitationMm,
+            precipitationProbabilityPct: weather.precipitationProbabilityPct,
+            weatherCode: weather.weatherCode,
+          }),
+          forecastFor: weather.forecastFor ?? null,
+          source: weather.isForecast ? 'forecast' : 'live',
         }
-      : { temperatureC: 20, windSpeedKmh: 0, windDirectionDeg: 0, source: 'assumed' };
+      : {
+          temperatureC: 20,
+          windSpeedKmh: 0,
+          windDirectionDeg: 0,
+          precipitationMm: 0,
+          precipitationProbabilityPct: 0,
+          wetness: 0,
+          forecastFor: null,
+          source: 'assumed',
+        };
 
   const options: RouteOption[] = [];
   for (const candidate of candidates) {

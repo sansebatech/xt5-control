@@ -65,7 +65,9 @@ npm run build:site  # assembles dist-site/ (landing + app + docs + packs)
 node scripts/build-map-pack.mjs   # regenerates site/packs/*.zip and catalog.json from packs/<city>/
 ```
 
-The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.4.apk`, `xt5-control-desktop-1.1.4.exe` and previous versions).
+The web app runs locally with `npm run dev`; the APK and the Windows desktop app are the main distribution. Download links on the site point to GitHub Releases (`xt5-control-1.1.5.apk`, `xt5-control-desktop-1.1.5.exe` and previous versions).
+
+The public site is regenerated with `node scripts/generate-site.mjs` (ES/EN pages, sitemap, `updates.json` and `llms.txt` from `scripts/site-shell.mjs`, `scripts/site-content-es.mjs` and `scripts/site-content-en.mjs`) and assembled with `npm run build:site`. All pages share a control-center-style shell with an open tab stack and no-reload navigation in `site/app.js` while still being static, indexable HTML files.
 
 ### Simple, private analytics
 
@@ -130,13 +132,13 @@ The base APK **embeds no maps and no default city**: it weighs ~10.3 MB and ship
 ### Optional updates, open source and donations
 
 - `src/lib/updates.ts` checks `site/updates.json` (manifest with `latest` and release history). The app notifies on launch when a new version exists; **Settings → Optional updates** shows installed version, changes, download and previous versions; it never forces the update. The PC panel shows the same discreet notice.
-- Current version 1.1.4 (versionCode 6). Site download links point to GitHub Releases (`v1.1.4`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
+- Current version 1.1.5 (versionCode 7). Site download links point to GitHub Releases (`v1.1.5`, `v1.1.4`, `v1.1.3`, `v1.1.2`, `v1.1.1`, `v1.1.0`, `v1.0.0`).
 - **Settings → Open source project**, website footer and PC panel show **copyable aliases and addresses** (“Copy alias” / “Copy address” button): Mercado Pago `ignasanse`, AstroPay user/alias `isanseba` and USDT on Ethereum (ERC20), Polygon (MATIC) and BEP20 networks at `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`. No payment links; the person copies the alias or address and transfers from their wallet or exchange. There are also links to GitHub and the documentation (`/docs/en/app.html`).
 
 ### Web panel (PWA, light version) and Windows desktop app (full/advanced version)
 
 - **Web panel (`site/panel/index.html` → `/panel/`):** static PWA that opens in any modern browser (Chrome, Edge, Firefox, Safari; PC or phone) with nothing to install. Trips are stored in browser IndexedDB; accepts dragging or choosing the APK backup (`xt5-control`), old PC backups (`xt5-control-pc`) or individual JSON trips. Shows SVG map, KPIs, charts, stops, estimated pack health, trend and exports GPX/CSV or its own backup. Includes `manifest.webmanifest` and service worker to install it as an app and use it offline.
-- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.4.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
+- **Windows desktop app (optional, native):** a single `.exe` (`xt5-control-desktop-1.1.5.exe`) is downloaded, with no ZIP, Node or scripts. Running it installs for the current user, creates a Start Menu shortcut and stays in the system tray; it serves the local panel at `http://localhost:4174` and syncs over Wi-Fi with the APK (Settings → Sync with PC). Data stays in `%LOCALAPPDATA%\XT5 Control\datos\viajes`. Source in `pc/desktop/Xt5Desktop.cs`; build with `node scripts/build-pc-exe.mjs`. The web panel is the light version with nothing to install.
 
 ## Live telemetry (Bluetooth LE)
 
@@ -208,6 +210,8 @@ The model lives in `src/lib/scooter.ts`. It is a calibrated estimate, not a fact
 - **Traffic lights and crossings**: 12 s per light, 4 s per crossing, 3 s per stop sign, 1.5 s per yield, 1 s per speed bump. Events closer than 35 m are counted once (in OSM the same crossing often has two consecutive nodes). Starting adds energy.
 - **Elevation**: BRouter provides SRTM heights; smoothed with an 80 m Gaussian kernel to avoid turning 1 m noise into unrealistic slopes. Elevation difference and slopes are approximate.
 - **Reserve**: warns when arriving with less than 10 %, recommended reserve is 15 %. If not enough, it computes missing Wh and minutes to charge with the 2 A charger (≈100 W effective). If even full battery is not enough, it indicates an intermediate charge is needed.
+- **Departure time and rain**: in “Your XT5” you pick “Leave now” or a scheduled time (up to 7 days ahead). Open-Meteo returns current weather or the nearest hourly forecast; with rain, rolling resistance rises up to 22 %, efficiency drops up to 8 % and speed drops up to 7 %, with a rain warning in the results.
+- **Reconnection and consumption per leg**: if the Bluetooth link drops, the EROBOT is searched again automatically with growing delays (Android and web) and a “Reconnecting” state; during a planned trip the app records battery, distance and Wh/km between stops and shows them in the summary and Battery health.
 
 Reference calibration with 75 kg rider, 5 kg luggage, 20 °C, no wind, flat asphalt and no lights: at constant 25 km/h consumption is about 13.7 Wh/km and range ≈ 47 km, within the declared 45–50 km. At constant 50 km/h range drops to ≈ 20 km. In the city, with lights and braking, real range at 25 km/h is usually 35–40 km. These are model calculations, not promises.
 
@@ -260,14 +264,14 @@ src/
 
 ## Tests
 
-- `npm test` runs 120 tests in 22 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, multi-stop, optimal order), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`) plus parking watch preferences (`watch.test.ts`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack, and the experimental watch logic `Xt5WatchLogic` (unlock, disconnect, voltage drop, battery and RSSI).
+- `npm test` runs 127 tests in 23 files: physical model (range at 25 km/h, speed cap, climbs, duplicate traffic lights, insufficient battery and charging, cold, rain, multi-stop, optimal order), weather and departure time (`weather.test.ts`: current weather, nearest hourly forecast, rain intensity, departure sanitizing), EROBOT BLE protocol (CRC, captured frames, reassembly, error recovery, mode caps and decoding of every confirmed live state), telemetry store (limits, CSV, range, observed consumption, changed-byte detection and capture export), simulated demo (starts in Walk and switches to S), quick range estimate (25/50 km/h calibration, 1 vs 2 motors, weight and cold), BRouter URL/parser, optimizer, offline routing/search, i18n (system language detection, switch and complete es/en dictionaries), frequent places and Home migration, battery health, maintenance, stop ETA, JSON backup, minimum battery reserve with savings comparison, detour/offline reroute detection (simulated tracks missing a turn), optional updates (version comparison and history), site analytics (`analytics.test.mjs`: optional GoatCounter, events and GitHub download counter), custom offline area (`customZone.test.ts`: tiles, adaptive limits, Overpass, graph/places) and city pack generator (`scripts/offline-pack.test.mjs`) plus parking watch preferences (`watch.test.ts`). Java tests (`gradlew testDebugUnitTest`) cover the native `Xt5OfflineRouter` with a synthetic graph, one-way streets and a real example pack, and the experimental watch logic `Xt5WatchLogic` (unlock, disconnect, voltage drop, battery and RSSI).
 - The full flow was tested with real Chrome: search, keyboard selection, calculation, alternatives, tabs, tooltip, save, GPX, settings, example and map picking. The smoke script used during development is not part of the bundle.
 - The current interface (Garage, Route, Trip and Settings, the same on web and APK) was checked in real Chrome on desktop (1440×900) and mobile (360×800), in dark and light themes, with the demo, route planner, example summary, settings and diagnostics, with no console errors or horizontal overflow.
 
 ## Known limitations
 
 - BRouter is a bicycle router: it does not know local scooter restrictions or legal speed limits per street. Avenue warnings and the legal limit are guidance only.
-- Weather is queried at calculation time, not at the planned departure time. No hourly forecast or rain in the model (only temperature and wind).
+- The hourly forecast covers up to 7 days and requires a connection; offline calculations use 20 °C and no wind. The rain penalty is a physical approximation, not a measurement.
 - Turn-by-turn navigation and automatic rerouting work with the active city pack (in the APK); outside its coverage the previous route is kept and a warning is shown. To share the route in other apps you can also export GPX.
 - BRouter routing does not account for real traffic light timing; we use an average wait. At rush hour it may fall short.
 - Range is a physical estimate; real battery condition, tire pressure and riding style can change it significantly.
@@ -275,7 +279,7 @@ src/
 - The `0x22` frame status code and raw bytes have no confirmed meaning on this unit.
 - The XT5 state mapping was confirmed in a live session (NFC lock/unlock, modes, lights, brake, front motor, miles, zero start, cruise, limiter and `0x21` bytes 8-9 odometer). Still unexplained: fixed bit `0x02` of Flags B, frame 0x22 code (always 1) and bytes 14-15 of `0x21` (386.1).
 - Displayed temperature (35 / 33 °C) did not change during the resting test; kept as approximate bytes 12-13.
-- BLE connection does not reconnect by itself if dropped; reconnect from the Garage. Telemetry data is not persisted between sessions.
+- The BLE connection retries automatically if dropped while the connection is still wanted; if the scooter turns off or moves too far away, retries continue until cancelled from the Garage. Telemetry data is not persisted between sessions.
 - Estimated pack health is a conservative approximation from voltage sag under load (not a capacity measurement). The real XT5 alarm bit is not confirmed: the safety log only detects movement/speed while locked.
 - Native trips included in a backup cannot be rewritten by the app when restoring (the native plugin exposes no import API); preferences, places, settings and maintenance are restored. Voice requires an installed Android TTS engine.
 
@@ -285,8 +289,8 @@ src/
 2. **Close the pending physical tests on the OPPO:** large custom area (~20×20 km, ~40 km range) with offline routing; real detour with the screen off (vibration, voice “You're off route, recalculating”, notification, ETA and map); parking watch with the real scooter (unlock and 2–3 quiet alarms to confirm the voltage-drop heuristic and tune the threshold).
 3. **Measurable low-power mode:** reduce GPS/BLE frequency when stopped or outside an active trip and measure phone drain with `batterystats`; document the real savings.
 4. **Windows distribution:** sign the `.exe` with an Authenticode code-signing certificate (EV/OV or Microsoft Trusted Signing if eligible) to remove the SmartScreen warning; the web panel is the recommended option today.
-5. **Ecosystem and community:** extract/document the EROBOT BLE parser as a reusable module and evaluate compatibility with other scooters using the same module; add cities to the pack catalog (`scripts/build-offline-pack.mjs` + `scripts/build-map-pack.mjs`).
-6. **Optional:** installable PWA for `/app/` with a service worker/shell cache (no background recording or automatic rerouting); weather forecast at departure time and rain penalty; stops with programmable charging time; EROBOT auto-reconnect and profiles for other scooters; own or serverless backend for BRouter/OSRM.
+5. **Cities and SEO:** add cities to the pack catalog when the user provides them (`scripts/build-offline-pack.mjs` + `scripts/build-map-pack.mjs`); add the Google Search Console verification code and submit the sitemap.
+6. **Optional:** stops with programmable charging time; own or serverless backend for BRouter/OSRM; Google Search Console verification; more site sections or images when they add value.
 
 ## Reporting bugs and suggestions
 

@@ -6,8 +6,9 @@
   'use strict';
   var cfg = (typeof window !== 'undefined' && window.XT5_ANALYTICS) || {};
   var doc = typeof document !== 'undefined' ? document : null;
-  var lang =
-    doc && doc.documentElement && /^en/i.test(doc.documentElement.lang || '') ? 'en' : 'es';
+  function currentLang() {
+    return doc && doc.documentElement && /^en/i.test(doc.documentElement.lang || '') ? 'en' : 'es';
+  }
 
   function normalizeGoatcounter(code) {
     if (typeof code !== 'string') return '';
@@ -26,7 +27,10 @@
     if (!h || /^(mailto|tel|javascript):/i.test(h)) return '';
     if (/github\.com\/sansebatech\/xt5-control\/releases\/download\//i.test(h)) {
       if (/\.apk(?:[?#]|$)/i.test(h)) return 'descarga-apk';
-      if (/(?:pc|portable|windows).*\.zip(?:[?#]|$)/i.test(h) || /\.zip(?:[?#]|$)/i.test(h)) {
+      if (
+        /\.zip(?:[?#]|$)/i.test(h) ||
+        (/\.exe(?:[?#]|$)/i.test(h) && /desktop|windows|(?:^|[-_.])pc(?:[-_.]|$)/i.test(h))
+      ) {
         return 'descarga-pc';
       }
       return 'github';
@@ -48,9 +52,9 @@
         if (/\.apk$/.test(name)) {
           result.apk += asset.download_count;
         } else if (
-          /\.zip$/.test(name) &&
-          (/(?:^|[-_.])pc(?:[-_.]|$)/.test(name) ||
-            /portable|windows/.test(name))
+          (/\.zip$/.test(name) &&
+            (/(?:^|[-_.])pc(?:[-_.]|$)/.test(name) || /portable|windows/.test(name))) ||
+          (/\.exe$/.test(name) && /desktop|windows|(?:^|[-_.])pc(?:[-_.]|$)/.test(name))
         ) {
           result.pc += asset.download_count;
         }
@@ -151,12 +155,13 @@
       if (!data) return;
       var total = (Number(data.apk) || 0) + (Number(data.pc) || 0);
       if (!total) return;
-      for (var i = 0; i < nodes.length; i++) {
-        var kind = nodes[i].getAttribute('data-download-count') || 'total';
+      var current = doc.querySelectorAll('[data-download-count]');
+      for (var i = 0; i < current.length; i++) {
+        var kind = current[i].getAttribute('data-download-count') || 'total';
         var n = kind === 'apk' ? data.apk : kind === 'pc' ? data.pc : total;
         if (typeof n !== 'number') continue;
-        nodes[i].textContent = formatDownloads(kind, n, lang);
-        nodes[i].hidden = false;
+        current[i].textContent = formatDownloads(kind, n, currentLang());
+        current[i].hidden = false;
       }
     }
 
@@ -203,15 +208,19 @@
   }
 
   initGoatcounter(cfg.goatcounter);
+  var downloadsRepo = cfg.githubRepo || 'sansebatech/xt5-control';
   if (cfg.githubDownloads !== false) {
-    initDownloadCounts(cfg.githubRepo || 'sansebatech/xt5-control');
+    initDownloadCounts(downloadsRepo);
   }
 
-  // Expuesto solo para depuración y pruebas.
+  // Expuesto para depuración, pruebas y refresco tras navegación sin recarga.
   window.XT5Analytics = {
     normalizeGoatcounter: normalizeGoatcounter,
     classifyHref: classifyHref,
     sumDownloads: sumDownloads,
     formatDownloads: formatDownloads,
+    refreshDownloadCounts: function () {
+      if (cfg.githubDownloads !== false) initDownloadCounts(downloadsRepo);
+    },
   };
 })();

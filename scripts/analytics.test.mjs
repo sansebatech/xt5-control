@@ -113,6 +113,11 @@ describe('analíticas del sitio (GoatCounter + descargas GitHub)', () => {
         'https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-pc-1.1.0.zip',
       ),
     ).toBe('descarga-pc');
+    expect(
+      classify(
+        'https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-desktop-1.1.5.exe',
+      ),
+    ).toBe('descarga-pc');
     expect(classify('../panel/')).toBe('panel-web');
     expect(classify('panel/index.html')).toBe('panel-web');
     expect(classify('docs/app.html')).toBe('docs');
@@ -176,6 +181,7 @@ describe('analíticas del sitio (GoatCounter + descargas GitHub)', () => {
         assets: [
           { name: 'xt5-control-1.1.0.apk', download_count: 2 },
           { name: 'xt5-control-pc-1.1.0.zip', download_count: 3 },
+          { name: 'xt5-control-desktop-1.1.5.exe', download_count: 2 },
         ],
       },
       {
@@ -208,8 +214,8 @@ describe('analíticas del sitio (GoatCounter + descargas GitHub)', () => {
     );
     expect(nodes.map((n) => n.textContent)).toEqual([
       '6 descargas de la app',
-      '4 descargas para PC',
-      '10 descargas',
+      '6 descargas para PC',
+      '12 descargas',
     ]);
     expect(nodes.every((n) => n.hidden === false)).toBe(true);
     expect(store.has('xt5.downloads.v1')).toBe(true);
@@ -236,7 +242,7 @@ describe('analíticas del sitio (GoatCounter + descargas GitHub)', () => {
     expect(fetchMock2).not.toHaveBeenCalled();
     expect(cachedNodes.map((n) => n.textContent)).toEqual([
       '6 descargas de la app',
-      '4 descargas para PC',
+      '6 descargas para PC',
     ]);
     expect(cachedNodes.every((n) => n.hidden === false)).toBe(true);
   });

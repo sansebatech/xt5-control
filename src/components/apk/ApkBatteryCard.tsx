@@ -141,6 +141,47 @@ export function ApkBatteryCard({ trips, odometerKm }: ApkBatteryCardProps) {
         {report.consumptionSamples > 0 && report.packHealthPct === null ? (
           <p className="apk-settings-hint">{t('health.noVoltage')}</p>
         ) : null}
+
+        <div className="apk-maint-history apk-health-trips">
+          <span className="apk-kicker">{t('health.lastTrips')}</span>
+          {trips.length === 0 ? (
+            <p className="apk-settings-hint">{t('health.lastTripsEmpty')}</p>
+          ) : (
+            <ul>
+              {[...trips]
+                .sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0))
+                .slice(0, 8)
+                .map((trip) => {
+                  const km = (trip.distanceM || 0) / 1000;
+                  const used = typeof trip.batteryUsedPct === 'number' ? Math.max(0, trip.batteryUsedPct) : 0;
+                  const wh = typeof trip.consumptionWhKm === 'number' && trip.consumptionWhKm > 0 ? trip.consumptionWhKm : null;
+                  const when = trip.startedAt
+                    ? new Date(trip.startedAt).toLocaleString(getLang() === 'en' ? 'en-GB' : 'es-AR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: false,
+                      })
+                    : '';
+                  return (
+                    <li key={`${trip.id}-${trip.startedAt}`}>
+                      <span className="apk-maint-history__text">
+                        <b>{trip.routeName || t('garage.freeTrip')}</b>
+                        <small>
+                          {when ? `${when} · ` : ''}
+                          {wh !== null
+                            ? t('health.lastTripsMeta', { km: nf1.format(km), wh: nf1.format(wh), used: nf1.format(used) })
+                            : t('health.lastTripsMetaNoWh', { km: nf1.format(km), used: nf1.format(used) })}
+                        </small>
+                      </span>
+                    </li>
+                  );
+                })}
+            </ul>
+          )}
+        </div>
+
         <p className="apk-settings-hint">{t('health.packHealthHint')}</p>
         <p className="apk-settings-hint apk-settings-hint--warn">{t('health.disclaimer')}</p>
       </section>

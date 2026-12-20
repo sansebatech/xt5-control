@@ -1,6 +1,6 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 
-export const APP_VERSION = '1.1.4';
+export const APP_VERSION = '1.1.5';
 
 export interface NativePermissions {
   granted: boolean;
@@ -96,6 +96,19 @@ export interface NativeStartStop {
   atM?: number;
 }
 
+export interface NativeTripLeg {
+  index?: number;
+  name: string;
+  kind?: 'stop' | 'end' | string;
+  distanceM: number;
+  durationS?: number;
+  startBatteryPct?: number | null;
+  endBatteryPct?: number | null;
+  batteryUsedPct?: number | null;
+  consumptionWhKm?: number | null;
+  endedAt?: number;
+}
+
 export interface NativeTripSummary {
   id: number;
   routeName: string;
@@ -121,6 +134,8 @@ export interface NativeTripSummary {
   trackPoints: number;
   rerouteCount?: number;
   lastRerouteAt?: number;
+  /** Consumo real por tramo entre paradas alcanzadas (si el viaje lo registró). */
+  legs?: NativeTripLeg[];
 }
 
 export interface NativeTripStatus {

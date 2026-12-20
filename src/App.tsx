@@ -11,7 +11,7 @@ import type {
   Waypoint,
 } from './types';
 import { PlannerError } from './types';
-import { fetchWeather } from './lib/weather';
+import { fetchWeather, sanitizeDepartureAt } from './lib/weather';
 import { reverseGeocode, searchPlaces } from './lib/geocoding';
 import { planTrip } from './lib/planner';
 import { downloadGpx } from './lib/gpx';
@@ -986,7 +986,8 @@ export default function App() {
       let weather = null;
       if (!offlineNow && currentSettings.useWeather) {
         try {
-          weather = await fetchWeather(start.lon, start.lat);
+          const departureAt = sanitizeDepartureAt(currentSettings.departureAt);
+          weather = await fetchWeather(start.lon, start.lat, departureAt);
         } catch {
           weather = null;
         }
@@ -1288,9 +1289,11 @@ export default function App() {
       : navBattery !== null
         ? t('conn.ariaLive', { battery: navBattery })
         : t('conn.ariaNoBattery', { mode: t('conn.live') })
-    : telemetry.status === 'connecting'
-      ? t('conn.ariaNoBattery', { mode: t('conn.connecting') })
-      : t('conn.ariaConnect');
+    : telemetry.status === 'reconnecting'
+      ? t('conn.ariaReconnecting')
+      : telemetry.status === 'connecting'
+        ? t('conn.ariaNoBattery', { mode: t('conn.connecting') })
+        : t('conn.ariaConnect');
 
   const favoriteModalFavorite = favModal?.favoriteId
     ? favorites.find((fav) => fav.id === favModal.favoriteId) ?? null
@@ -1342,9 +1345,11 @@ export default function App() {
               ? telemetry.demo
                 ? t('conn.demo')
                 : t('conn.live')
-              : telemetry.status === 'connecting'
-                ? t('conn.connecting')
-                : t('conn.connect')}
+              : telemetry.status === 'reconnecting'
+                ? t('conn.reconnecting')
+                : telemetry.status === 'connecting'
+                  ? t('conn.connecting')
+                  : t('conn.connect')}
           </span>
           {connected && navBattery !== null ? <span className="cc-conn__battery">{navBattery} %</span> : null}
         </button>

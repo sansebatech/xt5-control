@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Documentation · XT5 Control 1.1.4</title>
-  <meta name="description" content="XT5 Control 1.1.4 documentation: Android APK, BLE telemetry, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
+  <title>Documentation · XT5 Control 1.1.5</title>
+  <meta name="description" content="XT5 Control 1.1.5 documentation: Android APK, BLE telemetry, hourly weather forecast and rain penalty, automatic EROBOT reconnection, consumption per leg, automatic offline rerouting, city or custom-area offline map packs, web PC panel, Windows desktop app, experimental parking watch, field tests, optional updates and independent open source project." />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
@@ -89,10 +89,10 @@
 
   <main class="wrap">
     <section class="hero" style="border-top:0">
-      <p class="kicker">Documentation · v1.1.4 · December 2026</p>
+      <p class="kicker">Documentation · v1.1.5 · December 2026</p>
       <h1>XT5 Control: Android app + web panel for your Vortex XT5</h1>
       <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. All the code is open source (MIT) and free; donations (Mercado Pago, AstroPay or USDT) are optional.</p>
-      <div class="note"><strong>What's new in 1.1.4:</strong> field tests in Settings → Data with a real-world validation checklist (BLE, screen off, detour/reroute, large offline area, quiet alarm, PC sync) and CSV export of real trips to calibrate range; independent-project notice (not affiliated with Vortex/MAXWHEEL) in app, website, docs and README; experimental parking watch; compact map with automatic location; light theme fixed; optional desktop .exe app and recommended web panel; USDT donations.</div>
+      <div class="note"><strong>What's new in 1.1.5:</strong> hourly weather forecast at the chosen departure time (up to 7 days ahead) with a rain penalty on consumption, efficiency and speed; automatic EROBOT reconnection with growing delays on Android and web; observed consumption per leg between stops in the trip summary and recent trips with Wh/km in Battery health. The 1.1.4 improvements remain: field tests with checklist and CSV, independent-project notice, recommended web panel and optional .exe.</div>
     </section>
 
     <section>
@@ -103,9 +103,10 @@
           <ul>
             <li>Real BLE telemetry from the EROBOT module: battery, voltage, speed, odometer, mode, lights, lock, brake and front motor.</li>
             <li>Garage with frequent-place shortcuts and range estimate.</li>
-            <li>XT5 physics-based planner (weight, weather, slopes, traffic lights, surfaces) with three alternatives.</li>
+            <li>XT5 physics-based planner (weight, weather, slopes, traffic lights, surfaces) with three alternatives; departure time set to “Leave now” or scheduled with an hourly forecast and rain penalty.</li>
+            <li>Automatic EROBOT reconnection if Bluetooth drops, with a “Reconnecting” state and manual cancel.</li>
             <li>Live trip with 1 Hz GPS in a foreground service, real battery, ETA per stop, voice and vibration for turns and arrival.</li>
-            <li>Trip summary with track map, stats, chart, plan comparison, sharing and GPX/CSV export.</li>
+            <li>Trip summary with track map, stats, chart, plan comparison, observed consumption per leg between stops, sharing and GPX/CSV export.</li>
             <li>Spanish/English language, system/light/dark theme, favorites, battery health, maintenance, safety log, JSON backup and diagnostics.</li>
             <li><strong>Experimental parking watch</strong> (Settings → Parking watch): keeps Bluetooth active with the screen off and alerts the phone if the scooter is unlocked, moved away or loses connection, or if a possible alarm is detected from a sudden voltage drop. The XT5 has no official alarm event; this is an experimental feature.</li>
           </ul>

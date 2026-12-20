@@ -1,7 +1,16 @@
 {
-  "latest": "1.1.4",
-  "latestPc": "1.1.4",
+  "latest": "1.1.5",
+  "latestPc": "1.1.5",
   "releases": [
+    {
+      "version": "1.1.5",
+      "date": "2026-12-20",
+      "channel": "android",
+      "notes": "Pronóstico del clima a la hora de salida con penalización por lluvia; reconexión automática del EROBOT; consumo real por tramo entre paradas en el resumen y últimos viajes en Salud de batería.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10357960
+    },
     {
       "version": "1.1.4",
       "date": "2026-12-19",
@@ -24,7 +33,7 @@
       "version": "1.1.2",
       "date": "2026-12-19",
       "channel": "android",
-      "notes": "Mapa más despejado con marcadores compactos, ubicación automática y botón “Mi ubicación”, tema claro corregido en resultados, modales y resumen, donaciones por USDT y textos actualizados.",
+      "notes": "Mapa más despejado con marcadores compactos, ubicación automática y botón \"Mi ubicación\", tema claro corregido en resultados, modales y resumen, donaciones por USDT y textos actualizados.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
       "sizeBytes": 10326192
