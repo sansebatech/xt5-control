@@ -17,7 +17,7 @@
   <link rel="preload" href="../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../styles.css?v=8baa8f70" />
+  <link rel="stylesheet" href="../styles.css?v=3d4a7877" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
@@ -222,10 +222,10 @@
       <div class="feature-panel" id="ft-panel-garaje" role="tabpanel" aria-labelledby="ft-tab-garaje" >
         <div class="split__copy">
           <h3>Real battery and status, nothing guessed</h3>
-          <p>The app connects to the EROBOT module over Bluetooth LE and shows what the XT5 is transmitting: battery percentage, 48 V pack voltage, odometer, lights, lock, front or dual motor, brake, mode and speed limit. If the link drops, it looks for the scooter again on its own while the connection is still wanted.</p>
-          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Read-only: the XT5 receives no commands from the app</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Demo mode with valid frames to test without the scooter nearby</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Automatic reconnection with growing delays on Android and on the web</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Connect, disconnect or cancel reconnection from the Garage</span></li></ul>
+          <p>The app connects to the EROBOT module over Bluetooth LE and shows what the XT5 is transmitting: battery, 48 V pack voltage, odometer, lights, lock, traction, brake, mode, limiter, zero start / kick start, cruise control and units. If the link drops, it looks for the scooter again on its own while the connection is still wanted.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Read-only: the XT5 receives no commands from the app</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Limiter, zero start/kick start, cruise and units shown and highlighted when active</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Automatic reconnection with growing delays on Android and on the web</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>M/Brake+M shortcut table in Settings → Scooter (discovered by testing the XT5, no official docs)</span></li></ul>
         </div>
-        <div class="split__media"><figure class="frame-shot frame-shot--phone"><img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with 99% real battery"><figcaption>Garage connected to a real EROBOT.</figcaption></figure></div>
+        <div class="split__media"><figure class="frame-shot frame-shot--phone"><img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with real battery and XT5 states"><figcaption>Garage connected to a real EROBOT, with limiter, zero start, cruise and units.</figcaption></figure></div>
       </div>
       <div class="feature-panel" id="ft-panel-libre" role="tabpanel" aria-labelledby="ft-tab-libre" hidden>
         <div class="split__copy">
@@ -241,7 +241,7 @@
           <p>The planner uses a physical model of the XT5 Dual Pro: scooter mass, rider and cargo weight, efficiency, aerodynamics, rolling resistance, smoothed slopes, traffic lights, crossings and surface. It estimates time, arrival battery, minimum reserve and charging time if energy is short. Choose balanced, fast, safe or range priority, with up to four alternatives.</p>
           <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Hourly forecast at the departure time you choose, up to 7 days ahead</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Rain penalty on consumption, efficiency and speed</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Warnings for rain, low reserve, slopes, stairs, rough surface and avenues</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Multiple stops with order optimization and return to start</span></li></ul>
         </div>
-        <div class="split__media"><figure class="frame-shot"><img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" alt="XT5 Control settings tabs" style="max-height:280px;object-fit:cover;object-position:top"><figcaption>Settings tabs: General, Scooter, Maps and Data.</figcaption></figure></div>
+        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/planificacion.png" width="600" height="400" loading="lazy" alt="XT5 Control route planner"><figcaption>Planner with physical model, hourly weather and alternatives.</figcaption></figure></div>
       </div>
       <div class="feature-panel" id="ft-panel-viaje" role="tabpanel" aria-labelledby="ft-tab-viaje" hidden>
         <div class="split__copy">
@@ -257,7 +257,7 @@
           <p>The base APK weighs about 10.4 MB and ships without embedded maps. In Settings → Maps you draw an area directly on the map, like in Google Maps: frame the zone, name it and the app downloads tiles, streets and places for offline search, routing and rerouting.</p>
           <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Area up to 1200 tiles and about 1200 km² with adaptive zooms</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Save several areas and choose which one is active</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Airplane mode: map, search, planning and rerouting work without a SIM</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Map data © OpenStreetMap contributors (ODbL)</span></li></ul>
         </div>
-        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control trip panel on PC"><figcaption>The web panel shows imported or synced trips.</figcaption></figure></div>
+        <div class="split__media"><figure class="frame-shot frame-shot--phone"><img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" alt="XT5 Control settings tabs"><figcaption>Settings tabs: General, Scooter, Maps, Data, Experimental and Project.</figcaption></figure></div>
       </div>
       <div class="feature-panel" id="ft-panel-consumo" role="tabpanel" aria-labelledby="ft-tab-consumo" hidden>
         <div class="split__copy">
@@ -270,10 +270,10 @@
       <div class="feature-panel" id="ft-panel-panel" role="tabpanel" aria-labelledby="ft-tab-panel" hidden>
         <div class="split__copy">
           <h3>Your trips in the browser or on Windows</h3>
-          <p>The web panel is a lightweight bilingual PWA that keeps trips in IndexedDB. It accepts APK backups, old PC backups or standalone trips, draws the route, shows KPIs, speed and battery charts, stops, trend and pack health, and exports GPX, CSV or a backup. The desktop app adds automatic Wi-Fi sync.</p>
-          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Recommended web panel: no install and no Windows warnings</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Optional desktop app as one .exe with no Node or VBS</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Wi-Fi sync on the same network as the phone</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Bugs and suggestions through GitHub Issues from the app and the site</span></li></ul>
+          <p>PC mode in the APK serves a local panel over Wi‑Fi to open from the PC browser: live status, maps, recorded trips and planned trips picked on the map (A, B, C…). There are also the PWA web panel (IndexedDB and backups) and the optional desktop app with automatic Wi-Fi sync.</p>
+          <ul class="feature-list"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Experimental PC mode: browser panel and trip planning map with no .exe install</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Recommended PWA web panel: no install and no Windows warnings</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Optional desktop app as one .exe with Wi-Fi sync</span></li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Bugs and suggestions through GitHub Issues from the app and the site</span></li></ul>
         </div>
-        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control web panel with a trip map"><figcaption>Web panel with map, stats and export.</figcaption></figure></div>
+        <div class="split__media"><figure class="frame-shot frame-shot--wide"><img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control PC mode with live status, map and trips"><figcaption>PC mode: live status, map to pick points and planned trips.</figcaption></figure></div>
       </div>
   
       </section>
@@ -287,21 +287,21 @@
           <p>Click a capture to enlarge it.</p>
         </div>
         <div class="gallery">
-        <button class="shot-card " type="button" data-lightbox-src="../capturas/garaje-real.png" data-lightbox-caption="Connected garage: Real battery, voltage and estimated range.">
-        <img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" decoding="async" alt="Connected garage: Real battery, voltage and estimated range.">
-        <span><b>Connected garage</b>Real battery, voltage and estimated range.</span>
+        <button class="shot-card " type="button" data-lightbox-src="../capturas/garaje-real.png" data-lightbox-caption="Connected garage: Real battery, active states and estimated range.">
+        <img src="../capturas/garaje-real.png" width="300" height="650" loading="lazy" decoding="async" alt="Connected garage: Real battery, active states and estimated range.">
+        <span><b>Connected garage</b>Real battery, active states and estimated range.</span>
       </button>
-        <button class="shot-card " type="button" data-lightbox-src="../capturas/resumen-ejemplo.png" data-lightbox-caption="Trip summary: Route map, times, battery and real consumption.">
-        <img src="../capturas/resumen-ejemplo.png" width="300" height="650" loading="lazy" decoding="async" alt="Trip summary: Route map, times, battery and real consumption.">
-        <span><b>Trip summary</b>Route map, times, battery and real consumption.</span>
+        <button class="shot-card " type="button" data-lightbox-src="../capturas/mapa.png" data-lightbox-caption="Free map: Full-screen map to find your way and look around.">
+        <img src="../capturas/mapa.png" width="300" height="650" loading="lazy" decoding="async" alt="Free map: Full-screen map to find your way and look around.">
+        <span><b>Free map</b>Full-screen map to find your way and look around.</span>
       </button>
-        <button class="shot-card " type="button" data-lightbox-src="../capturas/ajustes.png" data-lightbox-caption="Settings: Theme, language, reserve, voice, backup and maps.">
-        <img src="../capturas/ajustes.png" width="300" height="650" loading="lazy" decoding="async" alt="Settings: Theme, language, reserve, voice, backup and maps.">
-        <span><b>Settings</b>Theme, language, reserve, voice, backup and maps.</span>
+        <button class="shot-card " type="button" data-lightbox-src="../capturas/atajos.png" data-lightbox-caption="Shortcuts and weight: M/Brake+M button pad and weight/luggage in Settings → Scooter.">
+        <img src="../capturas/atajos.png" width="300" height="650" loading="lazy" decoding="async" alt="Shortcuts and weight: M/Brake+M button pad and weight/luggage in Settings → Scooter.">
+        <span><b>Shortcuts and weight</b>M/Brake+M button pad and weight/luggage in Settings → Scooter.</span>
       </button>
-        <button class="shot-card shot-card--wide" type="button" data-lightbox-src="../capturas/pc-panel.png" data-lightbox-caption="Web / PC panel: Imported or synced trips, ready to export.">
-        <img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="Web / PC panel: Imported or synced trips, ready to export.">
-        <span><b>Web / PC panel</b>Imported or synced trips, ready to export.</span>
+        <button class="shot-card shot-card--wide" type="button" data-lightbox-src="../capturas/pc-panel.png" data-lightbox-caption="PC mode: Live status, trips and map to plan trips on the PC.">
+        <img src="../capturas/pc-panel.png" width="600" height="400" loading="lazy" decoding="async" alt="PC mode: Live status, trips and map to plan trips on the PC.">
+        <span><b>PC mode</b>Live status, trips and map to plan trips on the PC.</span>
       </button>
         </div>
       </section>

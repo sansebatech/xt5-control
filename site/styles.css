@@ -524,7 +524,7 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surfac
 .hero-phone {
   position: relative;
   justify-self: center;
-  width: min(100%, 218px);
+  width: min(100%, 190px);
   border-radius: 30px;
   border: 7px solid var(--ring);
   background: var(--ring);
@@ -593,8 +593,8 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surfac
 }
 .frame-shot img { border-radius: 12px; width: 100%; border: 1px solid var(--line); }
 .frame-shot figcaption { margin-top: 8px; font-size: 12.5px; color: var(--muted); }
-.frame-shot--phone { max-width: 270px; justify-self: center; }
-.frame-shot--wide img { aspect-ratio: 3 / 2; object-fit: cover; object-position: top left; }
+.frame-shot--phone { max-width: 200px; justify-self: center; }
+.frame-shot--wide img { aspect-ratio: 3 / 2; object-fit: cover; object-position: top left; max-height: 280px; }
 
 /* Tabs de funciones (dentro de la vista) */
 .feature-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -639,6 +639,9 @@ html:not(.js) .feature-panel { display: grid; margin-bottom: 18px; }
 }
 .shot-card img {
   width: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  object-position: top center;
   border-radius: 16px;
   border: 4px solid var(--ring);
   background: var(--surface-2);
@@ -649,7 +652,7 @@ html:not(.js) .feature-panel { display: grid; margin-bottom: 18px; }
 .shot-card span { font-size: 13px; color: var(--muted); padding: 0 2px; }
 .shot-card b { display: block; color: var(--text); font-size: 14px; }
 .shot-card--wide { grid-column: span 2; }
-.shot-card--wide img { aspect-ratio: 3 / 2; object-fit: cover; object-position: top left; }
+.shot-card--wide img { aspect-ratio: 3 / 2; object-fit: cover; object-position: top left; max-height: 240px; }
 
 dialog.lightbox {
   border: 1px solid var(--line);

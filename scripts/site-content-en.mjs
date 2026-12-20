@@ -153,9 +153,9 @@ const FEATURES = [
     icon: 'gauge',
     tab: 'Garage',
     title: 'Real battery and status, nothing guessed',
-    text: 'The app connects to the EROBOT module over Bluetooth LE and shows what the XT5 is transmitting: battery percentage, 48 V pack voltage, odometer, lights, lock, front or dual motor, brake, mode and speed limit. If the link drops, it looks for the scooter again on its own while the connection is still wanted.',
-    bullets: ['Read-only: the XT5 receives no commands from the app', 'Demo mode with valid frames to test without the scooter nearby', 'Automatic reconnection with growing delays on Android and on the web', 'Connect, disconnect or cancel reconnection from the Garage'],
-    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with 99% real battery"><figcaption>Garage connected to a real EROBOT.</figcaption></figure>`,
+    text: 'The app connects to the EROBOT module over Bluetooth LE and shows what the XT5 is transmitting: battery, 48 V pack voltage, odometer, lights, lock, traction, brake, mode, limiter, zero start / kick start, cruise control and units. If the link drops, it looks for the scooter again on its own while the connection is still wanted.',
+    bullets: ['Read-only: the XT5 receives no commands from the app', 'Limiter, zero start/kick start, cruise and units shown and highlighted when active', 'Automatic reconnection with growing delays on Android and on the web', 'M/Brake+M shortcut table in Settings → Scooter (discovered by testing the XT5, no official docs)'],
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/garaje-real.png" width="300" height="650" loading="lazy" alt="XT5 Control garage with real battery and XT5 states"><figcaption>Garage connected to a real EROBOT, with limiter, zero start, cruise and units.</figcaption></figure>`,
   },
   {
     id: 'libre',
@@ -173,7 +173,7 @@ const FEATURES = [
     title: 'Routes built around XT5 consumption',
     text: 'The planner uses a physical model of the XT5 Dual Pro: scooter mass, rider and cargo weight, efficiency, aerodynamics, rolling resistance, smoothed slopes, traffic lights, crossings and surface. It estimates time, arrival battery, minimum reserve and charging time if energy is short. Choose balanced, fast, safe or range priority, with up to four alternatives.',
     bullets: ['Hourly forecast at the departure time you choose, up to 7 days ahead', 'Rain penalty on consumption, efficiency and speed', 'Warnings for rain, low reserve, slopes, stairs, rough surface and avenues', 'Multiple stops with order optimization and return to start'],
-    media: `<figure class="frame-shot"><img src="${'{ASSET}'}capturas/ajustes.png" width="300" height="650" loading="lazy" alt="XT5 Control settings tabs" style="max-height:280px;object-fit:cover;object-position:top"><figcaption>Settings tabs: General, Scooter, Maps and Data.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/planificacion.png" width="600" height="400" loading="lazy" alt="XT5 Control route planner"><figcaption>Planner with physical model, hourly weather and alternatives.</figcaption></figure>`,
   },
   {
     id: 'viaje',
@@ -191,7 +191,7 @@ const FEATURES = [
     title: 'No embedded maps: you choose what to save',
     text: 'The base APK weighs about 10.4 MB and ships without embedded maps. In Settings → Maps you draw an area directly on the map, like in Google Maps: frame the zone, name it and the app downloads tiles, streets and places for offline search, routing and rerouting.',
     bullets: ['Area up to 1200 tiles and about 1200 km² with adaptive zooms', 'Save several areas and choose which one is active', 'Airplane mode: map, search, planning and rerouting work without a SIM', 'Map data © OpenStreetMap contributors (ODbL)'],
-    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control trip panel on PC"><figcaption>The web panel shows imported or synced trips.</figcaption></figure>`,
+    media: `<figure class="frame-shot frame-shot--phone"><img src="${'{ASSET}'}capturas/ajustes.png" width="300" height="650" loading="lazy" alt="XT5 Control settings tabs"><figcaption>Settings tabs: General, Scooter, Maps, Data, Experimental and Project.</figcaption></figure>`,
   },
   {
     id: 'consumo',
@@ -207,9 +207,9 @@ const FEATURES = [
     icon: 'panel',
     tab: 'Panel and PC',
     title: 'Your trips in the browser or on Windows',
-    text: 'The web panel is a lightweight bilingual PWA that keeps trips in IndexedDB. It accepts APK backups, old PC backups or standalone trips, draws the route, shows KPIs, speed and battery charts, stops, trend and pack health, and exports GPX, CSV or a backup. The desktop app adds automatic Wi-Fi sync.',
-    bullets: ['Recommended web panel: no install and no Windows warnings', 'Optional desktop app as one .exe with no Node or VBS', 'Wi-Fi sync on the same network as the phone', 'Bugs and suggestions through GitHub Issues from the app and the site'],
-    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control web panel with a trip map"><figcaption>Web panel with map, stats and export.</figcaption></figure>`,
+    text: 'PC mode in the APK serves a local panel over Wi‑Fi to open from the PC browser: live status, maps, recorded trips and planned trips picked on the map (A, B, C…). There are also the PWA web panel (IndexedDB and backups) and the optional desktop app with automatic Wi-Fi sync.',
+    bullets: ['Experimental PC mode: browser panel and trip planning map with no .exe install', 'Recommended PWA web panel: no install and no Windows warnings', 'Optional desktop app as one .exe with Wi-Fi sync', 'Bugs and suggestions through GitHub Issues from the app and the site'],
+    media: `<figure class="frame-shot frame-shot--wide"><img src="${'{ASSET}'}capturas/pc-panel.png" width="600" height="400" loading="lazy" alt="XT5 Control PC mode with live status, map and trips"><figcaption>PC mode: live status, map to pick points and planned trips.</figcaption></figure>`,
   },
 ];
 
@@ -240,10 +240,10 @@ function featureTabs(ctx) {
 
 function gallery(ctx) {
   const shots = [
-    { src: 'capturas/garaje-real.png', title: 'Connected garage', caption: 'Real battery, voltage and estimated range.', wide: false },
-    { src: 'capturas/resumen-ejemplo.png', title: 'Trip summary', caption: 'Route map, times, battery and real consumption.', wide: false },
-    { src: 'capturas/ajustes.png', title: 'Settings', caption: 'Theme, language, reserve, voice, backup and maps.', wide: false },
-    { src: 'capturas/pc-panel.png', title: 'Web / PC panel', caption: 'Imported or synced trips, ready to export.', wide: true },
+    { src: 'capturas/garaje-real.png', title: 'Connected garage', caption: 'Real battery, active states and estimated range.', wide: false },
+    { src: 'capturas/mapa.png', title: 'Free map', caption: 'Full-screen map to find your way and look around.', wide: false },
+    { src: 'capturas/atajos.png', title: 'Shortcuts and weight', caption: 'M/Brake+M button pad and weight/luggage in Settings → Scooter.', wide: false },
+    { src: 'capturas/pc-panel.png', title: 'PC mode', caption: 'Live status, trips and map to plan trips on the PC.', wide: true },
   ];
   return shots
     .map(

@@ -10,15 +10,15 @@ Centro de control y planificador de recorridos para un **Vortex XT5 Dual Pro** (
 
 **Open source (MIT):** https://github.com/sansebatech/xt5-control · **Web pública:** https://sansebatech.github.io/xt5-control/ · **Donaciones voluntarias (copiar alias o dirección y transferir):** Mercado Pago `ignasanse` · AstroPay usuario y alias `isanseba` · USDT (Ethereum ERC20, Polygon MATIC o BEP20) `0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80`
 
-![Garaje de XT5 Control con la batería del XT5 en modo demo](docs/capturas/garaje-demo.png)
+<p align="center"><img src="docs/capturas/garaje-real.png" width="230" alt="Garaje de XT5 Control con batería real y estados del XT5"></p>
 
-![Planificador de rutas en XT5 Control](docs/planificacion.png)
+<p align="center"><img src="docs/planificacion.png" width="640" alt="Planificador de rutas en XT5 Control"></p>
 
-![Resultado con tiempo, batería, alternativas y mapa](docs/recorrido.png)
+<p align="center"><img src="docs/recorrido.png" width="640" alt="Resultado con tiempo, batería, alternativas y mapa"></p>
 
-![Resumen de viaje con mapa, tiempos y consumo real](docs/capturas/resumen-ejemplo.png)
+<p align="center"><img src="docs/capturas/resumen-ejemplo.png" width="230" alt="Resumen de viaje con mapa, tiempos y consumo real"> <img src="docs/capturas/ajustes.png" width="230" alt="Ajustes de XT5 Control por pestañas"></p>
 
-![Ajustes de XT5 Control: tema, idioma, reserva y voz](docs/capturas/ajustes.png)
+<p align="center"><img src="docs/capturas/mapa.png" width="230" alt="Pestaña Mapa libre"> <img src="docs/capturas/pc-panel.png" width="420" alt="Modo PC con estado en vivo, mapa y viajes"></p>
 
 ## Qué hace
 
@@ -157,7 +157,7 @@ Integra el parser y la conexión Web Bluetooth de [vortex-xt5-telemetry](https:/
 
 **Dato del scooter:** las publicaciones de venta y la ficha comercial del Vortex XT5 Dual Pro no mencionan Bluetooth, pero la unidad probada trae un módulo `EROBOT` que transmite telemetría por Bluetooth LE en modo solo lectura. La app se conecta a ese módulo; no modifica el comportamiento del scooter.
 
-![Garaje con el XT5 en modo demo](docs/capturas/garaje-demo.png)
+<p align="center"><img src="docs/capturas/garaje-real.png" width="230" alt="Garaje con el XT5 conectado en vivo"></p>
 
 - **Cómo conectar**: en **Garaje** tocá **Conectar EROBOT**. En el APK usa el Bluetooth nativo del teléfono; en la web (Chrome o Edge en Android o Windows) abre el selector de Bluetooth para elegir `EROBOT`. No lo emparejes desde los ajustes del sistema: el módulo anuncia un perfil HID falso y Android puede pedir un PIN que falla. Solo un dispositivo puede estar conectado al módulo a la vez.
 - **Qué muestra**: batería (%), voltaje, celdas de carga, autonomía estimada, odómetro (`0x21` bytes 8–9), luces, bloqueo, tracción (motor delantero), freno, modo (Caminar · Eco · D · S) y límite de velocidad (50/25 con limitador). En Viaje activo muestra velocidad actual, máxima y promedio, distancia, paradas y ETA. En Ajustes → Diagnóstico y soporte hay un informe con permisos, BLE, GPS, viajes y últimos errores, sin tokens ni ubicación exacta.
