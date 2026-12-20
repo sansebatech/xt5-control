@@ -30,7 +30,7 @@ jobs:
         env:
           VITE_BASE: /xt5-control/app/
           VITE_SITE_URL: https://sansebatech.github.io/xt5-control
-      - run: node scripts/build-site.mjs
+      - run: npm run site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

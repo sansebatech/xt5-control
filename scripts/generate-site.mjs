@@ -2,7 +2,8 @@
 // Genera las páginas estáticas del sitio (shell tipo centro de control con vistas
 // navegables sin recarga) a partir de los módulos de contenido ES/EN.
 // Salida: site/*.html + site/sitemap.xml + site/updates.json + site/llms.txt.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -26,6 +27,20 @@ import { EN } from './site-content-en.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIR = path.join(ROOT, 'site');
 const CONTENT = { es: ES, en: EN };
+
+function fileHash(name) {
+  try {
+    return createHash('sha1').update(readFileSync(path.join(SITE_DIR, name))).digest('hex').slice(0, 8);
+  } catch {
+    return '';
+  }
+}
+const ASSET_HASHES = {
+  'styles.css': fileHash('styles.css'),
+  'app.js': fileHash('app.js'),
+  'analytics-config.js': fileHash('analytics-config.js'),
+  'analytics.js': fileHash('analytics.js'),
+};
 
 const META = {
   es: {
@@ -175,6 +190,7 @@ function buildPage(lang, key) {
     description: meta.description,
     content,
     jsonLd,
+    assetHashes: ASSET_HASHES,
     metaImage: 'capturas/garaje-real.png',
     activeNav: key,
     crumbsLabel: CRUMBS[lang][key],

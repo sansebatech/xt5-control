@@ -179,8 +179,9 @@ export function navLink(fromRoute, target, lang, ui, opts = {}) {
   return `<a ${attrs}>${icon}<span>${label}</span>${extra}</a>`;
 }
 
-export function renderShell({ key, lang, route, title, description, canonical, content, jsonLd, metaImage, activeNav, crumbsLabel }) {
+export function renderShell({ key, lang, route, title, description, canonical, content, jsonLd, metaImage, activeNav, crumbsLabel, assetHashes = {} }) {
   const ui = UI[lang];
+  const ver = (file) => (assetHashes[file] ? `${file}?v=${assetHashes[file]}` : file);
   const altLang = lang === 'es' ? 'en' : 'es';
   const altRoute = ROUTES[key][altLang];
   const altHref = relHref(route, altRoute);
@@ -217,7 +218,7 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   <link rel="preload" href="${asset('assets/fonts/oxanium-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="${asset('assets/fonts/dm-sans-latin-wght-normal.woff2')}" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="${asset('styles.css')}" />
+  <link rel="stylesheet" href="${asset(ver('styles.css'))}" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="${lang === 'es' ? 'es_AR' : 'en_US'}" />
@@ -227,9 +228,9 @@ export function renderShell({ key, lang, route, title, description, canonical, c
   <meta property="og:image" content="${ogImage}" />
   <meta name="twitter:card" content="summary_large_image" />
   ${faqJsonLd}
-  <script src="${asset('app.js')}" defer></script>
-  <script src="${asset('analytics-config.js')}" defer></script>
-  <script src="${asset('analytics.js')}" defer></script>
+  <script src="${asset(ver('app.js'))}" defer></script>
+  <script src="${asset(ver('analytics-config.js'))}" defer></script>
+  <script src="${asset(ver('analytics.js'))}" defer></script>
 </head>
 <body data-page="${key}" data-lang="${lang}" data-route="/${route}">
   <a class="skip" href="#contenido">${ui.skip}</a>
