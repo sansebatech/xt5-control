@@ -279,13 +279,14 @@ src/
 - Estimated pack health is a conservative approximation from voltage sag under load (not a capacity measurement). The real XT5 alarm bit is not confirmed: the safety log only detects movement/speed while locked.
 - Native trips included in a backup cannot be rewritten by the app when restoring (the native plugin exposes no import API); preferences, places, settings and maintenance are restored. Voice requires an installed Android TTS engine.
 
-## Possible next steps
+## Possible next steps (prioritized)
 
-- Own backend or serverless for BRouter/OSRM to avoid depending on public servers.
-- Weather forecast at departure time and rain penalty.
-- Stops with programmable charging time.
-- Automatic EROBOT reconnection and per-trip consumption logging.
-- Profiles for other scooters.
+1. **Validate on the street and calibrate range with real rides:** use Settings → Data → Field tests, collect 10–20 real rides with BLE and export the real-trips CSV; compare estimated vs. real Wh/km, final battery and range. Then adjust the model with that observed consumption and show an uncertainty range instead of a single number.
+2. **Close the pending physical tests on the OPPO:** large custom area (~20×20 km, ~40 km range) with offline routing; real detour with the screen off (vibration, voice “You're off route, recalculating”, notification, ETA and map); parking watch with the real scooter (unlock and 2–3 quiet alarms to confirm the voltage-drop heuristic and tune the threshold).
+3. **Measurable low-power mode:** reduce GPS/BLE frequency when stopped or outside an active trip and measure phone drain with `batterystats`; document the real savings.
+4. **Windows distribution:** sign the `.exe` with an Authenticode code-signing certificate (EV/OV or Microsoft Trusted Signing if eligible) to remove the SmartScreen warning; the web panel is the recommended option today.
+5. **Ecosystem and community:** extract/document the EROBOT BLE parser as a reusable module and evaluate compatibility with other scooters using the same module; add cities to the pack catalog (`scripts/build-offline-pack.mjs` + `scripts/build-map-pack.mjs`).
+6. **Optional:** installable PWA for `/app/` with a service worker/shell cache (no background recording or automatic rerouting); weather forecast at departure time and rain penalty; stops with programmable charging time; EROBOT auto-reconnect and profiles for other scooters; own or serverless backend for BRouter/OSRM.
 
 ## Reporting bugs and suggestions
 

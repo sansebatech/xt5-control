@@ -279,13 +279,14 @@ src/
 - La salud estimada del pack es una aproximación conservadora por caída de voltaje bajo carga (no una medición de capacidad). El bit real de alarma del XT5 no está confirmado: el registro de seguridad solo detecta movimiento/velocidad con bloqueo activado.
 - Los viajes nativos incluidos en un respaldo no se pueden reescribir desde la app al restaurar (el plugin nativo no expone una API de importación); sí se restauran preferencias, lugares, ajustes y mantenimiento. La voz requiere un motor TTS instalado en Android.
 
-## Próximos pasos posibles
+## Próximos pasos posibles (priorizados)
 
-- Backend propio o serverless para BRouter/OSRM y evitar depender de servidores públicos.
-- Pronóstico de clima a la hora de salida y penalización por lluvia.
-- Paradas con tiempo de carga programable.
-- Reconexión automática del EROBOT y registro de consumo por trayecto.
-- Perfiles de otros monopatines.
+1. **Validar en calle y calibrar la autonomía con recorridos reales:** usar Ajustes → Datos → Pruebas de campo, juntar 10–20 viajes reales con BLE y exportar el CSV de viajes reales; comparar Wh/km estimado vs. real, batería final y autonomía. Después corregir el modelo con ese consumo observado y mostrar un rango/incertidumbre (no solo un número).
+2. **Cerrar las pruebas físicas pendientes en el OPPO:** zona personalizada grande (~20×20 km, salida de 40 km) con ruteo offline; desvío real con pantalla apagada (vibración, voz “Te desviaste, recalculando”, notificación, ETA y mapa); vigilancia al estacionar con scooter real (desbloqueo y 2–3 alarmas quieto para confirmar la caída de tensión y ajustar el umbral).
+3. **Modo de bajo consumo medible:** bajar la frecuencia de GPS/BLE cuando el scooter está quieto o sin viaje activo y medir el gasto del teléfono con `batterystats`; documentar el ahorro real.
+4. **Distribución de Windows:** firmar el `.exe` con un certificado de firma de código Authenticode (EV/OV o Microsoft Trusted Signing si aplica) para eliminar el aviso de SmartScreen; hoy el panel web es la opción recomendada.
+5. **Ecosistema y comunidad:** extraer/documentar el parser BLE EROBOT como módulo reutilizable y evaluar compatibilidad con otros scooters que usan el mismo módulo; sumar ciudades al catálogo de packs (`scripts/build-offline-pack.mjs` + `scripts/build-map-pack.mjs`).
+6. **Opcional:** PWA instalable para `/app/` con service worker/caché del shell (sin grabación en segundo plano ni reruteo automático); pronóstico de clima a la hora de salida y penalización por lluvia; paradas con tiempo de carga programable; reconexión automática del EROBOT y perfiles de otros monopatines; backend propio o serverless para BRouter/OSRM.
 
 ## Reportar errores y sugerencias
 
