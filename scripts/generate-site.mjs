@@ -175,7 +175,7 @@ function buildPage(lang, key) {
     description: meta.description,
     content,
     jsonLd,
-    metaImage: key === 'home' ? 'assets/hero-ride.jpg' : key === 'story' ? 'assets/historia-ride.jpg' : 'capturas/garaje-real.png',
+    metaImage: key === 'home' ? 'assets/scooter-parked.jpg' : key === 'story' ? 'assets/historia-ride.jpg' : 'capturas/garaje-real.png',
     activeNav: key,
     crumbsLabel: CRUMBS[lang][key],
   });

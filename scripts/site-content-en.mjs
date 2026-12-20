@@ -332,7 +332,7 @@ export const EN = {
       <section data-reveal>
         <div class="split">
           <div class="split__media">
-            <div class="frame-shot"><img src="${ctx.asset('assets/hero-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Urban rider on an electric scooter at dusk"><figcaption>Illustrative image generated for this site.</figcaption></div>
+            <div class="frame-shot"><img src="${ctx.asset('assets/scooter-parked.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Black off-road electric scooter with orange accents parked at dusk"><figcaption>Illustrative image generated for this site, inspired by the XT5 Dual Pro.</figcaption></div>
           </div>
           <div class="split__copy">
             <span class="kicker">Latest changes · v${ctx.VERSION}</span>
@@ -566,7 +566,7 @@ export const EN = {
             <p>Since Google Maps is not a good fit for an electric scooter, the next idea was to build a custom app to plan and record trips, know whether a route fits the available battery and estimate the real condition of the scooter. Offline maps, rerouting, voice and the rest came later.</p>
           </div>
           <div class="split__media">
-            <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Person riding an electric scooter at sunset in the city"><figcaption>Illustrative image generated for this site.</figcaption></figure>
+            <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Person riding a black and orange off-road electric scooter at dusk"><figcaption>Illustrative image generated for this site, inspired by the XT5 Dual Pro.</figcaption></figure>
           </div>
         </div>
       </section>

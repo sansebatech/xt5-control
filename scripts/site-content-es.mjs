@@ -332,7 +332,7 @@ export const ES = {
       <section data-reveal>
         <div class="split">
           <div class="split__media">
-            <div class="frame-shot"><img src="${ctx.asset('assets/hero-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Ciclista urbano en monopatín eléctrico al atardecer"><figcaption>Imagen ilustrativa generada para el sitio.</figcaption></div>
+            <div class="frame-shot"><img src="${ctx.asset('assets/scooter-parked.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Monopatín eléctrico todoterreno negro con detalles naranjas estacionado al atardecer"><figcaption>Imagen ilustrativa generada para el sitio, inspirada en el XT5 Dual Pro.</figcaption></div>
           </div>
           <div class="split__copy">
             <span class="kicker">Últimos cambios · v${ctx.VERSION}</span>
@@ -566,7 +566,7 @@ export const ES = {
             <p>Como Google Maps no se ajusta bien a un monopatín eléctrico, la idea siguiente fue hacer una app propia para programar y grabar viajes, saber si se puede hacer un recorrido con la batería disponible y estimar aproximadamente la salud real del scooter. Después se fueron agregando los mapas offline, el reruteo, la voz y todo lo demás.</p>
           </div>
           <div class="split__media">
-            <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Persona andando en monopatín eléctrico al atardecer en la ciudad"><figcaption>Imagen ilustrativa generada para el sitio.</figcaption></figure>
+            <figure class="frame-shot"><img src="${ctx.asset('assets/historia-ride.jpg')}" width="1344" height="768" loading="lazy" decoding="async" alt="Persona andando en un monopatín eléctrico todoterreno negro y naranja al atardecer"><figcaption>Imagen ilustrativa generada para el sitio, inspirada en el XT5 Dual Pro.</figcaption></figure>
           </div>
         </div>
       </section>
