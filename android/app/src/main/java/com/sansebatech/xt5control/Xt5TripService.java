@@ -135,6 +135,11 @@ public class Xt5TripService extends Service {
     // Ventana móvil de velocidades recientes (últimos 30 s, sin ceros) para ETA en vivo.
     private final ArrayDeque<Long> speedWindowTimes = new ArrayDeque<>();
     private final ArrayDeque<Double> speedWindowValues = new ArrayDeque<>();
+    // Ventanas cortas para suavizar lecturas de batería/voltaje bajo carga (caídas transitorias del scooter).
+    private final ArrayDeque<Double> batterySamples = new ArrayDeque<>();
+    private final ArrayDeque<Double> voltageSamples = new ArrayDeque<>();
+    private double stableBatteryPct = -1;
+    private double stableMinVoltageV = -1;
 
     // Detección de movimiento con scooter bloqueado (solo log/aviso para la UI).
     private long lockedMovingStartElapsed = 0;
@@ -354,6 +359,14 @@ public class Xt5TripService extends Service {
             currentVoltageV = Xt5Telemetry.voltageV;
             if (startVoltageV > 0) minVoltageV = startVoltageV;
             if (startBatteryPct > 0) legStartBatteryPct = startBatteryPct;
+            if (startBatteryPct > 0) {
+                batterySamples.addLast(startBatteryPct);
+                stableBatteryPct = startBatteryPct;
+            }
+            if (startVoltageV > 0) {
+                voltageSamples.addLast(startVoltageV);
+                stableMinVoltageV = startVoltageV;
+            }
         }
         try {
             Xt5BleClient.get(this).setTripActive(true);
@@ -401,6 +414,10 @@ public class Xt5TripService extends Service {
         recentAvgSpeedKmh = 0;
         speedWindowTimes.clear();
         speedWindowValues.clear();
+        batterySamples.clear();
+        voltageSamples.clear();
+        stableBatteryPct = -1;
+        stableMinVoltageV = -1;
         lockedMoveAlertAt = 0;
         lockedMoveCount = 0;
         lockedMovingStartElapsed = 0;
@@ -945,6 +962,15 @@ public class Xt5TripService extends Service {
         return 2 * r * Math.asin(Math.min(1, Math.sqrt(a)));
     }
 
+    private static double median(ArrayDeque<Double> values) {
+        if (values == null || values.isEmpty()) return -1;
+        double[] arr = new double[values.size()];
+        int i = 0;
+        for (double v : values) arr[i++] = v;
+        java.util.Arrays.sort(arr);
+        return arr[arr.length / 2];
+    }
+
     private void tick() {
         long nowElapsed = SystemClock.elapsedRealtime();
         long dtMs = Math.min(2500, Math.max(0, nowElapsed - lastTickElapsed));
@@ -956,11 +982,22 @@ public class Xt5TripService extends Service {
                 if (startBatteryPct < 0) startBatteryPct = Xt5Telemetry.batteryPct;
                 if (legStartBatteryPct <= 0 && startBatteryPct > 0) legStartBatteryPct = startBatteryPct;
                 currentBatteryPct = Xt5Telemetry.batteryPct;
+                batterySamples.addLast(currentBatteryPct);
+                while (batterySamples.size() > 9) batterySamples.removeFirst();
+                // La batería del XT5 baja de golpe bajo aceleración y se recupera: usamos el valor
+                // más alto reciente como referencia estable para el resumen/consumo (la pantalla sigue en vivo).
+                double maxBattery = 0;
+                for (double sample : batterySamples) if (sample > maxBattery) maxBattery = sample;
+                if (maxBattery > 0) stableBatteryPct = maxBattery;
             }
             if (Xt5Telemetry.voltageV > 0) {
                 if (startVoltageV < 0) startVoltageV = Xt5Telemetry.voltageV;
                 currentVoltageV = Xt5Telemetry.voltageV;
                 if (minVoltageV < 0 || currentVoltageV < minVoltageV) minVoltageV = currentVoltageV;
+                voltageSamples.addLast(currentVoltageV);
+                while (voltageSamples.size() > 9) voltageSamples.removeFirst();
+                double medianV = median(voltageSamples);
+                if (medianV > 0 && (stableMinVoltageV <= 0 || medianV < stableMinVoltageV)) stableMinVoltageV = medianV;
             }
         }
 
@@ -1343,14 +1380,17 @@ public class Xt5TripService extends Service {
             o.put("avgSpeedKmh", elapsedS > 1 ? (distanceM / 1000.0) / (elapsedS / 3600.0) : 0);
             o.put("maxSpeedKmh", maxSpeedKmh);
             o.put("stops", stopsCount);
-            double endBattery = currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct;
+            double endBattery = stableBatteryPct > 0
+                ? stableBatteryPct
+                : (currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct);
             o.put("startBatteryPct", startBatteryPct > 0 ? startBatteryPct : JSONObject.NULL);
             o.put("endBatteryPct", endBattery > 0 ? endBattery : JSONObject.NULL);
             double used = startBatteryPct > 0 && endBattery > 0 ? Math.max(0, startBatteryPct - endBattery) : -1;
             o.put("batteryUsedPct", used >= 0 ? used : JSONObject.NULL);
             o.put("startVoltageV", startVoltageV > 0 ? startVoltageV : JSONObject.NULL);
             o.put("endVoltageV", currentVoltageV > 0 ? currentVoltageV : JSONObject.NULL);
-            o.put("minVoltageV", minVoltageV > 0 ? minVoltageV : JSONObject.NULL);
+            double summaryMinVoltage = stableMinVoltageV > 0 ? stableMinVoltageV : minVoltageV;
+            o.put("minVoltageV", summaryMinVoltage > 0 ? summaryMinVoltage : JSONObject.NULL);
             double consumption = -1;
             if (used > 0 && distanceM >= 100) {
                 double energyWh = (used / 100.0) * USABLE_WH;
@@ -1431,7 +1471,9 @@ public class Xt5TripService extends Service {
     /** Guarda el tramo consumido hasta una parada alcanzada (nombre, distancia, batería y Wh/km). */
     private void recordLeg(RouteStop stop, long nowMs) {
         try {
-            double endBattery = currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct;
+            double endBattery = stableBatteryPct > 0
+                ? stableBatteryPct
+                : (currentBatteryPct > 0 ? currentBatteryPct : Xt5Telemetry.batteryPct);
             JSONObject leg = makeLeg(
                 legNumber,
                 stop != null && stop.name != null ? stop.name : "",

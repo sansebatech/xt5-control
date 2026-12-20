@@ -365,6 +365,7 @@ export default function App() {
   const apkTrip = useNativeTrip();
   const ambient = useAmbientTheme();
   const [stoppingTrip, setStoppingTrip] = useState(false);
+  const [tripMapOpen, setTripMapOpen] = useState(false);
   const [stopConfirm, setStopConfirm] = useState<{
     kind: 'empty' | 'incomplete';
     traveledM: number;
@@ -1569,6 +1570,14 @@ export default function App() {
 
   // Al volver de una notificación o abrir la app con un viaje activo, mostrar el tablero de parada.
   useEffect(() => {
+    if (!apkTrip.trip?.active || section !== 'viaje') setTripMapOpen(false);
+  }, [apkTrip.trip?.active, section]);
+
+  useEffect(() => {
+    if (apkMode && section === 'viaje' && !apkTrip.trip?.active) void apkTrip.refreshTrips();
+  }, [apkMode, section, apkTrip.trip?.active, apkTrip.refreshTrips]);
+
+  useEffect(() => {
     if (!apkMode) return;
     if (apkTrip.trip?.active && !apkTrip.trip.selfTest) setSection('viaje');
   }, [apkMode, apkTrip.trip?.active, apkTrip.trip?.selfTest]);
@@ -1797,6 +1806,10 @@ export default function App() {
         setMapCollapseKey((value) => value + 1);
         return;
       }
+      if (section === 'viaje' && tripMapOpen) {
+        setTripMapOpen(false);
+        return;
+      }
       if (section === 'ruta' && view === 'result') {
         setView('plan');
         return;
@@ -1820,7 +1833,7 @@ export default function App() {
       if (handle) void handle.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setupOpen, offlineZoneOpen, favPick, pickIndex, whatsNewOpen, tutorialOpen, activeModal, favModal, updateNotice, mapExpanded, section, view]);
+  }, [setupOpen, offlineZoneOpen, favPick, pickIndex, whatsNewOpen, tutorialOpen, activeModal, favModal, updateNotice, mapExpanded, section, view, tripMapOpen]);
 
   const handleRouteBarPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     const target = event.target as HTMLElement;
@@ -1985,8 +1998,9 @@ export default function App() {
           <ApkTrip
             trip={apkTrip.trip}
             lastTrip={apkTrip.lastTrip}
+            trips={apkTrip.trips}
             ble={apkTrip.ble}
-            tripsCount={apkTrip.trips.length}
+            tripsCount={apkTrip.trips.length || (apkTrip.lastTrip ? 1 : 0)}
             onRepeatTrip={(file) => handleRepeatNativeTrip(file as Parameters<typeof plannedTripFromTripLike>[0])}
             onDeleteTrip={handleDeleteNativeTrip}
             stopping={stoppingTrip}
@@ -1996,6 +2010,9 @@ export default function App() {
             goingHome={goingToId !== null && goingToId === home?.id}
             homeLabel={home?.label || null}
             activePlan={activePlan}
+            mapOpen={tripMapOpen}
+            onOpenMap={() => setTripMapOpen(true)}
+            onCloseMap={() => setTripMapOpen(false)}
           />
         ) : null}
 

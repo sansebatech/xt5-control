@@ -4,7 +4,7 @@ export function docsEn(ctx) {
         <span class="kicker">Documentation · v${ctx.VERSION} · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Open source (MIT) and free; donations are optional.</p>
-        <div class="note"><strong>New in v${ctx.VERSION}:</strong> from the real trips, the arrival cue (3 alerts on the watch, vibration and voice) now also fires when reaching the destination even if the actual route is shorter than planned; if the destination was reached, <strong>End trip</strong> saves directly without asking for confirmation about an incomplete ride; impossible GPS jumps are discarded; the summary keeps the original plan even after recalculations and does not duplicate legs; the English update notice uses the English notes.</div>
+        <div class="note"><strong>New in v${ctx.VERSION}:</strong> the <strong>Trip</strong> tab now lists saved trips when no trip is active; the map of the active trip and of every saved trip opens full screen and interactive (drag, zoom, My location), with <strong>Recorded</strong> and <strong>Plan</strong> together or separately; the summary adds expandable <strong>View consumption</strong>, <strong>Trip data</strong> and smoother battery/voltage readings.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -189,13 +189,15 @@ export function docsEn(ctx) {
             <ul>
               <li>Tapping <strong>Start trip</strong> (or <strong>Free trip</strong> in Garage) starts a foreground service that records GPS, battery and voltage with the screen off and a fixed notification.</li>
               <li>Voice and vibration turn cues and arrival alerts, with street names when available; ETA per stop.</li>
+              <li>The <strong>Trip</strong> tab map can be tapped to open full screen and interactive: it shows your location, the active route and the stops, and lets you drag, pinch or use + / − / fit / <strong>My location</strong>. <strong>Back</strong> or the Android Back button return to the trip.</li>
               <li>If you move more than 28 m away from the route for 3 s while moving, it vibrates, speaks and reroutes with the native A* engine on the offline area, respecting one-way streets and remaining stops.</li>
             </ul>
           </article>
           <article class="docs-card">
             <h3>When you finish</h3>
             <ul>
-              <li>The summary shows the track on a <strong>real map</strong> and, when there was a planned route, also the saved planned route; the “Recorded” and “Plan” buttons show or hide each one. It includes stats, speed and battery chart, plan vs. actual comparison, consumption per leg between stops, moving/stopped time, a "Repeat this trip" button and a "Delete trip" button with confirmation.</li>
+              <li>The summary shows the track on a <strong>real map</strong> and, when there was a planned route, also the saved plan; tapping the map opens it <strong>large and interactive</strong> with drag, zoom (+ / − / fit) and “Recorded” and “Plan” buttons to show them together or separately. It includes stats, speed and battery chart, expandable <strong>View consumption</strong> (real consumption, battery used, estimated energy, equivalent range and times), a “Trip data” card (plan, % completed, voltages and recalculations), consumption per leg, “Repeat this trip” and “Delete trip” with confirmation.</li>
+              <li>With no active trip, the <strong>Trip</strong> tab shows the <strong>saved-trips list</strong>; tap one to open its full detail with a “Back to trips” button. Finishing a new trip opens its summary; discarding returns to the list.</li>
               <li>Share the trip as text and export GPX or CSV.</li>
               <li><strong>Confirmation before saving:</strong> if the trip covered less than 50 m or a planned route was not completed to the destination, the app asks whether to save it, discard it or keep riding. If discarded, it is not saved on the phone.</li>
             </ul>

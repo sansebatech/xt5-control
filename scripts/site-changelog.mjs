@@ -4,6 +4,38 @@ const REPO = 'https://github.com/sansebatech/xt5-control';
 
 const RELEASES = [
   {
+    version: '1.1.25',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa ampliado, lista de viajes y ver consumo',
+      summary:
+        'La pestaña Viaje suma lista de viajes guardados, mapa ampliado interactivo para el viaje activo y los viajes guardados, detalle de consumo desplegable, datos completos del viaje y suavizado de lecturas de batería.',
+      items: [
+        'Mapa del viaje activo: tocás el mapa y se abre grande con la ruta, el recorrido, las paradas, tu ubicación y controles de zoom/encuadrar/Mi ubicación; se arrastra y hace zoom.',
+        'Mapa del viaje guardado: tocás el mapa del detalle y se abre en grande; Recorrido y Plan se pueden ver juntos o separados, con el Plan celeste punteado encima del recorrido.',
+        'Lista de viajes: sin viaje activo la pestaña Viaje muestra los viajes guardados; tocás uno y ves todo su detalle con botón Volver a viajes. Al terminar un viaje se abre su resumen; si se descarta vuelve a la lista.',
+        'Ver consumo: botón desplegable en el resumen con consumo real, batería usada, energía estimada, autonomía equivalente, distancia y tiempos.',
+        'Datos del viaje: distancia y tiempo planificados, % del plan, batería planeada, voltajes y recálculos.',
+        'Batería/voltaje suavizados (máximo reciente de batería y mediana de voltaje) para evitar picos transitorios bajo carga.',
+      ],
+    },
+    en: {
+      title: 'Enlarged map, trip list and working consumption details',
+      summary:
+        'The Trip tab adds a saved-trips list, an enlarged interactive map for the active trip and saved trips, expandable consumption details, full trip data and smoother battery readings.',
+      items: [
+        'Active trip map: tap the map to open it large with the active route, recorded track, stops, your location and zoom/fit/My location controls; drag and pinch to explore.',
+        'Saved trip map: tap the map in the detail view to open it large; Recorded and Plan can be shown together or separately, with the dashed blue Plan drawn above the recorded track.',
+        'Trip list: with no active trip, the Trip tab lists saved trips; tap one to open its full detail with a Back to trips button. Finishing a trip opens its summary; discarding returns to the list.',
+        'View consumption: expandable button in the summary with real Wh/km, battery used, estimated energy, equivalent range, distance and moving/stopped times.',
+        'Trip data: planned distance and time, % of plan, planned arrival battery, voltages and recalculations.',
+        'Battery/voltage smoothing (recent max battery and median voltage) to avoid transient load drops.',
+      ],
+    },
+    hasExe: false,
+    hasApk: true,
+  },
+  {
     version: '1.1.24',
     date: '2026-12-20',
     es: {

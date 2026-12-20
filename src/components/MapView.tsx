@@ -123,6 +123,12 @@ interface MapViewProps {
   onUserLocation?: (lon: number, lat: number) => void;
   onCenterChange?: (center: { lon: number; lat: number }) => void;
   focusPoint?: { lon: number; lat: number; key: string } | null;
+  /** Ubicación provista por la app (se muestra como punto azul y "Mi ubicación" centra ahí sin volver a pedir GPS). */
+  userLocation?: { lon: number; lat: number } | null;
+  /** Si false, no intenta ubicar automáticamente al usuario al cargar. */
+  autoLocate?: boolean;
+  /** Oculta el botón de expandir/achicar (útil en mapas a pantalla completa). */
+  hideExpand?: boolean;
 }
 
 function telemetryButtonLabel(
@@ -166,6 +172,9 @@ export function MapView({
   onUserLocation,
   onCenterChange,
   focusPoint,
+  userLocation = null,
+  autoLocate = true,
+  hideExpand = false,
 }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -184,6 +193,8 @@ export function MapView({
   onUserLocationRef.current = onUserLocation;
   const onCenterChangeRef = useRef(onCenterChange);
   onCenterChangeRef.current = onCenterChange;
+  const userLocationRef = useRef(userLocation);
+  userLocationRef.current = userLocation;
 
   const initialOfflineRef = useRef(isOfflineRequested());
   const [offlineMap, setOfflineMap] = useState(initialOfflineRef.current);
@@ -241,6 +252,20 @@ export function MapView({
   const locateUser = useCallback(
     (options: { auto?: boolean; fly?: boolean } = {}) => {
       const { auto = false, fly = true } = options;
+      const external = userLocationRef.current;
+      if (external) {
+        placeUserOnMap(external.lon, external.lat);
+        const map = mapRef.current;
+        if (map && fly) {
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          map.flyTo({
+            center: [external.lon, external.lat],
+            zoom: Math.max(map.getZoom(), 15),
+            duration: reducedMotion ? 0 : 650,
+          });
+        }
+        return;
+      }
       if (locatingRef.current) return;
       if (typeof navigator === 'undefined' || !navigator.geolocation) {
         if (!auto) flashLocMessage(t('map.locateUnsupported'));
@@ -291,11 +316,17 @@ export function MapView({
   );
   // Al abrir el mapa sin un recorrido armado, ubica al usuario automáticamente.
   useEffect(() => {
-    if (!ready || autoLocatedRef.current) return;
+    if (!ready || autoLocatedRef.current || !autoLocate || userLocationRef.current) return;
     autoLocatedRef.current = true;
     const hasContent = markers.length > 0 || routes.length > 0;
     locateUser({ auto: true, fly: !hasContent });
-  }, [ready, markers, routes, locateUser]);
+  }, [ready, markers, routes, locateUser, autoLocate]);
+
+  // Ubicación provista por la app: se dibuja como punto azul y se mantiene actualizada.
+  useEffect(() => {
+    if (!ready || !userLocation) return;
+    placeUserOnMap(userLocation.lon, userLocation.lat);
+  }, [ready, userLocation?.lon, userLocation?.lat, placeUserOnMap]);
 
   useEffect(
     () => () => {
@@ -907,16 +938,18 @@ export function MapView({
         >
           <Icon name="fit" size={19} />
         </button>
-        <button
-          type="button"
-          className="map-control-btn"
-          onClick={() => setExpanded((value) => !value)}
-          aria-label={expanded ? t('map.collapse') : t('map.expand')}
-          title={expanded ? t('map.collapse') : t('map.expand')}
-          aria-pressed={expanded}
-        >
-          <Icon name={expanded ? 'collapse' : 'expand'} size={19} />
-        </button>
+        {hideExpand ? null : (
+          <button
+            type="button"
+            className="map-control-btn"
+            onClick={() => setExpanded((value) => !value)}
+            aria-label={expanded ? t('map.collapse') : t('map.expand')}
+            title={expanded ? t('map.collapse') : t('map.expand')}
+            aria-pressed={expanded}
+          >
+            <Icon name={expanded ? 'collapse' : 'expand'} size={19} />
+          </button>
+        )}
         <button
           type="button"
           className={`map-control-btn map-locate-btn ${locating ? 'is-busy' : ''}`}

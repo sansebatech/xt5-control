@@ -13,6 +13,32 @@ export interface AppRelease {
 
 export const APP_RELEASES: AppRelease[] = [
   {
+    version: '1.1.25',
+    date: '2026-12-20',
+    es: {
+      title: 'Mapa ampliado, lista de viajes y ver consumo',
+      changes: [
+        'En Viaje, tocá el mapa para abrirlo a pantalla completa con la ruta activa, tu ubicación y controles de zoom/encuadrar/Mi ubicación; arrastralo y hacé zoom.',
+        'En viajes guardados, tocá el mapa para verlo en grande; Recorrido y Plan se pueden mostrar juntos o por separado.',
+        'Sin viaje activo, la pestaña Viaje muestra la lista de viajes guardados; tocá uno para ver su detalle completo con toda la información.',
+        'El recuadro de consumo del resumen ahora es un botón «Ver consumo» que despliega el detalle real y estimado.',
+        'Nueva tarjeta «Datos del viaje» con plan, porcentaje cumplido, voltajes y recálculos.',
+        'Lecturas de batería y voltaje suavizadas para evitar caídas transitorias del scooter bajo carga.',
+      ],
+    },
+    en: {
+      title: 'Enlarged map, trip list and working consumption details',
+      changes: [
+        'In Trip, tap the map to open it full screen with the active route, your location and zoom/fit/My location controls; drag and zoom.',
+        'In saved trips, tap the map to view it large; Recorded and Plan can be shown together or separately.',
+        'With no active trip, the Trip tab lists saved trips; tap one for its full detail with all information.',
+        'The consumption box in the summary is now a “View consumption” button that expands real and estimated details.',
+        'New “Trip data” card with plan, completion %, voltages and recalculations.',
+        'Battery and voltage readings smoothed to avoid transient load drops from the scooter.',
+      ],
+    },
+  },
+  {
     version: '1.1.24',
     date: '2026-12-20',
     es: {

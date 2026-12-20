@@ -4,6 +4,23 @@ Todos los cambios relevantes del proyecto, ordenados de la versión más recient
 
 El formato sigue la idea de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Las versiones de la app usan [SemVer](https://semver.org/lang/es/) y cada release publicada queda en [GitHub Releases](https://github.com/sansebatech/xt5-control/releases).
 
+## [1.1.25] · 2026-12-20
+
+### Añadido
+- **Mapa ampliado en el viaje activo:** tocar el mapa de la pestaña **Viaje** lo abre a pantalla completa e interactivo (MapLibre) con la ruta activa naranja, recorrido grabado, paradas/destino, punto de ubicación y controles **+ / − / encuadrar / Mi ubicación**. Se puede arrastrar y pellizcar para hacer zoom, y **Volver** o el botón Atrás de Android cierran el mapa y vuelven al viaje.
+- **Mapa ampliado en viajes guardados:** en el detalle de un viaje guardado, tocar el mapa lo abre a pantalla completa e interactivo con arrastre, zoom y **Recorrido** / **Plan** para verlos juntos o por separado. El Plan celeste punteado se dibuja ahora encima del recorrido para distinguir ambos; incluye atribución de datos.
+- **Lista de viajes en la pestaña Viaje:** cuando no hay viaje activo se muestran los viajes guardados con fecha, distancia, tiempo, batería y consumo; al tocar uno se abre su detalle completo con botón **Volver a viajes**. Al terminar un viaje nuevo se abre su resumen; si se descarta vuelve a la lista.
+- **Ver consumo funcional:** el recuadro de consumo del resumen es ahora un botón desplegable que muestra consumo real Wh/km, batería usada, energía estimada usada (Wh), autonomía equivalente, distancia y tiempos; si faltan lecturas explica por qué no se puede calcular.
+- **Datos del viaje:** nueva tarjeta en el resumen con distancia planificada y % del plan, tiempo planificado, batería planeada al llegar, voltajes de salida/llegada/mínimo y cantidad de recálculos.
+- **Suavizado de batería/voltaje del scooter:** el resumen y los tramos usan el máximo reciente de batería (9 s) y una mediana de voltaje (9 s) para evitar que las caídas transitorias bajo carga (vistas en los viajes reales) distorsionen consumo y salud estimada.
+
+### Corregido
+- **Botón Atrás de Android** cierra primero el mapa ampliado del viaje antes de cambiar de sección.
+- Se mantienen todas las correcciones de la v1.1.24 (llegada al alcanzar la última parada, sin aviso de incompleto al llegar, descarte de saltos de GPS, plan original en el resumen, sin tramos duplicados y aviso de actualización en inglés).
+
+### Probado
+- En el OPPO con v1.1.25: lista de viajes guardados, detalle con datos extra y consumo desplegable, mapa ampliado de un viaje (copia temporal de un viaje real del Xiaomi, luego eliminada) con Recorrido/Plan y zoom, mapa ampliado del viaje activo con ruta y controles, cierre con Volver, viaje de prueba descartado sin guardar y vuelta automática a la lista. Tests: **190/190 en 36 archivos**, `tsc -b`, build, sitio y Gradle OK.
+
 ## [1.1.24] · 2026-12-20
 
 ### Corregido

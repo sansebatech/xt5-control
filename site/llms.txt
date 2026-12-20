@@ -4,7 +4,7 @@
 
 ## Key facts
 - Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin) with built-in PC mode: the phone runs a local Wi-Fi server and the PC opens the app in Chrome, Edge or Firefox, with nothing to install. A limited web version also exists at https://sansebatech.github.io/xt5-control/app/.
-- Version: 1.1.24 (2026-12-20).
+- Version: 1.1.25 (2026-12-20).
 - License: MIT. Source: https://github.com/sansebatech/xt5-control
 - Website: https://sansebatech.github.io/xt5-control/
 - Pages (ES/EN): https://sansebatech.github.io/xt5-control/ · https://sansebatech.github.io/xt5-control/funciones/ · https://sansebatech.github.io/xt5-control/historia/ · https://sansebatech.github.io/xt5-control/descargas/ · https://sansebatech.github.io/xt5-control/novedades/ · https://sansebatech.github.io/xt5-control/donaciones/ · https://sansebatech.github.io/xt5-control/preguntas/ · https://sansebatech.github.io/xt5-control/privacidad/ · https://sansebatech.github.io/xt5-control/en/ · https://sansebatech.github.io/xt5-control/en/funciones/ · https://sansebatech.github.io/xt5-control/en/historia/ · https://sansebatech.github.io/xt5-control/en/descargas/ · https://sansebatech.github.io/xt5-control/en/changelog/ · https://sansebatech.github.io/xt5-control/en/donaciones/ · https://sansebatech.github.io/xt5-control/en/preguntas/ · https://sansebatech.github.io/xt5-control/en/privacidad/

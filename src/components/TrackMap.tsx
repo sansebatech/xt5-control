@@ -4,6 +4,8 @@ import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { GeoJSONSource } from 'maplibre-gl';
 import { buildOfflineStyle, styleUrlForTheme } from './MapView';
 import { isOfflineRequested } from '../lib/offlineMode';
+import { t } from '../lib/i18n';
+import { Icon } from './Icons';
 
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
@@ -16,6 +18,11 @@ interface TrackMapProps {
   recordedLabel?: string;
   plannedLabel?: string;
   className?: string;
+  /** Permite arrastrar, hacer zoom y muestra controles (+ / − / encuadrar). */
+  interactive?: boolean;
+  /** Si se entrega, tocar el mapa (sin ser interactivo) llama esta función (p. ej. abrir ampliado). */
+  onActivate?: () => void;
+  openMapAria?: string;
 }
 
 function lineData(points: Array<[number, number]>) {
@@ -63,6 +70,9 @@ export function TrackMap({
   recordedLabel,
   plannedLabel,
   className = '',
+  interactive = false,
+  onActivate,
+  openMapAria,
 }: TrackMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -132,11 +142,19 @@ export function TrackMap({
       style: offlineStart ? buildOfflineStyle() : styleUrlForTheme(),
       center: [-64.5, -34.5],
       zoom: 3.6,
-      interactive: false,
+      interactive,
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
+      touchZoomRotate: true,
     });
+    if (interactive) {
+      try {
+        map.touchZoomRotate.disableRotation();
+      } catch {
+        // ignorar
+      }
+    }
     mapRef.current = map;
 
     const addLayers = () => {
@@ -200,6 +218,14 @@ export function TrackMap({
           },
         });
       }
+      // El plan (celeste punteado) va por encima del recorrido para que ambos se vean juntos.
+      try {
+        if (map.getLayer('xt5-planned-line-layer') && map.getLayer('xt5-track-start-layer')) {
+          map.moveLayer('xt5-planned-line-layer', 'xt5-track-start-layer');
+        }
+      } catch {
+        // ignorar
+      }
       setReady(true);
       applyPoints();
     };
@@ -244,9 +270,20 @@ export function TrackMap({
     <div className={`track-map-wrap ${className}`.trim()}>
       <div
         ref={containerRef}
-        className={`track-map ${ready ? 'is-ready' : ''}`.trim()}
-        role="img"
-        aria-label={ariaLabel}
+        className={`track-map ${ready ? 'is-ready' : ''} ${onActivate && !interactive ? 'is-clickable' : ''}`.trim()}
+        role={interactive ? 'region' : onActivate ? 'button' : 'img'}
+        tabIndex={onActivate && !interactive ? 0 : undefined}
+        aria-label={onActivate && !interactive ? openMapAria || ariaLabel : ariaLabel}
+        onClick={() => {
+          if (onActivate && !interactive) onActivate();
+        }}
+        onKeyDown={(event) => {
+          if (!onActivate || interactive) return;
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            onActivate();
+          }
+        }}
       />
       {hasPlanned ? (
         <div className="track-map__toggles">
@@ -265,6 +302,40 @@ export function TrackMap({
             aria-pressed={showPlanned}
           >
             {plannedLabel || 'Plan'}
+          </button>
+        </div>
+      ) : null}
+      {interactive ? (
+        <div className="track-map__zoom" role="group" aria-label={t('map.controlsAria')}>
+          <button
+            type="button"
+            className="track-map__zoom-btn"
+            onClick={() => mapRef.current?.zoomIn({ duration: 220 })}
+            disabled={!ready}
+            aria-label={t('map.zoomIn')}
+            title={t('map.zoomInTitle')}
+          >
+            <Icon name="plus" size={20} />
+          </button>
+          <button
+            type="button"
+            className="track-map__zoom-btn"
+            onClick={() => mapRef.current?.zoomOut({ duration: 220 })}
+            disabled={!ready}
+            aria-label={t('map.zoomOut')}
+            title={t('map.zoomOutTitle')}
+          >
+            <Icon name="minus" size={20} />
+          </button>
+          <button
+            type="button"
+            className="track-map__zoom-btn"
+            onClick={() => applyPoints()}
+            disabled={!ready}
+            aria-label={t('map.fit')}
+            title={t('map.fitTitle')}
+          >
+            <Icon name="fit" size={19} />
           </button>
         </div>
       ) : null}

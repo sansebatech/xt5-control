@@ -4,7 +4,7 @@ export function docsEs(ctx) {
         <span class="kicker">Documentación · v${ctx.VERSION} · Diciembre 2026</span>
         <h1>XT5 Control: app Android con Modo PC para tu Vortex XT5</h1>
         <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. Código open source (MIT) y gratuito; las donaciones son opcionales.</p>
-        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> a partir de los viajes reales, el aviso de llegada (3 avisos en el reloj, vibración y voz) ahora también se dispara al alcanzar el destino aunque el recorrido real sea más corto que el plan; si se llegó al destino, <strong>Terminar viaje</strong> guarda directo sin pedir confirmación de recorrido incompleto; se descartan saltos imposibles de GPS; el resumen conserva el plan original aunque haya recálculos y no duplica tramos; el aviso de actualización en inglés usa las notas en inglés.</div>
+        <div class="note"><strong>Novedades v${ctx.VERSION}:</strong> la pestaña <strong>Viaje</strong> ahora muestra la lista de viajes guardados cuando no hay viaje activo; el mapa del viaje activo y de cada viaje guardado se abre a pantalla completa e interactivo (arrastrar, zoom, Mi ubicación), con <strong>Recorrido</strong> y <strong>Plan</strong> juntos o separados; el resumen suma <strong>Ver consumo</strong> desplegable, <strong>Datos del viaje</strong> y lecturas de batería/voltaje suavizadas.</div>
         <nav class="docs-toc" aria-label="Secciones de la documentación">
           <a href="#inicio">1. Qué incluye<small>APK, Modo PC y versión web</small></a>
           <a href="#modo-pc">2. Modo PC<small>Tu teléfono como servidor para la PC</small></a>
@@ -189,13 +189,15 @@ export function docsEs(ctx) {
             <ul>
               <li>Al tocar <strong>Comenzar viaje</strong> (o <strong>Viaje libre</strong> en Garaje) un servicio en primer plano graba GPS, batería y voltaje con la pantalla apagada y una notificación fija.</li>
               <li>Indicaciones por voz y vibración para giros y llegada, con nombre de calle cuando está disponible; ETA por parada.</li>
+              <li>El mapa de la pestaña <strong>Viaje</strong> se puede tocar para abrirlo a pantalla completa e interactivo: muestra tu ubicación, la ruta activa y las paradas, y permite arrastrar, pellizcar o usar + / − / encuadrar / <strong>Mi ubicación</strong>. <strong>Volver</strong> o el botón Atrás regresan al viaje.</li>
               <li>Si te alejás más de 28 m de la ruta durante 3 s en movimiento, vibra, avisa por voz y recalcula con A* nativo sobre la zona offline, respetando sentidos únicos y paradas restantes.</li>
             </ul>
           </article>
           <article class="docs-card">
             <h3>Al terminar</h3>
             <ul>
-              <li>El resumen muestra el recorrido sobre un <strong>mapa real</strong> y, si había una ruta planificada, también el trayecto del plan guardado; los botones «Recorrido» y «Plan» permiten mostrar u ocultar cada uno. Incluye estadísticas, gráfico de velocidad y batería, comparación plan vs. real, consumo por tramo entre paradas, tiempo en movimiento/detenido, botón «Repetir este viaje» y botón «Borrar viaje» con confirmación.</li>
+              <li>El resumen muestra el recorrido sobre un <strong>mapa real</strong> y, si había una ruta planificada, también el trayecto del plan; tocando el mapa se abre <strong>en grande e interactivo</strong> con arrastre, zoom (+ / − / encuadrar) y botones «Recorrido» y «Plan» para verlos juntos o por separado. Incluye estadísticas, gráfico de velocidad y batería, <strong>Ver consumo</strong> desplegable (consumo real, batería usada, energía estimada, autonomía equivalente y tiempos), tarjeta «Datos del viaje» (plan, % cumplido, voltajes y recálculos), consumo por tramo, «Repetir este viaje» y «Borrar viaje» con confirmación.</li>
+              <li>Sin viaje activo, la pestaña <strong>Viaje</strong> muestra la <strong>lista de viajes guardados</strong>; al tocar uno se abre su detalle completo, con botón «Volver a viajes». Al terminar un viaje nuevo se muestra su resumen; si se descarta, vuelve a la lista.</li>
               <li>Podés compartir el viaje como texto y exportar GPX o CSV.</li>
               <li><strong>Confirmación antes de guardar:</strong> si el viaje recorrió menos de 50 m o había una ruta planificada y no llegaste al destino, la app pregunta si querés guardarlo, descartarlo o seguir viaje. Si lo descartás, no se guarda en el teléfono.</li>
             </ul>

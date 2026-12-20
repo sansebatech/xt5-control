@@ -4061,3 +4061,387 @@
 .apk-shortcut-table td { padding: 8px 10px; border-top: 1px solid var(--ap-line); vertical-align: top; }
 .apk-shortcut-table td.apk-shortcut-key { font-weight: 750; color: var(--ap-orange); white-space: nowrap; }
 .apk-shortcut-table tr.is-danger td { background: rgba(200, 50, 29, .09); color: var(--ap-danger); }
+
+/* ---------- Viaje: lista de viajes, consumo desplegable y mapa ampliado ---------- */
+.apk-trip-list {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 16px 18px 24px;
+  color: var(--ap-ink);
+}
+.apk-trip-list__title {
+  margin: 4px 0;
+  font-family: var(--ix-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.apk-trip-list__lead {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--ap-muted);
+}
+.apk-trip-list__count {
+  margin: 7px 0 0;
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ap-orange);
+}
+.apk-trip-list__items {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.apk-trip-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 12px 38px 11px 12px;
+  border: 1px solid var(--ap-line);
+  border-radius: 14px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.apk-trip-card:active { transform: scale(0.995); }
+.apk-trip-card__head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.apk-trip-card__head strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.apk-trip-card__head small { font-size: 10px; color: var(--ap-muted); }
+.apk-trip-card__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+.apk-trip-card__stats > span { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.apk-trip-card__stats b {
+  font-family: var(--ix-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apk-trip-card__stats small {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ap-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apk-trip-card__go {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  color: var(--ap-orange);
+}
+.apk-trip-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 14px;
+}
+.apk-summary-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 10px;
+  padding: 7px 11px;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.apk-summary-extra {
+  margin-top: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--ap-line);
+  border-radius: 11px;
+  background: var(--ap-surface);
+}
+.apk-summary-extra__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 10px;
+  margin-top: 6px;
+}
+.apk-summary-extra__grid > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.apk-summary-extra__grid span {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ap-muted);
+}
+.apk-summary-extra__grid b { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.apk-summary-extra__grid small { font-weight: 500; color: var(--ap-muted); }
+.apk-summary-compare--action {
+  width: 100%;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+.apk-summary-compare--action b {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.apk-consumption-detail {
+  margin-top: 8px;
+  padding: 10px 11px;
+  border: 1px solid var(--ap-line);
+  border-radius: 12px;
+  background: var(--ap-surface);
+}
+.apk-consumption-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px 10px;
+  margin-top: 7px;
+}
+.apk-consumption-grid > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.apk-consumption-grid span {
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--ap-muted);
+}
+.apk-consumption-grid b {
+  font-family: var(--ix-display);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.apk-consumption-grid b small { font-size: 0.65em; font-weight: 600; color: var(--ap-muted); }
+.apk-consumption-note,
+.apk-consumption-nodata {
+  margin: 8px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+  color: var(--ap-muted);
+}
+.apk-consumption-nodata { color: var(--ap-ink); }
+.apk-live-map__tap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.apk-live-map__tap > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  z-index: 0;
+}
+.apk-live-map__hint {
+  position: absolute;
+  z-index: 2;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--ap-orange);
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-orange);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+.apk-live-map-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  background: var(--ap-bg);
+  color: var(--ap-ink);
+}
+.apk-live-map-overlay__head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: calc(9px + env(safe-area-inset-top, 0px)) 12px 9px;
+  border-bottom: 1px solid var(--ap-line);
+  background: var(--ap-surface);
+}
+.apk-live-map-overlay__back {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 10px;
+  background: var(--ap-surface-2);
+  color: var(--ap-ink);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.apk-live-map-overlay__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.apk-live-map-overlay__title b {
+  font-size: 12px;
+  line-height: 1.22;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.apk-live-map-overlay__status {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  font-family: var(--ix-display);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ap-orange);
+  white-space: nowrap;
+}
+.apk-live-map-overlay__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.apk-live-map-overlay__body .map-shell {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border-radius: 0;
+}
+.apk-live-map-overlay__foot {
+  padding: 7px 12px calc(7px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--ap-line);
+  background: var(--ap-surface);
+  color: var(--ap-muted);
+  font-size: 10px;
+  line-height: 1.4;
+  text-align: center;
+}
+.apk-live-map-overlay__foot small {
+  display: block;
+  margin-top: 2px;
+  font-size: 8.5px;
+  color: var(--ap-dim);
+}
+.apk-summary-map__expand {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid var(--ap-orange);
+  border-radius: 999px;
+  background: var(--ap-surface);
+  color: var(--ap-orange);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+}
+.track-map.is-clickable { cursor: pointer; }
+.track-map__zoom {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid var(--ap-line-strong);
+  border-radius: 12px;
+  background: var(--ap-surface);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+}
+.track-map__zoom-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ap-ink);
+  cursor: pointer;
+}
+.track-map__zoom-btn:hover:not(:disabled) { background: var(--ap-surface-2); }
+.track-map__zoom-btn:disabled { opacity: 0.55; cursor: default; }
+.apk-trip-map-overlay__body .track-map-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.apk-trip-map-overlay__body .track-map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.apk-trip-map-overlay .track-map__toggles {
+  right: auto;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  gap: 6px;
+}
+.apk-trip-map-overlay .track-map__toggle {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.apk-trip-map-overlay .maplibregl-ctrl-attrib {
+  font-size: 9px;
+}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Xt5Native,
   isNativeAndroid,
@@ -11,10 +12,14 @@ import { getLang, t } from '../../lib/i18n';
 import { buildNativeTripCsv, buildNativeTripGpx, buildTripShareText, tripExportFilename, type NativeTripFileLike } from '../../lib/tripShare';
 import { saveTextFile, shareText as shareTextOp } from '../../lib/fileOps';
 import { TrackMap } from '../TrackMap';
+import { MapView, type MapRoute } from '../MapView';
+import { Icon } from '../Icons';
+import type { MarkerSpec } from '../../types';
 
 interface ApkTripProps {
   trip: NativeTripLive | null;
   lastTrip: NativeTripSummary | null;
+  trips?: NativeTripSummary[];
   ble: NativeBleStatus | null;
   tripsCount: number;
   stopping: boolean;
@@ -26,6 +31,10 @@ interface ApkTripProps {
   activePlan?: ActivePlan | null;
   onRepeatTrip?: (file: NativeTripFileLike) => void;
   onDeleteTrip?: (id: number) => Promise<boolean | void> | boolean | void;
+  /** Mapa ampliado del viaje activo (controlado desde App para que Atrás lo cierre). */
+  mapOpen?: boolean;
+  onOpenMap?: () => void;
+  onCloseMap?: () => void;
 }
 
 interface TrackPoint {
@@ -305,6 +314,7 @@ function buildLiveRouteMap(
 export function ApkTrip({
   trip,
   lastTrip,
+  trips = [],
   ble,
   tripsCount,
   stopping,
@@ -316,6 +326,9 @@ export function ApkTrip({
   activePlan = null,
   onRepeatTrip,
   onDeleteTrip,
+  mapOpen,
+  onOpenMap,
+  onCloseMap,
 }: ApkTripProps) {
   const preview = !isNativeAndroid() && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('apk');
   const previewTrip = preview && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('trip');
@@ -337,7 +350,31 @@ export function ApkTrip({
     : PREVIEW_PLAN;
   const liveTrip = trip ?? (previewTrip ? previewLiveValue : null);
   const active = Boolean(liveTrip?.active) || previewTrip;
-  const summary = lastTrip ?? (preview ? previewSummaryValue : null);
+  const [selectedTripId, setSelectedTripId] = useState<number | null>(null);
+  const [showConsumption, setShowConsumption] = useState(false);
+  const [mapOpenLocal, setMapOpenLocal] = useState(false);
+  const mapIsOpen = mapOpen ?? mapOpenLocal;
+  const openLiveMap = onOpenMap ?? (() => setMapOpenLocal(true));
+  const closeLiveMap = onCloseMap ?? (() => setMapOpenLocal(false));
+
+  const allTrips = useMemo<NativeTripSummary[]>(() => {
+    if (preview) return [previewSummaryValue];
+    const byId = new Map<number, NativeTripSummary>();
+    for (const item of trips) {
+      if (item && typeof item.id === 'number') byId.set(item.id, item);
+    }
+    if (lastTrip && typeof lastTrip.id === 'number') byId.set(lastTrip.id, lastTrip);
+    return [...byId.values()].sort((a, b) => (b.startedAt || 0) - (a.startedAt || 0));
+  }, [preview, previewSummaryValue, trips, lastTrip]);
+
+  const summary = active
+    ? null
+    : preview
+      ? previewSummaryValue
+      : selectedTripId !== null
+        ? allTrips.find((item) => item.id === selectedTripId) ?? null
+        : null;
+
   const [now, setNow] = useState(() => Date.now());
   const [track, setTrack] = useState<TrackPoint[]>(preview ? PREVIEW_TRACK : []);
   const [tripFile, setTripFile] = useState<NativeTripFileLike | null>(
@@ -348,23 +385,48 @@ export function ApkTrip({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletingTrip, setDeletingTrip] = useState(false);
   const prevEtasRef = useRef<Array<number | null> | null>(null);
+  const prevActiveRef = useRef(active);
+  const lastBeforeTripRef = useRef<number | null>(active ? lastTrip?.id ?? null : null);
+
+  useEffect(() => {
+    const wasActive = prevActiveRef.current;
+    prevActiveRef.current = active;
+    if (!wasActive && active) {
+      lastBeforeTripRef.current = lastTrip?.id ?? null;
+      return;
+    }
+    if (wasActive && !active) {
+      // Si se guardó un viaje nuevo, mostrar su resumen; si se descartó, volver a la lista.
+      if (lastTrip && lastTrip.id !== lastBeforeTripRef.current) {
+        setSelectedTripId(lastTrip.id);
+        setShowConsumption(false);
+      } else {
+        setSelectedTripId(null);
+      }
+    }
+  }, [active, lastTrip]);
 
   useEffect(() => {
     setConfirmDelete(false);
-  }, [lastTrip?.id]);
+    setActionMsg(null);
+    setShowConsumption(false);
+  }, [selectedTripId]);
 
   useEffect(() => {
-    if (!isNativeAndroid() || !lastTrip) {
+    if (!isNativeAndroid() || !summary) {
       if (preview) {
         setTrack(PREVIEW_TRACK);
         setTripFile({ ...previewSummaryValue, track: PREVIEW_TRACK });
+      } else {
+        setTrack([]);
+        setTripFile(null);
       }
       return;
     }
     let cancelled = false;
     void (async () => {
       try {
-        const res = await Xt5Native.getTripFile({ name: `trip-${lastTrip.id}.json` });
+        const res = await Xt5Native.getTripFile({ name: `trip-${summary.id}.json` });
         const file = res.trip as unknown as NativeTripFileLike;
         const rawTrack = file?.track;
         if (!cancelled) {
@@ -381,7 +443,8 @@ export function ApkTrip({
     return () => {
       cancelled = true;
     };
-  }, [lastTrip, preview]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [summary?.id, preview, previewEn]);
 
   useEffect(() => {
     if (!isNativeAndroid()) return undefined;
@@ -499,6 +562,64 @@ export function ApkTrip({
     [liveTrip?.routeGeometry, liveTrip?.lat, liveTrip?.lon, liveTrip?.routeStops, track],
   );
 
+  const liveMapCoords = useMemo<Array<[number, number]>>(() => {
+    const raw = liveTrip?.routeGeometry;
+    if (!Array.isArray(raw)) return [];
+    const out: Array<[number, number]> = [];
+    for (const p of raw) {
+      if (Array.isArray(p) && Number.isFinite(Number(p[0])) && Number.isFinite(Number(p[1]))) {
+        out.push([Number(p[0]), Number(p[1])]);
+      }
+    }
+    return out;
+  }, [liveTrip?.routeGeometry]);
+
+  const liveMapTrackPoints = useMemo<Array<[number, number]>>(() => {
+    const out: Array<[number, number]> = [];
+    for (const p of track) {
+      if (typeof p?.lat === 'number' && typeof p?.lon === 'number' && Number.isFinite(p.lat) && Number.isFinite(p.lon)) {
+        out.push([p.lon, p.lat]);
+      }
+    }
+    return out;
+  }, [track]);
+
+  const liveMapRoutes = useMemo<MapRoute[]>(() => {
+    if (liveMapCoords.length < 2) return [];
+    const routes: MapRoute[] = [];
+    if (liveMapTrackPoints.length >= 2) {
+      routes.push({ optionId: 'live-track', geometry: liveMapTrackPoints, segments: [] });
+    }
+    routes.push({
+      optionId: 'live-route',
+      geometry: liveMapCoords,
+      segments: [{ geometry: liveMapCoords, band: 'fast' }],
+    });
+    return routes;
+  }, [liveMapCoords, liveMapTrackPoints]);
+
+  const liveMapMarkers = useMemo<MarkerSpec[]>(() => {
+    const stops = liveTrip?.routeStops;
+    if (!Array.isArray(stops)) return [];
+    return stops.map((stop, index) => ({
+      id: `live-stop-${index}-${stop.lat}-${stop.lon}`,
+      text: stop.kind === 'end' ? 'B' : String(index + 1),
+      name: stop.name,
+      lon: stop.lon,
+      lat: stop.lat,
+      kind: stop.kind === 'end' ? 'end' : 'stop',
+    }));
+  }, [liveTrip?.routeStops]);
+
+  useEffect(() => {
+    if (!mapIsOpen) return undefined;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') closeLiveMap();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [mapIsOpen, closeLiveMap]);
+
   const handleShareTrip = async () => {
     if (!summary) return;
     setBusyAction('share');
@@ -549,6 +670,7 @@ export function ApkTrip({
     const bleLost = ble && ble.status !== 'connected' && !previewTrip;
     const anyKept = stopLive?.stops.some((stop) => stop.source === 'kept' && stop.remainingM > 200) ?? false;
     const moving = cur.speedKmh > 1;
+    const mapDestination = liveMapMarkers.length > 0 ? liveMapMarkers[liveMapMarkers.length - 1].name : cur.routeName || t('trip.currentTrip');
     return (
       <div className="apk-trip-live">
         <div className="apk-trip-top">
@@ -624,24 +746,35 @@ export function ApkTrip({
 
         {liveRouteShape && ((cur.routeGeometry?.length ?? 0) >= 2 || previewTrip) ? (
           <div className="apk-summary-map apk-live-map">
-            <svg viewBox={`0 0 ${liveRouteShape.width} ${liveRouteShape.height}`} preserveAspectRatio="none" aria-label={t('trip.liveMapAria')}>
-              {liveRouteShape.trackPath ? (
-                <path d={liveRouteShape.trackPath} fill="none" stroke="var(--ap-line-strong)" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.75" />
-              ) : null}
-              {liveRouteShape.routePath ? (
-                <path d={liveRouteShape.routePath} fill="none" stroke="var(--ap-orange)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-              ) : null}
-              {liveRouteShape.stops.map((stop, index) => (
-                <rect key={index} x={stop.x - 4} y={stop.y - 4} width="8" height="8" rx="2" fill="var(--ap-orange)" stroke="var(--ap-ink)" strokeWidth="1.4" />
-              ))}
-              {liveRouteShape.current ? (
-                <circle cx={liveRouteShape.current.x} cy={liveRouteShape.current.y} r="5" fill="var(--ap-ink)" stroke="var(--ap-surface)" strokeWidth="2.4" />
-              ) : null}
-            </svg>
-            <span className="apk-summary-map__tag">
-              {t('trip.liveMap')}
-              {(cur.rerouteCount ?? 0) > 0 ? ` · ${t('trip.rerouted', { count: cur.rerouteCount, s: cur.rerouteCount === 1 ? t('trip.rerouteTimes') : t('trip.rerouteTimesPlural') })}` : ''}
-            </span>
+            <button
+              type="button"
+              className="apk-live-map__tap"
+              onClick={openLiveMap}
+              aria-label={t('trip.openMapAria')}
+            >
+              <svg viewBox={`0 0 ${liveRouteShape.width} ${liveRouteShape.height}`} preserveAspectRatio="none" aria-hidden="true">
+                {liveRouteShape.trackPath ? (
+                  <path d={liveRouteShape.trackPath} fill="none" stroke="var(--ap-line-strong)" strokeWidth="1.4" strokeDasharray="3 4" opacity="0.75" />
+                ) : null}
+                {liveRouteShape.routePath ? (
+                  <path d={liveRouteShape.routePath} fill="none" stroke="var(--ap-orange)" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+                ) : null}
+                {liveRouteShape.stops.map((stop, index) => (
+                  <rect key={index} x={stop.x - 4} y={stop.y - 4} width="8" height="8" rx="2" fill="var(--ap-orange)" stroke="var(--ap-ink)" strokeWidth="1.4" />
+                ))}
+                {liveRouteShape.current ? (
+                  <circle cx={liveRouteShape.current.x} cy={liveRouteShape.current.y} r="5" fill="var(--ap-ink)" stroke="var(--ap-surface)" strokeWidth="2.4" />
+                ) : null}
+              </svg>
+              <span className="apk-summary-map__tag">
+                {t('trip.liveMap')}
+                {(cur.rerouteCount ?? 0) > 0 ? ` · ${t('trip.rerouted', { count: cur.rerouteCount, s: cur.rerouteCount === 1 ? t('trip.rerouteTimes') : t('trip.rerouteTimesPlural') })}` : ''}
+              </span>
+              <span className="apk-live-map__hint">
+                <Icon name="expand" size={13} />
+                {t('trip.openMap')}
+              </span>
+            </button>
           </div>
         ) : null}
 
@@ -709,11 +842,114 @@ export function ApkTrip({
           {stopping ? t('trip.saving') : t('trip.finish')}
         </button>
         <p className="apk-micro">{t('trip.keepRunning')}</p>
+        {mapIsOpen && typeof document !== 'undefined'
+          ? createPortal(
+              <div className="apk-live-map-overlay" role="dialog" aria-modal="true" aria-label={t('trip.mapOverlayTitle')}>
+                <header className="apk-live-map-overlay__head">
+                  <button type="button" className="apk-live-map-overlay__back" onClick={closeLiveMap}>
+                    <Icon name="arrowLeft" size={18} />
+                    <span>{t('trip.mapBack')}</span>
+                  </button>
+                  <div className="apk-live-map-overlay__title">
+                    <span className="apk-kicker">{t('trip.mapOverlayTitle')}</span>
+                    <b>{mapDestination}</b>
+                  </div>
+                  <div className="apk-live-map-overlay__status">
+                    {hasPlan ? <span>{t('trip.remaining', { km: nf1.format(liveRemaining) })}</span> : <span>{nf1.format(liveTraveled)} km</span>}
+                    {liveBattery !== null ? <span>{Math.round(liveBattery)} %</span> : null}
+                  </div>
+                </header>
+                <div className="apk-live-map-overlay__body">
+                  <MapView
+                    markers={liveMapMarkers}
+                    routes={liveMapRoutes}
+                    selectedRouteId="live-route"
+                    pickMode={null}
+                    onMapClick={() => undefined}
+                    onCancelPick={() => undefined}
+                    fitKey={`live-${cur.startedAt}-${cur.rerouteCount ?? 0}`}
+                    legendVisible={false}
+                    userLocation={cur.hasFix && cur.lat !== null && cur.lon !== null ? { lon: cur.lon, lat: cur.lat } : null}
+                    autoLocate={false}
+                    hideExpand
+                  />
+                </div>
+                <footer className="apk-live-map-overlay__foot">
+                  <span>{t('trip.mapHint')}</span>
+                </footer>
+              </div>,
+              document.querySelector('.cc-app') ?? document.body,
+            )
+          : null}
       </div>
     );
   }
 
   if (!summary) {
+    if (allTrips.length > 0) {
+      return (
+        <div className="apk-trip-list">
+          <span className="apk-kicker apk-kicker--orange">{t('summary.kickerTrips')}</span>
+          <h2 className="apk-trip-list__title">{t('trips.listTitle')}</h2>
+          <p className="apk-trip-list__lead">{t('trips.listLead')}</p>
+          <p className="apk-trip-list__count">
+            {t('trips.count', { count: allTrips.length, s: allTrips.length === 1 ? '' : 's' })}
+          </p>
+          <ul className="apk-trip-list__items">
+            {allTrips.map((item) => {
+              const name = item.routeName || t('summary.freeTrip');
+              const batt =
+                item.startBatteryPct !== null && item.endBatteryPct !== null
+                  ? `${Math.round(item.startBatteryPct)}→${Math.round(item.endBatteryPct)} %`
+                  : '--';
+              const wh = item.consumptionWhKm !== null ? `${nf1.format(item.consumptionWhKm)} Wh/km` : t('summary.noConsumption');
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className="apk-trip-card"
+                    onClick={() => {
+                      setSelectedTripId(item.id);
+                      setShowConsumption(false);
+                    }}
+                    aria-label={t('trips.openAria', { name })}
+                  >
+                    <span className="apk-trip-card__head">
+                      <strong>{name}</strong>
+                      <small>{fmtDate(item.startedAt || item.endedAt)}</small>
+                    </span>
+                    <span className="apk-trip-card__stats">
+                      <span><b>{nf1.format(item.distanceM / 1000)} km</b><small>{t('summary.distance')}</small></span>
+                      <span><b>{fmtDuration(item.durationS)}</b><small>{t('summary.time')}</small></span>
+                      <span><b>{batt}</b><small>{t('summary.battery')}</small></span>
+                      <span><b>{wh}</b><small>{t('summary.realConsumption')}</small></span>
+                    </span>
+                    <span className="apk-trip-card__go" aria-hidden="true">
+                      <Icon name="arrowRight" size={17} />
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="apk-trip-list__actions">
+            <button type="button" className="apk-btn apk-btn--primary apk-btn--small" onClick={onGoRoute}>
+              {t('summary.planAnother')}
+            </button>
+            {onGoHome ? (
+              <button
+                type="button"
+                className="apk-btn apk-btn--line apk-btn--small"
+                onClick={onGoHome}
+                disabled={goingHome}
+              >
+                {goingHome ? t('fav.calculating') : t('fav.goHome')}
+              </button>
+            ) : null}
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="apk-empty-trip">
         <span className="apk-kicker">{t('summary.kickerTrips')}</span>
@@ -749,6 +985,7 @@ export function ApkTrip({
       else {
         setConfirmDelete(false);
         setActionMsg(null);
+        setSelectedTripId(null);
       }
     } finally {
       setDeletingTrip(false);
@@ -760,12 +997,23 @@ export function ApkTrip({
     startPct !== null && endPct !== null ? `${Math.round(startPct)}→${Math.round(endPct)}` : '--';
   const consumedText =
     startPct !== null && endPct !== null ? `${Math.round(Math.max(0, startPct - endPct))}%` : '--';
+  const usedPctNum = startPct !== null && endPct !== null ? Math.max(0, startPct - endPct) : null;
+  const energyUsedWh = usedPctNum !== null ? (usedPctNum / 100) * 648 : null;
+  const equivalentRangeKm =
+    s.consumptionWhKm !== null && s.consumptionWhKm > 0 ? 648 / s.consumptionWhKm : null;
+  const plannedPct = s.plannedDistanceM > 0 ? Math.round((s.distanceM / s.plannedDistanceM) * 100) : null;
   const stopsReal =
     activePlan && s.startedAt && Math.abs(s.startedAt - activePlan.startedAt) < 6 * 3600 * 1000
       ? estimateStopArrivalsFromTrack((tripFile?.track as TrackPointLike[] | undefined) ?? track, activePlan.stops, s.startedAt)
       : null;
   return (
     <div className="apk-summary">
+      {!preview ? (
+        <button type="button" className="apk-summary-back" onClick={() => setSelectedTripId(null)}>
+          <Icon name="arrowLeft" size={16} />
+          <span>{t('trips.backToList')}</span>
+        </button>
+      ) : null}
       <span className="apk-kicker apk-kicker--orange">
         {t('summary.kicker', { date: fmtDate(s.endedAt || s.startedAt) })}
       </span>
@@ -795,13 +1043,21 @@ export function ApkTrip({
           <span className="apk-summary-map__empty">{t('summary.noTrack')}</span>
         )}
         {summaryMapPoints.length >= 2 ? (
-          <TrackMap
-            points={summaryMapPoints}
-            plannedPoints={summaryPlannedPoints}
-            ariaLabel={t('summary.mapAria')}
-            recordedLabel={t('summary.layerRecorded')}
-            plannedLabel={t('summary.layerPlan')}
-          />
+          <>
+            <TrackMap
+              points={summaryMapPoints}
+              plannedPoints={summaryPlannedPoints}
+              ariaLabel={t('summary.mapAria')}
+              recordedLabel={t('summary.layerRecorded')}
+              plannedLabel={t('summary.layerPlan')}
+              onActivate={openLiveMap}
+              openMapAria={t('summary.openMapAria')}
+            />
+            <span className="apk-summary-map__expand" aria-hidden="true">
+              <Icon name="expand" size={13} />
+              {t('trip.openMap')}
+            </span>
+          </>
         ) : null}
         <span className="apk-summary-map__tag">{t('summary.recordedTrack')}</span>
       </div>
@@ -813,6 +1069,43 @@ export function ApkTrip({
         <div><span className="apk-kicker">{t('summary.maxSpeed')}</span><b>{nf1.format(s.maxSpeedKmh)} <small>km/h</small></b></div>
         <div><span className="apk-kicker">{t('summary.battery')}</span><b>{battText}<small>%</small></b></div>
         <div className="is-good"><span className="apk-kicker">{t('summary.realConsumption')}</span><b>{s.consumptionWhKm !== null ? `${nf1.format(s.consumptionWhKm)} ` : '-- '}<small>Wh/km</small></b></div>
+      </div>
+
+      <div className="apk-summary-extra">
+        <span className="apk-kicker">{t('summary.extraTitle')}</span>
+        <div className="apk-summary-extra__grid">
+          {s.plannedDistanceM > 0 ? (
+            <div>
+              <span>{t('summary.plannedDistance')}</span>
+              <b>
+                {nf1.format(s.plannedDistanceM / 1000)} km
+                {plannedPct !== null ? <small> · {t('summary.completedPct', { pct: plannedPct })}</small> : null}
+              </b>
+            </div>
+          ) : null}
+          {s.plannedDurationS > 0 ? (
+            <div><span>{t('summary.plannedTime')}</span><b>{fmtDuration(s.plannedDurationS)}</b></div>
+          ) : null}
+          {s.plannedEndBatteryPct !== null ? (
+            <div><span>{t('summary.plannedArrivalBattery')}</span><b>{Math.round(s.plannedEndBatteryPct)} %</b></div>
+          ) : null}
+          {s.startVoltageV !== null || s.endVoltageV !== null ? (
+            <div>
+              <span>{t('summary.startVoltage')} / {t('summary.endVoltage')}</span>
+              <b>
+                {s.startVoltageV !== null ? `${nf1.format(s.startVoltageV)} V` : '--'} →{' '}
+                {s.endVoltageV !== null ? `${nf1.format(s.endVoltageV)} V` : '--'}
+              </b>
+            </div>
+          ) : null}
+          {s.minVoltageV !== null ? (
+            <div><span>{t('summary.minVoltage')}</span><b>{nf1.format(s.minVoltageV)} V</b></div>
+          ) : null}
+          <div>
+            <span>{t('summary.reroutes')}</span>
+            <b>{s.rerouteCount ?? 0}</b>
+          </div>
+        </div>
       </div>
 
       {stopsReal && stopsReal.length > 0 ? (
@@ -876,25 +1169,70 @@ export function ApkTrip({
         )}
       </div>
 
-      <div className="apk-summary-compare">
+      <button
+        type="button"
+        className="apk-summary-compare apk-summary-compare--action"
+        onClick={() => setShowConsumption((value) => !value)}
+        aria-expanded={showConsumption}
+        aria-controls="apk-consumption-detail"
+      >
         {s.plannedEndBatteryPct !== null && endPct !== null ? (
-          <>
-            <span>
-              {t('summary.planCompare', {
-                planned: Math.round(s.plannedEndBatteryPct),
-                actual: Math.round(endPct),
-                used: consumedText,
-              })}
-            </span>
-            <b>{Math.abs(Math.round(s.plannedEndBatteryPct - endPct)) > 3 ? t('summary.planMismatch') : t('summary.planOk')}</b>
-          </>
+          <span>
+            {t('summary.planCompare', {
+              planned: Math.round(s.plannedEndBatteryPct),
+              actual: Math.round(endPct),
+              used: consumedText,
+            })}
+            {Math.abs(Math.round(s.plannedEndBatteryPct - endPct)) > 3 ? ` · ${t('summary.planMismatch')}` : ` · ${t('summary.planOk')}`}
+          </span>
         ) : (
-          <>
-            <span>{t('summary.freeUsed', { used: consumedText })}</span>
-            <b>{s.consumptionWhKm !== null ? `${nf1.format(s.consumptionWhKm)} Wh/km` : t('summary.noConsumption')}</b>
-          </>
+          <span>
+            {t('summary.freeUsed', { used: consumedText })}
+            {s.consumptionWhKm !== null ? ` · ${nf1.format(s.consumptionWhKm)} Wh/km` : ''}
+          </span>
         )}
-      </div>
+        <b>
+          {showConsumption ? t('summary.hideConsumption') : t('summary.viewConsumption')}
+          <Icon name={showConsumption ? 'chevronUp' : 'chevronDown'} size={14} />
+        </b>
+      </button>
+
+      {showConsumption ? (
+        <div className="apk-consumption-detail" id="apk-consumption-detail">
+          <span className="apk-kicker">{t('summary.consumptionDetailTitle')}</span>
+          {s.consumptionWhKm !== null ? (
+            <div className="apk-consumption-grid">
+              <div>
+                <span>{t('summary.realConsumption')}</span>
+                <b>{nf1.format(s.consumptionWhKm)} <small>Wh/km</small></b>
+              </div>
+              <div>
+                <span>{t('summary.battery')}</span>
+                <b>{battText !== '--' ? `${battText} %` : '--'}</b>
+              </div>
+              <div>
+                <span>{t('summary.energyUsed')}</span>
+                <b>{energyUsedWh !== null ? nf1.format(energyUsedWh) : '--'} <small>Wh</small></b>
+              </div>
+              <div>
+                <span>{t('summary.equivalentRangeReal')}</span>
+                <b>{equivalentRangeKm !== null ? nf1.format(equivalentRangeKm) : '--'} <small>km</small></b>
+              </div>
+              <div>
+                <span>{t('summary.distance')}</span>
+                <b>{nf1.format(s.distanceM / 1000)} <small>km</small></b>
+              </div>
+              <div>
+                <span>{t('summary.moving')} / {t('summary.stopped')}</span>
+                <b>{fmtDuration(s.movingS)} / {fmtDuration(s.stoppedS)}</b>
+              </div>
+            </div>
+          ) : (
+            <p className="apk-consumption-nodata">{t('summary.consumptionNoData')}</p>
+          )}
+          <p className="apk-consumption-note">{t('summary.consumptionDetailHint')}</p>
+        </div>
+      ) : null}
 
       <div className="apk-summary-facts">
         <div>
@@ -969,6 +1307,46 @@ export function ApkTrip({
         )
       ) : null}
       <p className="apk-micro">{t('summary.savedMicro')}</p>
+      {mapIsOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <div
+              className="apk-live-map-overlay apk-trip-map-overlay"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('summary.tripMapTitle')}
+            >
+              <header className="apk-live-map-overlay__head">
+                <button type="button" className="apk-live-map-overlay__back" onClick={closeLiveMap}>
+                  <Icon name="arrowLeft" size={18} />
+                  <span>{t('trip.mapBack')}</span>
+                </button>
+                <div className="apk-live-map-overlay__title">
+                  <span className="apk-kicker">{t('summary.tripMapTitle')}</span>
+                  <b>{s.routeName || t('summary.freeTrip')}</b>
+                </div>
+                <div className="apk-live-map-overlay__status">
+                  <span>{nf1.format(s.distanceM / 1000)} km</span>
+                </div>
+              </header>
+              <div className="apk-live-map-overlay__body apk-trip-map-overlay__body">
+                <TrackMap
+                  className="apk-trip-map-overlay__map"
+                  points={summaryMapPoints}
+                  plannedPoints={summaryPlannedPoints}
+                  ariaLabel={t('summary.mapAria')}
+                  recordedLabel={t('summary.layerRecorded')}
+                  plannedLabel={t('summary.layerPlan')}
+                  interactive
+                />
+              </div>
+              <footer className="apk-live-map-overlay__foot">
+                <span>{t('summary.mapOverlayHint')}</span>
+                <small>{t('summary.mapAttribution')}</small>
+              </footer>
+            </div>,
+            document.querySelector('.cc-app') ?? document.body,
+          )
+        : null}
     </div>
   );
 }
