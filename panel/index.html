@@ -220,7 +220,7 @@
             <p data-i18n="top.lead">Importá el respaldo del APK y mirá mapas, KPIs, batería y salud del pack. Nada sale de tu navegador.</p>
           </div>
           <div class="top__actions">
-            <a class="github-link" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub: código fuente" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
+            <a class="github-link" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub: repositorio (versiones hasta v1.1.25)" title="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
             <button class="btn btn--small" type="button" id="lang-toggle" aria-label="Cambiar idioma">English</button>
             <label class="btn btn--orange" for="import-files" data-i18n="top.import">Importar respaldo / viajes</label>
             <input type="file" id="import-files" accept="application/json,.json" multiple style="display:none" />
@@ -230,12 +230,12 @@
         </div>
 
         <div class="stats" id="stats"></div>
-        <p class="drop-hint" id="importar" data-i18n-html="drop.hint">Arrastrá acá un respaldo del APK (<code>xt5control-backup-YYYYMMDD.json</code>), viajes sueltos o un respaldo de la PC vieja.</p>
+        <p class="drop-hint" id="importar" data-i18n-html="drop.hint">Arrastrá acá un respaldo del APK (<code>xt5control-backup-YYYYMMDD.json</code>), viajes sueltos o un respaldo de una versión anterior.</p>
         <div id="content"></div>
         <div class="bottom-grid" id="bottom"></div>
         <p class="footnote" data-i18n-html="foot.main">
           XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado ·
-          <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a>
+          <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub (MIT hasta v1.1.25)</a>
           · Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a>
           · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>
         </p>
@@ -276,8 +276,8 @@
             'top.import': 'Importar respaldo / viajes',
             'top.export': 'Exportar respaldo',
             'top.refresh': 'Actualizar',
-            'drop.hint': 'Arrastrá acá un respaldo del APK (<code>xt5control-backup-YYYYMMDD.json</code>), viajes sueltos o un respaldo de la PC vieja.',
-            'foot.main': 'XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>',
+            'drop.hint': 'Arrastrá acá un respaldo del APK (<code>xt5control-backup-YYYYMMDD.json</code>), viajes sueltos o un respaldo de una versión anterior.',
+            'foot.main': 'XT5 Control · Panel web (PWA) · Funciona sin instalar nada y sin conexión una vez cargado · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub (MIT hasta v1.1.25)</a> · Diseñado por <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>',
             'foot.donate': 'Donación voluntaria por alias o dirección (copiá y transferí desde tu billetera o exchange): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copiar alias</button> · <strong>AstroPay</strong> usuario y alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copiar alias</button> · <strong>USDT</strong> (Ethereum ERC20 / Polygon MATIC / BEP20) <code style="word-break:break-all;overflow-wrap:anywhere">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code> <button class="btn alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80">Copiar dirección</button>',
             'alias.copy': 'Copiar alias',
             'alias.copyAddress': 'Copiar dirección',
@@ -374,8 +374,8 @@
             'top.import': 'Import backup / trips',
             'top.export': 'Export backup',
             'top.refresh': 'Refresh',
-            'drop.hint': 'Drag here an APK backup (<code>xt5control-backup-YYYYMMDD.json</code>), individual trips or an old PC backup.',
-            'foot.main': 'XT5 Control · Web panel (PWA) · Works with nothing to install and offline once loaded · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">Open source</a> · Designed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>',
+            'drop.hint': 'Drag here an APK backup (<code>xt5control-backup-YYYYMMDD.json</code>), individual trips or a backup from an earlier version.',
+            'foot.main': 'XT5 Control · Web panel (PWA) · Works with nothing to install and offline once loaded · <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub (MIT up to v1.1.25)</a> · Designed by <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">SansebaTech AR</a> · <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>',
             'foot.donate': 'Voluntary donation by alias or address (copy and transfer from your wallet or exchange): <strong>Mercado Pago</strong> <code>ignasanse</code> <button class="btn alias-copy" type="button" data-copy-alias="ignasanse">Copy alias</button> · <strong>AstroPay</strong> user and alias <code>isanseba</code> <button class="btn alias-copy" type="button" data-copy-alias="isanseba">Copy alias</button> · <strong>USDT</strong> (Ethereum ERC20 / Polygon MATIC / BEP20) <code style="word-break:break-all;overflow-wrap:anywhere">0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80</code> <button class="btn alias-copy" type="button" data-copy-alias="0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80">Copy address</button>',
             'alias.copy': 'Copy alias',
             'alias.copyAddress': 'Copy address',

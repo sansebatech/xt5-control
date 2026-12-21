@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentation · XT5 Control</title>
-  <meta name="description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
+  <meta name="description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and development checks." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#07090b" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Documentation · XT5 Control" />
-  <meta property="og:description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
+  <meta property="og:description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and development checks." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -148,6 +148,16 @@
             <figure class="frame-shot frame-shot--wide"><img src="../../capturas/en/pc-panel.png" width="1280" height="800" loading="lazy" alt="XT5 Control PC mode with tabs"><figcaption>Tabbed PC mode: the computer shows trips, live status and the planner served by the phone.</figcaption></figure>
           </div>
         </div>
+        <div class="split split--reverse">
+          <div class="split__copy">
+            <span class="kicker">Desktop web app</span>
+            <h3>Own dashboard at /app/</h3>
+            <p>The limited web version adds a desktop dashboard with side navigation, status, energy, controls, bounded map with search, shortcuts, parking, frequent places and recent trips or saved routes. It works in Spanish and English, light/dark theme, and does not record with the screen off, reroute in the background or store full offline tiles.</p>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--wide"><img src="../../capturas/en/app-web.png" width="1440" height="900" loading="lazy" alt="Desktop XT5 Control web app with status dashboard"><figcaption>Desktop web app: status, energy, controls, bounded map and shortcuts.</figcaption></figure>
+          </div>
+        </div>
       </section>
 
       <section class="docs-section" id="modo-pc" data-reveal>
@@ -214,7 +224,7 @@
       <section class="docs-section" id="mapa-offline" data-reveal>
         <span class="kicker">4 · Offline map</span>
         <h2>Pick an area on the map (no catalog or embedded maps)</h2>
-        <p class="lead docs-lead">The base APK ships no maps: it weighs about 11.5 MB and opens on a general view of Argentina. For offline use, save the area where you ride directly from the map.</p>
+        <p class="lead docs-lead">The base APK ships no maps: it weighs about 10.9 MB and opens on a general view of Argentina. For offline use, save the area where you ride directly from the map.</p>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>How to save an area</h3>
@@ -394,13 +404,14 @@
         <ul class="docs-steps">
           <li>When opened with a connection the app checks <code>updates.json</code> and shows the changes if a new version is available; notes are shown as complete sentences, in Spanish or English.</li>
           <li>In <strong>Settings → Optional updates</strong> you see the installed version, changes, the download button and previous versions.</li>
-          <li>Full history on the <a href="../../en/changelog/" data-nav>Changelog</a> page and in the repository.</li>
+          <li>Full history on the <a href="../../en/changelog/" data-nav>Changelog</a> page and in the release notes on GitHub Releases.</li>
         </ul>
       </section>
 
       <section class="docs-section" id="compilar" data-reveal>
         <span class="kicker">11 · Build and test</span>
-        <h2>From source</h2>
+        <h2>Development and checks</h2>
+        <p class="lead docs-lead">The source code of newer versions is private; the public repository keeps versions up to v1.1.25 under the MIT license. These are the checks run during development:</p>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Web, site and tests</h3>
@@ -424,12 +435,12 @@ gradlew.bat testDebugUnitTest assembleDebug
 
       <section class="docs-section" id="proyecto" data-reveal>
         <span class="kicker">12 · Project and donations</span>
-        <h2>Open source, independent and free</h2>
+        <h2>Independent, free and with MIT versions</h2>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Repository</h3>
             <p>Versions up to v1.1.25 are published at <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">github.com/sansebatech/xt5-control</a> under the MIT license; new development is private. The app includes React/Capacitor, Android Java plugin and services, native offline routing engine, embedded PC mode and documentation.</p>
-            <p>Found a bug or have a suggestion? Write to us on <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a> (short form, Spanish or English). In the app go to <strong>Settings → Project → Report a bug or suggestion</strong>; you can attach the diagnostic report, which does not include tokens or your exact location.</p>
+            <p>Found a bug or have a suggestion? Write to us on <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a> (short form, Spanish or English). In the app go to <strong>Settings → Data → Diagnostics and support → Report a bug or suggestion</strong>; you can attach the diagnostic report, which does not include tokens or your exact location.</p>
             <div class="actions">
               <a class="btn btn--primary" href="../../en/descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Download APK</a>
               <a class="btn" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>GitHub</a>

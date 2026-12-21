@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentación · XT5 Control</title>
-  <meta name="description" content="Guía de XT5 Control v1.3.0: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y compilación." />
+  <meta name="description" content="Guía de XT5 Control v1.3.0: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y verificaciones." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#07090b" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="es_AR" />
   <meta property="og:title" content="Documentación · XT5 Control" />
-  <meta property="og:description" content="Guía de XT5 Control v1.3.0: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y compilación." />
+  <meta property="og:description" content="Guía de XT5 Control v1.3.0: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y verificaciones." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -148,6 +148,16 @@
             <figure class="frame-shot frame-shot--wide"><img src="../capturas/es/pc-panel.png" width="1280" height="800" loading="lazy" alt="Modo PC de XT5 Control con pestañas"><figcaption>Modo PC con pestañas: la PC muestra viajes, estado en vivo y el planificador servidos por el teléfono.</figcaption></figure>
           </div>
         </div>
+        <div class="split split--reverse">
+          <div class="split__copy">
+            <span class="kicker">App web en escritorio</span>
+            <h3>Panel propio en /app/</h3>
+            <p>La versión web limitada suma un panel de escritorio con navegación lateral, estado, energía, controles, mapa acotado con búsqueda, atajos, estacionamiento, lugares frecuentes y últimos viajes o rutas guardadas. Funciona en español e inglés, tema claro/oscuro y no graba con la pantalla apagada, no rerutea en segundo plano ni guarda tiles offline completos.</p>
+          </div>
+          <div class="split__media">
+            <figure class="frame-shot frame-shot--wide"><img src="../capturas/es/app-web.png" width="1440" height="900" loading="lazy" alt="App web de XT5 Control en escritorio con panel de estado"><figcaption>App web en escritorio: estado, energía, controles, mapa acotado y accesos.</figcaption></figure>
+          </div>
+        </div>
       </section>
 
       <section class="docs-section" id="modo-pc" data-reveal>
@@ -214,7 +224,7 @@
       <section class="docs-section" id="mapa-offline" data-reveal>
         <span class="kicker">4 · Mapa offline</span>
         <h2>Elegí una zona en el mapa (sin catálogo ni mapas embebidos)</h2>
-        <p class="lead docs-lead">El APK base no incluye mapas: pesa unos 11,5 MB y arranca en una vista general de Argentina. Para usar sin internet, guardás la zona donde te movés directamente desde el mapa.</p>
+        <p class="lead docs-lead">El APK base no incluye mapas: pesa unos 10,9 MB y arranca en una vista general de Argentina. Para usar sin internet, guardás la zona donde te movés directamente desde el mapa.</p>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Cómo guardar una zona</h3>
@@ -394,13 +404,14 @@
         <ul class="docs-steps">
           <li>Al abrir con conexión la app consulta <code>updates.json</code> y muestra las novedades si hay una versión nueva; las notas se muestran por oración completa, en español o inglés.</li>
           <li>En <strong>Ajustes → Actualizaciones opcionales</strong> ves la versión instalada, los cambios, el botón de descarga y versiones anteriores.</li>
-          <li>El historial completo está en <a href="../novedades/" data-nav>Novedades</a> y en el repositorio.</li>
+          <li>El historial completo está en <a href="../novedades/" data-nav>Novedades</a> y en las notas de cada release en GitHub Releases.</li>
         </ul>
       </section>
 
       <section class="docs-section" id="compilar" data-reveal>
         <span class="kicker">11 · Compilar y probar</span>
-        <h2>Desde el código fuente</h2>
+        <h2>Desarrollo y verificaciones</h2>
+        <p class="lead docs-lead">El código fuente de las versiones nuevas es privado; el repositorio público conserva hasta v1.1.25 bajo licencia MIT. Estas son las verificaciones que se ejecutan durante el desarrollo:</p>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Web, sitio y tests</h3>
@@ -424,12 +435,12 @@ gradlew.bat testDebugUnitTest assembleDebug
 
       <section class="docs-section" id="proyecto" data-reveal>
         <span class="kicker">12 · Proyecto y donaciones</span>
-        <h2>Open source, independiente y gratuito</h2>
+        <h2>Independiente, gratuito y con versiones MIT</h2>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Repositorio</h3>
             <p>Las versiones hasta v1.1.25 están publicadas en <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">github.com/sansebatech/xt5-control</a> bajo licencia MIT; el desarrollo nuevo es privado. La app incluye React/Capacitor, plugin y servicios Android en Java, motor de ruteo offline, Modo PC embebido y documentación.</p>
-            <p>¿Encontraste un error o tenés una sugerencia? Escribinos en <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a> (formulario corto, en español o inglés). En la app está en <strong>Ajustes → Proyecto → Reportar error o sugerencia</strong>; podés adjuntar el diagnóstico, que no incluye tokens ni tu ubicación exacta.</p>
+            <p>¿Encontraste un error o tenés una sugerencia? Escribinos en <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">GitHub Issues</a> (formulario corto, en español o inglés). En la app está en <strong>Ajustes → Datos → Diagnóstico y soporte → Reportar error o sugerencia</strong>; podés adjuntar el diagnóstico, que no incluye tokens ni tu ubicación exacta.</p>
             <div class="actions">
               <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Descargar APK</a>
               <a class="btn" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>GitHub</a>

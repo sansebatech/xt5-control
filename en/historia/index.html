@@ -87,7 +87,7 @@
       <div class="page-head">
         <span class="kicker">Story</span>
         <h1>Why XT5 Control exists</h1>
-        <p class="lead">The story started with a Vortex XT5 Dual Pro that was loved at first sight, and with the disappointment of downloading several apps to connect it and having none recognize it. It is not an official app or a Vortex product: it is an independent, open tool built around one specific scooter.</p>
+        <p class="lead">The story started with a Vortex XT5 Dual Pro that was loved at first sight, and with the disappointment of downloading several apps to connect it and having none recognize it. It is not an official app or a Vortex product: it is an independent tool built around one specific scooter.</p>
       </div>
 
       <section data-reveal>
@@ -165,7 +165,7 @@
             <h2>From Bluetooth frames to the full trip</h2>
             <p>With the device identified, the next step was reading what the scooter sent: capturing EROBOT module frames and understanding each byte. Battery, voltage, odometer, modes, lights, brake, traction and lock bit were confirmed live. It was also confirmed that the XT5 ignores write commands, so the app can only read.</p>
             <p>Then came the XT5 physical model, calibrated from the datasheet and real rides. On top of it sit the planner for custom trips, offline maps for an area picked on the map, the screen-off trip service, voice, automatic A* rerouting, consumption and battery health tracking, the experimental parking watch and the PC panel.</p>
-            <p>Version 1.3.0 fixes the alarm siren so tapping “Silence” or turning it off also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</p>
+            <p>Today the app adds a desktop web app, PC mode Status v3, post-trip debrief, BLE monitor, navigation with speed limits, learning dashboard and the v3 skin; the alarm siren can be silenced and also stops the repeating vibration on Android 12+ (tested on OPPO/ColorOS).</p>
           </div>
           <div class="split__media">
             <div class="flow-diagram">
@@ -249,12 +249,12 @@
       <section data-reveal>
         <div class="split">
           <div class="split__copy">
-            <span class="kicker">Independent and open</span>
+            <span class="kicker">Independent and free</span>
             <h2>No affiliation, no backend, free</h2>
             <p>XT5 Control is not affiliated with Vortex or MAXWHEEL. Brands belong to their owners. The app reads EROBOT telemetry in read-only mode and does not change scooter behavior.</p>
             <p>Versions up to v1.1.25 are published on <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener">GitHub</a> under the MIT license; new development is private. There are no accounts or own servers: data stays on your phone and PC. The project is supported by voluntary donations by alias or address.</p>
             <div class="actions">
-              <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>View repository</a>
+              <a class="btn btn--small" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>GitHub (up to v1.1.25)</a>
               <a class="btn btn--small btn--ghost" href="../privacidad/" data-nav>Read about privacy</a>
             </div>
           </div>
@@ -330,7 +330,7 @@
         </div>
         <ol class="timeline">
           <li><span>v1.0.0 · 2026-12-19</span><b>First Android version</b><p>EROBOT BLE telemetry, screen-off trips, offline maps, voice, favorites and backup.</p></li>
-          <li><span>v1.1.0 · 2026-12-19</span><b>Automatic rerouting and downloadable offline maps</b><p>Native A* rerouting during trips, offline maps without embedded maps, open source and optional updates.</p></li>
+          <li><span>v1.1.0 · 2026-12-19</span><b>Automatic rerouting and downloadable offline maps</b><p>Native A* rerouting during trips, offline maps without embedded maps, published under the MIT license (up to v1.1.25) and optional updates.</p></li>
           <li><span>v1.1.1 · 2026-12-19</span><b>Native desktop app and expandable map</b><p>A single C# .exe for Windows, map matching light or dark theme and an expand button.</p></li>
           <li><span>v1.1.2 · 2026-12-19</span><b>Light theme, location and USDT donations</b><p>Cleaner map, automatic location, “My location” button, contrast fixes and USDT as a donation option.</p></li>
           <li><span>v1.1.3 · 2026-12-19</span><b>Experimental watch and tutorial</b><p>Parking watch service, first-run tutorial, tabbed Settings and PC panel tutorial.</p></li>
@@ -338,7 +338,7 @@
           <li><span>v1.1.5 · 2026-12-20</span><b>Hourly weather, reconnection and consumption per leg</b><p>Forecast at departure time with rain penalty, automatic EROBOT reconnection and Wh/km per leg in the summary.</p></li>
           <li><span>v1.1.7 · 2026-12-20</span><b>Parking mode, calibration and low power</b><p>Parking mode with high-accuracy GPS and return planning; range calibration from real trips and CSV; adaptive GPS/BLE low power; rename offline areas; export and import trips; reminders.</p></li>
           <li><span>v1.1.8 · 2026-12-20</span><b>New vector app icon</b><p>Electric scooter, speedometer arc and location pin designed in code: Android adaptive launcher icon, PWA, favicon, header and splash.</p></li>
-          <li><span>v1.1.9 · 2026-12-20</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and open source project, version changes on install/update, donations page on the site and ES/EN translation review.</p></li>
+          <li><span>v1.1.9 · 2026-12-20</span><b>Cleaner settings, what’s new on open and donations</b><p>Project tab in Settings for donations and the project section (under the MIT license at the time), version changes on install/update, donations page on the site and ES/EN translation review.</p></li>
           <li><span>v1.1.10 · 2026-12-20</span><b>Experimental PC mode, Free trip and a more comfortable map</b><p>Experimental section in Settings with PC mode over Wi-Fi without .exe, more accurate location, Back button that does not close the app, swipe the planner to enlarge the map, highlighted Free trip and offline map improvements.</p></li>
           <li><span>v1.1.11 · 2026-12-20</span><b>Background PC mode, trips planned from the PC and guided tutorial</b><p>Foreground PC mode without QR (address and code), plan trips and repeat past trips from the PC, initial weight and luggage setup, guided tutorial starting with EROBOT connection, emblem loading screen and fixed English new-version notice.</p></li>
           <li><span>v1.1.12 · 2026-12-20</span><b>Free map, PC mode map and M/Brake+M shortcuts</b><p>Interactive Map tab, Leaflet map in PC mode to pick A/B/C points and view trips, M/Brake+M shortcuts, limiter/zero start/cruise/units states and clearer tutorial.</p></li>
@@ -353,15 +353,16 @@
           <li><span>v1.1.23 · 2026-12-20</span><b>Map search, local search bias, smartwatch alerts and honest maintenance</b><p>The Map tab searches places and uses them as destination; searches prioritize your current location; turn alerts work for any smartwatch that receives notifications (1 left, 2 right, 3 arrival), almost instant and clearing themselves after 4 s; demo odometer is no longer saved and maintenance does not invent km. Fixed site encoding.</p></li>
           <li><span>v1.1.24 · 2026-12-20</span><b>Trip fixes from the real ride test</b><p>The arrival cue also fires when reaching the destination even if the actual route is shorter than planned; End trip saves directly without an incomplete confirmation; impossible GPS jumps are discarded; the summary keeps the original plan and does not duplicate legs; the English update notice uses notesEn.</p></li>
           <li><span>v1.1.25 · 2026-12-20</span><b>Enlarged map, trip list and working consumption details</b><p>The Trip tab adds the saved-trips list when no trip is active; maps open full screen and interactive for the active trip and saved trips with Recorded and Plan together or separately; “View consumption” expands real and estimated details; new “Trip data” card; smoothed battery and voltage readings.</p></li>
-          <li><span>v1.3.0 · 2026-12-21</span><b>PC mode with xt5.local, navigation, debrief and v3 skin</b><p>PC mode with the easy address xt5.local:4175 (same Wi‑Fi, no IP or code), navigation with next turn, heading-up map and speed limits, 5-tab settings, landscape dashboard with widgets, post-trip debrief, learning dashboard, BLE monitor, waist-bag mode and new v3 skin. Fewer redundant texts and no duplicated cell bar.</p></li>
+          <li><span>v1.2.0 · 2026-12-21</span><b>PC mode with xt5.local, navigation, debrief and v3 skin</b><p>PC mode with the easy address xt5.local:4175 (same Wi‑Fi, no IP or code), navigation with next turn, heading-up map and speed limits, 5-tab settings, landscape dashboard with widgets, post-trip debrief, learning dashboard, BLE monitor, waist-bag mode and new v3 skin. Fewer redundant texts and no duplicated cell bar.</p></li>
+          <li><span>v1.3.0 · 2026-12-21</span><b>Desktop web app, PC mode Status v3 and clearer buttons</b><p>The web app at /app/ adds its own desktop dashboard (side navigation, status, energy, controls, bounded map, shortcuts and trips); PC mode debuts Status v3, filterable Trips, two-column Plan and Planned trips; the Garage highlights Plan trip, Free trip and parking; clearer buttons and Connect/Disconnect labels.</p></li>
         </ol>
       </section>
 
       <section data-reveal>
         <div class="cta-band">
           <div>
-            <h2>Follow the story in the code</h2>
-            <p>Changes, pending work and technical decisions live in the repository. You can also report a bug or suggestion.</p>
+            <h2>Follow the updates</h2>
+            <p>Release notes are on the Changelog page and GitHub Releases. Versions up to v1.1.25 remain available on GitHub; you can also report a bug or suggestion.</p>
           </div>
           <div class="actions">
             <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Download APK</a>
