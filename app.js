@@ -340,91 +340,59 @@
         newView.querySelectorAll('.feature-tabs').forEach(function (l) { delete l.dataset.ready; });
         initFeatureTabs(newView);
 
-        // Cambios de documento y shell.
+        // Cambios de documento y shell (el idioma también actualiza rail, topbar, dock y pie).
         document.title = doc.title;
-        var metaDesc = document.querySelector('meta[name="description"]');
-        var newDesc = doc.querySelector('meta[name="description"]');
-        if (metaDesc && newDesc) metaDesc.setAttribute('content', newDesc.getAttribute('content') || '');
+        document.querySelectorAll('meta[name], meta[property]').forEach(function (meta) {
+          var name = meta.getAttribute('name');
+          var prop = meta.getAttribute('property');
+          var sel = name ? 'meta[name="' + name + '"]' : 'meta[property="' + prop + '"]';
+          var next = doc.querySelector(sel);
+          if (next) meta.setAttribute('content', next.getAttribute('content') || '');
+        });
         var canonical = document.querySelector('link[rel="canonical"]');
         var newCanonical = doc.querySelector('link[rel="canonical"]');
         if (canonical && newCanonical) canonical.setAttribute('href', newCanonical.getAttribute('href') || '');
+        var curAlts = document.querySelectorAll('link[rel="alternate"]');
+        var newAlts = doc.querySelectorAll('link[rel="alternate"]');
+        if (curAlts.length === newAlts.length) {
+          curAlts.forEach(function (link, i) {
+            ['href', 'hreflang'].forEach(function (attr) {
+              if (newAlts[i].hasAttribute(attr)) link.setAttribute(attr, newAlts[i].getAttribute(attr));
+            });
+          });
+        }
+        var curLd = document.querySelectorAll('script[type="application/ld+json"]');
+        var newLd = doc.querySelectorAll('script[type="application/ld+json"]');
+        if (curLd.length === newLd.length) {
+          curLd.forEach(function (script, i) { script.textContent = newLd[i].textContent; });
+        }
         root.lang = doc.documentElement.lang || root.lang;
         document.body.dataset.page = doc.body.dataset.page || '';
         document.body.dataset.lang = doc.body.dataset.lang || currentLang();
         document.body.dataset.route = doc.body.dataset.route || targetRoute;
-        var crumb = document.querySelector('[data-crumb]');
-        var newCrumb = doc.querySelector('[data-crumb]');
-        if (crumb && newCrumb) crumb.textContent = newCrumb.textContent;
 
-        // El shell tiene enlaces absolutos; actualizamos solo lo que depende del idioma/ruta.
-        var newLangLink = doc.querySelector('.cc-lang-btn');
-        var curLangLink = document.querySelector('.cc-lang-btn');
-        if (newLangLink && curLangLink) {
-          curLangLink.setAttribute('href', absolutizeUrl(newLangLink.getAttribute('href'), target.href));
-          curLangLink.setAttribute('lang', newLangLink.getAttribute('lang') || '');
-          curLangLink.setAttribute('hreflang', newLangLink.getAttribute('hreflang') || '');
-          curLangLink.textContent = (newLangLink.textContent || '').trim();
-          curLangLink.setAttribute('aria-label', newLangLink.getAttribute('aria-label') || '');
-          curLangLink.setAttribute('title', newLangLink.getAttribute('title') || '');
+        // Reemplazamos los bloques del shell que dependen del idioma o de la ruta.
+        var syncBlock = function (selector) {
+          var cur = document.querySelector(selector);
+          var next = doc.querySelector(selector);
+          if (!cur || !next) return;
+          cur.innerHTML = next.innerHTML;
+          normalizeLinks(cur, target.href);
+        };
+        var newRail = doc.querySelector('.cc-rail');
+        var curRail = document.querySelector('.cc-rail');
+        if (curRail && newRail) {
+          curRail.setAttribute('aria-label', newRail.getAttribute('aria-label') || '');
+          curRail.innerHTML = newRail.innerHTML;
+          normalizeLinks(curRail, target.href);
         }
-        var newCta = doc.querySelector('.cc-cta-btn');
-        var curCta = document.querySelector('.cc-cta-btn');
-        if (newCta && curCta) {
-          curCta.setAttribute('href', absolutizeUrl(newCta.getAttribute('href'), target.href));
-          curCta.textContent = (newCta.textContent || '').trim();
-        }
-        var newTheme = doc.querySelector('[data-theme-toggle]');
-        var curTheme = document.querySelector('[data-theme-toggle]');
-        if (newTheme && curTheme) {
-          ['data-label-light', 'data-label-dark'].forEach(function (attr) {
-            if (newTheme.hasAttribute(attr)) curTheme.setAttribute(attr, newTheme.getAttribute(attr));
-          });
-        }
+        syncBlock('.cc-topbar');
+        syncBlock('.cc-more-sheet__panel');
+        syncBlock('.cc-mobile-dock');
+        syncBlock('.cc-statusbar');
         var newSkip = doc.querySelector('a.skip');
         var curSkip = document.querySelector('a.skip');
         if (newSkip && curSkip) curSkip.textContent = newSkip.textContent;
-        var newMoreTitle = doc.querySelector('#cc-more-title');
-        var curMoreTitle = document.querySelector('#cc-more-title');
-        if (newMoreTitle && curMoreTitle) curMoreTitle.textContent = newMoreTitle.textContent;
-        var newMore = doc.querySelector('[data-more-sheet] .cc-more-sheet__grid');
-        var curMore = document.querySelector('[data-more-sheet] .cc-more-sheet__grid');
-        if (newMore && curMore) {
-          curMore.innerHTML = newMore.innerHTML;
-          normalizeLinks(curMore, target.href);
-        }
-        // Enlaces del rail: href absolutos ya son estables; solo actualizamos si el idioma cambió.
-        var newRail = doc.querySelector('.cc-rail');
-        var curRail = document.querySelector('.cc-rail');
-        if (newRail && curRail) {
-          var newLinks = newRail.querySelectorAll('.cc-nav-link');
-          var curLinks = curRail.querySelectorAll('.cc-nav-link');
-          if (newLinks.length === curLinks.length) {
-            curLinks.forEach(function (a, i) {
-              a.setAttribute('href', absolutizeUrl(newLinks[i].getAttribute('href'), target.href));
-            });
-          }
-          var newFoot = newRail.querySelector('.cc-rail-foot');
-          var curFoot = curRail.querySelector('.cc-rail-foot');
-          if (newFoot && curFoot) {
-            curFoot.innerHTML = newFoot.innerHTML;
-            normalizeLinks(curFoot, target.href);
-          }
-        }
-        var newDock = doc.querySelector('.cc-mobile-dock');
-        var curDock = document.querySelector('.cc-mobile-dock');
-        if (newDock && curDock) {
-          var newDockLinks = newDock.querySelectorAll('a');
-          var curDockLinks = curDock.querySelectorAll('a');
-          newDockLinks.forEach(function (a, i) {
-            if (curDockLinks[i]) curDockLinks[i].setAttribute('href', absolutizeUrl(a.getAttribute('href'), target.href));
-          });
-          var newMoreBtn = newDock.querySelector('[data-more-toggle] span');
-          var curMoreBtn = curDock.querySelector('[data-more-toggle] span');
-          if (newMoreBtn && curMoreBtn) curMoreBtn.textContent = newMoreBtn.textContent;
-        }
-        var newStatus = doc.querySelector('.cc-statusbar');
-        var curStatus = document.querySelector('.cc-statusbar');
-        if (newStatus && curStatus) curStatus.innerHTML = newStatus.innerHTML;
 
         // Animación de cambio de vista.
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
