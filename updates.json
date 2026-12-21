@@ -1,7 +1,17 @@
 {
-  "latest": "1.3.0",
-  "latestPc": "1.3.0",
+  "latest": "1.3.1",
+  "latestPc": "1.3.1",
   "releases": [
+    {
+      "version": "1.3.1",
+      "date": "2026-12-21",
+      "channel": "android",
+      "notes": "Grabación a prueba de cierres con checkpoint y recuperación tras cierre o reinicio, app web depurada con tutorial propio de 6 pasos, estacionamiento automático al terminar viaje, zona offline automática, coherencia de licencia y textos en toda la app.",
+      "notesEn": "Crash-safe trip recording with checkpoint and recovery after a close or reboot, trimmed web app with its own 6-step tutorial, automatic parking when a trip ends, automatic offline area, and consistent license and wording across the app.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.3.1/xt5-control-1.3.1.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10953550
+    },
     {
       "version": "1.3.0",
       "date": "2026-12-21",

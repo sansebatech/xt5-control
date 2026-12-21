@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentation · XT5 Control</title>
-  <meta name="description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and development checks." />
+  <meta name="description" content="XT5 Control v1.3.1 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and development checks." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#07090b" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Documentation · XT5 Control" />
-  <meta property="og:description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and development checks." />
+  <meta property="og:description" content="XT5 Control v1.3.1 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and development checks." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.3.0</b></div>
+          <div><span>Version</span><b>v1.3.1</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -85,10 +85,10 @@
           <div class="cc-view" data-view="docs">
 
       <div class="page-head">
-        <span class="kicker">Documentation · v1.3.0 · December 2026</span>
+        <span class="kicker">Documentation · v1.3.1 · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Free app; donations are optional. Versions up to v1.1.25 are published under the MIT license and new development is private.</p>
-        <div class="note"><strong>New in v1.3.0:</strong> desktop web app with its own dashboard (side navigation, status, energy, controls, bounded map, shortcuts and recent trips); PC mode Status v3 with filterable Trips, two-column Plan and Planned trips; Garage with Plan trip and Free trip on top, redesigned parking and clearer buttons; Connect/Disconnect labels.</div>
+        <div class="note"><strong>New in v1.3.1:</strong> crash-safe recording (checkpoint every few seconds and recovery if Android closes the service or the phone reboots); trimmed web app with only what works in the browser and its own 6-step tutorial; automatic parking when a trip ends; automatic offline area; consistent license and wording across the app and site.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -130,10 +130,10 @@
           </article>
           <article class="docs-card">
             <h3>Web version (limited)</h3>
-            <p>The web app at <code>/app/</code> remains available to try the interface or plan in the browser; on desktop it uses its own dashboard with side navigation, status, energy, controls, a bounded map, shortcuts and saved trips/routes. The old PWA panel at <code>/panel/</code> stays as a fallback tool to review a JSON backup in the browser. Neither replaces the APK or PC mode.</p>
+            <p>The web app at <code>/app/</code> lets you use in the browser only what works without Android: Garage/Status (Web Bluetooth in Chrome or Edge, or demo mode), Map, Route to plan, save and export routes, and Settings with look, reserve, weight and gear, frequent places, scooter monitor, local backup and project. The old PWA panel at <code>/panel/</code> stays as a fallback tool to review a JSON backup in the browser. Neither replaces the APK or PC mode.</p>
             <ul>
-              <li>Does not record with the screen off or reroute in the background.</li>
-              <li>Does not store full offline tiles.</li>
+              <li>No Trip tab or background recording.</li>
+              <li>No downloadable offline maps, native voice/alerts or PC mode.</li>
               <li>For the PC, use PC mode from the phone instead.</li>
             </ul>
           </article>
@@ -152,7 +152,7 @@
           <div class="split__copy">
             <span class="kicker">Desktop web app</span>
             <h3>Own dashboard at /app/</h3>
-            <p>The limited web version adds a desktop dashboard with side navigation, status, energy, controls, bounded map with search, shortcuts, parking, frequent places and recent trips or saved routes. It works in Spanish and English, light/dark theme, and does not record with the screen off, reroute in the background or store full offline tiles.</p>
+            <p>The web version uses a desktop dashboard with side navigation, status, energy, controls, bounded map with search, shortcuts, parking, frequent places and saved routes. In Garage/Status telemetry comes over Web Bluetooth (Chrome or Edge) or demo mode; Map and Route let you search, plan, save and export routes; Settings shows only what works on the web: look, reserve, weight, frequent places, scooter monitor, backup and project. On first open it shows a 6-step web tutorial (Connect, Garage, Map, Route, Settings and what you can do on the web) that can be reopened anytime from the Tutorial button in the dashboard, the help icon in the header or Settings → Project → Help and tutorial. It works in Spanish and English, light/dark theme, with no Trip tab, no background recording, no downloadable offline maps, no native voice/alerts and no PC mode.</p>
           </div>
           <div class="split__media">
             <figure class="frame-shot frame-shot--wide"><img src="../../capturas/en/app-web.png" width="1440" height="900" loading="lazy" alt="Desktop XT5 Control web app with status dashboard"><figcaption>Desktop web app: status, energy, controls, bounded map and shortcuts.</figcaption></figure>
@@ -224,7 +224,7 @@
       <section class="docs-section" id="mapa-offline" data-reveal>
         <span class="kicker">4 · Offline map</span>
         <h2>Pick an area on the map (no catalog or embedded maps)</h2>
-        <p class="lead docs-lead">The base APK ships no maps: it weighs about 10.9 MB and opens on a general view of Argentina. For offline use, save the area where you ride directly from the map.</p>
+        <p class="lead docs-lead">The base APK ships no maps: it weighs about 11.0 MB and opens on a general view of Argentina. For offline use, save the area where you ride directly from the map.</p>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>How to save an area</h3>
@@ -234,6 +234,7 @@
               <li>Name the area and tap <strong>Save offline area</strong>. The app requests streets and places from OpenStreetMap (Overpass) and downloads PNG tiles to the phone.</li>
               <li>Limit: up to 1200 tiles and ~1200 km² (~0.12 deg²). In large areas fewer zoom levels are saved automatically (for example 15/14 instead of 16) without losing streets, places or routing.</li>
               <li>Save several areas, rename them, see date, size, coverage and max zoom, switch the active one or delete them.</li>
+              <li>With several saved areas, when you get a location the APK automatically activates the one covering that place (keeps the active one if it already covers it; otherwise picks the smallest containing it) and tells you.</li>
             </ul>
           </article>
           <article class="docs-card">
@@ -282,6 +283,7 @@
             <h3>During the trip</h3>
             <ul>
               <li>Tapping <strong>Start trip</strong> (or <strong>Free trip</strong> in Garage) starts a foreground service that records GPS, battery and voltage with the screen off and a fixed notification.</li>
+              <li><strong>Crash-safe recording:</strong> the active trip is saved to a checkpoint every few seconds; if Android kills the service or the phone reboots, the app resumes the same trip on restart or when opened. If too much time passed (more than 15 minutes) since the last checkpoint, it saves the trip as recovered with the <strong>Recovered</strong> badge.</li>
               <li>Voice and vibration turn cues and arrival alerts, with street names when available; ETA per stop.</li>
               <li>The <strong>Trip</strong> tab map can be tapped to open full screen and interactive: it shows your location, the active route and the stops, and lets you drag, pinch or use + / − / fit / <strong>My location</strong>. <strong>Back</strong> or the Android Back button return to the trip.</li>
               <li>If you move more than 28 m away from the route for 3 s while moving, it vibrates, speaks and reroutes with the native A* engine on the offline area, respecting one-way streets and remaining stops.</li>
@@ -317,7 +319,7 @@
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Parking mode</h3>
-            <p>In Garage, <strong>Park here</strong> saves the exact spot with high-accuracy GPS: coordinates, accuracy, time, approximate address and battery. A <strong>P</strong> marker appears on the map with <strong>View on map</strong>, <strong>Directions</strong> (plans the return) and <strong>Delete</strong>. Warns when parking with 20 % battery or less. Experimental parking watch is optional and only arms when the scooter is connected and locked.</p>
+            <p>In Garage, <strong>Park here</strong> saves the exact spot with high-accuracy GPS: coordinates, accuracy, time, approximate address and battery. A <strong>P</strong> marker appears on the map with <strong>View on map</strong>, <strong>Directions</strong> (plans the return) and <strong>Delete</strong>. Warns when parking with 20 % battery or less. Experimental parking watch is optional and only arms when the scooter is connected and locked. Also, when a trip with valid GPS ends, parking is automatically saved at the last point.</p>
           </article>
           <article class="docs-card">
             <h3>Adaptive low power</h3>
@@ -392,7 +394,7 @@
               <li>No accounts and no own backend. PC mode uses only your local network.</li>
               <li>Online services: OpenFreeMap/OpenStreetMap (map), BRouter (routing), OSRM (stop order), Photon (search), Open-Meteo (weather), Overpass (streets and places when saving an area), GitHub (updates and issues).</li>
               <li>Copyable diagnostic report in Settings → Data: permissions, BLE, GPS, trips, maps and recent errors without tokens or exact location.</li>
-              <li>The web version and PWA panel store data only in browser IndexedDB.</li>
+              <li>The web version stores data in browser localStorage and the PWA panel in IndexedDB.</li>
             </ul>
           </article>
         </div>
@@ -480,7 +482,7 @@ gradlew.bat testDebugUnitTest assembleDebug
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.3.0</span>
+          <span>XT5 Control · v1.3.1</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

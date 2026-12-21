@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentación · XT5 Control</title>
-  <meta name="description" content="Guía de XT5 Control v1.3.0: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y verificaciones." />
+  <meta name="description" content="Guía de XT5 Control v1.3.1: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y verificaciones." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#07090b" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="es_AR" />
   <meta property="og:title" content="Documentación · XT5 Control" />
-  <meta property="og:description" content="Guía de XT5 Control v1.3.0: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y verificaciones." />
+  <meta property="og:description" content="Guía de XT5 Control v1.3.1: instalación del APK, Modo PC desde el navegador, mapa offline por zona, rutas, viajes con pantalla apagada, atajos del XT5, respaldo y verificaciones." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/docs/app.html" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Versión</span><b>v1.3.0</b></div>
+          <div><span>Versión</span><b>v1.3.1</b></div>
           <div><span>App</span><b>Gratuita</b></div>
         </div>
         <div class="cc-rail-links">
@@ -85,10 +85,10 @@
           <div class="cc-view" data-view="docs">
 
       <div class="page-head">
-        <span class="kicker">Documentación · v1.3.0 · Diciembre 2026</span>
+        <span class="kicker">Documentación · v1.3.1 · Diciembre 2026</span>
         <h1>XT5 Control: app Android con Modo PC para tu Vortex XT5</h1>
         <p class="lead">Guía de uso y referencia técnica. Proyecto independiente, no afiliado a Vortex ni MAXWHEEL. App gratuita; las donaciones son opcionales. Las versiones hasta v1.1.25 están publicadas bajo licencia MIT y el desarrollo nuevo es privado.</p>
-        <div class="note"><strong>Novedades v1.3.0:</strong> app web de escritorio con panel propio (navegación lateral, estado, energía, controles, mapa acotado, atajos y últimos viajes); Modo PC Status v3 con Viajes filtrables, Planificar en dos columnas y Programados; Garaje con Planear viaje y Viaje libre arriba, estacionamiento rediseñado y botones más evidentes; conexión Conectar/Desconectar.</div>
+        <div class="note"><strong>Novedades v1.3.1:</strong> grabación a prueba de cierres (checkpoint cada pocos segundos y recuperación si Android cierra el servicio o se reinicia el teléfono); app web depurada con solo lo que funciona en el navegador y tutorial propio de 6 pasos; estacionamiento automático al terminar un viaje; zona offline automática; licencia y textos coherentes en toda la app y el sitio.</div>
         <nav class="docs-toc" aria-label="Secciones de la documentación">
           <a href="#inicio">1. Qué incluye<small>APK, Modo PC y versión web</small></a>
           <a href="#modo-pc">2. Modo PC<small>Tu teléfono como servidor para la PC</small></a>
@@ -130,10 +130,10 @@
           </article>
           <article class="docs-card">
             <h3>Versión web (limitada)</h3>
-            <p>La app web en <code>/app/</code> sigue disponible para probar la interfaz o planificar en el navegador; en escritorio usa un panel propio con navegación lateral, estado, energía, controles, mapa acotado, atajos y viajes/rutas guardadas. El antiguo panel PWA en <code>/panel/</code> queda como herramienta de respaldo para revisar un JSON en el navegador. Ninguno reemplaza al APK ni al Modo PC.</p>
+            <p>La app web en <code>/app/</code> permite usar en el navegador solo lo que funciona sin Android: Garaje/Estado (Web Bluetooth en Chrome o Edge, o modo demo), Mapa, Ruta para planificar, guardar y exportar rutas, y Ajustes con apariencia, reserva, peso y equipaje, lugares frecuentes, monitor del scooter, respaldo local y proyecto. El antiguo panel PWA en <code>/panel/</code> queda como herramienta de respaldo para revisar un JSON en el navegador. Ninguno reemplaza al APK ni al Modo PC.</p>
             <ul>
-              <li>No graba con la pantalla apagada ni rerutea en segundo plano.</li>
-              <li>No guarda tiles offline completos.</li>
+              <li>Sin pestaña Viaje ni grabación en segundo plano.</li>
+              <li>Sin mapas offline descargables, voz/avisos nativos ni Modo PC.</li>
               <li>Para la PC conviene usar el Modo PC desde el teléfono.</li>
             </ul>
           </article>
@@ -152,7 +152,7 @@
           <div class="split__copy">
             <span class="kicker">App web en escritorio</span>
             <h3>Panel propio en /app/</h3>
-            <p>La versión web limitada suma un panel de escritorio con navegación lateral, estado, energía, controles, mapa acotado con búsqueda, atajos, estacionamiento, lugares frecuentes y últimos viajes o rutas guardadas. Funciona en español e inglés, tema claro/oscuro y no graba con la pantalla apagada, no rerutea en segundo plano ni guarda tiles offline completos.</p>
+            <p>La versión web usa un panel de escritorio con navegación lateral, estado, energía, controles, mapa acotado con búsqueda, atajos, estacionamiento, lugares frecuentes y rutas guardadas. En Garaje/Estado la telemetría llega por Web Bluetooth (Chrome o Edge) o con el modo demo; Mapa y Ruta sirven para buscar, planificar, guardar y exportar rutas; Ajustes muestra solo lo que funciona en la web: apariencia, reserva, peso, lugares frecuentes, monitor del scooter, respaldo y proyecto. La primera vez que se abre muestra un tutorial web de 6 pasos (Conectar, Garaje, Mapa, Ruta, Ajustes y qué podés hacer en la web) y se puede volver a ver cuando quieras desde el botón Tutorial del panel, el ícono de ayuda del encabezado o Ajustes → Proyecto → Ayuda y tutorial. Funciona en español e inglés, tema claro/oscuro, sin pestaña Viaje, sin grabación en segundo plano, sin mapas offline descargables, sin voz/avisos nativos y sin Modo PC.</p>
           </div>
           <div class="split__media">
             <figure class="frame-shot frame-shot--wide"><img src="../capturas/es/app-web.png" width="1440" height="900" loading="lazy" alt="App web de XT5 Control en escritorio con panel de estado"><figcaption>App web en escritorio: estado, energía, controles, mapa acotado y accesos.</figcaption></figure>
@@ -224,7 +224,7 @@
       <section class="docs-section" id="mapa-offline" data-reveal>
         <span class="kicker">4 · Mapa offline</span>
         <h2>Elegí una zona en el mapa (sin catálogo ni mapas embebidos)</h2>
-        <p class="lead docs-lead">El APK base no incluye mapas: pesa unos 10,9 MB y arranca en una vista general de Argentina. Para usar sin internet, guardás la zona donde te movés directamente desde el mapa.</p>
+        <p class="lead docs-lead">El APK base no incluye mapas: pesa unos 11,0 MB y arranca en una vista general de Argentina. Para usar sin internet, guardás la zona donde te movés directamente desde el mapa.</p>
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Cómo guardar una zona</h3>
@@ -234,6 +234,7 @@
               <li>Nombrá la zona y tocá <strong>Guardar zona offline</strong>. La app pide calles y lugares a OpenStreetMap (Overpass) y descarga los tiles PNG al teléfono.</li>
               <li>Límite: hasta 1200 tiles y ~1200 km² (~0,12 grados²). En zonas grandes se guardan automáticamente menos niveles de zoom (por ejemplo 15/14 en vez de 16) sin perder calles, lugares ni ruteo.</li>
               <li>Podés guardar varias zonas, renombrarlas, ver su fecha, tamaño, cobertura y zoom máximo, activar una o borrarlas.</li>
+              <li>Con varias zonas guardadas, al ubicarte el APK activa sola la que cubre el lugar (mantiene la activa si ya cubre; si no, elige la más chica que lo contiene) y te avisa.</li>
             </ul>
           </article>
           <article class="docs-card">
@@ -282,6 +283,7 @@
             <h3>Durante el viaje</h3>
             <ul>
               <li>Al tocar <strong>Comenzar viaje</strong> (o <strong>Viaje libre</strong> en Garaje) un servicio en primer plano graba GPS, batería y voltaje con la pantalla apagada y una notificación fija.</li>
+              <li><strong>Grabación a prueba de cierres:</strong> el viaje activo se guarda en un checkpoint cada pocos segundos; si Android mata el servicio o se reinicia el teléfono, la app retoma el mismo viaje al reiniciar o al abrirla. Si pasó mucho tiempo (más de 15 minutos) desde el último checkpoint, lo guarda como viaje recuperado con la etiqueta <strong>Recuperado</strong>.</li>
               <li>Indicaciones por voz y vibración para giros y llegada, con nombre de calle cuando está disponible; ETA por parada.</li>
               <li>El mapa de la pestaña <strong>Viaje</strong> se puede tocar para abrirlo a pantalla completa e interactivo: muestra tu ubicación, la ruta activa y las paradas, y permite arrastrar, pellizcar o usar + / − / encuadrar / <strong>Mi ubicación</strong>. <strong>Volver</strong> o el botón Atrás regresan al viaje.</li>
               <li>Si te alejás más de 28 m de la ruta durante 3 s en movimiento, vibra, avisa por voz y recalcula con A* nativo sobre la zona offline, respetando sentidos únicos y paradas restantes.</li>
@@ -317,7 +319,7 @@
         <div class="grid grid--2">
           <article class="docs-card">
             <h3>Modo estacionamiento</h3>
-            <p>En Garaje, <strong>Estacionar acá</strong> guarda la ubicación exacta con GPS de alta precisión: coordenadas, precisión, hora, dirección aproximada y batería. Aparece un marcador <strong>P</strong> en el mapa con <strong>Ver en mapa</strong>, <strong>Cómo llegar</strong> (planifica el regreso) y <strong>Borrar</strong>. Si la batería está en 20 % o menos avisa al estacionar. La vigilancia experimental al estacionar es opcional y solo se arma si el scooter está conectado y bloqueado.</p>
+            <p>En Garaje, <strong>Estacionar acá</strong> guarda la ubicación exacta con GPS de alta precisión: coordenadas, precisión, hora, dirección aproximada y batería. Aparece un marcador <strong>P</strong> en el mapa con <strong>Ver en mapa</strong>, <strong>Cómo llegar</strong> (planifica el regreso) y <strong>Borrar</strong>. Si la batería está en 20 % o menos avisa al estacionar. La vigilancia experimental al estacionar es opcional y solo se arma si el scooter está conectado y bloqueado. Además, al terminar un viaje con GPS válido el estacionamiento se guarda automáticamente en el último punto.</p>
           </article>
           <article class="docs-card">
             <h3>Bajo consumo adaptativo</h3>
@@ -392,7 +394,7 @@
               <li>No hay cuentas ni backend propio. El Modo PC usa solo tu red local.</li>
               <li>Servicios online: OpenFreeMap/OpenStreetMap (mapa), BRouter (ruteo), OSRM (orden de paradas), Photon (búsqueda), Open-Meteo (clima), Overpass (calles y lugares al guardar una zona), GitHub (actualizaciones e issues).</li>
               <li>Diagnóstico copiable en Ajustes → Datos: permisos, BLE, GPS, viajes, mapas y últimos errores sin tokens ni ubicación exacta.</li>
-              <li>La versión web y el panel PWA guardan datos solo en IndexedDB del navegador.</li>
+              <li>La versión web guarda datos en localStorage del navegador y el panel PWA en IndexedDB.</li>
             </ul>
           </article>
         </div>
@@ -480,7 +482,7 @@ gradlew.bat testDebugUnitTest assembleDebug
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.3.0</span>
+          <span>XT5 Control · v1.3.1</span>
           <span>Proyecto independiente, sin afiliación con Vortex ni MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">
