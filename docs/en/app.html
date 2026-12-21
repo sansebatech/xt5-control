@@ -7,7 +7,7 @@
   <meta name="description" content="XT5 Control v1.2.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="theme-color" content="#0b0c0f" />
+  <meta name="theme-color" content="#07090b" />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
@@ -17,7 +17,7 @@
   <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../../styles.css?v=2a335ea1" />
+  <link rel="stylesheet" href="../../styles.css?v=5402417b" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
@@ -161,15 +161,15 @@
               <li><b>Enable it:</b> on the phone go to the <strong>PC</strong> tab and tap <strong>Start PC mode</strong>.</li>
               <li><b>Same network:</b> connect the PC to the same Wi‑Fi as the phone or to the phone hotspot.</li>
               <li><b>Open the address:</b> in Chrome, Edge or Firefox type <code>xt5.local:4175</code>. There is no IP, IP port or verification code to copy; IP addresses remain only as fallback if your network blocks mDNS.</li>
-              <li><b>Big screen with tabs:</b> the panel is organized into <strong>Status</strong> (live status, chips and latest trips), <strong>Trips</strong> (searchable list, map, replay and debrief), <strong>Plan</strong> (form and map for A, B, C… points) and <strong>Planned</strong> (edit or remove).</li>
+              <li><b>Big screen with tabs:</b> the panel is organized into <strong>Status</strong> (live dashboard with battery, range, energy, controls, active trip and latest trips), <strong>Trips</strong> (list with 7-day and 30-day filters, search, map, replay and debrief), <strong>Plan</strong> (form and map side by side for A, B, C… points) and <strong>Planned</strong> (summary with tags, edit or remove).</li>
               <li><b>Stop it:</b> from the app, from the fixed <strong>Stop PC mode</strong> notification or by force-stopping the app.</li>
             </ol>
           </article>
           <article class="docs-card">
             <h3>What you can do from the PC</h3>
             <ul>
-              <li><strong>Live status:</strong> battery, voltage, speed, odometer, lock, lights and highlighted chips for limiter, zero start, cruise and units when active.</li>
-              <li><strong>Recorded trips:</strong> searchable list, Leaflet map detail with Recorded and Plan, interactive trip replay, trip debrief with events and GPX, CSV or JSON downloads.</li>
+              <li><strong>Live status:</strong> battery ring and estimated range, power and average consumption, energy left, 7-day activity, lock, lights, limiter, zero start, cruise, units, front motor, brake, RSSI signal, active trip and latest trips.</li>
+              <li><strong>Recorded trips:</strong> list sorted by date with 7-day and 30-day filters, search, per-trip metrics, Leaflet map detail with Recorded and Plan, interactive trip replay, debrief with events and GPX, CSV or JSON downloads.</li>
               <li><strong>Plan a trip:</strong> name, priority, round trip, origin, destination and optional A, B, C… stops (up to 6 points). Pick points by clicking the map, dragging markers, searching addresses or pasting <code>lat, lon</code> coordinates.</li>
               <li><strong>From phone to planner:</strong> planned trips appear in the phone PC tab with a counter; tap <strong>Open and calculate</strong> to load them into the real planner and start the trip.</li>
               <li><strong>More complete:</strong> light/dark theme, Spanish/English switch, trip search and total distance, and an <strong>Edit</strong> button on planned trips to change stops, name, priority or round trip.</li>
