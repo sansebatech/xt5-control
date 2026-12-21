@@ -128,7 +128,30 @@
     <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
-  <url><loc>https://sansebatech.github.io/xt5-control/docs/app.html</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://sansebatech.github.io/xt5-control/docs/en/app.html</loc><lastmod>2026-12-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://sansebatech.github.io/xt5-control/app/</loc><lastmod>2026-12-21</lastmod><priority>0.6</priority></url>
+  <url>
+    <loc>https://sansebatech.github.io/xt5-control/docs/app.html</loc>
+    <xhtml:link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sansebatech.github.io/xt5-control/docs/en/app.html</loc>
+    <xhtml:link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/docs/app.html" />
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://sansebatech.github.io/xt5-control/app/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://sansebatech.github.io/xt5-control/panel/</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.5</priority>
+  </url>
 </urlset>
