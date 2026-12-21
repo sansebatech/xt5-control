@@ -227,21 +227,22 @@
         <div class="section-head">
           <div>
             <span class="kicker">How it was tested</span>
-            <h2>A real XT5 and an OPPO A53s</h2>
-            <p>What is confirmed comes from tests with the scooter and the phone, not from assumptions.</p>
+            <h2>A real XT5, an OPPO A53s and a Xiaomi Mi 9T</h2>
+            <p>What is confirmed comes from tests with the scooter and the phones, not from assumptions.</p>
           </div>
         </div>
         <div class="grid grid--2">
           <article class="card">
-            <span class="card-tag">Confirmed on the street</span>
-            <h3>Telemetry and recording</h3>
+            <span class="card-tag">Confirmed in real tests</span>
+            <h3>Telemetry, maps and PC mode</h3>
             <ul>
               <li>BLE mapping checked against the XT5 screen: battery, odometer, modes and NFC lock.</li>
               <li>Free trip recorded with the screen off and synced to the PC.</li>
               <li>Foreground service, fixed notification, voice and vibration alerts.</li>
-              <li>Custom map area downloaded from the map on the phone.</li>
+              <li>Large custom area (~20×20 km) downloaded from the map, with offline routing verified using the data recorded on the Xiaomi Mi 9T.</li>
+              <li>PC mode tested on a real PC over Wi‑Fi: live status, trips, interactive map, planner and planned trips, with theme and language persisted.</li>
               <li>Parking watch: disconnect alert and test button with banner and vibration.</li>
-              <li>In the real alarm test there was no official alarm frame. A brief voltage drop (53.9 to 53.5 V) was recorded as a heuristic, which is why the feature is still experimental.</li>
+              <li>Locked XT5 alarm: across four real alarm rounds the load was recorded in frame 0x21 (byte 4, values 20–220) together with voltage drops from 53.9 to 53.5 V and from 53.5 to 52.9 V; the alert was tested on the phone and the watch feature is still marked experimental.</li>
             </ul>
           </article>
           <article class="card">
@@ -249,10 +250,8 @@
             <h3>What still needs validation</h3>
             <ul>
               <li>Physical off-route test on the street with the screen off (vibration, voice, notification, ETA and map).</li>
-              <li>Large custom area of about 20 by 20 km with offline routing.</li>
-              <li>Confirm the voltage drop with two or three quiet alarms and tune the threshold.</li>
+              <li>Street tests of auto trip in waist-bag mode: start after 4 s of movement, close after 2 minutes still, turn cues by voice/vibration and cancel from the notification.</li>
               <li>Calibrate range with 10 to 20 real trips exported from Settings → Data → Export all trips.</li>
-              <li>Validate PC mode on different PCs and browsers (Chrome, Edge and Firefox).</li>
             </ul>
           </article>
         </div>

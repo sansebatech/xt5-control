@@ -227,21 +227,22 @@
         <div class="section-head">
           <div>
             <span class="kicker">Cómo se probó</span>
-            <h2>Un XT5 real y un OPPO A53s</h2>
-            <p>Lo que está confirmado salió de pruebas con el scooter y el teléfono, no de suposiciones.</p>
+            <h2>Un XT5 real, un OPPO A53s y un Xiaomi Mi 9T</h2>
+            <p>Lo que está confirmado salió de pruebas con el scooter y los teléfonos, no de suposiciones.</p>
           </div>
         </div>
         <div class="grid grid--2">
           <article class="card">
-            <span class="card-tag">Confirmado en calle</span>
-            <h3>Telemetría y grabación</h3>
+            <span class="card-tag">Confirmado en pruebas reales</span>
+            <h3>Telemetría, mapas y Modo PC</h3>
             <ul>
               <li>Mapeo BLE contrastado contra la pantalla del XT5: batería, odómetro, modos y bloqueo NFC.</li>
               <li>Viaje libre grabado con pantalla apagada y sincronizado a la PC.</li>
               <li>Servicio en primer plano, notificación fija, alertas por voz y vibración.</li>
-              <li>Zona personalizada descargada desde el mapa en el teléfono.</li>
+              <li>Zona personalizada grande (~20×20 km) descargada desde el mapa, con ruteo offline verificado con los datos registrados en el Xiaomi Mi 9T.</li>
+              <li>Modo PC probado en la PC real por Wi‑Fi: estado en vivo, viajes, mapa interactivo, planificador y programados, con tema e idioma persistidos.</li>
               <li>Vigilancia al estacionar: alerta por desconexión y botón de prueba con banner y vibración.</li>
-              <li>En la prueba con alarma real no apareció una trama oficial de alarma. Se registró una caída breve de tensión (53,9 a 53,5 V) como heurística, por eso la función sigue marcada como experimental.</li>
+              <li>Alarma del XT5 bloqueado: en cuatro tandas de alarma real se registró la carga en la trama 0x21 (byte 4, valores 20–220) junto con caídas de tensión de 53,9 a 53,5 V y de 53,5 a 52,9 V; el aviso se probó en el teléfono y la vigilancia sigue marcada como experimental.</li>
             </ul>
           </article>
           <article class="card">
@@ -249,10 +250,8 @@
             <h3>Lo que todavía falta validar</h3>
             <ul>
               <li>Prueba física de desvío con pantalla apagada en calle (vibración, voz, notificación, ETA y mapa).</li>
-              <li>Zona personalizada grande de unos 20 por 20 km con ruteo offline.</li>
-              <li>Confirmar la caída de tensión con dos o tres alarmas quieto y ajustar el umbral.</li>
+              <li>Pruebas de calle del viaje automático en modo riñonera: inicio a los 4 s de movimiento, cierre tras 2 minutos quieto, giros por voz/vibración y cancelación desde la notificación.</li>
               <li>Calibrar la autonomía con 10 a 20 viajes reales exportados desde Ajustes → Datos → Exportar todos los viajes.</li>
-              <li>Validar el Modo PC en distintas PCs y navegadores (Chrome, Edge y Firefox).</li>
             </ul>
           </article>
         </div>
