@@ -68,7 +68,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.3.1</b></div>
+          <div><span>Version</span><b>v1.4.0</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -98,7 +98,7 @@
       <div class="page-head">
         <span class="kicker">Changelog</span>
         <h1>XT5 Control changelog</h1>
-        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.3.1; updates are always optional.</p>
+        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.4.0; updates are always optional.</p>
         <div class="actions">
           <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Go to downloads</a>
           <a class="btn" href="https://github.com/sansebatech/xt5-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>Full changelog on GitHub</a>
@@ -110,8 +110,29 @@
         <li class="changelog-item is-latest">
           <div class="changelog-item__head">
             <div class="changelog-version-row">
-              <span class="changelog-version">v1.3.1</span>
+              <span class="changelog-version">v1.4.0</span>
               <span class="changelog-badge">Latest</span>
+            </div>
+            <time class="changelog-date" datetime="2026-12-21">12/21/2026</time>
+          </div>
+          <h2>GPX import, light theme and learning with weather and zone</h2>
+          <p class="changelog-summary">Major update: import GPX routes and share saved routes, full light theme across the app, persistent manual connection and clearer Settings, learning dashboard with weather and zone, and a site optimized for Argentina searches.</p>
+          <ul class="changelog-points">
+            <li>Import GPX as a route: from Route → Saved routes, load a GPX file (track or route with at least 2 points) and open it with the XT5 physical model (distance, time, arrival battery, profile and map); it stays saved with your routes (up to 20) and uses waypoints as stops when there are at least two.</li>
+            <li>Share saved routes as text with name, points, distance, time, arrival battery, average speed, consumption and link (native share on the APK or clipboard on the web).</li>
+            <li>Full light theme in Trip, Route, the landscape Cockpit (classic dashboard, widgets, live map, editing and side menu) and PC mode; address fields, map backgrounds and text contrast fixed in both themes.</li>
+            <li>Connection: fixed Connect button and persistent manual connection while the app stays open; auto-reconnect on open removed and Settings reorganized (Permissions and battery and Weight and luggage first in General, accordions close when another opens).</li>
+            <li>M button pad shortcuts in Garage (Brake + M first, then taps), configurable interval between watch alerts (40–1500 ms in Settings → Trip) and a Back button with section history that closes modals and accordions before exiting.</li>
+            <li>Learning dashboard with weather and zone: every new trip stores the weather (Open-Meteo), the zone (active offline map or the one covering the location) and the first GPS point; the app and PC mode → Status show consumption by weather (rain, cold, hot, mild) and by zone, with Wh/km in each bar detail.</li>
+            <li>Site and documentation: SEO/GEO for Argentina with complete structured data, expanded FAQ and llms.txt; light and dark screenshots in Spanish and English that follow the site theme; fixed shortcuts table with Brake + M first and “Brake + N taps” labels.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.4.0/xt5-control-1.4.0.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.4.0</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.4.0" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.3.1</span>
+              
             </div>
             <time class="changelog-date" datetime="2026-12-21">12/21/2026</time>
           </div>
@@ -700,7 +721,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.3.1</span>
+          <span>XT5 Control · v1.4.0</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

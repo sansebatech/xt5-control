@@ -1,7 +1,17 @@
 {
-  "latest": "1.3.1",
-  "latestPc": "1.3.1",
+  "latest": "1.4.0",
+  "latestPc": "1.4.0",
   "releases": [
+    {
+      "version": "1.4.0",
+      "date": "2026-12-21",
+      "channel": "android",
+      "notes": "Importar rutas GPX y compartir recorridos guardados, tema claro completo en Viaje, Ruta, Cockpit y Modo PC, conexión manual persistente y Ajustes más claros, atajos de la botonera M en Garaje, intervalo entre avisos del reloj y botón Atrás; dashboard de aprendizaje con clima y zona en la app y en Modo PC; sitio con SEO/GEO para Argentina y capturas claras/oscuras.",
+      "notesEn": "Import GPX routes and share saved routes, full light theme in Trip, Route, Cockpit and PC mode, persistent manual connection and clearer Settings, M button pad shortcuts in Garage, configurable interval between watch alerts and Back button; learning dashboard with weather and zone in the app and PC mode; site with SEO/GEO for Argentina and light/dark screenshots.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.4.0/xt5-control-1.4.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10963498
+    },
     {
       "version": "1.3.1",
       "date": "2026-12-21",
