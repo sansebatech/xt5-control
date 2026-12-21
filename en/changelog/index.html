@@ -69,7 +69,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.4.0</b></div>
+          <div><span>Version</span><b>v1.5.0</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -99,7 +99,7 @@
       <div class="page-head">
         <span class="kicker">Changelog</span>
         <h1>XT5 Control changelog</h1>
-        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.4.0; updates are always optional.</p>
+        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.5.0; updates are always optional.</p>
         <div class="actions">
           <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Go to downloads</a>
           <a class="btn" href="https://github.com/sansebatech/xt5-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>Full changelog on GitHub</a>
@@ -111,8 +111,28 @@
         <li class="changelog-item is-latest">
           <div class="changelog-item__head">
             <div class="changelog-version-row">
-              <span class="changelog-version">v1.4.0</span>
+              <span class="changelog-version">v1.5.0</span>
               <span class="changelog-badge">Latest</span>
+            </div>
+            <time class="changelog-date" datetime="2026-12-21">12/21/2026</time>
+          </div>
+          <h2>Auto trip in waist-bag mode, configurable vibration and classic Cockpit</h2>
+          <p class="changelog-summary">Waist-bag mode can start and save trips by itself, vibration is controlled from one switch with different patterns per event and the landscape Cockpit keeps only the classic dashboard. The monitor adds real RSSI and cruise and stable-speed texts were fixed.</p>
+          <ul class="changelog-points">
+            <li>Auto trip in waist-bag mode: in Settings → General → Phone usage mode, the Auto trip switch starts a free trip when the scooter moves (4 s in a row at ≥4 km/h over BLE; or GPS ≥6 km/h with the scooter connected and unlocked) and saves it after standing still for 2 minutes, with the screen off and no volume buttons.</li>
+            <li>It keeps the Bluetooth connection and a fixed notification to stop it; when you return to the app it saves automatic parking and respects Voice and Vibration settings.</li>
+            <li>Configurable vibration per event: the Vibration switch (Settings → Ride → Voice and vibration) controls turns, overspeed, arrival, battery, auto start and haptic notices; it can be turned off for voice only with headphones. New battery voice and vibration warnings at 20% and 10%.</li>
+            <li>Classic-only landscape Cockpit: the Widgets preset and its editor were removed (drag, hide, resize, clock and weather); the speedometer, energy, live map, systems, odometer, actions and last trip remain.</li>
+            <li>Scooter monitor: shows real RSSI every 5 s, stable speed ignores time stopped at 0 km/h and Cruise texts clarify that the scooter does not report engagement over BLE (the flag means the feature is enabled).</li>
+            <li>Tested with the real XT5: cruise in Eco and S (10, 21 and 17 km/h), range at 4 m (RSSI −84 to −90 dBm) and 7 m (does not connect), and auto trip started and ended by itself with the screen off.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.5.0/xt5-control-1.5.0.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.5.0</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.5.0" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.4.0</span>
+              
             </div>
             <time class="changelog-date" datetime="2026-12-21">12/21/2026</time>
           </div>
@@ -722,7 +742,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.4.0</span>
+          <span>XT5 Control · v1.5.0</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

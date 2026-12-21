@@ -1,13 +1,23 @@
 {
-  "latest": "1.4.0",
-  "latestPc": "1.4.0",
+  "latest": "1.5.0",
+  "latestPc": "1.5.0",
   "releases": [
+    {
+      "version": "1.5.0",
+      "date": "2026-12-21",
+      "channel": "android",
+      "notes": "Viaje automático en modo riñonera (inicia y guarda solo al detectar movimiento y quietud), vibraciones configurables y diferenciadas por evento, avisos de voz de batería, Cockpit horizontal solo clásico y monitor con RSSI real.",
+      "notesEn": "Auto trip in waist-bag mode (starts and saves by itself on movement and stillness), configurable vibration with different patterns per event, battery voice alerts, classic-only landscape Cockpit and real RSSI in the monitor.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.5.0/xt5-control-1.5.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10957562
+    },
     {
       "version": "1.4.0",
       "date": "2026-12-21",
       "channel": "android",
-      "notes": "Importar rutas GPX y compartir recorridos guardados, tema claro completo en Viaje, Ruta, Cockpit y Modo PC, conexión manual persistente y Ajustes más claros, atajos de la botonera M en Garaje, intervalo entre avisos del reloj y botón Atrás; dashboard de aprendizaje con clima y zona en la app y en Modo PC; sitio con SEO/GEO para Argentina y capturas claras/oscuras.",
-      "notesEn": "Import GPX routes and share saved routes, full light theme in Trip, Route, Cockpit and PC mode, persistent manual connection and clearer Settings, M button pad shortcuts in Garage, configurable interval between watch alerts and Back button; learning dashboard with weather and zone in the app and PC mode; site with SEO/GEO for Argentina and light/dark screenshots.",
+      "notes": "Importar GPX como ruta y compartir recorridos guardados, tema claro completo en Viaje, Ruta, Cockpit y Modo PC, conexión manual persistente, Ajustes reorganizados, atajos M en Garaje, intervalo entre avisos del reloj y botón Atrás; dashboard de aprendizaje con clima y zona en la app y en Modo PC; sitio con SEO/GEO para Argentina.",
+      "notesEn": "Import GPX routes and share saved routes, full light theme in Trip, Route, Cockpit and PC mode, persistent manual connection and clearer Settings, M button pad shortcuts in Garage, configurable interval between watch alerts and Back button; learning dashboard with weather and zone in the app and PC mode; site with SEO/GEO for Argentina.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.4.0/xt5-control-1.4.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
       "sizeBytes": 10963498
