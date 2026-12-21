@@ -1,0 +1,36 @@
+# XT5 Control
+
+> Free Android app with PC mode for the Vortex XT5 Dual Pro electric scooter. The phone app records trips with the screen off and serves a local panel to the computer browser (PC mode, no install on Windows, opened at http://xt5.local:4175/ on the same Wi‑Fi). Real battery over Bluetooth LE, Waze/CarPlay-style navigation, offline map area picked on the map, automatic off-route rerouting, hourly weather forecast with rain penalty, post-trip debrief, learning dashboard, technical BLE monitor, landscape dashboard with widgets and observed consumption per leg. Versions up to v1.1.25 are published under MIT; new development is private.
+
+## Key facts
+- Platform: Android 8+ (APK, Capacitor 9 + React + Java native plugin) with built-in PC mode: the phone runs a local Wi-Fi server at http://xt5.local:4175/ and the PC opens the app in Chrome, Edge or Firefox, with nothing to install. A limited web version also exists at https://sansebatech.github.io/xt5-control/app/.
+- Version: 1.2.0 (2026-12-21).
+- License: versions up to v1.1.25 are MIT at https://github.com/sansebatech/xt5-control; newer releases are proprietary/private.
+- Website: https://sansebatech.github.io/xt5-control/
+- Pages (ES/EN): https://sansebatech.github.io/xt5-control/ · https://sansebatech.github.io/xt5-control/funciones/ · https://sansebatech.github.io/xt5-control/historia/ · https://sansebatech.github.io/xt5-control/descargas/ · https://sansebatech.github.io/xt5-control/novedades/ · https://sansebatech.github.io/xt5-control/donaciones/ · https://sansebatech.github.io/xt5-control/preguntas/ · https://sansebatech.github.io/xt5-control/privacidad/ · https://sansebatech.github.io/xt5-control/en/ · https://sansebatech.github.io/xt5-control/en/funciones/ · https://sansebatech.github.io/xt5-control/en/historia/ · https://sansebatech.github.io/xt5-control/en/descargas/ · https://sansebatech.github.io/xt5-control/en/changelog/ · https://sansebatech.github.io/xt5-control/en/donaciones/ · https://sansebatech.github.io/xt5-control/en/preguntas/ · https://sansebatech.github.io/xt5-control/en/privacidad/
+- Documentation: https://sansebatech.github.io/xt5-control/docs/app.html · https://sansebatech.github.io/xt5-control/docs/en/app.html
+- Web version: https://sansebatech.github.io/xt5-control/app/ (limited: no screen-off recording, no background rerouting, no full offline tiles).
+- Offline map: pick an area directly on the map in the APK (no catalog, no embedded maps).
+- Donations (optional): Mercado Pago alias ignasanse; AstroPay user/alias isanseba; USDT on Ethereum (ERC20), Polygon (MATIC) or BEP20 at 0xc79c74c256EE2d1EaEF928864e9Bb9e6fA8A2C80.
+
+## Capabilities
+- Read-only Bluetooth LE telemetry from the EROBOT module: battery %, voltage, speed, odometer, mode, lights, lock, brake, front motor, limiter, zero start/kick start, cruise and units. Manual connection by default; optional automatic reconnection in Settings → Ride.
+- Waze/CarPlay-style navigation: next-turn card with street and distance, heading-up map and compass, speed limits from OpenStreetMap via Overpass, overspeed alert; landscape dashboard with Classic and customizable Widgets presets.
+- Post-trip debrief with events (hard braking/acceleration, impacts, long stops, overspeed, reroutes, arrival, mode/control changes), plan vs. actual comparison and interactive timeline, plus a local learning dashboard and a technical BLE monitor in Settings → Data.
+- Trip recording in a foreground service with the screen off and no SIM; GPS track, battery, speeds, stops, per-leg consumption between stops; GPX/CSV/JSON export; stop confirmation when no distance was recorded or the planned destination was not reached (save, discard or keep riding).
+- Trip summary with a real interactive map, speed and battery chart, plan vs. actual comparison, per-leg consumption and repeat-trip button.
+- Route planner with a physical XT5 model, multiple stops, route priorities and hourly weather forecast at the departure time (up to 7 days ahead). Rain increases rolling resistance and lowers efficiency and speed, with a warning.
+- Offline map: choose an area on the map (tiles + street graph + places); base APK does not embed maps or catalogs. On first launch the tutorial offers to save the offline map and opens the area picker.
+- Automatic rerouting during a trip: deviation detection (>28 m for 3 s while moving), vibration, voice prompt and native A* router over remaining stops respecting one-way streets; updates map, ETA, turn cues and notification.
+- Parking mode: save the exact spot where you left the scooter with high-accuracy GPS (coordinates, accuracy, time, battery); P marker on the map, directions to return, delete, optional experimental parking watch and low battery warning.
+- Range calibration with real trips and Field tests CSV (weighted Wh/km, calibrated range, uncertainty band). Adaptive low power mode for GPS/BLE (documented batterystats measurement). Export all trips (CSV/GPX/ZIP) and import trips from backup on the APK. Offline areas can be renamed and show date and coverage; soft warning when no offline area is saved.
+- PC mode (built into the APK): the phone runs a local Wi-Fi server and shows the easy address http://xt5.local:4175/ (mDNS, no IP or code; same Wi-Fi only) with live XT5 status, saved trips with replay and debrief, an interactive map (GPX/CSV/JSON downloads), trip planning on a map (click, drag, address search, coordinates, A/B/C stops) and repeat-trip action; planned trips wait in the phone PC tab ready to open in the planner. It runs in a foreground service with a fixed notification and stays active with the screen off or the app in the background.
+- First-run setup asks for rider weight and usual luggage (editable later in Settings → Scooter); a guided tutorial walks through the real screens and starts by showing how to connect EROBOT.
+- Free Map tab: full-screen interactive map to pan and zoom around and recenter on your location anytime, including while stopped or during a trip; works with the active offline area.
+- Experimental parking watch: unlock, disconnect/away, voltage or battery drop and optional RSSI alerts. The scooter has no official BLE alarm frame; the voltage-drop heuristic is experimental.
+- XT5 alarm alert and optional siren with configurable sound/vibration/duration (Settings → Scooter → Scooter alerts); experimental turn alerts for any smartwatch that mirrors phone notifications (left 1 / right 2 / arrival 3, 120 ms apart, auto-dismissed after 4 s); the Map tab searches places and uses them as trip destination.
+- Optional updates via public JSON manifest (updates.json); never forced.
+- Languages: Spanish and English. Data stays on device; no accounts or backend.
+- Map data © OpenStreetMap contributors (ODbL).
+- Bugs and suggestions: https://github.com/sansebatech/xt5-control/issues/new/choose
+- Designed by SansebaTech AR: https://ar.sansebatech.com

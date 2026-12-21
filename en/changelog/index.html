@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Changelog · XT5 Control</title>
+  <meta name="description" content="XT5 Control release history: new icons, parking mode, range calibration, low power, offline maps, consumption per leg and every published improvement." />
+  <meta name="author" content="SansebaTech AR" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0b0c0f" />
+  <link rel="canonical" href="https://sansebatech.github.io/xt5-control/en/changelog/" />
+  <link rel="alternate" hreflang="en" href="https://sansebatech.github.io/xt5-control/en/changelog/" />
+  <link rel="alternate" hreflang="es-AR" href="https://sansebatech.github.io/xt5-control/novedades/" />
+  <link rel="alternate" hreflang="x-default" href="https://sansebatech.github.io/xt5-control/novedades/" />
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+  <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="../../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+  <link rel="stylesheet" href="../../styles.css?v=2a335ea1" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="XT5 Control" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:title" content="Changelog · XT5 Control" />
+  <meta property="og:description" content="XT5 Control release history: new icons, parking mode, range calibration, low power, offline maps, consumption per leg and every published improvement." />
+  <meta property="og:url" content="https://sansebatech.github.io/xt5-control/en/changelog/" />
+  <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  
+  <script src="../../app.js?v=87a66edc" defer></script>
+  <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
+  <script src="../../analytics.js?v=7242d5f8" defer></script>
+</head>
+<body data-page="changelog" data-lang="en" data-route="/en/changelog/">
+  <a class="skip" href="#contenido">Skip to content</a>
+  <div class="cc-shell">
+    <aside class="cc-rail" aria-label="Navigation">
+      <a class="cc-brand" href="../" data-nav>
+        <svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2B303A" stroke-width="8"/><path d="M 108 230 A 142 142 0 0 1 317 139" fill="none" stroke="#FF6A1A" stroke-width="28" stroke-linecap="round"/><g stroke="#F4EFE6" stroke-width="10" stroke-linecap="round"><line x1="246" y1="142" x2="246" y2="156"/><line x1="196" y1="160" x2="204" y2="171"/></g><g><circle cx="174" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="338" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="174" cy="338" r="9" fill="#FF6A1A"/><circle cx="338" cy="338" r="9" fill="#FF6A1A"/><rect x="188" y="314" width="138" height="24" rx="12" fill="#FF6A1A"/><path d="M 208 318 L 178 198" fill="none" stroke="#F4EFE6" stroke-width="24" stroke-linecap="round"/><path d="M 134 192 H 220" fill="none" stroke="#F4EFE6" stroke-width="22" stroke-linecap="round"/></g><path d="M 380 124 a 30 30 0 0 1 30 30 c 0 21 -30 64 -30 64 s -30 -43 -30 -64 a 30 30 0 0 1 30 -30 z" fill="#FF6A1A"/><circle cx="380" cy="154" r="10" fill="#0B0C0E"/></svg>
+        <span class="cc-brand__text"><strong>XT5 Control</strong><small>Control for Vortex XT5</small></span>
+      </a>
+      <nav class="cc-nav-group" aria-label="Navigation">
+        <span class="cc-nav-group__label">Navigation</span>
+        <a class="cc-nav-link" href="../" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span>Home</span></a>
+        <a class="cc-nav-link" href="../funciones/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg><span>Features</span></a>
+        <a class="cc-nav-link" href="../historia/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8.5h5M9 12h5"/></svg><span>Story</span></a>
+        <a class="cc-nav-link" href="../descargas/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>Downloads</span></a>
+        <a class="cc-nav-link" href="./" data-nav aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2.1"/></svg><span>Changelog</span></a>
+        <a class="cc-nav-link" href="../donaciones/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6C19 15.6 12 20 12 20z"/></svg><span>Donations</span></a>
+        <a class="cc-nav-link" href="../preguntas/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg><span>FAQ</span></a>
+        <a class="cc-nav-link" href="../privacidad/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6.1z"/><path d="M9 12l2.1 2.1L15.2 10"/></svg><span>Privacy</span></a>
+      </nav>
+      <nav class="cc-nav-group" aria-label="Apps and help">
+        <span class="cc-nav-group__label">Apps and help</span>
+        <a class="cc-nav-link" href="../../docs/en/app.html" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l4 4V20h-12z"/><path d="M14.5 3.5V8h4"/><path d="M9 12h6M9 15.5h6"/></svg><span>Documentation</span></a>
+        <a class="cc-nav-link" href="../../app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 17.5h3"/></svg><span>Web app</span><span class="cc-nav-tag">web</span></a>
+      </nav>
+      <div class="cc-rail-foot">
+        <div class="cc-rail-readout">
+          <div><span>Version</span><b>v1.2.0</b></div>
+          <div><span>App</span><b>Free</b></div>
+        </div>
+        <div class="cc-rail-links">
+          <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github">GitHub</a>
+          <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug</a>
+        </div>
+      </div>
+    </aside>
+    <div class="cc-workspace">
+      <header class="cc-topbar">
+        <a class="cc-topbar__brand" href="../" data-nav><svg viewBox="0 0 512 512" fill="none" aria-hidden="true"><rect width="512" height="512" rx="116" fill="#0B0C0E"/><rect x="8" y="8" width="496" height="496" rx="108" fill="none" stroke="#2B303A" stroke-width="8"/><path d="M 108 230 A 142 142 0 0 1 317 139" fill="none" stroke="#FF6A1A" stroke-width="28" stroke-linecap="round"/><g stroke="#F4EFE6" stroke-width="10" stroke-linecap="round"><line x1="246" y1="142" x2="246" y2="156"/><line x1="196" y1="160" x2="204" y2="171"/></g><g><circle cx="174" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="338" cy="338" r="38" fill="none" stroke="#F4EFE6" stroke-width="20"/><circle cx="174" cy="338" r="9" fill="#FF6A1A"/><circle cx="338" cy="338" r="9" fill="#FF6A1A"/><rect x="188" y="314" width="138" height="24" rx="12" fill="#FF6A1A"/><path d="M 208 318 L 178 198" fill="none" stroke="#F4EFE6" stroke-width="24" stroke-linecap="round"/><path d="M 134 192 H 220" fill="none" stroke="#F4EFE6" stroke-width="22" stroke-linecap="round"/></g><path d="M 380 124 a 30 30 0 0 1 30 30 c 0 21 -30 64 -30 64 s -30 -43 -30 -64 a 30 30 0 0 1 30 -30 z" fill="#FF6A1A"/><circle cx="380" cy="154" r="10" fill="#0B0C0E"/></svg>XT5 Control</a>
+        <div class="cc-crumbs" aria-hidden="true"><span>XT5 Control</span><span class="sep">/</span><strong data-crumb>Changelog</strong></div>
+        <div class="cc-topbar__spacer"></div>
+        <div class="cc-topbar__actions">
+          <a class="cc-lang-btn" href="../../novedades/" hreflang="es-AR" lang="es-AR" data-nav aria-label="Español" title="Español">ES</a>
+          <button class="cc-icon-btn cc-theme-btn" type="button" data-theme-toggle aria-label="Switch to light theme" data-label-light="Light" data-label-dark="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A7.8 7.8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/></svg><span>Light</span></button>
+          <a class="cc-icon-btn cc-topbar__donate" href="../donaciones/" data-nav aria-label="Donations" title="Donations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6C19 15.6 12 20 12 20z"/></svg></a>
+          <a class="cc-icon-btn cc-topbar__gh" href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" aria-label="GitHub" title="GitHub" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg></a>
+          <a class="cc-cta-btn" href="../descargas/#android" data-nav>Download APK</a>
+        </div>
+      </header>
+      <div class="cc-loadbar" data-loadbar aria-hidden="true"></div>
+      <main class="cc-stage" id="contenido" tabindex="-1" data-stage>
+        <div class="cc-view-stack" data-view-stack>
+          <div class="cc-view" data-view="changelog">
+
+      <div class="page-head">
+        <span class="kicker">Changelog</span>
+        <h1>XT5 Control changelog</h1>
+        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.2.0; updates are always optional.</p>
+        <div class="actions">
+          <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Go to downloads</a>
+          <a class="btn" href="https://github.com/sansebatech/xt5-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>Full changelog on GitHub</a>
+        </div>
+      </div>
+      <section data-reveal>
+        <ol class="changelog-list">
+
+        <li class="changelog-item is-latest">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.2.0</span>
+              <span class="changelog-badge">Latest</span>
+            </div>
+            <time class="changelog-date" datetime="2026-12-21">12/21/2026</time>
+          </div>
+          <h2>PC mode with xt5.local, navigation, debrief and v3 skin</h2>
+          <p class="changelog-summary">Major update: PC mode at xt5.local:4175 with no IP or code, Waze/CarPlay-style navigation, 5-tab settings, landscape dashboard with widgets, post-trip debrief, learning dashboard, BLE monitor, waist-bag mode and the new v3 visual skin.</p>
+          <ul class="changelog-points">
+            <li>PC mode: open xt5.local:4175 in Chrome, Edge or Firefox on the same Wi‑Fi, with no IP, IP port or code; IP addresses remain as fallback and local mDNS announces the name.</li>
+            <li>Navigation: next-turn card with street and distance, heading-up map, compass, OpenStreetMap speed limits and overspeed alert.</li>
+            <li>Settings reorganized into General, Ride, Maps, Data and Project, with collapsible sections and explicit BLE connection.</li>
+            <li>Landscape dashboard in Classic or Widgets mode: speedometer, live map, systems, energy, weather, trip, clock, actions and odometer, editable.</li>
+            <li>Post-trip debrief: hard braking and acceleration, impacts, stops, overspeed, reroutes, arrival and mode or control changes with timestamps.</li>
+            <li>“Your trip pattern” dashboard and technical scooter monitor with BLE fps, RSSI, voltage, sags, stable speed and raw bytes.</li>
+            <li>Waist-bag mode by default, optional raw sensors and a mission briefing before departure.</li>
+            <li>New v3 skin across the app, cockpit and PC mode; redundant texts and the duplicated cell bar removed.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.2.0/xt5-control-1.2.0.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.2.0</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.2.0" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.25</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Enlarged map, trip list and working consumption details</h2>
+          <p class="changelog-summary">The Trip tab adds a saved-trips list, an enlarged interactive map for the active trip and saved trips, expandable consumption details, full trip data and smoother battery readings.</p>
+          <ul class="changelog-points">
+            <li>Active trip map: tap the map to open it large with the active route, recorded track, stops, your location and zoom/fit/My location controls; drag and pinch to explore.</li>
+            <li>Saved trip map: tap the map in the detail view to open it large; Recorded and Plan can be shown together or separately, with the dashed blue Plan drawn above the recorded track.</li>
+            <li>Trip list: with no active trip, the Trip tab lists saved trips; tap one to open its full detail with a Back to trips button. Finishing a trip opens its summary; discarding returns to the list.</li>
+            <li>View consumption: expandable button in the summary with real Wh/km, battery used, estimated energy, equivalent range, distance and moving/stopped times.</li>
+            <li>Trip data: planned distance and time, % of plan, planned arrival battery, voltages and recalculations.</li>
+            <li>Battery/voltage smoothing (recent max battery and median voltage) to avoid transient load drops.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.25/xt5-control-1.1.25.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.25</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.25" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.24</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Trip fixes from the real ride test</h2>
+          <p class="changelog-summary">Fixed what showed up on the real trips: arrival with a shorter route, no incomplete warning when the destination is reached, GPS jumps discarded, original plan in the summary and no duplicated legs.</p>
+          <ul class="changelog-points">
+            <li>The arrival cue (3 alerts on the watch + vibration + voice) now also fires when the last stop is reached even if the actual route is shorter than planned.</li>
+            <li>If the destination was reached, End trip saves directly without the incomplete-trip confirmation for covering less than 85 % of the planned distance.</li>
+            <li>Impossible GPS jumps are fully discarded: they no longer pollute the track, distance or routing.</li>
+            <li>The summary keeps the original planned route even after off-route recalculations.</li>
+            <li>The remainder after arriving is merged into the last leg instead of duplicating a leg with the same name and 0 % battery.</li>
+            <li>The English update notice uses notesEn when the installed app does not yet have the local entry for the new version.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.24/xt5-control-1.1.24.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.24</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.24" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.23</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Map search, local search bias, smartwatch alerts and honest maintenance</h2>
+          <p class="changelog-summary">The Map tab now searches places and uses them as destination, searches prioritize your location, turn alerts work for any smartwatch, are almost instant and clear themselves, and maintenance no longer invents km.</p>
+          <ul class="changelog-points">
+            <li>Map: place search with preview on the map and a “Use as destination” button that loads it in Route (fills “My location” if the origin is empty).</li>
+            <li>Local searches: Photon with lat/lon, zoom 16 and strong bias to your location; “lavalle 350” shows the one in your city first instead of Córdoba.</li>
+            <li>Turn alerts for any smartwatch or band that receives phone notifications (for example Zepp): left = 1 alert, right = 2 in quick succession and arrival = 3 in quick succession, 120 ms apart and clearing themselves from the bar after 4 seconds.</li>
+            <li>Compact updates: the long previous-versions list was removed; the “Previous versions” button opens the site downloads section with every version, hashes and links.</li>
+            <li>Maintenance and demo: the demo odometer is no longer saved as real (new key xt5.lastOdometer.v2) and reminders show “No scooter reading” or “No service logged” instead of invented km.</li>
+            <li>Site: fixed encoding of accents and ñ in scripts/site-shell.mjs.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.23/xt5-control-1.1.23.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.23</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.23" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.22</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Siren settings and turn alerts for Amazfit Band 7</h2>
+          <p class="changelog-summary">The alarm siren now lets you choose sound, vibration and duration, and an experimental option delivers turn directions to the Amazfit Band 7 through Zepp notifications.</p>
+          <ul class="changelog-points">
+            <li>Settings → Scooter → Scooter alerts: the siren can be set to sound and/or vibrate, last 15 s, 30 s, 1 min or 2 min, and stop with “Stop siren”, “Silence” in the notification or red banner, turning it off or when the duration ends.</li>
+            <li>Turn directions on Amazfit Band 7 (experimental): posts silent notifications for Zepp with 1 alert for left turns, 2 for right turns and 3 for arrival, with buttons to test each one.</li>
+            <li>The “Vibrate on turns” setting is now actually applied when starting a trip.</li>
+            <li>Tested on a real phone with the siren (vibration-only stopping at 15 s, sound-only and stop) and the 1/2/3 alerts; still pending testing with the physical band and confirming in Zepp.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.22/xt5-control-1.1.22.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.22</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.22" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.21</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Siren vibration fix</h2>
+          <p class="changelog-summary">Tapping “Silence” or turning the siren off now also stops the repeating vibration on Android 12+ (VibratorManager).</p>
+          <ul class="changelog-points">
+            <li>The alarm siren cancels sound and vibration when tapping “Silence”, tapping the in-app banner or turning the option off in Settings.</li>
+            <li>Uses VibratorManager on Android 12+ to ensure cancellation on OPPO/ColorOS devices too.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.21/xt5-control-1.1.21.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.21</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.21" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.20</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Optional siren and connection-lost alert</h2>
+          <p class="changelog-summary">The locked XT5 alarm can repeat as a siren until silenced, and the app alerts with vibration and a notification if Bluetooth connection to the scooter is lost.</p>
+          <ul class="changelog-points">
+            <li>Settings → Scooter → Scooter alerts: “Alarm siren until silenced” switch (off by default; sounds and vibrates until you tap “Silence” or up to 2 minutes).</li>
+            <li>Connection-lost alert with vibration and notification (on by default, can be disabled).</li>
+            <li>Manual disconnect with “Disconnect EROBOT” in Garage does not trigger the alert, so you can turn off the scooter without a notification.</li>
+            <li>“Test alarm alert” button and “Silence” action in the notification and in the in-app banner.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.20/xt5-control-1.1.20.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.20</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.20" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.19</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Locked XT5 alarm alert</h2>
+          <p class="changelog-summary">With the EROBOT connected, when the locked scooter triggers its alarm the app detects it over Bluetooth, vibrates, shows a notification and an on-screen warning.</p>
+          <ul class="changelog-points">
+            <li>Alarm detected over BLE: in three real alarms byte 4 of frame 0x21 went from 0 to values from 20 to 220 while the alarm sounded with the scooter locked and still (byte 11 rose to 1–2 in one of them).</li>
+            <li>Phone alert: high-priority notification with sound and vibration plus an in-app banner (“XT5 alarm detected!”), once per episode with a 30 s wait between new alarms.</li>
+            <li>Requires the EROBOT connected within Bluetooth range; it does not distinguish the cause of the alarm.</li>
+            <li>Telemetry and documentation updated with the alarm bytes in the app, the phone and the ES/EN README/docs.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.19/xt5-control-1.1.19.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.19</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.19" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.18</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Delete saved trips</h2>
+          <p class="changelog-summary">Saved trips can now be deleted from the phone and from PC mode with confirmation; deleting the last shown trip switches to the previous saved trip or the empty state.</p>
+          <ul class="changelog-points">
+            <li>Trip summary (Trip tab): “Delete trip” button with confirmation.</li>
+            <li>Settings → Scooter → Battery health → Latest trips: “Delete” button per trip with confirmation.</li>
+            <li>PC mode → Trips: “Delete trip” button in the detail with confirmation and a new DELETE /api/trips/<id> endpoint.</li>
+            <li>Deleting the last shown trip updates the summary to the newest remaining saved trip.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.18/xt5-control-1.1.18.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.18</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.18" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.17</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Fallback location, updated tutorial and integrated documentation</h2>
+          <p class="changelog-summary">When GPS has no fresh fix, My location and location actions use a fallback reading; the tutorial and Settings no longer mention the old .exe, and the site cleans up documentation navigation.</p>
+          <ul class="changelog-points">
+            <li>Location: if the high-accuracy GPS reading does not arrive (for example indoors), the app tries a fallback reading with a recent cache; “My location”, the planner and parking mode work the same.</li>
+            <li>Guided tutorial: the final step now explains PC mode (local server on the phone and page on the PC) instead of the old .exe app and panel.</li>
+            <li>Settings → Data: the old “Sync with PC” card (QR and .exe) was removed; Field tests now asks to try PC mode.</li>
+            <li>English: trip summary and battery health numbers use the selected language format; saving texts updated.</li>
+            <li>Site: Documentation no longer highlights Web app and PC panel too; PC panel was removed from the menu to avoid confusion (PC mode replaces it); “PC mode guide” opens inside the site with better spacing above the button.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.17/xt5-control-1.1.17.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.17</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.17" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.16</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>PC mode with search, summary with map and confirmation before saving</h2>
+          <p class="changelog-summary">Address search in PC mode works again, the trip summary shows a real map and when stopping a trip with no distance or before reaching the destination the app asks whether to save or discard it.</p>
+          <ul class="changelog-points">
+            <li>PC mode: address search and reverse geocoding work again (Photon no longer accepts Spanish as a language).</li>
+            <li>PC mode is more complete and organized: Status, Trips, Plan and Planned tabs, light/dark theme, Spanish/English switch, trip search and totals, and planned trip editing.</li>
+            <li>Trip summary with a real map: shows the recorded track and the planned route (when available) with buttons to show or hide each one; trips keep the planned geometry.</li>
+            <li>When stopping a trip with almost no distance or before reaching the planned destination, the app asks whether to save, discard or keep riding; discarding does not save the trip on the phone.</li>
+            <li>English mode labels fixed in Garage and Diagnostics.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.16/xt5-control-1.1.16.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.16</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.16" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.15</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Cleaner update notice</h2>
+          <p class="changelog-summary">The update notice no longer splits a sentence into several orange bullets at mid-sentence capitals like “My location” or “PC mode”.</p>
+          <ul class="changelog-points">
+            <li>Notes from `updates.json` are split only at sentence ends or semicolons, not at mid-sentence capitals.</li>
+            <li>Same behavior in Spanish and English; the update popup shows one item per sentence or bullet.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.15/xt5-control-1.1.15.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.15</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.15" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.14</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>PC mode map centered on your location</h2>
+          <p class="changelog-summary">The PC trip planning map centers on your location automatically and adds a “My location” button; the black strip in trip details is fixed and screenshots/site are updated.</p>
+          <ul class="changelog-points">
+            <li>Trip planning map centers on the phone (or browser) location with street zoom on open, plus a “My location” button on both maps.</li>
+            <li>New /api/location endpoint on the phone: last known GPS/network location, falling back to the last point of the latest saved trip.</li>
+            <li>Recorded trip detail without the top black strip: the fallback SVG stays hidden when the interactive map is shown.</li>
+            <li>New, lighter screenshots on the site, docs and README (real Garage, Free map, Shortcuts, Settings, summary and PC mode).</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.14/xt5-control-1.1.14.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.14</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.14" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.13</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>PC mode page map and layout fix</h2>
+          <p class="changelog-summary">The PC mode page shows maps again (public OpenStreetMap tiles with no API key) and is cleaner: single-column planner, equal-height cards and fewer empty gaps.</p>
+          <ul class="changelog-points">
+            <li>PC mode page maps use OpenStreetMap tiles (no key) with a dark filter, both for planning a trip and viewing a recorded trip.</li>
+            <li>Single-column planner: form with map and the planned trips grid below; equal-height trip/detail cards and a bounded trip list.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.13/xt5-control-1.1.13.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.13</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.13" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.12</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Free map and clearer tutorial</h2>
+          <p class="changelog-summary">New interactive Map tab to find your way and look around anytime, guided tutorial that no longer covers the bottom bar, real EROBOT connection in the tutorial and PC mode with the connection card right below the status.</p>
+          <ul class="changelog-points">
+            <li>New Map tab in the bottom bar: full-screen MapLibre map to drag and zoom, with “My location” button and support for the active offline area; usable anytime, even during a trip.</li>
+            <li>Guided tutorial: the card sits above the bottom bar and on the opposite side of the highlighted control; new Map step; the connection step asks for the real EROBOT (no demo button in the tutorial).</li>
+            <li>PC mode: “Connect from the PC” appears right below the server status and the screen scrolls down to the address and code on start.</li>
+            <li>Emblem loading screen respects the language saved in Settings.</li>
+            <li>Plan with a map on the PC: click the map to set points A, B, C… (or drag them / use “Pick on map”), with address search or coordinates; each recorded trip is shown on an interactive map.</li>
+            <li>Clearer live status on the PC: Lights on and Lock active are highlighted with color and a dot indicator.</li>
+            <li>M button and Brake + M shortcuts table in Settings → Scooter and on the site, noting they were discovered by testing a real XT5 with no official documentation (with a warning about 8 + brake).</li>
+            <li>Garage and the PC mode page also show Limiter, Zero start/Kick start, Cruise control and Units highlighted when active.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.12/xt5-control-1.1.12.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.12</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.12" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.11</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>PC mode stays active in the background</h2>
+          <p class="changelog-summary">Phone PC mode now runs in the foreground with a fixed notification: the local server keeps responding with the screen off or the app in the background, with nothing installed on the PC.</p>
+          <ul class="changelog-points">
+            <li>Foreground PC mode: the local server stays active even if you turn off the screen or leave the app in the background.</li>
+            <li>Fixed notification with the PC address and a “Stop PC mode” button; it can also be stopped from the app or by force-stopping the app.</li>
+            <li>Updated notice in Settings → Experimental and in the PC panel: keeping the app open is no longer required.</li>
+            <li>More intuitive PC mode: no QR on the phone; it shows the address to copy and the verification code, and the PC page lets you open just the IP and enter the code.</li>
+            <li>Plan trips from the PC (origin, destination, stops, priority and round trip) and repeat past trips: they appear in the phone’s PC tab ready to open in the planner and start.</li>
+            <li>Initial setup for rider weight and usual luggage; always editable in Settings → Scooter → Weight and luggage.</li>
+            <li>Guided tutorial through the real app: highlights buttons and screens, starts by connecting EROBOT (or trying the demo) and continues through Garage, Route, Trip, Maps, Settings and PC mode.</li>
+            <li>Launch/loading screen with the centered emblem and “Loading app…” (no stretching).</li>
+            <li>Fixed the English new-version notice: it uses the English manifest notes instead of showing Spanish notes.</li>
+            <li>Redesigned launch screen: brand emblem centered on a dark gradient background, no stretching and density-aware WebP images.</li>
+            <li>ES/EN what’s-new cards in the app for v1.1.11 and v1.1.10.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.11/xt5-control-1.1.11.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.11</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.11" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.10</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Experimental PC mode, highlighted Free trip and a more comfortable map</h2>
+          <p class="changelog-summary">New Experimental section with PC mode to open a panel from the PC browser without installing an .exe, more accurate location, Android back that does not close the app, and improvements for the route map, Free trip and offline maps.</p>
+          <ul class="changelog-points">
+            <li>Settings → Experimental: enable PC mode and a PC icon appears in the bottom bar. The phone serves a local web panel over Wi-Fi with XT5 status and trips; the PC opens it from Chrome, Edge or Firefox with nothing to install and no Windows warnings.</li>
+            <li>More accurate location: waits for a high-accuracy GPS fix before moving the map or using “My location”, parking, favorites or offline area.</li>
+            <li>Android Back button: closes modals, shrinks the enlarged map and returns to the previous screen before minimizing the app.</li>
+            <li>Route: swipe down the planner bar to enlarge the map (swipe up to restore).</li>
+            <li>Free trip more visible in the Garage and highlighted on the website, with its own Features tab.</li>
+            <li>Offline map: faster tile download, progress percentage and steadier two-finger gestures in the area picker.</li>
+            <li>App header: the connection chip is now a clear status indicator (Offline / Live / Demo), not a fake button.</li>
+            <li>English descriptions for previous versions localized; donations page more visible and site navigation highlighting fixed.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.10/xt5-control-1.1.10.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.10</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.10" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.9</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Cleaner settings, what’s new on open and donations page</h2>
+          <p class="changelog-summary">Settings are now better separated with a dedicated Project tab for donations and the open source project; the app shows version changes after installing or updating, and the site has a dedicated donations page.</p>
+          <ul class="changelog-points">
+            <li>New Project tab in Settings: Help and tutorial, Open source project and Voluntary donations in their own section.</li>
+            <li>Settings organized into clear tabs: General, Scooter, Maps, Data and Project.</li>
+            <li>Opening the app after installing or updating shows the version release notes; the update notice also includes the changes.</li>
+            <li>Donations page on the site (/donaciones/ · /en/donaciones/) with Mercado Pago, AstroPay and USDT.</li>
+            <li>Full ES/EN translation review for the app and panel, with automated placeholder checks.</li>
+            <li>The brand emblem is no longer loose in the hero: it now has its own aligned section.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.9/xt5-control-1.1.9.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.9</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.9" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.8</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>New vector app icon</h2>
+          <p class="changelog-summary">The app gets its own code-designed icon: side-view electric scooter, speedometer arc and location pin. We also added the brand emblem and this changelog to the site.</p>
+          <ul class="changelog-points">
+            <li>New Android adaptive icon (launcher, round and transparent foreground) in every density.</li>
+            <li>Updated PWA icons, favicon, header logo, PC panel mark and splash screens.</li>
+            <li>Full “XT5 CONTROL” emblem used as the large brand logo on the site and docs.</li>
+            <li>Bilingual changelog page (ES/EN) and CHANGELOG.md in the repository.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.8/xt5-control-1.1.8.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.8</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.8" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.7</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Parking mode, calibration and low power</h2>
+          <p class="changelog-summary">A big update for everyday use: save where you left the scooter, calibrate range with real trips, save battery and export or import trips.</p>
+          <ul class="changelog-points">
+            <li>Parking mode: “Park here” button with high-accuracy GPS, P marker on the map, “View on map”, “Directions” to plan the return and delete.</li>
+            <li>Low battery warning when parking and optional experimental parking watch.</li>
+            <li>Range calibration from native trips and the Field tests CSV (distance-weighted observed consumption, calibrated range and uncertainty).</li>
+            <li>Adaptive low power mode: slower GPS while stopped and low-power BLE scanning when no trip is active, with a batterystats measuring command.</li>
+            <li>Renameable offline areas with date, size, coverage (km²) and max zoom; soft warning when no offline area is saved.</li>
+            <li>Automatic EROBOT reconnection when opening or returning to the app, respecting permissions and manual cancel.</li>
+            <li>Export all trips together (CSV, GPX or ZIP) and import trips from a JSON backup on the APK.</li>
+            <li>Charge and odometer maintenance reminders; i18n cleanup and accessibility improvements.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.7/xt5-control-1.1.7.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.7</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.7" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.6</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Offline map without catalog and a tutorial that asks</h2>
+          <p class="changelog-summary">The pack catalog was removed: the offline map is saved by picking an area directly on the map. The first-run tutorial asks whether to save a map and opens the area picker.</p>
+          <ul class="changelog-points">
+            <li>No online pack catalog or ZIP downloads: only the area picked on the map.</li>
+            <li>First-run tutorial: “Want to save an offline map?” with direct access to the area picker.</li>
+            <li>New Offline map card listing saved areas to activate or delete.</li>
+            <li>Site, FAQ, privacy, llms.txt and docs updated.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.6/xt5-control-1.1.6.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.6</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.6" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.5</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-20">12/20/2026</time>
+          </div>
+          <h2>Hourly weather and rain, automatic reconnection and consumption per leg</h2>
+          <p class="changelog-summary">The planner uses the forecast at departure time and penalizes rain; EROBOT reconnects on its own after a drop and each trip saves observed consumption per leg between stops.</p>
+          <ul class="changelog-points">
+            <li>Hourly forecast at departure time (up to 7 days) with rain intensity and penalty on consumption, efficiency and speed.</li>
+            <li>Automatic EROBOT reconnection with growing delays, “Reconnecting” state and manual cancel.</li>
+            <li>Observed consumption per leg between stops (distance, battery, Wh/km) in the summary and latest trips in Battery health.</li>
+            <li>Site rebuilt as a multi-page control center with open tabs, no-reload navigation and hash cache-busting.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.5/xt5-control-1.1.5.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.5</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.5" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.4</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-19">12/19/2026</time>
+          </div>
+          <h2>Field tests and independent project notice</h2>
+          <p class="changelog-summary">Settings → Data adds a real-world field test checklist with CSV export; the docs make clear that XT5 Control is not affiliated with Vortex or MAXWHEEL and the web panel becomes the recommended option.</p>
+          <ul class="changelog-points">
+            <li>Field tests: 6-item real validation checklist and trip CSV with consumption for range calibration.</li>
+            <li>Visible independent project notice (not affiliated with Vortex or MAXWHEEL) in app, site, docs and README.</li>
+            <li>Downloads: no-install web panel as the main option and optional .exe with a SmartScreen explanation.</li>
+            <li>Updated ES/EN documentation and screenshots.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.4/xt5-control-1.1.4.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.4</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.4" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.3</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-19">12/19/2026</time>
+          </div>
+          <h2>Experimental parking watch and first-run tutorial</h2>
+          <p class="changelog-summary">A new screen-off watch service, a first-run tutorial in the app and PC panel, and Settings organized into tabs.</p>
+          <ul class="changelog-points">
+            <li>Experimental parking watch: notification and vibration if the scooter is unlocked, moves away/loses connection or a possible alarm is detected from a voltage drop.</li>
+            <li>6-step first-run tutorial, reopenable from Settings.</li>
+            <li>Settings tabs: General / Scooter / Maps / Data.</li>
+            <li>PC panel tutorial and optional updates.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.3/xt5-control-1.1.3.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.3</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.3" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.2</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-19">12/19/2026</time>
+          </div>
+          <h2>Light theme, automatic location and USDT donations</h2>
+          <p class="changelog-summary">Light theme fixes across the app and web, a cleaner map, automatic location, a “My location” button and USDT donations.</p>
+          <ul class="changelog-points">
+            <li>Light theme fixes in cards, modals, inputs, banners and markers.</li>
+            <li>Compact map markers, automatic location and “My location” button.</li>
+            <li>USDT donations (Ethereum ERC20, Polygon MATIC and BEP20) alongside Mercado Pago and AstroPay.</li>
+            <li>Windows app sync texts and documentation fixes.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.2/xt5-control-1.1.2.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.2</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.2" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.1</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-19">12/19/2026</time>
+          </div>
+          <h2>Native Windows desktop app and expandable map</h2>
+          <p class="changelog-summary">The Windows app was rewritten in C#/.NET Framework as a single .exe with no Node or hidden scripts; the map follows the light/dark theme and can expand full screen.</p>
+          <ul class="changelog-points">
+            <li>Native desktop app as a single .exe with per-user install, shortcut and tray icon.</li>
+            <li>Theme-aware map (light/dark) and expand button (Esc to collapse).</li>
+            <li>Removed old VBS scripts and ZIP that triggered Chrome warnings.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.1/xt5-control-1.1.1.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.1</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.1" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.1.0</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-19">12/19/2026</time>
+          </div>
+          <h2>Offline automatic rerouting, downloadable maps and PWA web panel</h2>
+          <p class="changelog-summary">Trips reroute on their own with the native A* engine if you go off course, offline maps download by area, and the PWA web panel and open source project are published.</p>
+          <ul class="changelog-points">
+            <li>Offline automatic rerouting during trips with vibration, voice, notification and updated ETA/turns.</li>
+            <li>Downloadable offline map areas without embedded maps in the base APK.</li>
+            <li>Lightweight PWA web panel to import backups and view trips, map, KPIs and export GPX/CSV.</li>
+            <li>MIT license, public GitHub, alias donations and optional updates.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.1.0/xt5-control-1.1.0.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.1.0</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.1.0" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.0.0</span>
+              
+            </div>
+            <time class="changelog-date" datetime="2026-12-19">12/19/2026</time>
+          </div>
+          <h2>First Android version</h2>
+          <p class="changelog-summary">The working MVP for the Vortex XT5 Dual Pro: EROBOT BLE telemetry, screen-off trip recording, voice, favorites, backup and an initial offline map.</p>
+          <ul class="changelog-points">
+            <li>Bluetooth LE telemetry from the EROBOT module (battery, voltage, speed, odometer, modes, lights, lock).</li>
+            <li>Trips with foreground GPS and screen off, map summary and export.</li>
+            <li>Offline voice for turns, frequent places, JSON backup and settings.</li>
+            <li>First embedded example offline map and foundation of the XT5 physical planner.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.0.0/xt5-control-1.0.0.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.0.0</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.0.0" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        </ol>
+      </section>
+      <section data-reveal>
+        <div class="panel changelog-note">
+          <h2>Looking for an older version?</h2>
+          <p>Every published version stays available on GitHub Releases with its files and hashes. You can also see the current version hashes on Downloads.</p>
+        </div>
+      </section>
+    
+          </div>
+        </div>
+      </main>
+      <nav class="cc-mobile-dock" aria-label="Navigation">
+        <a href="../" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.4" fill="currentColor" stroke="none"/></svg><span>Home</span></a>
+        <a href="../funciones/" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg><span>Features</span></a>
+        <a href="../historia/" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 17.5h13"/><path d="M9 8.5h5M9 12h5"/></svg><span>Story</span></a>
+        <a href="../descargas/" data-nav ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>Downloads</span></a>
+        <button type="button" data-more-toggle aria-expanded="false" aria-controls="cc-more-sheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14"/></svg><span>More</span></button>
+      </nav>
+      <footer class="cc-statusbar">
+        <div class="cc-statusbar__group">
+          <span>XT5 Control · v1.2.0</span>
+          <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
+        </div>
+        <div class="cc-statusbar__group">
+          <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>
+          <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">Diseñado por SansebaTech AR</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+  <div class="cc-more-sheet" id="cc-more-sheet" data-more-sheet hidden>
+    <div class="cc-more-sheet__panel" role="dialog" aria-modal="true" aria-labelledby="cc-more-title">
+      <div class="cc-more-sheet__head">
+        <strong id="cc-more-title">Sections and apps</strong>
+        <button class="cc-icon-btn" type="button" data-more-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="cc-more-sheet__grid">
+        <a href="./" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 2.1"/></svg>Changelog</a>
+        <a href="../preguntas/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.7 2.2c-.8.5-1.3 1-1.3 2"/><circle cx="12" cy="16.8" r="0.9" fill="currentColor" stroke="none"/></svg>FAQ</a>
+        <a href="../privacidad/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l7 2.6v5.4c0 4.2-2.8 7.4-7 9-4.2-1.6-7-4.8-7-9V6.1z"/><path d="M9 12l2.1 2.1L15.2 10"/></svg>Privacy</a>
+        <a href="../../docs/en/app.html" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h8l4 4V20h-12z"/><path d="M14.5 3.5V8h4"/><path d="M9 12h6M9 15.5h6"/></svg>Documentation</a>
+        <a href="../../app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M10.5 17.5h3"/></svg>Web app</a>
+        <a href="../donaciones/" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.4A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7 2.6C19 15.6 12 20 12 20z"/></svg>Donations</a>
+        <a href="https://github.com/sansebatech/xt5-control" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>GitHub</a>
+        <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5"/><circle cx="12" cy="7.9" r="0.9" fill="currentColor" stroke="none"/></svg>Report a bug</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
