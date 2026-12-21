@@ -30,6 +30,8 @@ export const BACKUP_STORAGE_KEYS = [
   'xt5.bleAutoReconnect.v1',
   'xt5.seenVersion.v1',
   'xt5.experimental.v1',
+  'xt5.orientation.v1',
+  'xt5.cockpitLayout.v1',
 ] as const;
 
 export interface StorageLike {

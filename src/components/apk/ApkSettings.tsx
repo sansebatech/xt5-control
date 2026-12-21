@@ -3,6 +3,7 @@ import { Xt5Native, isNativeAndroid, type NativeStatus, type NativeTripSummary }
 import type { ThemeMode } from '../../hooks/useNative';
 import type { ScooterSettings } from '../../types';
 import { t, type LangPref } from '../../lib/i18n';
+import type { OrientationMode } from '../../lib/orientation';
 import { ApkOfflineMapCard } from './ApkOfflineMapCard';
 import { ApkUpdatesCard } from './ApkUpdatesCard';
 import { reservePctOf, MIN_RESERVE_PCT, MAX_RESERVE_PCT } from '../../lib/reserve';
@@ -33,6 +34,8 @@ interface ApkSettingsProps {
   offlineActive: boolean;
   langPref: LangPref;
   onChangeLang: (pref: LangPref) => void;
+  orientation: OrientationMode;
+  onChangeOrientation: (mode: OrientationMode) => void;
   settings: ScooterSettings;
   onSettingsChange: (patch: Partial<ScooterSettings>) => void;
   favorites: FavoritePlace[];
@@ -169,6 +172,8 @@ export function ApkSettings({
   offlineActive,
   langPref,
   onChangeLang,
+  orientation,
+  onChangeOrientation,
   settings,
   onSettingsChange,
   favorites,
@@ -522,6 +527,25 @@ export function ApkSettings({
           ))}
         </div>
         <p className="apk-settings-hint">{t('settings.languageHint')}</p>
+
+        <h3 style={{ marginTop: 14 }}>{t('settings.orientationTitle')}</h3>
+        <div className="apk-segmented" role="group" aria-label={t('settings.orientationAria')}>
+          {(['portrait', 'landscape', 'auto'] as OrientationMode[]).map((option) => (
+            <button
+              key={option}
+              type="button"
+              className={orientation === option ? 'is-active' : ''}
+              onClick={() => onChangeOrientation(option)}
+            >
+              {option === 'portrait'
+                ? t('settings.orientationPortrait')
+                : option === 'landscape'
+                  ? t('settings.orientationLandscape')
+                  : t('settings.orientationAuto')}
+            </button>
+          ))}
+        </div>
+        <p className="apk-settings-hint">{t('settings.orientationHint')}</p>
       </section>
 
       <section className="apk-settings-card" id="apk-reserve-card">

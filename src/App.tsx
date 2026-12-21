@@ -25,6 +25,7 @@ import { ResultsPanel } from './components/ResultsPanel';
 import { SavedTripsModal } from './components/SavedTripsModal';
 import { SaveTripModal } from './components/SaveTripModal';
 import { ApkGarage } from './components/apk/ApkGarage';
+import { ApkCockpit } from './components/apk/ApkCockpit';
 import { ApkTrip } from './components/apk/ApkTrip';
 import { ApkSettings } from './components/apk/ApkSettings';
 import { ApkTutorialModal } from './components/apk/ApkTutorialModal';
@@ -76,6 +77,7 @@ import {
 } from './lib/offlineMode';
 import type { SectionKey } from './navigation';
 import { applyDocumentLang, getLang, getLangPref, setLang, t, type LangPref } from './lib/i18n';
+import { loadOrientation, saveOrientation, type OrientationMode } from './lib/orientation';
 
 function formatStopKm(meters: number): string {
   return new Intl.NumberFormat(getLang() === 'en' ? 'en-US' : 'es-AR', {
@@ -350,6 +352,11 @@ export default function App() {
   const [goingToId, setGoingToId] = useState<string | null>(null);
   const pendingGoToRef = useRef<string | null>(null);
   const [langPref, setLangPref] = useState<LangPref>(() => getLangPref());
+  const [orientation, setOrientation] = useState<OrientationMode>(() => loadOrientation());
+  const [isLandscape, setIsLandscape] = useState(
+    () => typeof window !== 'undefined' && window.innerWidth > window.innerHeight,
+  );
+  const [landNavOpen, setLandNavOpen] = useState(false);
   const [, bumpLang] = useState(0);
   const [activePlan, setActivePlan] = useState<ActivePlan | null>(() => loadActivePlan());
   const [safetyEvents, setSafetyEvents] = useState<SafetyEvent[]>(() => loadSafetyEvents());
@@ -545,6 +552,30 @@ export default function App() {
     void Xt5Native.setAppLang({ lang: getLang() === 'en' ? 'en' : 'es' }).catch(() => undefined);
     void Xt5Native.setAlarmAlertPrefs(toNativeAlarmPrefs(loadAlarmAlertPrefs())).catch(() => undefined);
   }, [langPref]);
+
+  useEffect(() => {
+    if (!isNativeAndroid()) return;
+    void Xt5Native.setOrientation({ mode: orientation }).catch(() => undefined);
+  }, [orientation]);
+
+  useEffect(() => {
+    const update = () => setIsLandscape(window.innerWidth > window.innerHeight);
+    update();
+    window.addEventListener('resize', update);
+    window.addEventListener('orientationchange', update);
+    return () => {
+      window.removeEventListener('resize', update);
+      window.removeEventListener('orientationchange', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    setLandNavOpen(false);
+  }, [section, isLandscape]);
+
+  const handleChangeOrientation = useCallback((mode: OrientationMode) => {
+    setOrientation(saveOrientation(mode));
+  }, []);
 
   // Toasts emitidos por componentes hijos (por ejemplo modo estacionamiento).
   useEffect(() => {
@@ -1725,6 +1756,7 @@ export default function App() {
     setLangPref(pref);
     bumpLang((value) => value + 1);
     setVoiceEnabledState(loadVoiceEnabled());
+    setOrientation(loadOrientation());
     setVibrateTurnsState(loadVibrateTurns());
     if (isNativeAndroid()) {
       void Xt5Native.setAlarmAlertPrefs(toNativeAlarmPrefs(loadAlarmAlertPrefs())).catch(() => undefined);
@@ -1876,7 +1908,7 @@ export default function App() {
     : null;
 
   return (
-    <div className="cc-app apk" data-theme={apkTheme}>
+    <div className={`cc-app apk ${isLandscape ? 'is-landscape' : ''}`} data-theme={apkTheme}>
       <header className="cc-header">
         <button
           type="button"
@@ -1932,11 +1964,103 @@ export default function App() {
         </span>
       </header>
 
+      {isLandscape ? (
+        <>
+          <button
+            type="button"
+            className={`apk-land-toggle ${landNavOpen ? 'is-open' : ''}`}
+            onClick={() => setLandNavOpen((open) => !open)}
+            aria-label={landNavOpen ? t('cockpit.menuHide') : t('cockpit.menuShow')}
+            aria-expanded={landNavOpen}
+            title={landNavOpen ? t('cockpit.menuHide') : t('cockpit.menuShow')}
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
+          {landNavOpen ? (
+            <button
+              type="button"
+              className="apk-land-backdrop"
+              onClick={() => setLandNavOpen(false)}
+              aria-label={t('common.close')}
+              tabIndex={-1}
+            />
+          ) : null}
+          <aside className={`apk-land-drawer ${landNavOpen ? 'is-open' : ''}`} aria-label={t('app.navAria')} aria-hidden={!landNavOpen}>
+            <button
+              type="button"
+              className="apk-land-drawer__brand"
+              onClick={() => {
+                setSection('estado');
+                setLandNavOpen(false);
+              }}
+              aria-label={t('app.brandAria')}
+              tabIndex={landNavOpen ? 0 : -1}
+            >
+              <BrandMark size={26} />
+            </button>
+            <nav className="apk-land-drawer__nav" aria-label={t('app.navAria')}>
+              {navItems.map((item) => {
+                const active = section === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    type="button"
+                    className={`apk-land-drawer__tab ${active ? 'is-active' : ''}`}
+                    aria-current={active ? 'page' : undefined}
+                    aria-label={item.label}
+                    title={item.label}
+                    tabIndex={landNavOpen ? 0 : -1}
+                    onClick={() => {
+                      setSection(item.key);
+                      setLandNavOpen(false);
+                    }}
+                  >
+                    <Icon name={NAV_ICONS[item.key]} size={21} />
+                    <span>{item.label}</span>
+                    {item.key === 'pc' && plannedTrips.length > 0 ? (
+                      <i className="apk-land-drawer__badge">{plannedTrips.length}</i>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </nav>
+            <span
+              className={`apk-land-drawer__conn ${connected ? 'is-on' : ''}`}
+              role="status"
+              aria-label={connectionAria}
+              title={connectionAria}
+            >
+              <i aria-hidden="true" />
+              {connected && navBattery !== null ? <span>{navBattery}%</span> : null}
+            </span>
+          </aside>
+        </>
+      ) : null}
+
       <main
         ref={mainRef}
-        className={`cc-main apk-main ${section === 'ruta' ? 'cc-main--route' : ''} ${section === 'mapa' ? 'cc-main--map' : ''}`}
+        className={`cc-main apk-main ${section === 'ruta' ? 'cc-main--route' : ''} ${section === 'mapa' ? 'cc-main--map' : ''} ${isLandscape && section === 'estado' ? 'cc-main--cockpit' : ''}`}
       >
-        {section === 'estado' ? (
+        {section === 'estado' && isLandscape ? (
+          <ApkCockpit
+            telemetry={telemetry}
+            settings={settings}
+            trip={apkTrip.trip}
+            lastTrip={apkTrip.lastTrip}
+            myLocation={myLocation}
+            onUserLocation={(lon, lat) => setMyLocation({ lon, lat })}
+            searchBias={mapSearchBias}
+            onUseDestination={handleMapSearchDestination}
+            onPlanTrip={() => setSection('ruta')}
+            onStartFreeTrip={() => void handleStartFreeTrip()}
+            onOpenTrip={() => setSection('viaje')}
+            onOpenSummary={() => setSection('viaje')}
+          />
+        ) : null}
+
+        {section === 'estado' && !isLandscape ? (
           <ApkGarage
             telemetry={telemetry}
             settings={settings}
@@ -2181,6 +2305,8 @@ export default function App() {
             offlineActive={effectiveOffline}
             langPref={langPref}
             onChangeLang={handleChangeLang}
+            orientation={orientation}
+            onChangeOrientation={handleChangeOrientation}
             settings={settings}
             onSettingsChange={handleSettingsChange}
             favorites={favorites}

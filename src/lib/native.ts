@@ -257,6 +257,7 @@ export interface Xt5NativePlugin {
   getTripFile(options: { name: string }): Promise<{ trip: Record<string, unknown> }>;
   openBatterySettings(): Promise<{ opened: boolean }>;
   setKeepAwake(options: { enabled: boolean }): Promise<void>;
+  setOrientation(options: { mode: 'portrait' | 'landscape' | 'auto' }): Promise<void>;
   setAppLang(options: { lang: 'es' | 'en' }): Promise<void>;
   setAlarmAlertPrefs(options: {
     siren: boolean;

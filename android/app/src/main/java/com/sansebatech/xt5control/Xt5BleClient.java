@@ -167,6 +167,7 @@ public final class Xt5BleClient {
         cancelReconnect();
         closeGatt();
         deviceName = null;
+        Xt5Telemetry.saveLast(appContext);
         Xt5Telemetry.reset();
         setStatus("disconnected", null);
     }
@@ -379,7 +380,10 @@ public final class Xt5BleClient {
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED || statusCode != BluetoothGatt.GATT_SUCCESS) {
                 boolean wasConnected = "connected".equals(status);
                 closeGatt();
-                if (wasConnected) Xt5Telemetry.updatedAt = System.currentTimeMillis();
+                if (wasConnected) {
+                    Xt5Telemetry.saveLast(appContext);
+                    Xt5Telemetry.updatedAt = System.currentTimeMillis();
+                }
                 if (keepAlive && wantConnected) {
                     setStatus("reconnecting", null);
                     scheduleReconnect();

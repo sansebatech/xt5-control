@@ -92,6 +92,7 @@ public class Xt5PcService extends Service {
             @Override
             public void run() {
                 if (!running) return;
+                Xt5Telemetry.saveLast(Xt5PcService.this);
                 JSONObject st = Xt5PcServer.status(Xt5PcService.this);
                 if (!st.optBoolean("running", false)) {
                     stopPc();

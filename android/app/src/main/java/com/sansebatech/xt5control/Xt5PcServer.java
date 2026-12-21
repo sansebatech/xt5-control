@@ -46,6 +46,8 @@ public final class Xt5PcServer {
     private static int port = PORT_START;
     private static String token = "";
     private static String lastError = null;
+    private static byte[] cachedHtml;
+    private static byte[] cachedHtmlGzip;
 
     private Xt5PcServer() {}
 
@@ -71,23 +73,48 @@ public final class Xt5PcServer {
         return token;
     }
 
+    private static boolean isCellularOrVirtual(String name) {
+        if (name == null) return true;
+        String n = name.toLowerCase(Locale.US);
+        return n.startsWith("rmnet") || n.startsWith("ccmni") || n.startsWith("pdp")
+            || n.startsWith("tun") || n.startsWith("ppp") || n.startsWith("wg")
+            || n.startsWith("clat") || n.startsWith("dummy") || n.startsWith("sit")
+            || n.startsWith("ip6tnl") || n.startsWith("v4-") || n.startsWith("p2p");
+    }
+
+    private static boolean isWifiLike(String name) {
+        if (name == null) return false;
+        String n = name.toLowerCase(Locale.US);
+        return n.startsWith("wlan") || n.startsWith("swlan") || n.startsWith("ap")
+            || n.startsWith("eth") || n.startsWith("rndis") || n.startsWith("softap");
+    }
+
     public static List<String> localAddresses() {
-        List<String> out = new ArrayList<>();
+        List<String> wifi = new ArrayList<>();
+        List<String> other = new ArrayList<>();
         try {
             Enumeration<NetworkInterface> ifs = NetworkInterface.getNetworkInterfaces();
             while (ifs != null && ifs.hasMoreElements()) {
                 NetworkInterface nif = ifs.nextElement();
                 if (nif == null || !nif.isUp() || nif.isLoopback()) continue;
+                String ifName = nif.getName();
+                if (isCellularOrVirtual(ifName)) continue;
+                boolean preferred = isWifiLike(ifName);
                 Enumeration<InetAddress> addrs = nif.getInetAddresses();
                 while (addrs.hasMoreElements()) {
                     InetAddress addr = addrs.nextElement();
                     if (addr instanceof Inet4Address && !addr.isLoopbackAddress() && addr.isSiteLocalAddress()) {
                         String host = addr.getHostAddress();
-                        if (host != null && !host.isEmpty() && !out.contains(host)) out.add(host);
+                        List<String> target = preferred ? wifi : other;
+                        if (host != null && !host.isEmpty() && !wifi.contains(host) && !other.contains(host)) {
+                            target.add(host);
+                        }
                     }
                 }
             }
         } catch (Exception ignored) {}
+        List<String> out = new ArrayList<>(wifi);
+        out.addAll(other);
         return out;
     }
 
@@ -176,6 +203,7 @@ public final class Xt5PcServer {
     private static void handleClient(Context ctx, Socket socket) {
         try {
             socket.setSoTimeout(8000);
+            socket.setTcpNoDelay(true);
             InputStream in = socket.getInputStream();
             ByteArrayOutputStream headBuf = new ByteArrayOutputStream();
             int matched = 0;
@@ -199,6 +227,7 @@ public final class Xt5PcServer {
             if (lines.length == 0 || lines[0].isEmpty()) return;
             String requestLine = lines[0];
             String headerToken = "";
+            boolean acceptGzip = false;
             int contentLength = 0;
             for (int i = 1; i < lines.length; i += 1) {
                 String line = lines[i];
@@ -207,6 +236,7 @@ public final class Xt5PcServer {
                 String key = line.substring(0, idx).trim();
                 String value = line.substring(idx + 1).trim();
                 if (key.equalsIgnoreCase("X-Xt5-Token")) headerToken = value;
+                else if (key.equalsIgnoreCase("Accept-Encoding")) acceptGzip = value.toLowerCase(Locale.US).contains("gzip");
                 else if (key.equalsIgnoreCase("Content-Length")) {
                     try { contentLength = Integer.parseInt(value); } catch (Exception ignored) {}
                 }
@@ -215,7 +245,8 @@ public final class Xt5PcServer {
             if (tokens.length < 2) { send(socket, 400, "application/json", "{\"error\":\"bad request\"}".getBytes(StandardCharsets.UTF_8)); return; }
             String method = tokens[0].toUpperCase(Locale.US);
             String target = tokens[1];
-            if (!"GET".equals(method) && !"HEAD".equals(method) && !"POST".equals(method) && !"DELETE".equals(method)) {
+            if (!"GET".equals(method) && !"HEAD".equals(method) && !"POST".equals(method)
+                && !"DELETE".equals(method) && !"OPTIONS".equals(method)) {
                 send(socket, 405, "application/json", "{\"error\":\"method not allowed\"}".getBytes(StandardCharsets.UTF_8));
                 return;
             }
@@ -241,9 +272,15 @@ public final class Xt5PcServer {
                 path = target.substring(0, q);
                 query = target.substring(q + 1);
             }
+            if ("OPTIONS".equals(method)) {
+                send(socket, 204, "text/plain; charset=utf-8", new byte[0]);
+                return;
+            }
             if (path.equals("/") || path.equals("/index.html")) {
-                byte[] html = readRaw(ctx, R.raw.pc_mode);
-                send(socket, 200, "text/html; charset=utf-8", html);
+                byte[] html = htmlBytes(ctx, false);
+                byte[] gz = acceptGzip ? htmlBytes(ctx, true) : null;
+                if (gz != null) send(socket, 200, "text/html; charset=utf-8", gz, true);
+                else send(socket, 200, "text/html; charset=utf-8", html);
                 return;
             }
             if (path.equals("/favicon.ico")) {
@@ -255,7 +292,7 @@ public final class Xt5PcServer {
                 String qtoken = queryParam(query, "token");
                 if ((provided == null || provided.isEmpty()) && qtoken != null) provided = qtoken;
                 if (provided == null || !provided.trim().equalsIgnoreCase(token)) {
-                    send(socket, 401, "application/json", "{\"error\":\"unauthorized\"}".getBytes(StandardCharsets.UTF_8));
+                    send(socket, 401, "application/json; charset=utf-8", "{\"error\":\"unauthorized\"}".getBytes(StandardCharsets.UTF_8));
                     return;
                 }
                 handleApi(ctx, socket, method, path, body);
@@ -338,10 +375,22 @@ public final class Xt5PcServer {
             return;
         }
         if (path.equals("/api/status")) {
+            JSONObject telemetry = Xt5Telemetry.snapshot();
+            long liveAt = telemetry.optLong("updatedAt", 0);
+            if (liveAt <= 0 || telemetry.optDouble("batteryPct", -1) < 0) {
+                JSONObject saved = Xt5Telemetry.lastSnapshot(ctx);
+                if (saved != null) telemetry = saved;
+            }
+            long lastSeenAt = telemetry.optLong("updatedAt", 0);
+            String bleStatus = Xt5BleClient.get(ctx).getStatus();
+            boolean fresh = "connected".equals(bleStatus) && liveAt > 0
+                && System.currentTimeMillis() - liveAt < 12000;
             JSONObject o = new JSONObject();
-            o.put("telemetry", Xt5Telemetry.snapshot());
+            o.put("telemetry", telemetry);
             o.put("trip", Xt5TripService.liveSnapshot());
-            o.put("bleConnected", Xt5Telemetry.updatedAt > 0 && System.currentTimeMillis() - Xt5Telemetry.updatedAt < 12000);
+            o.put("bleConnected", fresh);
+            o.put("bleStatus", bleStatus);
+            o.put("lastSeenAt", lastSeenAt);
             o.put("now", System.currentTimeMillis());
             send(socket, 200, "application/json; charset=utf-8", o.toString().getBytes(StandardCharsets.UTF_8));
             return;
@@ -476,6 +525,23 @@ public final class Xt5PcServer {
         return null;
     }
 
+    private static synchronized byte[] htmlBytes(Context ctx, boolean gzip) {
+        if (cachedHtml == null) cachedHtml = readRaw(ctx, R.raw.pc_mode);
+        if (!gzip) return cachedHtml;
+        if (cachedHtmlGzip == null) {
+            try {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(out)) {
+                    gz.write(cachedHtml);
+                }
+                cachedHtmlGzip = out.toByteArray();
+            } catch (Exception ex) {
+                return null;
+            }
+        }
+        return cachedHtmlGzip;
+    }
+
     private static byte[] readRaw(Context ctx, int resId) {
         try (InputStream in = ctx.getResources().openRawResource(resId)) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -500,6 +566,10 @@ public final class Xt5PcServer {
     }
 
     private static void send(Socket socket, int status, String contentType, byte[] body) {
+        send(socket, status, contentType, body, false);
+    }
+
+    private static void send(Socket socket, int status, String contentType, byte[] body, boolean gzip) {
         try {
             OutputStream out = socket.getOutputStream();
             String reason;
@@ -519,6 +589,7 @@ public final class Xt5PcServer {
             head.append("Content-Type: ").append(contentType).append("\r\n");
             head.append("Content-Length: ").append(body != null ? body.length : 0).append("\r\n");
             head.append("Cache-Control: no-store\r\n");
+            if (gzip) head.append("Content-Encoding: gzip\r\nVary: Accept-Encoding\r\n");
             head.append("X-Content-Type-Options: nosniff\r\n");
             head.append("Access-Control-Allow-Origin: *\r\n");
             head.append("Access-Control-Allow-Methods: GET, POST, DELETE, OPTIONS\r\n");

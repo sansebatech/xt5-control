@@ -671,6 +671,25 @@ public class Xt5NativePlugin extends Plugin implements Xt5BleClient.Listener {
     }
 
     @PluginMethod
+    public void setOrientation(PluginCall call) {
+        String mode = call.getString("mode", "portrait");
+        final int requested;
+        if ("landscape".equalsIgnoreCase(mode)) requested = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        else if ("auto".equalsIgnoreCase(mode)) requested = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+        else requested = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
+        try {
+            if (getActivity() != null) {
+                getActivity().runOnUiThread(() -> {
+                    try {
+                        getActivity().setRequestedOrientation(requested);
+                    } catch (Exception ignored) {}
+                });
+            }
+        } catch (Exception ignored) {}
+        call.resolve();
+    }
+
+    @PluginMethod
     public void setAppLang(PluginCall call) {
         String lang = call.getString("lang", "es");
         try {

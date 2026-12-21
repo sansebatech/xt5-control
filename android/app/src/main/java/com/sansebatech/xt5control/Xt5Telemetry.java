@@ -100,6 +100,33 @@ public final class Xt5Telemetry {
         }
     }
 
+    private static final String PC_PREFS = "xt5_pc_mode";
+    private static final String KEY_LAST_TELEMETRY = "last_telemetry";
+
+    /** Guarda la ultima lectura valida para que el Modo PC muestre datos aunque el scooter este apagado. */
+    public static void saveLast(android.content.Context ctx) {
+        if (ctx == null || updatedAt <= 0) return;
+        try {
+            ctx.getSharedPreferences(PC_PREFS, android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putString(KEY_LAST_TELEMETRY, snapshot().toString())
+                .apply();
+        } catch (Exception ignored) {}
+    }
+
+    /** Devuelve la ultima lectura guardada (o null si todavia no hubo ninguna). */
+    public static JSONObject lastSnapshot(android.content.Context ctx) {
+        if (ctx == null) return null;
+        try {
+            String raw = ctx.getSharedPreferences(PC_PREFS, android.content.Context.MODE_PRIVATE)
+                .getString(KEY_LAST_TELEMETRY, "");
+            if (raw == null || raw.isEmpty()) return null;
+            return new JSONObject(raw);
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
     public static JSONObject snapshot() {
         JSONObject o = new JSONObject();
         try {

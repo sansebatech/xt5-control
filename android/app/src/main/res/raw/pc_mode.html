@@ -709,6 +709,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
   .stat span { display:block; font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; color:var(--dim); }
   .stat b { display:block; margin-top:3px; font-size:20px; font-variant-numeric: tabular-nums; }
   .stat.is-accent b { color:var(--orange); }
+  .stats.is-stale .stat b { color:var(--muted); }
+  .stats.is-stale .stat.is-accent b { color:var(--muted); }
+  .stat-fresh { margin:-4px 0 14px; color:var(--dim); font-size:12px; }
   .stat.is-on { border-color: rgba(255,106,26,.7); background: linear-gradient(180deg, rgba(255,106,26,.18), rgba(255,106,26,.05)); }
   .stat.is-on b { color: var(--orange); }
   .stat.is-on::after { content:''; position:absolute; top:10px; right:10px; width:7px; height:7px; border-radius:50%; background: var(--orange); box-shadow: 0 0 0 3px rgba(255,106,26,.22); }
@@ -855,6 +858,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="card stat" id="st-lock-card"><span data-i18n="lock">Bloqueo</span><b id="st-lock">--</b></div>
       <div class="card stat" id="st-lights-card"><span data-i18n="lights">Luces</span><b id="st-lights">--</b></div>
     </section>
+    <p class="stat-fresh" id="st-fresh" role="status"></p>
     <section class="flags" aria-live="polite">
       <span class="flag" id="flag-limit"><i></i><b data-i18n="flagLimit">Limitador</b><em id="flag-limit-val">--</em></span>
       <span class="flag" id="flag-kick"><i></i><b data-i18n="flagKick">Zero start</b><em id="flag-kick-val">--</em></span>
@@ -977,7 +981,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       planUpdated: 'Viaje programado actualizado.', planEditError: 'No se pudo actualizar el viaje programado.', planSaveChanges: 'Guardar cambios',
       title: 'Tu teléfono como servidor local',
       lead: 'Esta página la sirve la app XT5 Control desde el teléfono en la misma red Wi-Fi. No hace falta instalar nada en la PC.',
-      checking: 'Conectando…', online: 'Teléfono conectado', offline: 'Sin respuesta del teléfono', noToken: 'Abrí esta página con el enlace que muestra la app o escribí el código de acceso.', codePrompt: 'Escribí el código que muestra el Modo PC en el teléfono', codePlaceholder: 'Código', enter: 'Entrar', badCode: 'Código incorrecto. Revisá el código de verificación en el teléfono.',
+      checking: 'Conectando…', online: 'En vivo', offline: 'Scooter sin conexión', phoneOffline: 'Sin respuesta del teléfono', noToken: 'Abrí esta página con el enlace que muestra la app o escribí el código de acceso. Solo funciona en la misma red Wi-Fi.', codePrompt: 'Escribí el código que muestra el Modo PC en el teléfono', codePlaceholder: 'Código', enter: 'Entrar', badCode: 'Código incorrecto. Revisá el código de verificación en el teléfono.', expiredSession: 'El código de este enlace ya no coincide con el del teléfono. Escribí el código actual que muestra el Modo PC en la app.', liveReading: 'Datos en vivo del scooter.', lastReading: 'Últimos datos recibidos del scooter: {time}.', noReading: 'Todavía no hay lecturas del scooter guardadas.', justNow: 'recién', agoMin: 'hace {n} min', agoH: 'hace {n} h', agoD: 'hace {n} d',
       battery: 'Batería', voltage: 'Voltaje', speed: 'Velocidad', odometer: 'Odómetro', lock: 'Bloqueo', lights: 'Luces', locked: 'Bloqueado', unlocked: 'Desbloqueado', on: 'Encendidas', off: 'Apagadas',
       flagLimit: 'Limitador', flagKick: 'Zero start', flagCruise: 'Crucero', flagUnits: 'Unidades',
       flagLimitOn: '25 km/h · sí', flagLimitOff: '{limit} km/h · no', flagKickOn: 'Kick start', flagKickOff: 'Activado',
@@ -1013,7 +1017,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       planUpdated: 'Planned trip updated.', planEditError: 'Could not update the planned trip.', planSaveChanges: 'Save changes',
       title: 'Your phone as a local server',
       lead: 'This page is served by the XT5 Control app from your phone on the same Wi-Fi network. Nothing needs to be installed on the PC.',
-      checking: 'Connecting…', online: 'Phone connected', offline: 'No response from phone', noToken: 'Open this page with the link shown in the app or enter the access code.', codePrompt: 'Enter the code shown by PC mode on the phone', codePlaceholder: 'Code', enter: 'Enter', badCode: 'Wrong code. Check the verification code on the phone.',
+      checking: 'Connecting…', online: 'Live', offline: 'Scooter offline', phoneOffline: 'No response from phone', noToken: 'Open this page with the link shown in the app or enter the access code. It only works on the same Wi-Fi network.', codePrompt: 'Enter the code shown by PC mode on the phone', codePlaceholder: 'Code', enter: 'Enter', badCode: 'Wrong code. Check the verification code on the phone.', expiredSession: 'The code in this link no longer matches the phone. Enter the current code shown by PC mode in the app.', liveReading: 'Live scooter data.', lastReading: 'Last data received from the scooter: {time}.', noReading: 'No scooter readings saved yet.', justNow: 'just now', agoMin: '{n} min ago', agoH: '{n} h ago', agoD: '{n} d ago',
       battery: 'Battery', voltage: 'Voltage', speed: 'Speed', odometer: 'Odometer', lock: 'Lock', lights: 'Lights', locked: 'Locked', unlocked: 'Unlocked', on: 'On', off: 'Off',
       flagLimit: 'Limiter', flagKick: 'Zero start', flagCruise: 'Cruise', flagUnits: 'Units',
       flagLimitOn: '25 km/h · on', flagLimitOff: '{limit} km/h · off', flagKickOn: 'Kick start', flagKickOff: 'Enabled',
@@ -1153,9 +1157,34 @@ svg.leaflet-image-layer.leaflet-interactive path {
   if (tablist) tablist.setAttribute('aria-label', tr('tabsAria'));
   var banner = $('banner');
   function showBanner(msg) { banner.textContent = msg; banner.classList.toggle('is-on', Boolean(msg)); }
+  var pollTimer = null;
+  function stopPolling() {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  }
+  function promptForCode(message) {
+    stopPolling();
+    token = '';
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    $('gate').classList.add('is-on');
+    showBanner(message || tr('noToken'));
+    setChip(false, tr('phoneOffline'));
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function handleApiError(err) {
+    if (err && err.unauthorized) {
+      promptForCode(tr('expiredSession'));
+      return true;
+    }
+    return false;
+  }
   function api(path) {
     var url = path + (path.indexOf('?') >= 0 ? '&' : '?') + 'token=' + encodeURIComponent(token);
     return fetch(url, { cache: 'no-store' }).then(function (res) {
+      if (res.status === 401) {
+        var err = new Error('HTTP 401');
+        err.unauthorized = true;
+        throw err;
+      }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     });
@@ -1169,10 +1198,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     return fetch(path + sep + 'token=' + encodeURIComponent(token), opts).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 401) {
+          var err = new Error('HTTP 401');
+          err.unauthorized = true;
+          throw err;
+        }
         if (!res.ok) throw new Error(data && data.error ? data.error : ('HTTP ' + res.status));
         return data;
       });
     });
+  }
+  function timeAgo(ts, now) {
+    var s = Math.max(0, Math.floor(((now || Date.now()) - ts) / 1000));
+    if (s < 60) return tr('justNow');
+    var m = Math.floor(s / 60);
+    if (m < 60) return tr('agoMin').replace('{n}', String(m));
+    var h = Math.floor(m / 60);
+    if (h < 24) return tr('agoH').replace('{n}', String(h));
+    return tr('agoD').replace('{n}', String(Math.floor(h / 24)));
   }
   function fmtDate(ts) {
     if (!ts) return '';
@@ -1187,6 +1230,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   function renderStatus(data) {
     var t = data.telemetry || {};
     var fresh = Boolean(data.bleConnected);
+    var lastSeen = Number(data.lastSeenAt || t.updatedAt || 0);
     $('st-battery').textContent = t.batteryPct != null && t.batteryPct >= 0 ? Math.round(t.batteryPct) + ' %' : '--';
     $('st-voltage').textContent = t.voltageV != null && t.voltageV > 0 ? Number(t.voltageV).toFixed(2) + ' V' : '--';
     $('st-speed').textContent = t.speedKmh != null && t.speedKmh >= 0 ? Number(t.speedKmh).toFixed(1) + ' km/h' : '--';
@@ -1217,6 +1261,14 @@ svg.leaflet-image-layer.leaflet-interactive path {
     }
     if (fUnits) {
       $('flag-units-val').textContent = t.miles ? tr('flagMi') : tr('flagKm');
+    }
+    var statsEl = document.querySelector('.stats');
+    if (statsEl) statsEl.classList.toggle('is-stale', !fresh && lastSeen > 0);
+    var freshEl = $('st-fresh');
+    if (freshEl) {
+      if (fresh) freshEl.textContent = tr('liveReading');
+      else if (lastSeen > 0) freshEl.textContent = tr('lastReading').replace('{time}', timeAgo(lastSeen, Number(data.now) || Date.now()));
+      else freshEl.textContent = tr('noReading');
     }
     setChip(fresh, fresh ? tr('online') : tr('offline'));
     if (fresh) showBanner('');
@@ -1421,10 +1473,16 @@ svg.leaflet-image-layer.leaflet-interactive path {
         var still = allTrips.some(function (t) { return String(t.id) === String(selectedTrip.id); });
         if (!still) { selectedTrip = null; $('detail-empty').hidden = false; $('detail-content').hidden = true; }
       }
-    }).catch(function (err) { showBanner(tr('requestError') + (err && err.message ? ' (' + err.message + ')' : '')); });
+    }).catch(function (err) {
+      if (handleApiError(err)) return;
+      showBanner(tr('requestError') + (err && err.message ? ' (' + err.message + ')' : ''));
+    });
   }
   function statusLoop() {
-    api('/api/status').then(function (data) { renderStatus(data); }).catch(function () { setChip(false, tr('offline')); });
+    api('/api/status').then(function (data) { renderStatus(data); }).catch(function (err) {
+      if (handleApiError(err)) return;
+      setChip(false, tr('phoneOffline'));
+    });
   }
   function gpx(trip) {
     var name = esc(trip.routeName || ('Viaje ' + (trip.id || '')));
@@ -1892,12 +1950,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
   if (!token) {
     $('gate').classList.add('is-on');
     showBanner(tr('noToken'));
-    setChip(false, tr('offline'));
+    setChip(false, tr('phoneOffline'));
   } else {
-    statusLoop();
-    loadTrips();
-    refreshPlanned();
-    setInterval(statusLoop, 2000);
+    fetch('/api/info?token=' + encodeURIComponent(token), { cache: 'no-store' }).then(function (res) {
+      if (res.status === 401) { promptForCode(tr('expiredSession')); return; }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      statusLoop();
+      loadTrips();
+      refreshPlanned();
+      stopPolling();
+      pollTimer = setInterval(statusLoop, 2000);
+    }).catch(function () {
+      showBanner(tr('requestError'));
+      setChip(false, tr('phoneOffline'));
+    });
   }
 })();
 </script>
