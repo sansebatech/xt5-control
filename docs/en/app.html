@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Documentation · XT5 Control</title>
-  <meta name="description" content="XT5 Control v1.2.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
+  <meta name="description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
   <meta name="author" content="SansebaTech AR" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="theme-color" content="#07090b" />
@@ -22,7 +22,7 @@
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
   <meta property="og:title" content="Documentation · XT5 Control" />
-  <meta property="og:description" content="XT5 Control v1.2.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
+  <meta property="og:description" content="XT5 Control v1.3.0 guide: APK install, PC mode from the browser, offline map by area, routes, screen-off trips, XT5 shortcuts, backup and building from source." />
   <meta property="og:url" content="https://sansebatech.github.io/xt5-control/docs/en/app.html" />
   <meta property="og:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -57,7 +57,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.2.0</b></div>
+          <div><span>Version</span><b>v1.3.0</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -85,10 +85,10 @@
           <div class="cc-view" data-view="docs">
 
       <div class="page-head">
-        <span class="kicker">Documentation · v1.2.0 · December 2026</span>
+        <span class="kicker">Documentation · v1.3.0 · December 2026</span>
         <h1>XT5 Control: Android app with PC mode for your Vortex XT5</h1>
         <p class="lead">User guide and technical reference. Independent project, not affiliated with Vortex or MAXWHEEL. Free app; donations are optional. Versions up to v1.1.25 are published under the MIT license and new development is private.</p>
-        <div class="note"><strong>New in v1.2.0:</strong> <strong>PC mode</strong> opens from the PC with the easy address <code>xt5.local:4175</code> on the same Wi‑Fi (no IP or code); navigation with next turn, heading-up map, compass and speed limits; 5-tab settings; landscape dashboard with widgets; post-trip debrief with events and plan vs. actual; “Your trip pattern” dashboard; BLE technical monitor; waist-bag mode by default and the new v3 visual skin.</div>
+        <div class="note"><strong>New in v1.3.0:</strong> desktop web app with its own dashboard (side navigation, status, energy, controls, bounded map, shortcuts and recent trips); PC mode Status v3 with filterable Trips, two-column Plan and Planned trips; Garage with Plan trip and Free trip on top, redesigned parking and clearer buttons; Connect/Disconnect labels.</div>
         <nav class="docs-toc" aria-label="Documentation sections">
           <a href="#inicio">1. What's included<small>APK, PC mode and web version</small></a>
           <a href="#modo-pc">2. PC mode<small>Your phone as a server for the PC</small></a>
@@ -130,7 +130,7 @@
           </article>
           <article class="docs-card">
             <h3>Web version (limited)</h3>
-            <p>The web app at <code>/app/</code> remains available to try the interface or plan in the browser; the old PWA panel at <code>/panel/</code> stays as a fallback tool to review a JSON backup in the browser. Neither replaces the APK or PC mode.</p>
+            <p>The web app at <code>/app/</code> remains available to try the interface or plan in the browser; on desktop it uses its own dashboard with side navigation, status, energy, controls, a bounded map, shortcuts and saved trips/routes. The old PWA panel at <code>/panel/</code> stays as a fallback tool to review a JSON backup in the browser. Neither replaces the APK or PC mode.</p>
             <ul>
               <li>Does not record with the screen off or reroute in the background.</li>
               <li>Does not store full offline tiles.</li>
@@ -319,7 +319,7 @@
           </article>
           <article class="docs-card">
             <h3>XT5 alarm and safety</h3>
-            <p><strong>XT5 alarm alert:</strong> when the scooter is locked and the EROBOT reports its alarm in frame <code>0x21</code> (byte 4; values from 20 to 220 were captured in three real alarms), the app vibrates, shows a notification and an on-screen warning. Requires the EROBOT connected within Bluetooth range. In <strong>Settings → Ride → Scooter alerts</strong> you can enable the <strong>siren</strong> and choose whether it sounds and/or vibrates and how long it lasts (15 s, 30 s, 1 min or 2 min); it stops with “Silence” in the notification or red banner, with “Stop siren” in Settings, by turning the siren off or when the duration ends. There are also the <strong>connection-lost alert</strong> (notification and vibration; no alert when you disconnect manually with Disconnect EROBOT) and the test alert button.</p>
+            <p><strong>XT5 alarm alert:</strong> when the scooter is locked and the EROBOT reports its alarm in frame <code>0x21</code> (byte 4; values from 20 to 220 were captured in three real alarms), the app vibrates, shows a notification and an on-screen warning. Requires the EROBOT connected within Bluetooth range. In <strong>Settings → Ride → Scooter alerts</strong> you can enable the <strong>siren</strong> and choose whether it sounds and/or vibrates and how long it lasts (15 s, 30 s, 1 min or 2 min); it stops with “Silence” in the notification or red banner, with “Stop siren” in Settings, by turning the siren off or when the duration ends. There are also the <strong>connection-lost alert</strong> (notification and vibration; no alert when you disconnect manually with Disconnect) and the test alert button.</p>
             <p><strong>Turn directions on smartwatch (experimental):</strong> many watches or bands do not let third-party apps vibrate with custom patterns, but they forward phone notifications (for example Zepp or another watch app). With <strong>Turn alerts on the watch</strong> enabled, the app posts silent notifications so the watch vibrates differently: <strong>1 alert</strong> for a left turn, <strong>2 alerts in quick succession</strong> (120 ms apart) for a right turn and <strong>3 alerts in quick succession</strong> for arrival. Notifications clear themselves from the bar after 4 seconds. Buttons are included to test left, right and arrival, and XT5 Control must be allowed in the watch app notifications on the phone.</p>
             <p>Also, a local log of movement alerts with the scooter locked during a trip, with vibration and an on-screen warning.</p>
           </article>
@@ -469,7 +469,7 @@ gradlew.bat testDebugUnitTest assembleDebug
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.2.0</span>
+          <span>XT5 Control · v1.3.0</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">
