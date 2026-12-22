@@ -1,7 +1,17 @@
 {
-  "latest": "1.5.0",
-  "latestPc": "1.5.0",
+  "latest": "1.6.0",
+  "latestPc": "1.6.0",
   "releases": [
+    {
+      "version": "1.6.0",
+      "date": "2026-12-21",
+      "channel": "android",
+      "notes": "Etiquetas y notas de viaje (Diario/Paseo/Lluvia), resumen semanal y recordatorios de carga y mantenimiento en Modo PC, MapLibre con carga diferida y mejoras de accesibilidad.",
+      "notesEn": "Trip tags and notes (Commute/Leisure/Rain), weekly summary and charge/maintenance reminders in PC mode, deferred MapLibre loading and accessibility improvements.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.6.0/xt5-control-1.6.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10972460
+    },
     {
       "version": "1.5.0",
       "date": "2026-12-21",
