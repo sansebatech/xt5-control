@@ -1,7 +1,17 @@
 {
-  "latest": "1.7.0",
-  "latestPc": "1.7.0",
+  "latest": "1.7.1",
+  "latestPc": "1.7.1",
   "releases": [
+    {
+      "version": "1.7.1",
+      "date": "2026-12-21",
+      "channel": "android",
+      "notes": "Mapa corregido en Mapa, Ruta, Viaje y zona offline (conflicto de CSS con MapLibre), y trazado planificado que llega al destino exacto en los viajes.",
+      "notesEn": "Fixed map in Map, Route, Trip and offline area (CSS conflict with MapLibre), and planned route line reaching the exact destination in trips.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.7.1/xt5-control-1.7.1.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10981204
+    },
     {
       "version": "1.7.0",
       "date": "2026-12-21",
