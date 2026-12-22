@@ -1,7 +1,17 @@
 {
-  "latest": "1.6.0",
-  "latestPc": "1.6.0",
+  "latest": "1.7.0",
+  "latestPc": "1.7.0",
   "releases": [
+    {
+      "version": "1.7.0",
+      "date": "2026-12-21",
+      "channel": "android",
+      "notes": "Consumo aprendido de tus viajes reales en el planificador con banda de llegada, botón SOS con SMS y ubicación durante el viaje, y notificación al guardar cada viaje con resumen y carga estimada.",
+      "notesEn": "Learned consumption from your real trips in the planner with arrival band, SOS button with SMS and location during the trip, and a notification when saving each trip with summary and estimated charge time.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.7.0/xt5-control-1.7.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 10980084
+    },
     {
       "version": "1.6.0",
       "date": "2026-12-21",
