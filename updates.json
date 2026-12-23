@@ -1,7 +1,17 @@
 {
-  "latest": "1.11.0",
-  "latestPc": "1.11.0",
+  "latest": "1.12.0",
+  "latestPc": "1.12.0",
   "releases": [
+    {
+      "version": "1.12.0",
+      "date": "2026-12-23",
+      "channel": "android",
+      "notes": "Actualización directa dentro de la app (sin Chrome ni APKs en Descargas), «Tu patrón de viajes» en el Garaje, lista de viajes acotada a los 5 recientes con «Ver todos los viajes (N)», sin etiquetas fijas (solo nota libre) y dashboard sin solapamientos con fuente grande.",
+      "notesEn": "In-app direct update (no Chrome or APKs in Downloads), “Your riding pattern” in the Garage, a trips list bounded to the 5 most recent with “Show all trips (N)”, no fixed tags (free note only) and a dashboard with no overlaps on large fonts.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.12.0/xt5-control-1.12.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11022156
+    },
     {
       "version": "1.11.0",
       "date": "2026-12-23",
