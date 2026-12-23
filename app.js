@@ -438,6 +438,7 @@
         }
         initReveal(newView);
         initFeatureTabs(newView);
+        initHeroCard(newView);
         initCockpit(newView);
         initErobot(newView);
         if (!reduced) {
@@ -510,6 +511,253 @@
     var reserveKm = usableReserveWh / whPerKm;
     return { whPerKm: whPerKm, rangeKm: rangeKm, reserveKm: reserveKm, usableWh: usableWh };
   }
+  /* ---------- Conexión real con el EROBOT (Web Bluetooth, solo lectura) ---------- */
+  var bleState = {
+    status: 'disconnected',
+    errorName: '',
+    deviceName: '',
+    connection: null,
+    readers: [],
+    last: { info1: null, info2: null, info3: null, rawHex: '' },
+  };
+  function bleIsSupported() {
+    return !!(window.XT5Ble && window.XT5Ble.isSupported());
+  }
+  function bleEmptyLast() {
+    return { info1: null, info2: null, info3: null, rawHex: '' };
+  }
+  function bleSnapshot() {
+    return {
+      status: bleState.status,
+      deviceName: bleState.deviceName,
+      last: bleState.last,
+      supported: bleIsSupported(),
+    };
+  }
+  function bleEmit() {
+    bleState.readers = bleState.readers.filter(function (fn) {
+      try {
+        return fn(bleSnapshot()) !== false;
+      } catch (e) {
+        return true;
+      }
+    });
+  }
+  function bleAddReader(fn) {
+    bleState.readers.push(fn);
+    try {
+      fn(bleSnapshot());
+    } catch (e) {}
+  }
+  function setTextIn(scope, sel, value) {
+    var el = scope.querySelector(sel);
+    if (el) el.textContent = value;
+  }
+  function bleConnect() {
+    if (bleState.connection || bleState.status === 'connecting') return;
+    if (!bleIsSupported()) {
+      bleState.status = 'unsupported';
+      bleState.errorName = '';
+      bleEmit();
+      return;
+    }
+    bleState.status = 'connecting';
+    bleState.errorName = '';
+    bleEmit();
+    window.XT5Ble.connect(
+      function (frame) {
+        if (frame.kind === 'info1' || frame.kind === 'info2' || frame.kind === 'info3') {
+          bleState.last[frame.kind] = frame;
+          bleState.last.rawHex = frame.rawHex;
+        }
+        bleEmit();
+      },
+      function () {
+        bleState.connection = null;
+        bleState.status = 'disconnected';
+        bleState.deviceName = '';
+        bleState.last = bleEmptyLast();
+        bleEmit();
+      },
+    )
+      .then(function (conn) {
+        bleState.connection = conn;
+        bleState.deviceName = conn.deviceName || 'EROBOT';
+        bleState.status = 'connected';
+        bleEmit();
+      })
+      .catch(function (err) {
+        bleState.connection = null;
+        if (err && err.name === 'NotFoundError') {
+          bleState.status = 'disconnected';
+          bleState.errorName = '';
+          bleEmit();
+          return;
+        }
+        bleState.status = 'error';
+        bleState.errorName = (err && err.name) || 'Error';
+        bleEmit();
+      });
+  }
+  function bleDisconnect() {
+    var conn = bleState.connection;
+    bleState.connection = null;
+    if (conn && typeof conn.disconnect === 'function') {
+      try {
+        conn.disconnect();
+      } catch (e) {}
+    }
+    bleState.status = 'disconnected';
+    bleState.deviceName = '';
+    bleState.last = bleEmptyLast();
+    bleEmit();
+  }
+  function bleTexts() {
+    var en = currentLang() === 'en';
+    return {
+      connect: en ? 'Connect my XT5' : 'Conectar mi XT5',
+      disconnect: en ? 'Disconnect' : 'Desconectar',
+      connecting: en ? 'Connecting…' : 'Conectando…',
+      connected: en ? 'Connected' : 'Conectado',
+      offline: en ? 'Not connected' : 'Sin conexión',
+      liveText: en
+        ? 'Connect your XT5 over Bluetooth from the browser (Chrome or Edge on Android or Windows) and the calculator uses your real battery.'
+        : 'Conectá tu XT5 por Bluetooth desde el navegador (Chrome o Edge en Android o Windows) y la calculadora usa tu batería real.',
+      connectedText: en
+        ? 'Live data from your XT5. The calculator now uses the real battery level.'
+        : 'Datos reales de tu XT5. La calculadora ahora usa tu batería real.',
+      connectedHero: en
+        ? 'Live data from your XT5. The range estimate uses your real battery.'
+        : 'Datos reales de tu XT5. La autonomía estimada usa tu batería real.',
+      heroLiveText: en
+        ? 'Works in Chrome or Edge (Android or Windows). The connection is read-only.'
+        : 'Funciona en Chrome o Edge (Android o Windows). La conexión es solo de lectura.',
+      rangePrefix: en ? 'With your real battery: ≈' : 'Con tu batería real: ≈',
+      rangeSuffix: en ? 'km of range at 25 km/h' : 'km de autonomía a 25 km/h',
+      unsupported: en
+        ? 'This browser does not have Web Bluetooth. Open the site in Chrome or Edge (Android or Windows) to connect your XT5.'
+        : 'Este navegador no tiene Web Bluetooth. Abrí el sitio en Chrome o Edge (Android o Windows) para conectar tu XT5.',
+      error: en
+        ? 'Could not connect. Try again with the XT5 turned on and nearby.'
+        : 'No se pudo conectar. Probá de nuevo con el XT5 encendido y cerca.',
+      locked: en ? 'Locked' : 'Bloqueado',
+      unlocked: en ? 'Unlocked' : 'Desbloqueado',
+      simSource: en ? 'Illustrative simulation' : 'Simulación ilustrativa',
+      realSource: en ? 'Real data' : 'Datos reales',
+      simLabel: en ? 'See simulation' : 'Ver simulación',
+    };
+  }
+  function bleModeLabel(mode, speedLimitKmh, lang) {
+    var label = window.XT5Ble && window.XT5Ble.modeName ? window.XT5Ble.modeName(mode, lang) : String(mode);
+    return speedLimitKmh ? label + ' · ' + speedLimitKmh + ' km/h' : label;
+  }
+
+  function initHeroCard(scope) {
+    (scope || document).querySelectorAll('[data-hero-live]').forEach(function (live) {
+      if (live.dataset.ready === '1') return;
+      live.dataset.ready = '1';
+      var stage = live.closest('.hero-stage');
+      var connectBtn = live.querySelector('[data-hero-connect]');
+      var connectLabel = live.querySelector('[data-hero-connect-label]');
+      var disconnectBtn = live.querySelector('[data-hero-disconnect]');
+      var stateEl = live.querySelector('[data-hero-live-state]');
+      var textEl = live.querySelector('[data-hero-live-text]');
+      var rangeEl = live.querySelector('[data-hero-live-range]');
+      var calcLink = live.querySelector('.hero-live__calc');
+      var placeholders = [
+        '[data-hero-live-batt]',
+        '[data-hero-live-volt]',
+        '[data-hero-live-speed]',
+        '[data-hero-live-odo]',
+        '[data-hero-live-mode]',
+        '[data-hero-live-lock]',
+      ];
+      var lastBattery = null;
+
+      if (connectBtn) connectBtn.addEventListener('click', bleConnect);
+      if (disconnectBtn) disconnectBtn.addEventListener('click', bleDisconnect);
+      if (calcLink) {
+        calcLink.addEventListener('click', function (ev) {
+          ev.preventDefault();
+          var target = document.getElementById('calculadora');
+          if (target) {
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+          }
+        });
+      }
+
+      function resetPlaceholders() {
+        placeholders.forEach(function (sel) {
+          setTextIn(live, sel, '--');
+        });
+        if (rangeEl) rangeEl.textContent = '--';
+      }
+
+      function applyHeroLive(snap) {
+        if (!live.isConnected) return false;
+        var txt = bleTexts();
+        var lang = currentLang();
+        var connected = snap.status === 'connected';
+        live.setAttribute('data-live-state', snap.status);
+        if (stage) stage.classList.toggle('is-connected', connected);
+        if (stateEl) {
+          stateEl.textContent = connected
+            ? txt.connected
+            : snap.status === 'connecting'
+              ? txt.connecting
+              : txt.offline;
+        }
+        if (textEl) {
+          textEl.textContent =
+            snap.status === 'unsupported'
+              ? txt.unsupported
+              : snap.status === 'error'
+                ? txt.error
+                : connected
+                  ? txt.connectedHero
+                  : txt.heroLiveText;
+        }
+        if (connectBtn) {
+          connectBtn.hidden = connected || snap.status === 'unsupported';
+          connectBtn.disabled = snap.status === 'connecting';
+        }
+        if (connectLabel) {
+          connectLabel.textContent = snap.status === 'connecting' ? txt.connecting : txt.connect;
+        }
+        if (disconnectBtn) disconnectBtn.hidden = !connected;
+        if (connected && snap.last.info1) {
+          var info1 = snap.last.info1;
+          setTextIn(live, '[data-hero-live-batt]', Math.round(info1.battery) + ' %');
+          setTextIn(live, '[data-hero-live-speed]', fmtDec(info1.speed, lang, 1) + ' km/h');
+          setTextIn(live, '[data-hero-live-mode]', bleModeLabel(info1.mode, info1.speedLimitKmh, lang));
+          setTextIn(live, '[data-hero-live-lock]', info1.locked ? txt.locked : txt.unlocked);
+          if (lastBattery !== info1.battery) {
+            lastBattery = info1.battery;
+            var res = computeCockpitModel({
+              batteryPct: info1.battery,
+              weightKg: 112,
+              speedKmh: 25,
+              rain: false,
+            });
+            if (rangeEl) rangeEl.textContent = fmtDec(res.rangeKm, lang, 1);
+          }
+        }
+        if (connected && snap.last.info2) {
+          setTextIn(live, '[data-hero-live-volt]', fmtDec(snap.last.info2.voltage, lang, 2) + ' V');
+          setTextIn(live, '[data-hero-live-odo]', Math.round(snap.last.info2.odometerKm) + ' km');
+        }
+        if (!connected) {
+          lastBattery = null;
+          resetPlaceholders();
+        }
+        return true;
+      }
+
+      bleAddReader(applyHeroLive);
+    });
+  }
+
   function initCockpit(scope) {
     (scope || document).querySelectorAll('[data-cockpit]').forEach(function (box) {
       if (box.dataset.ready === '1') return;
@@ -596,7 +844,75 @@
           compute();
         });
       });
+
+      var live = box.querySelector('[data-cockpit-live]');
+      var connectBtn = box.querySelector('[data-cockpit-connect]');
+      var disconnectBtn = box.querySelector('[data-cockpit-disconnect]');
+      var liveData = box.querySelector('[data-cockpit-live-data]');
+      var liveBadge = box.querySelector('[data-cockpit-livebadge]');
+      var liveStateEl = box.querySelector('[data-cockpit-live-state]');
+      var liveTextEl = box.querySelector('[data-cockpit-live-text]');
+      var lastLiveBattery = null;
+      if (connectBtn) connectBtn.addEventListener('click', bleConnect);
+      if (disconnectBtn) disconnectBtn.addEventListener('click', bleDisconnect);
+
+      function applyLive(snap) {
+        if (!box.isConnected) return false;
+        var txt = bleTexts();
+        var lang = currentLang();
+        var connected = snap.status === 'connected';
+        if (live) live.setAttribute('data-live-state', snap.status);
+        if (liveStateEl) {
+          liveStateEl.textContent = connected
+            ? txt.connected
+            : snap.status === 'connecting'
+              ? txt.connecting
+              : txt.offline;
+        }
+        if (liveTextEl) {
+          liveTextEl.textContent =
+            snap.status === 'unsupported'
+              ? txt.unsupported
+              : snap.status === 'error'
+                ? txt.error
+                : connected
+                  ? txt.connectedText
+                  : txt.liveText;
+        }
+        if (connectBtn) {
+          connectBtn.hidden = connected || snap.status === 'unsupported';
+          connectBtn.disabled = snap.status === 'connecting';
+          connectBtn.textContent = snap.status === 'connecting' ? txt.connecting : txt.connect;
+        }
+        if (disconnectBtn) disconnectBtn.hidden = !connected;
+        if (liveData) liveData.hidden = !connected;
+        if (liveBadge) liveBadge.hidden = !connected;
+        if (connected && snap.last.info1) {
+          var info1 = snap.last.info1;
+          var roundedBattery = Math.round(info1.battery);
+          setText('[data-cockpit-live-batt]', roundedBattery + ' %');
+          setText('[data-cockpit-live-speed]', fmtDec(info1.speed, lang, 1) + ' km/h');
+          setText('[data-cockpit-live-mode]', bleModeLabel(info1.mode, info1.speedLimitKmh, lang));
+          setText('[data-cockpit-live-lock]', info1.locked ? txt.locked : txt.unlocked);
+          if (lastLiveBattery !== info1.battery) {
+            lastLiveBattery = info1.battery;
+            var nextBattery = Math.max(5, Math.min(100, roundedBattery));
+            if (Number(battery.value) !== nextBattery) {
+              battery.value = String(nextBattery);
+              compute();
+            }
+          }
+        }
+        if (connected && snap.last.info2) {
+          setText('[data-cockpit-live-volt]', fmtDec(snap.last.info2.voltage, lang, 2) + ' V');
+          setText('[data-cockpit-live-odo]', Math.round(snap.last.info2.odometerKm) + ' km');
+        }
+        if (!connected) lastLiveBattery = null;
+        return true;
+      }
+
       compute();
+      bleAddReader(applyLive);
     });
   }
 
@@ -631,10 +947,105 @@
       if (volt) volt.textContent = sample.v;
     }, 800);
   }
+  function erobotResetBox(box, keepSource) {
+    erobotStop(box);
+    box._erobotMode = null;
+    var panelR = box.querySelector('[data-erobot-panel]');
+    var foundR = box.querySelector('[data-erobot-found]');
+    var scanStateR = box.querySelector('[data-erobot-scan-state]');
+    var scanBtnR = box.querySelector('[data-erobot-scan]');
+    var realBtnR = box.querySelector('[data-erobot-real]');
+    var statusR = box.querySelector('[data-erobot-status]');
+    var sourceR = box.querySelector('[data-erobot-source]');
+    if (panelR) panelR.hidden = true;
+    if (foundR) foundR.hidden = true;
+    if (scanStateR) scanStateR.hidden = false;
+    if (statusR) statusR.hidden = true;
+    if (scanBtnR) {
+      scanBtnR.disabled = false;
+      scanBtnR.textContent = bleTexts().simLabel;
+    }
+    if (realBtnR) realBtnR.disabled = false;
+    if (sourceR && !keepSource) sourceR.textContent = bleTexts().simSource;
+  }
+  function erobotApplyLive(box, snap) {
+    if (!box.isConnected) return false;
+    var txt = bleTexts();
+    var statusEl = box.querySelector('[data-erobot-status]');
+    var realBtn = box.querySelector('[data-erobot-real]');
+    var scanBtn = box.querySelector('[data-erobot-scan]');
+    var scanState = box.querySelector('[data-erobot-scan-state]');
+    var found = box.querySelector('[data-erobot-found]');
+    var panel = box.querySelector('[data-erobot-panel]');
+    var source = box.querySelector('[data-erobot-source]');
+    if (snap.status === 'connecting') {
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = txt.connecting;
+      }
+      if (realBtn) realBtn.disabled = true;
+      if (scanBtn) scanBtn.disabled = true;
+      return true;
+    }
+    if (realBtn) realBtn.disabled = false;
+    if (scanBtn) scanBtn.disabled = false;
+    if (snap.status === 'unsupported') {
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = txt.unsupported;
+      }
+      return true;
+    }
+    if (snap.status === 'error') {
+      if (statusEl) {
+        statusEl.hidden = false;
+        statusEl.textContent = txt.error;
+      }
+      return true;
+    }
+    if (snap.status === 'connected' && box._erobotMode !== 'sim') {
+      box._erobotMode = 'real';
+      if (scanState) scanState.hidden = true;
+      if (found) found.hidden = true;
+      if (panel) panel.hidden = false;
+      if (statusEl) statusEl.hidden = true;
+      if (source) source.textContent = txt.realSource;
+      var info1 = snap.last.info1;
+      var info2 = snap.last.info2;
+      if (info1) {
+        var batt = box.querySelector('[data-erobot-battery]');
+        if (batt) batt.textContent = Math.round(info1.battery) + ' %';
+        var mode = box.querySelector('[data-erobot-mode]');
+        if (mode) mode.textContent = bleModeLabel(info1.mode, info1.speedLimitKmh, currentLang());
+        var lock = box.querySelector('[data-erobot-lock]');
+        if (lock) lock.textContent = info1.locked ? txt.locked : txt.unlocked;
+      }
+      if (info2) {
+        var volt = box.querySelector('[data-erobot-voltage]');
+        if (volt) volt.textContent = fmtDec(info2.voltage, currentLang(), 2) + ' V';
+      }
+      if (snap.last.rawHex) {
+        var frame = box.querySelector('[data-erobot-frame]');
+        if (frame) frame.textContent = snap.last.rawHex;
+      }
+      return true;
+    }
+    if (snap.status === 'disconnected' && box._erobotMode === 'real') {
+      erobotResetBox(box);
+      return true;
+    }
+    if (snap.status === 'disconnected' && statusEl && !statusEl.hidden) {
+      statusEl.hidden = true;
+    }
+    return true;
+  }
   function initErobot(scope) {
     (scope || document).querySelectorAll('[data-erobot]').forEach(function (box) {
       var scanBtn = box.querySelector('[data-erobot-scan]');
       if (scanBtn && !scanBtn.dataset.label) scanBtn.dataset.label = scanBtn.textContent;
+      bleAddReader(function (snap) {
+        return erobotApplyLive(box, snap);
+      });
     });
   }
 
@@ -658,10 +1069,16 @@
       activateFeatureTab(ftab, false);
       return;
     }
+    var erReal = t.closest('[data-erobot-real]');
+    if (erReal) {
+      bleConnect();
+      return;
+    }
     var erScan = t.closest('[data-erobot-scan]');
     if (erScan) {
       var box = erScan.closest('[data-erobot]');
       if (box) {
+        box._erobotMode = 'sim';
         erScan.disabled = true;
         erScan.textContent = isEnglish() ? 'Scanning…' : 'Buscando…';
         window.setTimeout(function () {
@@ -678,11 +1095,14 @@
     if (erConnect) {
       var boxC = erConnect.closest('[data-erobot]');
       if (boxC) {
+        boxC._erobotMode = 'sim';
         erobotStop(boxC);
         var foundC = boxC.querySelector('[data-erobot-found]');
         var panelC = boxC.querySelector('[data-erobot-panel]');
+        var sourceC = boxC.querySelector('[data-erobot-source]');
         if (foundC) foundC.hidden = true;
         if (panelC) panelC.hidden = false;
+        if (sourceC) sourceC.textContent = bleTexts().simSource;
         erobotStart(boxC);
       }
       return;
@@ -691,18 +1111,9 @@
     if (erReset) {
       var boxR = erReset.closest('[data-erobot]');
       if (boxR) {
-        erobotStop(boxR);
-        var panelR = boxR.querySelector('[data-erobot-panel]');
-        var foundR = boxR.querySelector('[data-erobot-found]');
-        var scanStateR = boxR.querySelector('[data-erobot-scan-state]');
-        var scanBtnR = boxR.querySelector('[data-erobot-scan]');
-        if (panelR) panelR.hidden = true;
-        if (foundR) foundR.hidden = true;
-        if (scanStateR) scanStateR.hidden = false;
-        if (scanBtnR) {
-          scanBtnR.disabled = false;
-          scanBtnR.textContent = scanBtnR.dataset.label || scanBtnR.textContent;
-        }
+        var wasReal = boxR._erobotMode === 'real';
+        erobotResetBox(boxR);
+        if (wasReal) bleDisconnect();
       }
       return;
     }
@@ -820,6 +1231,7 @@
     renderShellLinks();
     initReveal(document);
     initFeatureTabs(document);
+    initHeroCard(document);
     initCockpit(document);
     initErobot(document);
   }

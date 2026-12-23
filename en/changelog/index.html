@@ -22,7 +22,7 @@
   <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../../styles.css?v=a0c261b8" />
+  <link rel="stylesheet" href="../../styles.css?v=0f3a1e84" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
@@ -39,7 +39,8 @@
   <meta name="twitter:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:image:alt" content="Changelog and releases · App for Vortex XT5 | XT5 Control" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sansebatech.github.io/xt5-control/#organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com","logo":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/icon-512.png"},"sameAs":["https://github.com/sansebatech/xt5-control"]},{"@type":"WebSite","@id":"https://sansebatech.github.io/xt5-control/#website","url":"https://sansebatech.github.io/xt5-control/","name":"XT5 Control","alternateName":"XT5 Control for Vortex XT5","description":"Electric scooter app for Vortex XT5 Dual Pro (MixShop): real battery and status over Bluetooth, trips, offline maps, weather routes and PC mode. Free on Android, built in Argentina.","inLanguage":["es-AR","en"],"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"}},{"@type":"BreadcrumbList","@id":"https://sansebatech.github.io/xt5-control/en/changelog/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sansebatech.github.io/xt5-control/en/"},{"@type":"ListItem","position":2,"name":"Changelog","item":"https://sansebatech.github.io/xt5-control/en/changelog/"}]},{"@type":"WebPage","@id":"https://sansebatech.github.io/xt5-control/en/changelog/#webpage","url":"https://sansebatech.github.io/xt5-control/en/changelog/","name":"Changelog and releases · App for Vortex XT5 | XT5 Control","description":"XT5 Control release history, the free app for Vortex XT5 Dual Pro: Bluetooth telemetry, navigation, offline maps, debrief, PC mode and every published improvement.","inLanguage":"en","isPartOf":{"@id":"https://sansebatech.github.io/xt5-control/#website"},"about":{"@id":"https://sansebatech.github.io/xt5-control/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png"},"dateModified":"2026-12-23","breadcrumb":{"@id":"https://sansebatech.github.io/xt5-control/en/changelog/#breadcrumb"}}]}</script>
-  <script src="../../app.js?v=172473a6" defer></script>
+  <script src="../../xt5-ble.js?v=d887ebbc" defer></script>
+  <script src="../../app.js?v=133b1942" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -69,7 +70,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.10.0</b></div>
+          <div><span>Version</span><b>v1.11.0</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -99,7 +100,7 @@
       <div class="page-head">
         <span class="kicker">Changelog</span>
         <h1>XT5 Control changelog</h1>
-        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.10.0; updates are always optional.</p>
+        <p class="lead">Every published change, in order and explained in plain language. The latest version is v1.11.0; updates are always optional.</p>
         <div class="actions">
           <a class="btn btn--primary" href="../descargas/#android" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg>Go to downloads</a>
           <a class="btn" href="https://github.com/sansebatech/xt5-control/blob/main/CHANGELOG.md" target="_blank" rel="noopener" data-track="github"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.73.5.5 5.73.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2.18c-3.2.7-3.88-1.54-3.88-1.54-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11 11 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.4-5.25 5.69.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.73 18.27.5 12 .5Z"/></svg>Full changelog on GitHub</a>
@@ -111,8 +112,28 @@
         <li class="changelog-item is-latest">
           <div class="changelog-item__head">
             <div class="changelog-version-row">
-              <span class="changelog-version">v1.10.0</span>
+              <span class="changelog-version">v1.11.0</span>
               <span class="changelog-badge">Latest</span>
+            </div>
+            <time class="changelog-date" datetime="2026-12-23">12/23/2026</time>
+          </div>
+          <h2>Try your XT5 live from the website home page</h2>
+          <p class="changelog-summary">The home page now actually connects to the XT5 over Bluetooth: the “Try your XT5” panel shows live battery, voltage, speed, odometer, mode, state and real range as soon as you connect the scooter in Chrome or Edge, with nothing to install. The Android app keeps everything from v1.10.0 and ships together with the updated site.</p>
+          <ul class="changelog-points">
+            <li>“Try your XT5” panel in the hero: “Live test · Web Bluetooth” badge, a Connect my XT5 button visible on top and every value at -- until connected; when EROBOT frames arrive they appear live and on disconnect they return to --.</li>
+            <li>Read-only Web Bluetooth connection in Chrome or Edge (Android or Windows) using the same EROBOT protocol as the app; a clear notice appears if the browser lacks Web Bluetooth.</li>
+            <li>The connection is shared with the full range calculator on the home page, which estimates range from your real battery; the Story EROBOT demo can also connect the real scooter or show the simulation.</li>
+            <li>The ambiguous “Try it in the browser” button was removed from the hero: the full web app remains in the sidebar and the calculator.</li>
+            <li>The Android app keeps everything from v1.10.0 (offline weather, large fonts and landscape, big-map replay in PC mode, reorderable stops and calculator) with no functional changes.</li>
+            <li>Tests: 313 in 63 files + 37 Java.</li>
+          </ul>
+          <div class="changelog-links"><a class="btn btn--small" href="https://github.com/sansebatech/xt5-control/releases/download/v1.11.0/xt5-control-1.11.0.apk" data-track="descarga-apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M8 10.5l4 4 4-4"/><path d="M5 19h14"/></svg><span>APK v1.11.0</span></a> <a class="btn btn--small btn--ghost" href="https://github.com/sansebatech/xt5-control/releases/tag/v1.11.0" target="_blank" rel="noopener" data-track="github"><span>View on GitHub</span></a></div>
+        </li>
+        <li class="changelog-item">
+          <div class="changelog-item__head">
+            <div class="changelog-version-row">
+              <span class="changelog-version">v1.10.0</span>
+              
             </div>
             <time class="changelog-date" datetime="2026-12-23">12/23/2026</time>
           </div>
@@ -897,12 +918,12 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.10.0</span>
+          <span>XT5 Control · v1.11.0</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">
           <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Report a bug or suggestion</a>
-          <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">Diseñado por SansebaTech AR</a>
+          <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">App and site created by SansebaTech AR</a>
         </div>
       </footer>
     </div>

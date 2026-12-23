@@ -420,10 +420,18 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surfac
 .hero {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: clamp(18px, 3vw, 40px);
-  align-items: center;
+  grid-template-areas:
+    'copy stage'
+    'actions stage';
+  column-gap: clamp(18px, 3vw, 40px);
+  row-gap: 14px;
+  align-items: start;
   padding: 14px 0 6px;
 }
+.hero-copy { grid-area: copy; }
+.hero-stage { grid-area: stage; }
+.hero-actions { grid-area: actions; }
+.hero-actions .actions { margin-bottom: 0; }
 .hero h1 { margin-bottom: 14px; }
 .hero .lead { margin-bottom: 16px; }
 .hero-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
@@ -485,6 +493,103 @@ code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surfac
 .route-mini__dot--end { fill: var(--orange); }
 @keyframes draw-route { to { stroke-dashoffset: 0; } }
 .hero-stage__foot { margin-top: 12px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+
+/* Prueba en vivo del XT5 en la portada */
+.hero-stage--app { display: flex; flex-direction: column; }
+.hero-live {
+  flex: 1;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 0.2s ease;
+}
+.hero-live[data-live-state='connected'] { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.hero-live__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hero-live__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--orange) 50%, var(--line));
+  background: var(--orange-soft);
+  color: var(--orange);
+  font-family: var(--font-display);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.hero-live__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orange);
+  flex: none;
+  animation: hero-pulse 1.8s ease-in-out infinite;
+}
+@keyframes hero-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--orange) 45%, transparent); }
+  50% { box-shadow: 0 0 0 5px transparent; }
+}
+.hero-live[data-live-state='connected'] .hero-live__dot {
+  background: var(--ok);
+  animation: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent);
+}
+.hero-live[data-live-state='connecting'] .hero-live__dot,
+.hero-live[data-live-state='error'] .hero-live__dot { background: var(--orange); }
+.hero-live__state { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); white-space: nowrap; }
+.hero-live[data-live-state='connected'] .hero-live__state { color: var(--ok); }
+.hero-live[data-live-state='connecting'] .hero-live__state,
+.hero-live[data-live-state='error'] .hero-live__state { color: var(--orange); }
+.hero-live__heading h2 { margin: 0 0 4px; font-size: 22px; line-height: 1.15; }
+.hero-live__heading p { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.hero-live__data { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+@media (min-width: 620px) {
+  .hero-live__data { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.hero-live__data > div {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 7px 9px;
+  min-width: 0;
+}
+.hero-live__data span { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
+.hero-live__data b { display: block; font-family: var(--font-display); font-size: 13px; line-height: 1.3; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-live:not([data-live-state='connected']) .hero-live__data b { color: var(--dim); }
+.hero-live__result {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.hero-live__result span { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--dim); }
+.hero-live__result b {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.05;
+  color: var(--orange);
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.hero-live:not([data-live-state='connected']) .hero-live__result b { color: var(--dim); }
+.hero-live__result b small { font-size: 12px; color: var(--muted); font-weight: 600; }
+.hero-live__result > small { font-size: 11.5px; color: var(--muted); max-width: 170px; text-align: right; }
+.hero-live__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.hero-live__actions .btn { display: inline-flex; align-items: center; gap: 7px; }
+.hero-live__calc { font-size: 12.5px; color: var(--muted); text-decoration: underline; margin-left: auto; }
+.hero-live__calc:hover { color: var(--orange); }
+.hero-live__hint { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--muted); }
 
 /* Grillas y tarjetas */
 .grid { display: grid; gap: 14px; }
@@ -823,7 +928,13 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 }
 
 @media (max-width: 900px) {
-  .hero { grid-template-columns: 1fr; }
+  .hero {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'copy'
+      'stage'
+      'actions';
+  }
   .split { grid-template-columns: 1fr; }
   .split--reverse .split__copy { order: 0; }
   .grid--3, .grid--4, .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1152,6 +1263,91 @@ html.js [data-reveal] { transform: translateY(6px); }
 .erobot-demo__locked button { border: 1px dashed var(--line-strong); background: transparent; color: var(--dim); border-radius: 8px; padding: 5px 9px; font-size: 12px; cursor: not-allowed; }
 .erobot-demo__locked em { flex: 1 1 100%; font-style: normal; font-size: 11.5px; color: var(--orange); font-weight: 600; }
 .erobot-demo__actions { display: flex; justify-content: flex-end; }
+.erobot-demo__buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.erobot-demo__status { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--text-soft); }
+.erobot-demo__status[data-tone='warn'] { color: var(--orange); }
+
+/* Conexión real del XT5 en la calculadora (Web Bluetooth) */
+.cockpit__badges { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.cockpit__live-badge {
+  font-size: 11px;
+  font-weight: 700;
+  color: #7fd7ff;
+  background: rgba(127, 215, 255, 0.16);
+  border: 1px solid rgba(127, 215, 255, 0.45);
+  border-radius: 6px;
+  padding: 2px 7px;
+  white-space: nowrap;
+}
+.cockpit__live {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease;
+}
+.cockpit__live[data-live-state='connected'] { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.cockpit__live-head { display: flex; align-items: center; gap: 8px; }
+.cockpit__live-head strong { font-family: var(--font-display); font-size: 13px; letter-spacing: 0.03em; }
+.cockpit__live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dim);
+  flex: none;
+  transition: background 0.2s ease;
+}
+.cockpit__live[data-live-state='connecting'] .cockpit__live-dot { background: var(--orange); }
+.cockpit__live[data-live-state='connected'] .cockpit__live-dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.cockpit__live[data-live-state='error'] .cockpit__live-dot { background: var(--orange); }
+.cockpit__live-state {
+  margin-left: auto;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.cockpit__live[data-live-state='connected'] .cockpit__live-state { color: var(--ok); }
+.cockpit__live[data-live-state='connecting'] .cockpit__live-state,
+.cockpit__live[data-live-state='error'] .cockpit__live-state { color: var(--orange); }
+.cockpit__live-text { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.cockpit__live-data {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+@media (min-width: 620px) {
+  .cockpit__live-data { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.cockpit__live-data > div {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px 8px;
+  min-width: 0;
+}
+.cockpit__live-data span {
+  display: block;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--dim);
+}
+.cockpit__live-data b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.cockpit__live-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cockpit__live-actions .btn[hidden] { display: none; }
 
 
 /* ---------- Emblema de marca y changelog ---------- */

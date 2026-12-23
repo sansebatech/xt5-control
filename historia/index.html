@@ -22,7 +22,7 @@
   <link rel="preload" href="../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../styles.css?v=a0c261b8" />
+  <link rel="stylesheet" href="../styles.css?v=0f3a1e84" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="es_AR" />
@@ -39,7 +39,8 @@
   <meta name="twitter:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:image:alt" content="Historia · El Bluetooth oculto del Vortex XT5 | XT5 Control" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sansebatech.github.io/xt5-control/#organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com","logo":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/icon-512.png"},"sameAs":["https://github.com/sansebatech/xt5-control"]},{"@type":"WebSite","@id":"https://sansebatech.github.io/xt5-control/#website","url":"https://sansebatech.github.io/xt5-control/","name":"XT5 Control","alternateName":"XT5 Control para Vortex XT5","description":"App para monopatín eléctrico Vortex XT5 Dual Pro (MixShop): batería real y estado por Bluetooth, viajes, mapas offline, rutas con clima y Modo PC. Gratis en Android, hecha en Argentina.","inLanguage":["es-AR","en"],"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"}},{"@type":"BreadcrumbList","@id":"https://sansebatech.github.io/xt5-control/historia/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Inicio","item":"https://sansebatech.github.io/xt5-control/"},{"@type":"ListItem","position":2,"name":"Historia","item":"https://sansebatech.github.io/xt5-control/historia/"}]},{"@type":"WebPage","@id":"https://sansebatech.github.io/xt5-control/historia/#webpage","url":"https://sansebatech.github.io/xt5-control/historia/","name":"Historia · El Bluetooth oculto del Vortex XT5 | XT5 Control","description":"Cómo descubrimos que el Vortex XT5 Dual Pro transmite telemetría por Bluetooth con el módulo EROBOT y por qué creamos XT5 Control, la app para monopatín eléctrico Vortex XT5 hecha en Argentina.","inLanguage":"es-AR","isPartOf":{"@id":"https://sansebatech.github.io/xt5-control/#website"},"about":{"@id":"https://sansebatech.github.io/xt5-control/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png"},"dateModified":"2026-12-23","breadcrumb":{"@id":"https://sansebatech.github.io/xt5-control/historia/#breadcrumb"}},{"@type":"Article","@id":"https://sansebatech.github.io/xt5-control/historia/#article","headline":"Historia · El Bluetooth oculto del Vortex XT5 | XT5 Control","description":"Cómo descubrimos que el Vortex XT5 Dual Pro transmite telemetría por Bluetooth con el módulo EROBOT y por qué creamos XT5 Control, la app para monopatín eléctrico Vortex XT5 hecha en Argentina.","image":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png","inLanguage":"es-AR","datePublished":"2026-12-19","dateModified":"2026-12-23","author":{"@id":"https://sansebatech.github.io/xt5-control/#organization"},"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"},"mainEntityOfPage":{"@id":"https://sansebatech.github.io/xt5-control/historia/#webpage"}}]}</script>
-  <script src="../app.js?v=172473a6" defer></script>
+  <script src="../xt5-ble.js?v=d887ebbc" defer></script>
+  <script src="../app.js?v=133b1942" defer></script>
   <script src="../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -69,7 +70,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Versión</span><b>v1.10.0</b></div>
+          <div><span>Versión</span><b>v1.11.0</b></div>
           <div><span>App</span><b>Gratuita</b></div>
         </div>
         <div class="cc-rail-links">
@@ -117,12 +118,16 @@
         <div class="erobot-demo__head">
           <span class="erobot-demo__dot" aria-hidden="true"></span>
           <strong>Bluetooth del teléfono</strong>
-          <small>Simulación ilustrativa</small>
+          <small data-erobot-source>Simulación ilustrativa</small>
         </div>
         <div class="erobot-demo__body">
           <div class="erobot-demo__scan" data-erobot-scan-state>
             <p>Las apps descargadas no lo reconocían, pero el teléfono sí veía un dispositivo llamado EROBOT.</p>
-            <button class="btn btn--primary btn--small" type="button" data-erobot-scan>Buscar dispositivos</button>
+            <div class="erobot-demo__buttons">
+              <button class="btn btn--primary btn--small" type="button" data-erobot-real>Conectar mi XT5</button>
+              <button class="btn btn--small" type="button" data-erobot-scan>Ver simulación</button>
+            </div>
+            <p class="erobot-demo__status" data-erobot-status role="status" hidden></p>
           </div>
           <div class="erobot-demo__found" data-erobot-found hidden>
             <div class="erobot-demo__device">
@@ -135,8 +140,8 @@
             <div class="erobot-demo__readouts">
               <div><span>Batería</span><b data-erobot-battery>87 %</b></div>
               <div><span>Voltaje</span><b data-erobot-voltage>52,96 V</b></div>
-              <div><span>Modo</span><b>D · 15 km/h</b></div>
-              <div><span>Estado</span><b>Desbloqueado</b></div>
+              <div><span>Modo</span><b data-erobot-mode>D · 15 km/h</b></div>
+              <div><span>Estado</span><b data-erobot-lock>Desbloqueado</b></div>
             </div>
             <code class="erobot-demo__frame"><span>Trama de ejemplo</span> <b data-erobot-frame>0x20 · 0x21 · 0x22</b></code>
             <div class="erobot-demo__locked">
@@ -152,7 +157,7 @@
         </div>
       </div>
   
-            <p class="fine">¿Querés probarlo con tu XT5? La <a href="../app/" target="_blank" rel="noopener">app web</a> se conecta por Bluetooth en Chrome o Edge y muestra batería, voltaje y estados en vivo; si no lo tenés cerca, podés usar la demo.</p>
+            <p class="fine">¿Querés probarlo con tu XT5? Tocá <b>Conectar mi XT5</b> acá mismo en Chrome o Edge (Android o Windows): el sitio se conecta directo por Bluetooth y muestra batería, voltaje y estado en vivo, sin instalar nada; la calculadora de portada usa tu batería real para estimar la autonomía. Si no lo tenés cerca, probá la simulación.</p>
           </div>
         </div>
       </section>
@@ -375,7 +380,7 @@
           <li><span>v1.7.1 · 2026-12-21</span><b>Mapa corregido y trazado planificado hasta el destino</b><p>Se corrigió el conflicto de CSS que dejaba en blanco el mapa en Mapa, Ruta, Viaje y selector de zona offline; y el trazado planificado de los viajes ahora incluye los puntos exactos de inicio y destino para llegar al destino en el mapa.</p></li>
           <li><span>v1.8.2 · 2026-12-23</span><b>Ajustes con estado, Ruta compacta con Wh/km y notificaciones más limpias</b><p>Ajustes con el estado de cada sección plegable, navegación por teclado y foco visible; planificador más compacto y alternativas con Wh/km; resumen y lista de viajes sin duplicaciones; Garaje con estado de conexión; notificaciones fijas más limpias y barra inferior en inglés completa.</p></li>
           <li><span>v1.9.0 · 2026-12-23</span><b>Mantenimiento en el Garaje según el odómetro y modo avanzado real</b><p>Tarjeta Cubiertas y frenos en el Garaje con estado y registro de services en un toque; Mantenimiento como sección propia en Ajustes → Viaje; modo avanzado con telemetría en vivo y salud de la batería en el Garaje; interfaz robusta en 320 dp y fuente grande; resultado arriba al calcular y más panel en horizontal.</p></li>
-          <li><span>v1.10.0 · 2026-12-23</span><b>Clima sin conexión, fuente grande y horizontal, replay grande en Modo PC y paradas reordenables</b><p>Clima sin conexión con el último dato guardado y refresco al volver internet; fuente grande (1,35×) y pantallas de 320 dp más resistentes; horizontal real de Ruta con mapa a la izquierda; replay del viaje en Modo PC con mapa grande y datos sobre el recorrido; paradas reordenables con ↑/↓ en Modo PC; y calculadora de autonomía más intuitiva con acceso a la app web.</p></li>
+          <li><span>v1.11.0 · 2026-12-23</span><b>Clima sin conexión, fuente grande y horizontal, replay grande en Modo PC y paradas reordenables</b><p>Clima sin conexión con el último dato guardado y refresco al volver internet; fuente grande (1,35×) y pantallas de 320 dp más resistentes; horizontal real de Ruta con mapa a la izquierda; replay del viaje en Modo PC con mapa grande y datos sobre el recorrido; paradas reordenables con ↑/↓ en Modo PC; y calculadora de autonomía más intuitiva con acceso a la app web.</p></li>
         </ol>
       </section>
 
@@ -404,12 +409,12 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.10.0</span>
+          <span>XT5 Control · v1.11.0</span>
           <span>Proyecto independiente, sin afiliación con Vortex ni MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">
           <a href="https://github.com/sansebatech/xt5-control/issues/new/choose" target="_blank" rel="noopener">Reportar error o sugerencia</a>
-          <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">Diseñado por SansebaTech AR</a>
+          <a href="https://ar.sansebatech.com" target="_blank" rel="noopener">App y sitio creados por SansebaTech AR</a>
         </div>
       </footer>
     </div>
