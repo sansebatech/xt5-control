@@ -1,7 +1,17 @@
 {
-  "latest": "1.7.1",
-  "latestPc": "1.7.1",
+  "latest": "1.8.0",
+  "latestPc": "1.8.0",
   "releases": [
+    {
+      "version": "1.8.0",
+      "date": "2026-12-22",
+      "channel": "android",
+      "notes": "Garaje y Resumen más simples, Atajos M siempre a mano, mapa con búsqueda offline tolerante y Guardar lugar, paradas A/B/C, Modo PC con código de 6 dígitos, avisos de riñonera por Bluetooth, recordatorios nativos por fecha y bloqueo con PIN.",
+      "notesEn": "Simpler Garage and Summary, M shortcuts always at hand, map with tolerant offline search and Save place, A/B/C stops, PC mode with a 6-digit code, Bluetooth waist-bag alerts, native date reminders and PIN app lock.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.8.0/xt5-control-1.8.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11008324
+    },
     {
       "version": "1.7.1",
       "date": "2026-12-21",
