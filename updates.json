@@ -10,7 +10,7 @@
       "notesEn": "Street-readable active trip (no guidance on free trips), aligned landscape dashboard, context-aware Garage, compact saved trips and summary, online/offline map chip, Copy code in PC mode, shorter ES/EN copy and no SOS button.",
       "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.8.1/xt5-control-1.8.1.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11008664
+      "sizeBytes": 11008656
     },
     {
       "version": "1.8.0",
