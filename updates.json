@@ -1,7 +1,17 @@
 {
-  "latest": "1.8.1",
-  "latestPc": "1.8.1",
+  "latest": "1.8.2",
+  "latestPc": "1.8.2",
   "releases": [
+    {
+      "version": "1.8.2",
+      "date": "2026-12-23",
+      "channel": "android",
+      "notes": "Ajustes con estado en cada sección plegable y navegación por teclado, Ruta más compacta con alternativas en Wh/km, Resumen y lista de viajes sin duplicaciones, Garaje con estado de conexión, barra inferior en inglés completa y notificaciones fijas más limpias.",
+      "notesEn": "Settings with state on each collapsed section and keyboard navigation, more compact Route with Wh/km on alternatives, Summary and saved trips without duplicates, Garage with connection status, complete English bottom bar and cleaner fixed notifications.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.8.2/xt5-control-1.8.2.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11010120
+    },
     {
       "version": "1.8.1",
       "date": "2026-12-22",
