@@ -542,14 +542,20 @@
           speedKmh: state.speed,
           rain: state.rain,
         });
+        var chargeMinutes = Math.round(720 * ((100 - batteryPct) / 100) * 0.6);
+        var perKmPct = (res.whPerKm * 100) / 648;
         setText('[data-cockpit-batt]', String(Math.round(batteryPct)));
         setText('[data-cockpit-batt-label]', Math.round(batteryPct) + ' %');
         setText('[data-cockpit-weight-label]', Math.round(weightKg) + ' kg');
         setText('[data-cockpit-speed]', String(state.speed));
-        setText('[data-cockpit-wh]', fmtDec(res.whPerKm, lang, 1));
+        setText('[data-cockpit-speed-label]', state.speed + ' km/h');
         setText('[data-cockpit-range]', fmtDec(res.rangeKm, lang, 1));
         setText('[data-cockpit-reserve]', fmtDec(res.reserveKm, lang, 1));
-        setText('[data-cockpit-usable]', fmtDec(res.usableWh, lang, 0));
+        setText(
+          '[data-cockpit-charge]',
+          batteryPct >= 99.5 ? (lang === 'en' ? 'Ready' : 'Lista') : '~' + chargeMinutes + ' min',
+        );
+        setText('[data-cockpit-per-km]', fmtDec(perKmPct, lang, 1));
         if (cells) {
           Array.prototype.forEach.call(cells.children, function (cell, index) {
             var fill = Math.max(0, Math.min(10, batteryPct - index * 10)) * 10;
@@ -559,7 +565,7 @@
         }
         var arc = box.querySelector('[data-cockpit-arc]');
         if (arc) {
-          var frac = Math.max(0, Math.min(1, (res.whPerKm - 8) / 32));
+          var frac = Math.max(0, Math.min(1, res.rangeKm / 65));
           arc.style.strokeDashoffset = String(320.4 * (1 - frac));
         }
         var badge = box.querySelector('[data-cockpit-rainbadge]');
@@ -568,8 +574,8 @@
           '[data-cockpit-note]',
           state.rain
             ? lang === 'en'
-              ? 'With rain: +16% rolling, −6% efficiency and −5% speed.'
-              : 'Con lluvia: +16 % de rodadura, −6 % de eficiencia y −5 % de velocidad.'
+              ? 'With rain it uses more battery and goes less; the app uses real weather when planning.'
+              : 'Con lluvia gasta más y rinde menos; la app usa el clima real al planificar.'
             : lang === 'en'
               ? 'Flat asphalt, 20 °C, no wind, no traffic lights.'
               : 'Asfalto plano, 20 °C, sin viento ni semáforos.',

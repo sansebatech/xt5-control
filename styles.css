@@ -1102,7 +1102,7 @@ html.js [data-reveal] { transform: translateY(6px); }
 .cockpit__dial { position: relative; margin: 8px 0 2px; }
 .cockpit__dial svg { width: 100%; height: auto; display: block; }
 .cockpit__dial-value { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; }
-.cockpit__dial-value strong { font-family: var(--font-display); font-size: 30px; line-height: 1; display: block; }
+.cockpit__dial-value strong { font-family: var(--font-display); font-size: 34px; line-height: 1; display: block; }
 .cockpit__dial-value span { font-size: 11px; color: #9aa3b2; letter-spacing: 0.06em; }
 .cockpit__stats { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 10px; margin-top: 6px; }
 .cockpit__stats b { font-family: var(--font-display); font-size: 17px; color: #f3efe6; }

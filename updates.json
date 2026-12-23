@@ -1,16 +1,16 @@
 {
-  "latest": "1.9.0",
-  "latestPc": "1.9.0",
+  "latest": "1.10.0",
+  "latestPc": "1.10.0",
   "releases": [
     {
-      "version": "1.9.0",
+      "version": "1.10.0",
       "date": "2026-12-23",
       "channel": "android",
-      "notes": "Mantenimiento en el Garaje según el odómetro (cubiertas y frenos con registro en un toque), modo avanzado real con telemetría y salud de la batería en el Garaje, pantallas de 320 dp y fuente grande más resistentes, resultado arriba al calcular y mejor aprovechamiento en horizontal.",
-      "notesEn": "Garage maintenance from the odometer (tires and brakes with one-tap logging), truly advanced mode with live telemetry and battery health in the Garage, sturdier 320 dp and large-font layouts, result opens at the top after calculating and better landscape use.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.9.0/xt5-control-1.9.0.apk",
+      "notes": "Clima sin conexión con el último clima guardado y refresco al volver internet, fuente grande del sistema (1,35×) y pantallas de 320 dp más resistentes, horizontal real de Ruta, replay del viaje en Modo PC con mapa grande, paradas reordenables con ↑/↓ y calculadora de autonomía más intuitiva en la web.",
+      "notesEn": "Offline weather with the last saved reading and refresh when internet returns, sturdier system large fonts (1.35×) and 320 dp screens, true Route landscape, trip replay in PC mode on the big map, reorderable stops with ↑/↓ and a more intuitive range calculator on the website.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.10.0/xt5-control-1.10.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11016196
+      "sizeBytes": 11021308
     },
     {
       "version": "1.8.1",

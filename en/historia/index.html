@@ -22,7 +22,7 @@
   <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../../styles.css?v=5402417b" />
+  <link rel="stylesheet" href="../../styles.css?v=a0c261b8" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
@@ -39,7 +39,7 @@
   <meta name="twitter:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:image:alt" content="Story · The hidden Bluetooth in Vortex XT5 | XT5 Control" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sansebatech.github.io/xt5-control/#organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com","logo":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/icon-512.png"},"sameAs":["https://github.com/sansebatech/xt5-control"]},{"@type":"WebSite","@id":"https://sansebatech.github.io/xt5-control/#website","url":"https://sansebatech.github.io/xt5-control/","name":"XT5 Control","alternateName":"XT5 Control for Vortex XT5","description":"Electric scooter app for Vortex XT5 Dual Pro (MixShop): real battery and status over Bluetooth, trips, offline maps, weather routes and PC mode. Free on Android, built in Argentina.","inLanguage":["es-AR","en"],"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"}},{"@type":"BreadcrumbList","@id":"https://sansebatech.github.io/xt5-control/en/historia/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sansebatech.github.io/xt5-control/en/"},{"@type":"ListItem","position":2,"name":"Story","item":"https://sansebatech.github.io/xt5-control/en/historia/"}]},{"@type":"WebPage","@id":"https://sansebatech.github.io/xt5-control/en/historia/#webpage","url":"https://sansebatech.github.io/xt5-control/en/historia/","name":"Story · The hidden Bluetooth in Vortex XT5 | XT5 Control","description":"How we found that the Vortex XT5 Dual Pro sends telemetry over Bluetooth through the EROBOT module and why we built XT5 Control, the electric scooter app for Vortex XT5 made in Argentina.","inLanguage":"en","isPartOf":{"@id":"https://sansebatech.github.io/xt5-control/#website"},"about":{"@id":"https://sansebatech.github.io/xt5-control/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png"},"dateModified":"2026-12-23","breadcrumb":{"@id":"https://sansebatech.github.io/xt5-control/en/historia/#breadcrumb"}},{"@type":"Article","@id":"https://sansebatech.github.io/xt5-control/en/historia/#article","headline":"Story · The hidden Bluetooth in Vortex XT5 | XT5 Control","description":"How we found that the Vortex XT5 Dual Pro sends telemetry over Bluetooth through the EROBOT module and why we built XT5 Control, the electric scooter app for Vortex XT5 made in Argentina.","image":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png","inLanguage":"en","datePublished":"2026-12-19","dateModified":"2026-12-23","author":{"@id":"https://sansebatech.github.io/xt5-control/#organization"},"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"},"mainEntityOfPage":{"@id":"https://sansebatech.github.io/xt5-control/en/historia/#webpage"}}]}</script>
-  <script src="../../app.js?v=4c10e2cd" defer></script>
+  <script src="../../app.js?v=172473a6" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -69,7 +69,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.9.0</b></div>
+          <div><span>Version</span><b>v1.10.0</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -152,6 +152,7 @@
         </div>
       </div>
   
+            <p class="fine">Want to try it with your XT5? The <a href="../../app/" target="_blank" rel="noopener">web app</a> connects over Bluetooth in Chrome or Edge and shows battery, voltage and live states; if it is not around, you can use the demo.</p>
           </div>
         </div>
       </section>
@@ -203,7 +204,7 @@
   <g class="flow-node">
     <rect x="382" y="38" width="128" height="66" rx="10"/>
     <text class="flow-label" x="446" y="63" text-anchor="middle">Trip and summary</text>
-    <text class="flow-sub" x="446" y="79" text-anchor="middle">track · battery · Wh/km</text>
+    <text class="flow-sub" x="446" y="79" text-anchor="middle">track · battery · range</text>
     <text class="flow-sub" x="446" y="92" text-anchor="middle">GPX · CSV · backup</text>
   </g>
   <g class="flow-node">
@@ -374,6 +375,7 @@
           <li><span>v1.7.1 · 2026-12-21</span><b>Fixed map and planned route reaching the destination</b><p>Fixed the CSS conflict that left the map blank in Map, Route, Trip and offline area picker; planned trip lines now include the exact start and destination points so they reach the destination on the trip map.</p></li>
           <li><span>v1.8.2 · 2026-12-23</span><b>Settings with status, compact Route with Wh/km and cleaner notifications</b><p>Settings with the state of each collapsed section, keyboard navigation and visible focus; more compact planner and alternatives with Wh/km; summary and trip list without duplicates; Garage with connection status; cleaner fixed notifications and complete English bottom bar.</p></li>
           <li><span>v1.9.0 · 2026-12-23</span><b>Garage maintenance from the odometer and a truly advanced mode</b><p>Tires and brakes card in the Garage with status and one-tap service logging; Maintenance as its own section in Settings → Ride; advanced mode with live telemetry and battery health in the Garage; sturdier 320 dp and large-font layouts; result opens at the top after calculating and more panel in landscape.</p></li>
+          <li><span>v1.10.0 · 2026-12-23</span><b>Offline weather, large fonts and landscape, big-map replay in PC mode and reorderable stops</b><p>Offline weather with the last saved reading and refresh when internet returns; sturdier system large fonts (1.35×) and 320 dp screens; true Route landscape with the map on the left; trip replay in PC mode on the big map with data over the route; reorderable stops with ↑/↓ in PC mode; and a more intuitive range calculator with a link to the web app.</p></li>
         </ol>
       </section>
 
@@ -402,7 +404,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.9.0</span>
+          <span>XT5 Control · v1.10.0</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

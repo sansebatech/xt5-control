@@ -22,7 +22,7 @@
   <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../../styles.css?v=5402417b" />
+  <link rel="stylesheet" href="../../styles.css?v=a0c261b8" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
@@ -39,7 +39,7 @@
   <meta name="twitter:image" content="https://sansebatech.github.io/xt5-control/assets/og-xt5.png" />
   <meta name="twitter:image:alt" content="Features · Electric scooter app for Vortex XT5 Dual Pro | XT5 Control" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sansebatech.github.io/xt5-control/#organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com","logo":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/icon-512.png"},"sameAs":["https://github.com/sansebatech/xt5-control"]},{"@type":"WebSite","@id":"https://sansebatech.github.io/xt5-control/#website","url":"https://sansebatech.github.io/xt5-control/","name":"XT5 Control","alternateName":"XT5 Control for Vortex XT5","description":"Electric scooter app for Vortex XT5 Dual Pro (MixShop): real battery and status over Bluetooth, trips, offline maps, weather routes and PC mode. Free on Android, built in Argentina.","inLanguage":["es-AR","en"],"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"}},{"@type":"BreadcrumbList","@id":"https://sansebatech.github.io/xt5-control/en/funciones/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sansebatech.github.io/xt5-control/en/"},{"@type":"ListItem","position":2,"name":"Features","item":"https://sansebatech.github.io/xt5-control/en/funciones/"}]},{"@type":"WebPage","@id":"https://sansebatech.github.io/xt5-control/en/funciones/#webpage","url":"https://sansebatech.github.io/xt5-control/en/funciones/","name":"Features · Electric scooter app for Vortex XT5 Dual Pro | XT5 Control","description":"EROBOT Bluetooth telemetry, routes with physical model and weather, offline maps, screen-off recording, rerouting and PC mode for the Vortex XT5 Dual Pro electric scooter (MixShop).","inLanguage":"en","isPartOf":{"@id":"https://sansebatech.github.io/xt5-control/#website"},"about":{"@id":"https://sansebatech.github.io/xt5-control/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png"},"dateModified":"2026-12-23","breadcrumb":{"@id":"https://sansebatech.github.io/xt5-control/en/funciones/#breadcrumb"}}]}</script>
-  <script src="../../app.js?v=4c10e2cd" defer></script>
+  <script src="../../app.js?v=172473a6" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -69,7 +69,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.9.0</b></div>
+          <div><span>Version</span><b>v1.10.0</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -118,7 +118,7 @@
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--phone"><img src="../../capturas/en/garaje-real-dark.png" data-img-dark="../../capturas/en/garaje-real-dark.png" data-img-light="../../capturas/en/garaje-real-light.png" width="300" height="650" loading="lazy" alt="Garage with XT5 battery and range"><figcaption>Garage with battery, range, XT5 states and demo at hand.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="../../capturas/en/garaje-real-dark.png" data-img-dark="../../capturas/en/garaje-real-dark.png" data-img-light="../../capturas/en/garaje-real-light.png" width="300" height="650" loading="lazy" alt="APK garage with estimated range and main actions"><figcaption>APK garage with estimated range, main actions, shortcuts, parking and maintenance.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -129,7 +129,7 @@
             <span class="kicker">02 · Route, weather and range</span>
             <h2>A physical model tuned to the XT5</h2>
             <p>The calculation uses scooter mass (32 kg) plus your weight and cargo, motor efficiency, air drag, rolling resistance, smoothed terrain slopes, traffic light and crossing waits, and road surface. Compare up to four alternatives with different priorities.</p>
-            <p>Weather is requested for the departure time you choose. Leaving now uses current conditions; scheduling up to 7 days ahead picks the closest hourly forecast. Rain increases rolling resistance by up to 22%, cuts efficiency by up to 8% and lowers speed by up to 7%, depending on intensity.</p>
+            <p>Weather is requested for the departure time you choose. Leaving now uses current conditions; scheduling up to 7 days ahead picks the closest hourly forecast. Rain increases rolling resistance by up to 22%, cuts efficiency by up to 8% and lowers speed by up to 7%, depending on intensity. Offline it uses the last saved weather (with its date and time) and, once internet returns, refreshes the weather and recalculates the result if it was offline or used saved weather.</p>
             <ul class="feature-list">
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17.5a4 4 0 0 1-.4-8 5.4 5.4 0 0 1 10.5 1.3A3.4 3.4 0 0 1 16.8 17.5z"/><path d="M9 13.5l2 2 3.5-3.6"/></svg><span>Hourly forecast, rain probability and a warning when water is expected</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h4.3a3.5 3.5 0 0 0 0-7h-1a3.5 3.5 0 0 1 0-7h4.3"/></svg><span>Balanced, fast, safe and range alternatives</span></li>
@@ -138,7 +138,7 @@
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--wide"><img src="../../capturas/en/planificacion-dark.png" data-img-dark="../../capturas/en/planificacion-dark.png" data-img-light="../../capturas/en/planificacion-light.png" width="1280" height="800" loading="lazy" alt="XT5 Control route planner"><figcaption>Planner with physical model, hourly weather and alternatives.</figcaption></figure>
+            <figure class="frame-shot frame-shot--wide"><img src="../../capturas/en/planificacion-dark.png" data-img-dark="../../capturas/en/planificacion-dark.png" data-img-light="../../capturas/en/planificacion-light.png" width="1280" height="800" loading="lazy" alt="XT5 Control route planner"><figcaption>Compact planner with A and B stops, order optimization and map.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -158,7 +158,7 @@
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--phone"><img src="../../capturas/en/resumen-ejemplo-dark.png" data-img-dark="../../capturas/en/resumen-ejemplo-dark.png" data-img-light="../../capturas/en/resumen-ejemplo-light.png" width="480" height="1067" loading="lazy" alt="Trip summary with map, real consumption and plan comparison"><figcaption>Example summary with real consumption and plan comparison.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="../../capturas/en/resumen-ejemplo-dark.png" data-img-dark="../../capturas/en/resumen-ejemplo-dark.png" data-img-light="../../capturas/en/resumen-ejemplo-light.png" width="480" height="1067" loading="lazy" alt="Trip summary with map, real consumption and plan comparison"><figcaption>Example summary with real consumption, battery and plan comparison.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -187,18 +187,18 @@
         <div class="split">
           <div class="split__copy">
             <span class="kicker">05 · Consumption and battery</span>
-            <h2>Real Wh/km, per trip and per leg</h2>
-            <p>Every trip with real battery data records its observed consumption. The trip summary stores each leg between stops with distance, start and end battery, percentage drop and Wh/km. Battery health shows the weighted average, equivalent range and latest trips with their consumption.</p>
+            <h2>How far it really goes, trip by trip</h2>
+            <p>Every trip with real battery data measures how much the battery dropped and how fast. The summary stores each leg between stops with distance, start and end battery and consumption; Battery health shows the weighted average, equivalent range and latest trips with your learned range.</p>
             <p>Pack health is a conservative estimate from voltage sag under load, not a capacity measurement. The app says so on screen and the documentation explains the criterion.</p>
             <ul class="feature-list">
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="16" height="8" rx="1.8"/><path d="M21 10.5v3"/><path d="M6.5 10.5h6v3h-6z" fill="currentColor" stroke="none"/></svg><span>Distance-weighted average consumption and equivalent range from 648 usable Wh</span></li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="16" height="8" rx="1.8"/><path d="M21 10.5v3"/><path d="M6.5 10.5h6v3h-6z" fill="currentColor" stroke="none"/></svg><span>Distance-weighted average and range learned from your real trips</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Export all trips as CSV, GPX or ZIP and calibrate with real trips</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Odometer maintenance reminders: tires every 150 km and brakes every 300 km</span></li>
               <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>JSON backup, copyable diagnostic report and GitHub issue reports</span></li>
             </ul>
           </div>
           <div class="split__media">
-            <figure class="frame-shot frame-shot--phone"><img src="../../capturas/en/ajustes-dark.png" data-img-dark="../../capturas/en/ajustes-dark.png" data-img-light="../../capturas/en/ajustes-light.png" width="480" height="1067" loading="lazy" alt="App settings with battery reserve and battery health"><figcaption>Tabbed settings: reserve, battery health, maps and data.</figcaption></figure>
+            <figure class="frame-shot frame-shot--phone"><img src="../../capturas/en/ajustes-dark.png" data-img-dark="../../capturas/en/ajustes-dark.png" data-img-light="../../capturas/en/ajustes-light.png" width="480" height="1067" loading="lazy" alt="Tabbed app settings with the state of each section"><figcaption>Tabbed settings (General, Ride, Maps, Data and Project) with the state of each collapsed section.</figcaption></figure>
           </div>
         </div>
       </section>
@@ -238,7 +238,7 @@
             <tbody>
               <tr><td>Scooter</td><td>Vortex XT5 Dual Pro: 2 × 800 W motors, 48 V 15 Ah battery (720 Wh), 32 kg, 11-inch tires, up to 50 km/h</td></tr>
               <tr><td>Model usable battery</td><td>720 Wh × 90% × estimated health × temperature factor</td></tr>
-              <tr><td>Reference consumption</td><td>About 13.7 Wh/km at 25 km/h on flat asphalt, 20 °C and no wind; range drops to about 20 km at 50 km/h</td></tr>
+              <tr><td>Reference range</td><td>About 41 km at 25 km/h on flat asphalt, 20 °C and no wind; it drops to about 20 km at 50 km/h</td></tr>
               <tr><td>Weather</td><td>Open-Meteo current conditions or hourly forecast up to 7 days ahead; rain penalizes consumption and speed</td></tr>
               <tr><td>Limitations</td><td>BRouter is a cycling router and does not know local bans. Offline routing assumes flat terrain. Pack health is estimated. Parking watch is experimental.</td></tr>
               <tr><td>Tests</td><td>Automated TypeScript tests for the model, routing, telemetry and trips, plus Java tests for routing, watch logic and PC mode</td></tr>
@@ -273,7 +273,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.9.0</span>
+          <span>XT5 Control · v1.10.0</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">
