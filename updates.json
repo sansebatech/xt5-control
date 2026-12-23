@@ -1,7 +1,17 @@
 {
-  "latest": "1.8.0",
-  "latestPc": "1.8.0",
+  "latest": "1.8.1",
+  "latestPc": "1.8.1",
   "releases": [
+    {
+      "version": "1.8.1",
+      "date": "2026-12-22",
+      "channel": "android",
+      "notes": "Viaje activo legible (sin indicaciones en viaje libre), tablero horizontal alineado, Garaje por contexto, lista de viajes y resumen compactos, chip de mapa online/offline, Copiar código en Modo PC, textos más cortos ES/EN y sin botón SOS.",
+      "notesEn": "Street-readable active trip (no guidance on free trips), aligned landscape dashboard, context-aware Garage, compact saved trips and summary, online/offline map chip, Copy code in PC mode, shorter ES/EN copy and no SOS button.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.8.1/xt5-control-1.8.1.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11008664
+    },
     {
       "version": "1.8.0",
       "date": "2026-12-22",
