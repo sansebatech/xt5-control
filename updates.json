@@ -1,7 +1,17 @@
 {
-  "latest": "1.12.0",
-  "latestPc": "1.12.0",
+  "latest": "1.13.0",
+  "latestPc": "1.13.0",
   "releases": [
+    {
+      "version": "1.13.0",
+      "date": "2026-12-23",
+      "channel": "android",
+      "notes": "Indicaciones por voz en cuadras (por defecto, 1 cuadra ≈ 100 m) o en metros (tradicional), configurable en Ajustes → Viaje → Voz y vibración y usado también en Probar voz.",
+      "notesEn": "Voice directions in blocks (default, 1 block ≈ 100 m) or meters (classic), configurable in Settings → Ride → Voice and vibration and used by Test voice too.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.13.0/xt5-control-1.13.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11023012
+    },
     {
       "version": "1.12.0",
       "date": "2026-12-23",
