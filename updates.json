@@ -1,7 +1,17 @@
 {
-  "latest": "1.14.1",
-  "latestPc": "1.14.1",
+  "latest": "1.14.2",
+  "latestPc": "1.14.2",
   "releases": [
+    {
+      "version": "1.14.2",
+      "date": "2026-12-24",
+      "channel": "android",
+      "notes": "Sitio web con la paleta de la app y botones legibles: se vuelve al grafito + ámbar cobre en oscuro y papel cálido + terracota en claro, se quitan naranja neón y acentos cian de la calculadora y la demo EROBOT, y los botones primarios (Descargar APK, Conectar mi XT5, Probar el APK) se ven en ambos temas. Microtextos y panel /panel/ con contraste AA. La app mantiene todo lo de v1.14.1 (accesibilidad, tutorial con foco atrapado y Escape, táctiles de 44 px, ducking de voz, Modo PC con barra lateral, simulador EROBOT y pruebas sin scooter). Incluye v1.14.1.",
+      "notesEn": "Website with the app palette and readable buttons: back to graphite + copper amber in dark and warm paper + terracotta in light, neon orange and cyan accents removed from the calculator and EROBOT demo, and primary buttons (Download APK, Connect my XT5, Try the APK) visible in both themes. Micro labels and the /panel/ panel meet AA contrast. The app keeps everything from v1.14.1 (accessibility, tutorial with focus trap and Escape, 44 px touch controls, voice ducking, PC mode with sidebar, EROBOT simulator and tests without the scooter). Includes v1.14.1.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.14.2/xt5-control-1.14.2.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11023256
+    },
     {
       "version": "1.14.1",
       "date": "2026-12-24",
