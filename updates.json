@@ -1,7 +1,17 @@
 {
-  "latest": "1.13.1",
-  "latestPc": "1.13.1",
+  "latest": "1.13.2",
+  "latestPc": "1.13.2",
   "releases": [
+    {
+      "version": "1.13.2",
+      "date": "2026-12-23",
+      "channel": "android",
+      "notes": "Recordatorios solo dentro de la app: se quitaron los recordatorios nativos por fecha y sus notificaciones/alarmas programadas. Mantenimiento (cubiertas y frenos por odómetro), carga y estacionamiento siguen en el Garaje, Ajustes y Modo PC. Incluye lo de v1.13.1 y v1.13.0.",
+      "notesEn": "Reminders only inside the app: native date reminders and their scheduled notifications/alarms were removed. Maintenance (tires and brakes by odometer), charge and parking notices remain in the Garage, Settings and PC mode. Includes v1.13.1 and v1.13.0.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.13.2/xt5-control-1.13.2.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11021168
+    },
     {
       "version": "1.13.1",
       "date": "2026-12-23",
