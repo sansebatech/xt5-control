@@ -1,7 +1,17 @@
 {
-  "latest": "1.14.2",
-  "latestPc": "1.14.2",
+  "latest": "1.15.0",
+  "latestPc": "1.15.0",
   "releases": [
+    {
+      "version": "1.15.0",
+      "date": "2026-12-24",
+      "channel": "android",
+      "notes": "Viaje automático con zona y clima, y Modo PC rápido con reconexión: los viajes automáticos guardan siempre zona (mapas offline) y clima (Open-Meteo o la última caché nativa de 24 h, espejada desde la app), con reintentos y cierre completo antes de guardar. El Modo PC ahora lee solo el resumen liviano de cada viaje (sin parsear tracks ni sensores crudos), cachea la lista, recorta sensores del detalle y comprime con gzip; muestra «Cargando viajes…» / «Cargando viaje…», reintenta la conexión sola al abrir y se recupera sin recargar si el teléfono tarda o se congela. Aviso de ahorro de batería en la pestaña PC con botón Permitir en segundo plano. Incluye todo lo de v1.14.2.",
+      "notesEn": "Auto trip with zone and weather, and fast PC mode with reconnection: auto trips always store zone (offline maps) and weather (Open-Meteo or the latest 24 h native cache mirrored from the app), with retries and complete context before saving. PC mode now reads only each trip’s lightweight summary (without parsing tracks or raw sensors), caches the list, strips sensors from the detail and compresses with gzip; it shows “Loading trips…” / “Loading trip…”, retries the connection by itself on open and recovers without refreshing if the phone is slow or frozen. Battery saver warning in the PC tab with an Allow in background button. Includes everything from v1.14.2.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.15.0/xt5-control-1.15.0.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11026332
+    },
     {
       "version": "1.14.2",
       "date": "2026-12-24",
