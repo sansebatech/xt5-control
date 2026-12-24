@@ -1,7 +1,17 @@
 {
-  "latest": "1.13.0",
-  "latestPc": "1.13.0",
+  "latest": "1.13.1",
+  "latestPc": "1.13.1",
   "releases": [
+    {
+      "version": "1.13.1",
+      "date": "2026-12-23",
+      "channel": "android",
+      "notes": "Cerrar la app desde las apps recientes detiene el Viaje automático y quita su notificación fija (si estaba grabando, guarda el viaje). Conteos en singular y plural en salud de la batería, Tu patrón de viajes, respaldo y resumen. Incluye las indicaciones por voz en cuadras o metros de v1.13.0.",
+      "notesEn": "Closing the app from recents stops Auto trip and removes its ongoing notification (if it was recording, the trip is saved). Singular/plural counts in battery health, Your riding pattern, backup and summary. Includes the blocks or meters voice directions from v1.13.0.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.13.1/xt5-control-1.13.1.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11023688
+    },
     {
       "version": "1.13.0",
       "date": "2026-12-23",
