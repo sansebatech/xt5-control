@@ -9,7 +9,7 @@
   <meta name="author" content="SansebaTech AR" />
   <meta name="google-site-verification" content="3jajRaGt9BzDRmeghtZwe9oN6jhKSPlQ_icgEJIfa6A" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-  <meta name="theme-color" content="#07090b" />
+  <meta name="theme-color" content="#0a0b0d" />
   <meta name="geo.region" content="AR" />
   <meta name="geo.placename" content="Argentina" />
   <link rel="canonical" href="https://sansebatech.github.io/xt5-control/en/historia/" />
@@ -22,7 +22,7 @@
   <link rel="preload" href="../../assets/fonts/oxanium-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="../../assets/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <script>document.documentElement.classList.add('js');try{var t=localStorage.getItem('xt5-site-theme');if(t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
-  <link rel="stylesheet" href="../../styles.css?v=0f3a1e84" />
+  <link rel="stylesheet" href="../../styles.css?v=9f62df60" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="XT5 Control" />
   <meta property="og:locale" content="en_US" />
@@ -40,7 +40,7 @@
   <meta name="twitter:image:alt" content="Story · The hidden Bluetooth in Vortex XT5 | XT5 Control" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://sansebatech.github.io/xt5-control/#organization","name":"SansebaTech AR","url":"https://ar.sansebatech.com","logo":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/icon-512.png"},"sameAs":["https://github.com/sansebatech/xt5-control"]},{"@type":"WebSite","@id":"https://sansebatech.github.io/xt5-control/#website","url":"https://sansebatech.github.io/xt5-control/","name":"XT5 Control","alternateName":"XT5 Control for Vortex XT5","description":"Electric scooter app for Vortex XT5 Dual Pro (MixShop): real battery and status over Bluetooth, trips, offline maps, weather routes and PC mode. Free on Android, built in Argentina.","inLanguage":["es-AR","en"],"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"}},{"@type":"BreadcrumbList","@id":"https://sansebatech.github.io/xt5-control/en/historia/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://sansebatech.github.io/xt5-control/en/"},{"@type":"ListItem","position":2,"name":"Story","item":"https://sansebatech.github.io/xt5-control/en/historia/"}]},{"@type":"WebPage","@id":"https://sansebatech.github.io/xt5-control/en/historia/#webpage","url":"https://sansebatech.github.io/xt5-control/en/historia/","name":"Story · The hidden Bluetooth in Vortex XT5 | XT5 Control","description":"How we found that the Vortex XT5 Dual Pro sends telemetry over Bluetooth through the EROBOT module and why we built XT5 Control, the electric scooter app for Vortex XT5 made in Argentina.","inLanguage":"en","isPartOf":{"@id":"https://sansebatech.github.io/xt5-control/#website"},"about":{"@id":"https://sansebatech.github.io/xt5-control/#software"},"primaryImageOfPage":{"@type":"ImageObject","url":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png"},"dateModified":"2026-12-24","breadcrumb":{"@id":"https://sansebatech.github.io/xt5-control/en/historia/#breadcrumb"}},{"@type":"Article","@id":"https://sansebatech.github.io/xt5-control/en/historia/#article","headline":"Story · The hidden Bluetooth in Vortex XT5 | XT5 Control","description":"How we found that the Vortex XT5 Dual Pro sends telemetry over Bluetooth through the EROBOT module and why we built XT5 Control, the electric scooter app for Vortex XT5 made in Argentina.","image":"https://sansebatech.github.io/xt5-control/assets/og-xt5.png","inLanguage":"en","datePublished":"2026-12-19","dateModified":"2026-12-24","author":{"@id":"https://sansebatech.github.io/xt5-control/#organization"},"publisher":{"@id":"https://sansebatech.github.io/xt5-control/#organization"},"mainEntityOfPage":{"@id":"https://sansebatech.github.io/xt5-control/en/historia/#webpage"}}]}</script>
   <script src="../../xt5-ble.js?v=d887ebbc" defer></script>
-  <script src="../../app.js?v=133b1942" defer></script>
+  <script src="../../app.js?v=dfad7e2c" defer></script>
   <script src="../../analytics-config.js?v=ab69d2bc" defer></script>
   <script src="../../analytics.js?v=7242d5f8" defer></script>
 </head>
@@ -70,7 +70,7 @@
       </nav>
       <div class="cc-rail-foot">
         <div class="cc-rail-readout">
-          <div><span>Version</span><b>v1.14.0</b></div>
+          <div><span>Version</span><b>v1.14.1</b></div>
           <div><span>App</span><b>Free</b></div>
         </div>
         <div class="cc-rail-links">
@@ -387,6 +387,7 @@
           <li><span>v1.13.1 · 2026-12-23</span><b>Auto trip notification closes with the app and singular/plural counts</b><p>Closing the app from recents stops Auto trip and removes the ongoing notification (if it was recording, the trip is saved). Trip and point counts use singular and plural in battery health, Your riding pattern, backup and summary.</p></li>
           <li><span>v1.13.2 · 2026-12-24</span><b>Reminders only inside the app</b><p>Native date reminders and their scheduled notifications/alarms were removed from Settings → Ride → Maintenance and PC mode. Maintenance (tires and brakes by odometer), charge and parking notices stay inside the app; opening the app or rebooting the phone cleans up old alarms and notifications.</p></li>
           <li><span>v1.14.0 · 2026-12-24</span><b>Instrument redesign, voice ducking and PC mode with sidebar</b><p>Simpler Settings and empty states; AA contrast, tabular numerals and 48 px touch controls; Street status panel in the Garage, dominant orange turn banner and Calculate my route pinned at the bottom in Route; PC mode with fixed sidebar, Planned vs. Actual card and Send route to phone; /app/ web app with Demo/Connect/Backup/ES-EN header and two columns; and voice lowers music while speaking. The APK does not offer demo mode.</p></li>
+          <li><span>v1.14.1 · 2026-12-24</span><b>App accessibility and legibility, plus tests without the scooter</b><p>Micro labels with an 11 px floor, AA contrast in both themes, tutorial that traps focus and closes with Escape, 44 px touch controls and a website renewed with the app skin; native refresh without unnecessary re-renders. Adds an EROBOT frame simulator and trip alerts in pure Java (20%/10% battery, overspeed and locked movement).</p></li>
         </ol>
       </section>
 
@@ -415,7 +416,7 @@
       </nav>
       <footer class="cc-statusbar">
         <div class="cc-statusbar__group">
-          <span>XT5 Control · v1.14.0</span>
+          <span>XT5 Control · v1.14.1</span>
           <span>Independent project, not affiliated with Vortex or MAXWHEEL.</span>
         </div>
         <div class="cc-statusbar__group">

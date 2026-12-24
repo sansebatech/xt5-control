@@ -1,7 +1,17 @@
 {
-  "latest": "1.14.0",
-  "latestPc": "1.14.0",
+  "latest": "1.14.1",
+  "latestPc": "1.14.1",
   "releases": [
+    {
+      "version": "1.14.1",
+      "date": "2026-12-24",
+      "channel": "android",
+      "notes": "Accesibilidad y legibilidad en la app y sitio con su nuevo estilo: microetiquetas con piso de 11 px, contraste AA, tutorial con foco atrapado y Escape, controles táctiles de 44 px, web renovada con la piel de la app y refresco nativo sin re-renderizados innecesarios. Nuevas pruebas sin scooter con simulador EROBOT y alertas de viaje. Incluye lo de v1.14.0.",
+      "notesEn": "App accessibility and legibility plus website with the new app style: 11 px floor for micro labels, AA contrast, tutorial with focus trap and Escape, 44 px touch controls, website renewed with the app skin and native refresh without unnecessary re-renders. New tests without the scooter with an EROBOT simulator and trip alerts. Includes v1.14.0.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.14.1/xt5-control-1.14.1.apk",
+      "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
+      "sizeBytes": 11022552
+    },
     {
       "version": "1.14.0",
       "date": "2026-12-24",

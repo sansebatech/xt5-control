@@ -1564,3 +1564,146 @@ html.js [data-reveal] { transform: translateY(6px); }
 .shortcut-table td:first-child { font-weight: 700; color: var(--orange, #ff6a1a); white-space: nowrap; }
 .shortcut-table tr.is-danger td { color: #ff8a65; }
 @media (max-width: 760px) { .shortcut-grid { grid-template-columns: 1fr; } }
+
+/* ==========================================================================
+   Sesión 90 · Piel Instrumento alineada con la app v1.14+
+   Paleta grafito/cálido + naranja de marca, superficies planas, tarjetas de
+   8 px y controles de 6 px, sin retícula, esquinas técnicas ni chaflanes.
+   ========================================================================== */
+:root {
+  --bg: #0a0b0d;
+  --bg-chrome: #0e1013;
+  --bg-rail: #0c0e11;
+  --surface: #121418;
+  --surface-2: #171b21;
+  --surface-3: #1c2129;
+  --line: #232730;
+  --line-strong: #343840;
+  --text: #f2ede4;
+  --text-soft: #cec9bf;
+  --muted: #9c978e;
+  --dim: #8a877f;
+  --orange: #ff6414;
+  --orange-strong: #ff7a2f;
+  --orange-ink: #160a04;
+  --orange-soft: rgba(255, 100, 20, 0.14);
+  --ok: #7bd88f;
+  --ok-soft: rgba(123, 216, 143, 0.12);
+  --warn: #e6a05c;
+  --info: #93ccff;
+  --ring: #08090b;
+  --v3-ambient: transparent;
+  --v3-grid: transparent;
+  --shadow-stage: none;
+  --shadow-phone: 0 18px 44px -28px rgba(0, 0, 0, 0.72);
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-lg: 8px;
+}
+[data-theme='light'] {
+  --bg: #f3f1ea;
+  --bg-chrome: #f7f5ef;
+  --bg-rail: #eeebe3;
+  --surface: #fcfbf7;
+  --surface-2: #eae7de;
+  --surface-3: #e2ded4;
+  --line: #d7d2c6;
+  --line-strong: #b9b3a6;
+  --text: #0e0f11;
+  --text-soft: #3d3b36;
+  --muted: #6a675f;
+  --dim: #6e6c65;
+  --orange: #a84e1c;
+  --orange-strong: #c9662a;
+  --orange-ink: #ffffff;
+  --orange-soft: rgba(168, 78, 28, 0.1);
+  --ok: #2e7d32;
+  --ok-soft: rgba(46, 125, 50, 0.1);
+  --warn: #8f4718;
+  --info: #006398;
+  --ring: #0e0f11;
+  --v3-ambient: transparent;
+  --v3-grid: transparent;
+  --shadow-stage: none;
+  --shadow-phone: 0 16px 34px -24px rgba(30, 24, 12, 0.35);
+}
+html, body { font-variant-numeric: tabular-nums; }
+body { background-image: none; }
+.cc-rail, .cc-topbar, .cc-statusbar, .cc-mobile-dock {
+  background: var(--bg-chrome);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.cc-brand__text strong { letter-spacing: 0.04em; }
+.cc-brand__text strong::before, .kicker::before { content: none; }
+.panel::before, .card::before, .docs-card::before, .download-card::before,
+.shot-card::before, .frame-shot::before, .cta-band::before, .free-ride-band::before,
+.hero-stage::before, .erobot-demo::before, .docs-toc a::before { content: none; display: none; }
+.kicker { font-size: 11.5px; font-weight: 700; letter-spacing: 0.09em; color: var(--orange); }
+.cc-nav-link { border-radius: 6px; padding: 9px 10px; }
+.cc-nav-link[aria-current='page'] { background: var(--orange-soft); border-color: color-mix(in srgb, var(--orange) 36%, var(--line)); }
+.cc-icon-btn, .cc-lang-btn, .cc-cta-btn, .btn, .alias-copy, .cc-more-sheet__grid a {
+  border-radius: 6px;
+}
+.cc-cta-btn, .btn--primary, .alias-copy {
+  clip-path: none;
+  border: 1px solid var(--orange);
+  background: var(--orange);
+  color: var(--orange-ink);
+  text-transform: none;
+  letter-spacing: 0;
+  filter: none;
+}
+html[data-theme='light'] .btn--primary,
+html[data-theme='light'] .cc-cta-btn,
+html[data-theme='light'] .alias-copy { color: #fff; }
+.cc-cta-btn:hover, .btn--primary:hover, .alias-copy:hover {
+  background: var(--orange-strong);
+  border-color: var(--orange-strong);
+  color: var(--orange-ink);
+  filter: none;
+}
+.btn {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  border-radius: 6px;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--orange); }
+.btn--ghost { background: transparent; border-color: var(--line); color: var(--muted); }
+.btn--ghost:hover { color: var(--text); }
+.btn--small { border-radius: 6px; }
+.panel, .panel-soft, .callout, .card, .docs-card, .spec-tile, .download-card,
+.changelog-item, .cta-band, .free-ride-band, .erobot-demo, .docs-toc a,
+.flow-diagram, .hero-stage, .brand-band, .donations-hero, .donations-panel,
+.donations-page .alias-item, .shot-card, .frame-shot, .smart-note, .table-wrap {
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: none;
+  background-image: none;
+}
+.hero-stage, .free-ride-band, .brand-band, .donations-hero, .donations-panel,
+.donations-hero__icon, .changelog-item.is-latest, .erobot-demo, .cta-band,
+.brand-emblem, .shot-card, .frame-shot, .hero-phone, .hero-live, .card, .panel,
+.docs-card, .download-card { box-shadow: none; }
+.changelog-item.is-latest { border-color: color-mix(in srgb, var(--orange) 52%, var(--line)); }
+.readout, .hero-facts li, .route-mini, .hero-live, .hero-live__data > div,
+.hero-live__result, .erobot-demo__device, .erobot-demo__readouts div,
+.erobot-demo__locked button, .cockpit__controls, .cockpit__seg button,
+.download-meta span, .download-count, .alias-item, .docs-card pre,
+.docs-prose pre, code, .feature-tab, .badge { border-radius: 6px; }
+.changelog-badge, .download-count, .badge { border-radius: 999px; }
+.hero-phone { border-radius: 26px; border-width: 6px; transform: none; transition: none; }
+.hero-stage:hover .hero-phone { transform: none; }
+.hero-phone img { border-radius: 18px; }
+.frame-shot img, .shot-card img { border-radius: 6px; }
+.cc-more-sheet__panel { border-radius: 8px 8px 0 0; }
+.cc-more-sheet__grid a { border-radius: 6px; }
+.readout--accent { border-color: color-mix(in srgb, var(--orange) 42%, var(--line)); }
+.feature-tab[aria-selected='true'] { color: var(--orange); border-bottom-color: var(--orange); }
+.shortcut-table th { color: var(--muted); border-bottom-color: var(--line); }
+.shortcut-table td { border-bottom-color: var(--line); }
+@media (pointer: coarse) {
+  .cc-icon-btn, .cc-lang-btn, .cc-cta-btn, .cc-nav-link, .cc-mobile-dock a,
+  .cc-mobile-dock button, .btn, .feature-tab, .alias-copy { min-height: 44px; }
+}
+.grid > *, .docs-card, .docs-card pre { min-width: 0; max-width: 100%; }

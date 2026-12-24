@@ -62,7 +62,7 @@
   /* ---------- Tema ---------- */
   function syncThemeColor() {
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', isLight() ? '#f4f1ea' : '#0b0c0f');
+    if (meta) meta.setAttribute('content', isLight() ? '#f3f1ea' : '#0a0b0d');
   }
   function syncThemeImages(scope) {
     var light = isLight();
