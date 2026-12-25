@@ -1,16 +1,16 @@
 {
-  "latest": "1.15.0",
-  "latestPc": "1.15.0",
+  "latest": "1.16.0",
+  "latestPc": "1.16.0",
   "releases": [
     {
-      "version": "1.15.0",
-      "date": "2026-12-24",
+      "version": "1.16.0",
+      "date": "2026-12-25",
       "channel": "android",
-      "notes": "Viaje automático con zona y clima, y Modo PC rápido con reconexión: los viajes automáticos guardan siempre zona (mapas offline) y clima (Open-Meteo o la última caché nativa de 24 h, espejada desde la app), con reintentos y cierre completo antes de guardar. El Modo PC ahora lee solo el resumen liviano de cada viaje (sin parsear tracks ni sensores crudos), cachea la lista, recorta sensores del detalle y comprime con gzip; muestra «Cargando viajes…» / «Cargando viaje…», reintenta la conexión sola al abrir y se recupera sin recargar si el teléfono tarda o se congela. Aviso de ahorro de batería en la pestaña PC con botón Permitir en segundo plano. Incluye todo lo de v1.14.2.",
-      "notesEn": "Auto trip with zone and weather, and fast PC mode with reconnection: auto trips always store zone (offline maps) and weather (Open-Meteo or the latest 24 h native cache mirrored from the app), with retries and complete context before saving. PC mode now reads only each trip’s lightweight summary (without parsing tracks or raw sensors), caches the list, strips sensors from the detail and compresses with gzip; it shows “Loading trips…” / “Loading trip…”, retries the connection by itself on open and recovers without refreshing if the phone is slow or frozen. Battery saver warning in the PC tab with an Allow in background button. Includes everything from v1.14.2.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.15.0/xt5-control-1.15.0.apk",
+      "notes": "Cerebro local, voz y pantalla afinadas, viajes editables y Modo PC completo: aprendizaje contextual de consumo y tiempo, autonomía dinámica con temperatura y pronóstico por hora, salud del pack con ciclos y tendencia, Coach semanal, viajes frecuentes con Repetir a esta hora, conocimiento vial (baches, frenadas y recálculos) con avisos en ruta y viaje activo, y mapa de calor de consumo por zona. La guía de voz anuncia solo el próximo giro a tiempo y con la calle de destino; pantalla, ETA y Modo PC siguen el avance real. Números vivos al conectar, campanita y vibración, edición y recorte de viajes, Salud de datos y respaldo con vista previa, y Modo PC con Coach, salud y conocimiento vial. Pruebas: 365 JS en 71 archivos + 68 Java.",
+      "notesEn": "Local brain, tuned voice and screen, editable trips and complete PC mode: contextual consumption and time learning, dynamic range with temperature and hourly forecast, pack health with cycles and trend, Weekly coach, frequent trips with Repeat around this time, road knowledge (potholes, braking and reroutes) with warnings on the route and active trip, and a consumption heatmap by zone. Voice guidance announces only the next turn on time and with the destination street; screen, ETA and PC mode follow real progress. Live rolling numbers on connect, chime and vibration, trip editing and trimming, Data health and backup with preview, and PC mode with coach, health and road knowledge. Tests: 365 JS in 71 files + 68 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.16.0/xt5-control-1.16.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11026332
+      "sizeBytes": 11072948
     },
     {
       "version": "1.14.2",
