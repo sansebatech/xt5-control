@@ -1,16 +1,16 @@
 {
-  "latest": "1.16.0",
-  "latestPc": "1.16.0",
+  "latest": "1.17.0",
+  "latestPc": "1.17.0",
   "releases": [
     {
-      "version": "1.16.0",
+      "version": "1.17.0",
       "date": "2026-12-25",
       "channel": "android",
-      "notes": "Cerebro local, voz y pantalla afinadas, viajes editables y Modo PC completo: aprendizaje contextual de consumo y tiempo, autonomía dinámica con temperatura y pronóstico por hora, salud del pack con ciclos y tendencia, Coach semanal, viajes frecuentes con Repetir a esta hora, conocimiento vial (baches, frenadas y recálculos) con avisos en ruta y viaje activo, y mapa de calor de consumo por zona. La guía de voz anuncia solo el próximo giro a tiempo y con la calle de destino; pantalla, ETA y Modo PC siguen el avance real. Números vivos al conectar, campanita y vibración, edición y recorte de viajes, Salud de datos y respaldo con vista previa, y Modo PC con Coach, salud y conocimiento vial. Pruebas: 365 JS en 71 archivos + 68 Java.",
-      "notesEn": "Local brain, tuned voice and screen, editable trips and complete PC mode: contextual consumption and time learning, dynamic range with temperature and hourly forecast, pack health with cycles and trend, Weekly coach, frequent trips with Repeat around this time, road knowledge (potholes, braking and reroutes) with warnings on the route and active trip, and a consumption heatmap by zone. Voice guidance announces only the next turn on time and with the destination street; screen, ETA and PC mode follow real progress. Live rolling numbers on connect, chime and vibration, trip editing and trimming, Data health and backup with preview, and PC mode with coach, health and road knowledge. Tests: 365 JS in 71 files + 68 Java.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.16.0/xt5-control-1.16.0.apk",
+      "notes": "Tráfico por zona, llegada estimada, listas de 100+ viajes y Modo PC ampliado: mapa local de tráfico y velocidad por zona y franja horaria (Garaje, Mapa y aviso de zonas lentas a ≤90 m en la ruta planificada), duración y hora de llegada estimadas para viajes frecuentes, listas de viajes paginadas con hasta 500 viajes y atributos accesibles, y Modo PC con evolución mensual, viajes frecuentes y paginación. Pruebas: 375 JS en 73 archivos + 69 Java.",
+      "notesEn": "Traffic by zone, arrival estimates, 100+ trip lists and expanded PC mode: local traffic and speed map by zone and time slot (Garage, Map and slow-zone warnings within 90 m on the planned route), estimated duration and arrival time for frequent trips, paged trip lists supporting up to 500 trips with accessible attributes, and PC mode with monthly trend, frequent trips and paging. Tests: 375 JS in 73 files + 69 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.17.0/xt5-control-1.17.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11072948
+      "sizeBytes": 11080744
     },
     {
       "version": "1.14.2",
