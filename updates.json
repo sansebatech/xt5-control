@@ -1,16 +1,16 @@
 {
-  "latest": "1.17.0",
-  "latestPc": "1.17.0",
+  "latest": "1.18.0",
+  "latestPc": "1.18.0",
   "releases": [
     {
-      "version": "1.17.0",
+      "version": "1.18.0",
       "date": "2026-12-25",
       "channel": "android",
-      "notes": "Tráfico por zona, llegada estimada, listas de 100+ viajes y Modo PC ampliado: mapa local de tráfico y velocidad por zona y franja horaria (Garaje, Mapa y aviso de zonas lentas a ≤90 m en la ruta planificada), duración y hora de llegada estimadas para viajes frecuentes, listas de viajes paginadas con hasta 500 viajes y atributos accesibles, y Modo PC con evolución mensual, viajes frecuentes y paginación. Pruebas: 375 JS en 73 archivos + 69 Java.",
-      "notesEn": "Traffic by zone, arrival estimates, 100+ trip lists and expanded PC mode: local traffic and speed map by zone and time slot (Garage, Map and slow-zone warnings within 90 m on the planned route), estimated duration and arrival time for frequent trips, paged trip lists supporting up to 500 trips with accessible attributes, and PC mode with monthly trend, frequent trips and paging. Tests: 375 JS in 73 files + 69 Java.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.17.0/xt5-control-1.17.0.apk",
+      "notes": "Costo de carga, viajes buscables, precisión, récords y eco-score: tarifa por kWh en Salud de la batería con carga completa (720 Wh), cada 100 km, últimos 30 días y total, y costo estimado en el resumen; búsqueda, filtros y orden en la lista de viajes; precisión del planificador con error medio, sesgo y aciertos; récords personales y eco-score de conducción 0–100; Modo PC con esas tarjetas y orden de viajes. Pruebas: 404 JS en 78 archivos + 69 Java.",
+      "notesEn": "Charging cost, searchable trips, accuracy, records and eco-score: rate per kWh in Battery health with full 720 Wh charge, per 100 km, last 30 days and total, plus estimated cost in the summary; trip search, filters and sorting; planner accuracy with mean error, bias and hits; personal records and 0–100 riding eco-score; PC mode with those cards and trip sorting. Tests: 404 JS in 78 files + 69 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.18.0/xt5-control-1.18.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11080744
+      "sizeBytes": 11097876
     },
     {
       "version": "1.14.2",
