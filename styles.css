@@ -861,6 +861,10 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 /* Diagrama de flujo */
 .flow-diagram { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
 .flow-diagram svg { width: 100%; height: auto; }
+.scooter-photo { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.scooter-photo__frame { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-stage); }
+.scooter-photo__frame img { display: block; width: 100%; max-width: 420px; height: auto; margin: 0 auto; }
+.scooter-photo figcaption { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
 .flow-node rect { fill: var(--surface-2); stroke: var(--line-strong); }
 .flow-node--accent rect { stroke: var(--orange); fill: var(--orange-soft); }
 .flow-label { font-family: var(--font-display); font-size: 12px; fill: var(--text); font-weight: 600; }
