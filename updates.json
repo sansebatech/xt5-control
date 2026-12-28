@@ -1,16 +1,16 @@
 {
-  "latest": "1.18.0",
-  "latestPc": "1.18.0",
+  "latest": "1.19.0",
+  "latestPc": "1.19.0",
   "releases": [
     {
-      "version": "1.18.0",
-      "date": "2026-12-25",
+      "version": "1.19.0",
+      "date": "2026-12-28",
       "channel": "android",
-      "notes": "Costo de carga, viajes buscables, precisión, récords y eco-score: tarifa por kWh en Salud de la batería con carga completa (720 Wh), cada 100 km, últimos 30 días y total, y costo estimado en el resumen; búsqueda, filtros y orden en la lista de viajes; precisión del planificador con error medio, sesgo y aciertos; récords personales y eco-score de conducción 0–100; Modo PC con esas tarjetas y orden de viajes. Pruebas: 404 JS en 78 archivos + 69 Java.",
-      "notesEn": "Charging cost, searchable trips, accuracy, records and eco-score: rate per kWh in Battery health with full 720 Wh charge, per 100 km, last 30 days and total, plus estimated cost in the summary; trip search, filters and sorting; planner accuracy with mean error, bias and hits; personal records and 0–100 riding eco-score; PC mode with those cards and trip sorting. Tests: 404 JS in 78 files + 69 Java.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.18.0/xt5-control-1.18.0.apk",
+      "notes": "Comparar viajes, por día y franja, y Modo PC con filtros por zona y tipo: dos viajes A/B lado a lado con diferencia B − A y porcentaje en la app y en Modo PC; Por día de la semana y Actividad por día y franja horaria en Tu patrón de viajes y en Modo PC; búsqueda por nombre, nota, zona o fecha sin acentos, filtros por zona y tipo, Limpiar filtros y resumen filtrado en Modo PC → Viajes; y resumen de viaje más liviano para viajes muy grandes (lectura por streaming sin sensores crudos y gráfico/mapas submuestreados). Pruebas: 427 JS en 82 archivos + 71 Java.",
+      "notesEn": "Trip comparison, by weekday and time slot, and PC mode with area and type filters: two trips A/B side by side with B − A difference and percentage in the app and PC mode; By weekday and Activity by day and time slot in Your riding pattern and PC mode; accent-insensitive search by name, note, area or date, area and type filters, Clear filters and filtered summary in PC mode → Trips; and a lighter trip summary for very large trips (streaming read without raw sensors and downsampled chart/maps). Tests: 427 JS in 82 files + 71 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.19.0/xt5-control-1.19.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11097876
+      "sizeBytes": 11110392
     },
     {
       "version": "1.14.2",
