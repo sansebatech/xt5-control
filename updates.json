@@ -1,17 +1,17 @@
 {
-  "latest": "1.21.0",
-  "latestPc": "1.21.0",
+  "latest": "1.22.0",
+  "latestPc": "1.22.0",
   "releases": [
     {
-      "version": "1.21.0",
+      "version": "1.22.0",
       "date": "2026-12-29",
       "channel": "android",
-      "notes": "Filtros por Zona y Tipo y chips en la lista de viajes del APK, selección múltiple (exportar ZIP o borrar en lote), importar y exportar viaje individual en JSON, recorridos guardados con búsqueda y renombrado, aviso de respaldo viejo en el Garaje, evolución mensual en Análisis, editar nombre y nota del viaje desde Modo PC con skeleton y Reintentar en Viajes/detalle/Programados, y auditoría profunda de app, Modo PC y Android (guardado atómico, recuperación al reiniciar, ubicación en segundo plano opcional, HTTPS/SHA-256, timeouts BLE, TTS sincronizado, Host/Origin en Modo PC, foco atrapado y limpieza de código muerto). Pruebas: 434 JS en 84 archivos + 75 Java.",
-      "notesEn": "Area and Type filters plus chips in the APK trip list, multi-select (export ZIP or delete in a batch), single-trip JSON import and export, searchable and renameable saved routes, old backup notice in the Garage, monthly trend in Analysis, edit trip name and note from PC mode with skeleton and Retry in Trips/detail/Planned, and an in-depth app, PC mode and Android audit (atomic saving, recovery after reboot, optional background location, HTTPS/SHA-256, BLE timeouts, synchronized TTS, Host/Origin in PC mode, focus trap and dead code cleanup). Tests: 434 JS in 84 files + 75 Java.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.21.0/xt5-control-1.21.0.apk",
+      "notes": "Modo PC más completo: exportar todos, filtrados o seleccionados en ZIP, selección múltiple con borrado en lote, mantenimiento con alta/edición/baja sincronizado con la app y búsqueda en Programados sin acentos. APK: editar services de mantenimiento, importar viaje desde el ZIP de Modo PC, Deshacer borrado de viajes (12 s), Exportar CSV en Análisis del teléfono y cockpit horizontal con autonomía dinámica y aviso de conocimiento vial a ≤450 m. Textos con singular/plural corregidos. Pruebas: 444 JS en 86 archivos + 77 Java.",
+      "notesEn": "Richer PC mode: export all, filtered or selected trips as ZIP, multi-select with batch delete, maintenance add/edit/remove synced with the app and accent-insensitive planned-trip search. APK: edit maintenance services, import a trip from the PC mode ZIP, Undo trip deletion (12 s), Export CSV in phone Analysis and landscape cockpit with dynamic range and road knowledge warning within 450 m. Singular/plural copy fixed. Tests: 444 JS in 86 files + 77 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.22.0/xt5-control-1.22.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11095485,
-      "sha256": "b717fb31f89ba81bebfe00a0efc55f0fe5c981b6cfe44affbeffe2d9ba77e322"
+      "sizeBytes": 11108925,
+      "sha256": "29647e1151846017ca22cbd9cdbdedcb573b7cd1a45fb861ad1b3d281c8717c5"
     },
     {
       "version": "1.14.2",
