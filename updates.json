@@ -1,16 +1,17 @@
 {
-  "latest": "1.20.0",
-  "latestPc": "1.20.0",
+  "latest": "1.21.0",
+  "latestPc": "1.21.0",
   "releases": [
     {
-      "version": "1.20.0",
+      "version": "1.21.0",
       "date": "2026-12-29",
       "channel": "android",
-      "notes": "Teléfono simple con Análisis opcional (interruptor en Ajustes → General → Apariencia), resumen de viaje compacto con Más datos y exportación dentro, auditoría UI/UX (320 dp y fuente 1.35×, Mantenimiento compacto, Análisis con estado vacío/Datos pendientes/foco atrapado, Viaje activo sin Terminar duplicado), skeleton y Reintentar en Análisis y Modo PC, costo de carga eliminado de la app y del Modo PC, y tutorial de primer uso actualizado. Pruebas: 424 JS en 82 archivos + 71 Java.",
-      "notesEn": "Simple phone with optional Analysis (switch in Settings → General → Appearance), compact trip summary with More data and export inside, UI/UX audit (320 dp and 1.35× font, compact Maintenance, Analysis with empty state/Pending data/focus trap, active trip without duplicate End button), skeletons and Retry in Analysis and PC mode, charging cost removed from the app and PC mode, and first-run tutorial updated. Tests: 424 JS in 82 files + 71 Java.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.20.0/xt5-control-1.20.0.apk",
+      "notes": "Filtros por Zona y Tipo y chips en la lista de viajes del APK, selección múltiple (exportar ZIP o borrar en lote), importar y exportar viaje individual en JSON, recorridos guardados con búsqueda y renombrado, aviso de respaldo viejo en el Garaje, evolución mensual en Análisis, editar nombre y nota del viaje desde Modo PC con skeleton y Reintentar en Viajes/detalle/Programados, y auditoría profunda de app, Modo PC y Android (guardado atómico, recuperación al reiniciar, ubicación en segundo plano opcional, HTTPS/SHA-256, timeouts BLE, TTS sincronizado, Host/Origin en Modo PC, foco atrapado y limpieza de código muerto). Pruebas: 434 JS en 84 archivos + 75 Java.",
+      "notesEn": "Area and Type filters plus chips in the APK trip list, multi-select (export ZIP or delete in a batch), single-trip JSON import and export, searchable and renameable saved routes, old backup notice in the Garage, monthly trend in Analysis, edit trip name and note from PC mode with skeleton and Retry in Trips/detail/Planned, and an in-depth app, PC mode and Android audit (atomic saving, recovery after reboot, optional background location, HTTPS/SHA-256, BLE timeouts, synchronized TTS, Host/Origin in PC mode, focus trap and dead code cleanup). Tests: 434 JS in 84 files + 75 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.21.0/xt5-control-1.21.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11113076
+      "sizeBytes": 11095485,
+      "sha256": "b717fb31f89ba81bebfe00a0efc55f0fe5c981b6cfe44affbeffe2d9ba77e322"
     },
     {
       "version": "1.14.2",
