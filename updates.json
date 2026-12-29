@@ -1,17 +1,17 @@
 {
-  "latest": "1.22.0",
-  "latestPc": "1.22.0",
+  "latest": "1.23.0",
+  "latestPc": "1.23.0",
   "releases": [
     {
-      "version": "1.22.0",
+      "version": "1.23.0",
       "date": "2026-12-29",
       "channel": "android",
-      "notes": "Modo PC más completo: exportar todos, filtrados o seleccionados en ZIP, selección múltiple con borrado en lote, mantenimiento con alta/edición/baja sincronizado con la app y búsqueda en Programados sin acentos. APK: editar services de mantenimiento, importar viaje desde el ZIP de Modo PC, Deshacer borrado de viajes (12 s), Exportar CSV en Análisis del teléfono y cockpit horizontal con autonomía dinámica y aviso de conocimiento vial a ≤450 m. Textos con singular/plural corregidos. Pruebas: 444 JS en 86 archivos + 77 Java.",
-      "notesEn": "Richer PC mode: export all, filtered or selected trips as ZIP, multi-select with batch delete, maintenance add/edit/remove synced with the app and accent-insensitive planned-trip search. APK: edit maintenance services, import a trip from the PC mode ZIP, Undo trip deletion (12 s), Export CSV in phone Analysis and landscape cockpit with dynamic range and road knowledge warning within 450 m. Singular/plural copy fixed. Tests: 444 JS in 86 files + 77 Java.",
-      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.22.0/xt5-control-1.22.0.apk",
+      "notes": "Animaciones con Anime.js local en el APK y Modo PC, replay del recorrido y tarjeta PNG 1080×1350 con perfil de altitud y velocidad en tema claro u oscuro. El APK suma atajos Android de Modo PC y Análisis, mosaico de Configuración rápida, modo de bajo consumo respetado y barras de Actividad completas en 320 dp. Modo PC suma Respaldo completo (descargar y restaurar), Recortar viaje, Descargar tarjeta PNG, Exportar CSV de Análisis y atajos 1–4, / y Esc. Planificador con pendiente por tramo, tramo más empinado y mini perfiles de altitud, con contraste corregido en tema oscuro/claro. Pruebas: 473 JS en 90 archivos + 86 Java.",
+      "notesEn": "Local Anime.js animations in the APK and PC mode, trip replay and a 1080×1350 PNG card with elevation and speed profiles in light or dark theme. The APK adds Android shortcuts for PC mode and Analysis, a Quick Settings tile, Low power mode support and Activity bars that fit at 320 dp. PC mode adds Full backup (download and restore), Trim trip, Download PNG card, Analysis CSV export and 1–4, / and Esc shortcuts. Planner with slope by segment, steepest segment and mini elevation profiles, with fixed contrast in dark/light theme. Tests: 473 JS in 90 files + 86 Java.",
+      "url": "https://github.com/sansebatech/xt5-control/releases/download/v1.23.0/xt5-control-1.23.0.apk",
       "pageUrl": "https://sansebatech.github.io/xt5-control/descargas/",
-      "sizeBytes": 11108925,
-      "sha256": "29647e1151846017ca22cbd9cdbdedcb573b7cd1a45fb861ad1b3d281c8717c5"
+      "sizeBytes": 11228031,
+      "sha256": "fc76782e9e6093d69c0ace63c54f7d5b47fd0ce40ff4aee2e8dab215edd4ade2"
     },
     {
       "version": "1.14.2",
